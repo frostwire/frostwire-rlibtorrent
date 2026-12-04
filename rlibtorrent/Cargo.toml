@@ -7,11 +7,14 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
 readme = "../README.md"
 # The library stays `rlibtorrent` (use rlibtorrent::Session), like jlibtorrent's package names; only the
 # crates.io package name carries the frostwire- prefix.
 keywords = ["bittorrent", "libtorrent", "torrent", "dht", "i2p"]
-categories = ["network-programming"]
+categories = ["network-programming", "api-bindings"]
+include = ["/src", "/benches", "/tests", "/LICENSE.md", "/THIRD_PARTY.md"]
 
 [lib]
 name = "rlibtorrent"

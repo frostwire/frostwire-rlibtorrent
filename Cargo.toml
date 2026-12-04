@@ -10,6 +10,8 @@ rust-version = "1.85"
 license = "MIT"
 authors = ["Angel Leon <gubatron@gmail.com>"]
 repository = "https://github.com/frostwire/frostwire-rlibtorrent"
+homepage = "https://www.frostwire.com"
+documentation = "https://docs.frostwire.com/rlibtorrent/latest/"
 
 [profile.release]
 lto = "thin"
