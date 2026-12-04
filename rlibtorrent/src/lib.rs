@@ -20,6 +20,7 @@
 pub mod add_torrent_params;
 pub mod alert;
 pub mod create_torrent;
+pub mod entry;
 pub mod error;
 mod ffi_util;
 pub mod flags;
@@ -33,6 +34,7 @@ pub mod torrent_status;
 pub use add_torrent_params::AddTorrentParams;
 pub use alert::{Alert, AlertField, AlertKind, FieldValue, PeerEndpoint, PeerInfo};
 pub use create_torrent::CreateTorrent;
+pub use entry::Entry;
 pub use error::{Error, Result};
 pub use flags::{
     AlertCategory, PauseFlags, RemoveFlags, ResumeDataFlags, StatusFlags, TorrentFlags,

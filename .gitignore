@@ -4,3 +4,5 @@ Cargo.lock.bak
 .DS_Store
 .idea/
 __pycache__/
+rlibtorrent/fuzz/target
+rlibtorrent/fuzz/artifacts

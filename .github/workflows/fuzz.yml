@@ -1,0 +1,29 @@
+name: Fuzz
+
+on:
+  push:
+    branches: [main]
+    paths: ['rlibtorrent/src/entry.rs', 'rlibtorrent/fuzz/**', '.github/workflows/fuzz.yml']
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch libtorrent (and its try_signal dependency)
+        run: |
+          git submodule update --init vendor/libtorrent
+          git -C vendor/libtorrent submodule update --init deps/try_signal
+      - name: Build dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake libboost-dev libssl-dev
+      - uses: dtolnay/rust-toolchain@nightly
+      - run: cargo install cargo-fuzz --locked
+      - name: Build every target; run each for a fixed time (60 s on push, 5 min on schedule)
+        working-directory: rlibtorrent/fuzz
+        run: |
+          secs=60; [ "${{ github.event_name }}" = schedule ] && secs=300
+          cargo +nightly fuzz build
+          for t in $(cargo +nightly fuzz list); do cargo +nightly fuzz run "$t" -- -max_total_time=$secs; done
