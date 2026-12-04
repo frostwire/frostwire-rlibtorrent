@@ -365,3 +365,58 @@ swig.add_piece_flags_t	n/a	Rust passes these as bool or integer parameters of th
 swig.write_torrent_flags_t	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
 swig.from_info_section_t	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
 swig.bandwidth_state_flags_t	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
+SessionManager#addListener	ported	rlibtorrent::SessionManager::add_listener
+SessionManager#removeListener	ported	rlibtorrent::SessionManager::remove_listener
+SessionManager#fetchMagnet	ported	rlibtorrent::SessionManager::fetch_magnet
+SessionManager#download	ported	rlibtorrent::SessionManager::download
+SessionManager#stats	ported	rlibtorrent::SessionManager::stats
+SessionManager#downloadRate	ported	rlibtorrent::SessionStats::download_rate
+SessionStats#downloadRate	ported	rlibtorrent::SessionStats::download_rate
+SessionManager#uploadRate	ported	rlibtorrent::SessionStats::upload_rate
+SessionStats#uploadRate	ported	rlibtorrent::SessionStats::upload_rate
+SessionManager#totalDownload	ported	rlibtorrent::SessionStats::total_download
+SessionStats#totalDownload	ported	rlibtorrent::SessionStats::total_download
+SessionManager#totalUpload	ported	rlibtorrent::SessionStats::total_upload
+SessionStats#totalUpload	ported	rlibtorrent::SessionStats::total_upload
+SessionManager#dhtNodes	ported	rlibtorrent::SessionStats::dht_nodes
+SessionStats#dhtNodes	ported	rlibtorrent::SessionStats::dht_nodes
+SessionStats	ported	rlibtorrent::SessionStats
+SessionManager#isRunning	ported	rlibtorrent::SessionManager (a manager is running from start() until it is dropped or stopped)
+SessionManager#restart	ported	rlibtorrent::SessionManager::start after stop
+SessionManager#downloadRateLimit	ported	rlibtorrent::SettingsPack::set_int with settings::ints::DOWNLOAD_RATE_LIMIT
+SessionManager#uploadRateLimit	ported	rlibtorrent::SettingsPack::set_int with settings::ints::UPLOAD_RATE_LIMIT
+SessionManager#maxConnections	ported	rlibtorrent::SettingsPack::set_int with settings::ints::CONNECTIONS_LIMIT
+SessionManager#maxActiveDownloads	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS
+SessionManager#maxActiveSeeds	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_SEEDS
+SessionManager#listenInterfaces	ported	rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES
+Sha1Hash	ported	rlibtorrent::hash::Sha1Hash
+Sha1Hash#Sha1Hash	ported	rlibtorrent::hash::Sha1Hash::from_slice
+Sha1Hash#clear	ported	rlibtorrent::hash::Sha1Hash::clear
+Sha1Hash#compareTo	ported	rlibtorrent::hash::Sha1Hash
+Sha1Hash#countLeadingZeroes	ported	rlibtorrent::hash::Sha1Hash::count_leading_zeroes
+Sha1Hash#equals	ported	rlibtorrent::hash::Sha1Hash
+Sha1Hash#hashCode	ported	rlibtorrent::hash::Sha1Hash
+Sha1Hash#isAllZeros	ported	rlibtorrent::hash::Sha1Hash::is_all_zeros
+Sha1Hash#max	ported	rlibtorrent::hash::Sha1Hash::max
+Sha1Hash#min	ported	rlibtorrent::hash::Sha1Hash::min
+Sha1Hash#toHex	ported	rlibtorrent::hash::Sha1Hash::to_hex
+Sha1Hash#toString	ported	rlibtorrent::hash::Sha1Hash::to_hex
+Sha1Hash#clone	ported	rlibtorrent::hash::Sha1Hash
+Sha1Hash#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+Sha256Hash	ported	rlibtorrent::hash::Sha256Hash
+Sha256Hash#Sha256Hash	ported	rlibtorrent::hash::Sha256Hash::from_slice
+Sha256Hash#clear	ported	rlibtorrent::hash::Sha256Hash::clear
+Sha256Hash#compareTo	ported	rlibtorrent::hash::Sha256Hash
+Sha256Hash#countLeadingZeroes	ported	rlibtorrent::hash::Sha256Hash::count_leading_zeroes
+Sha256Hash#equals	ported	rlibtorrent::hash::Sha256Hash
+Sha256Hash#hashCode	ported	rlibtorrent::hash::Sha256Hash
+Sha256Hash#isAllZeros	ported	rlibtorrent::hash::Sha256Hash::is_all_zeros
+Sha256Hash#max	ported	rlibtorrent::hash::Sha256Hash::max
+Sha256Hash#min	ported	rlibtorrent::hash::Sha256Hash::min
+Sha256Hash#toHex	ported	rlibtorrent::hash::Sha256Hash::to_hex
+Sha256Hash#toString	ported	rlibtorrent::hash::Sha256Hash::to_hex
+Sha256Hash#clone	ported	rlibtorrent::hash::Sha256Hash
+Sha256Hash#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+Address	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+TcpEndpoint	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+UdpEndpoint	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr

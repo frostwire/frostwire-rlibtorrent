@@ -157,6 +157,20 @@ impl TorrentInfo {
         InfoHash::from_raw(&unsafe { sys::rlt_tinfo_info_hash(self.raw) })
     }
 
+    /// A `.torrent` file for this metadata: the info dictionary (byte for byte, so the info hash is
+    /// unchanged) and the first tracker as `announce` when there is one.
+    pub fn to_torrent_bytes(&self) -> Vec<u8> {
+        let info = self.metadata();
+        let mut out = b"d".to_vec();
+        if let Some(t) = self.trackers().first() {
+            out.extend_from_slice(format!("8:announce{}:{}", t.url.len(), t.url).as_bytes());
+        }
+        out.extend_from_slice(b"4:info");
+        out.extend_from_slice(&info);
+        out.push(b'e');
+        out
+    }
+
     /// The raw bencoded info dictionary (the "metadata" of ut_metadata).
     pub fn metadata(&self) -> Vec<u8> {
         // SAFETY: raw is live for &self; take_bytes frees the shim buffer.

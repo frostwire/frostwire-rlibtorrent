@@ -6,9 +6,9 @@ Statuses come from `tools/parity_status.tsv`. Regenerate with
 
 | status | rows |
 |---|---|
-| ported | 751 |
-| n/a | 130 |
-| todo | 669 |
+| ported | 815 |
+| n/a | 165 |
+| todo | 570 |
 | total | 1550 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
@@ -60,19 +60,19 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.AddTorrentParams.urlSeeds(List<String>)` | class | ported | rlibtorrent::AddTorrentParams::url_seeds / add_url_seed |
 | `wrapper.AddTorrentParams.version()` | class | todo |  |
 | `wrapper.AddTorrentParams.writeResumeData(AddTorrentParams)` | class | ported | rlibtorrent::AddTorrentParams::write_resume_data |
-| `wrapper.Address` | class | todo |  |
-| `wrapper.Address.Address()` | class | todo |  |
-| `wrapper.Address.Address(String)` | class | todo |  |
-| `wrapper.Address.Address(address)` | class | todo |  |
-| `wrapper.Address.clone()` | class | todo |  |
-| `wrapper.Address.compareTo(Address)` | class | todo |  |
-| `wrapper.Address.isLoopback()` | class | todo |  |
-| `wrapper.Address.isMulticast()` | class | todo |  |
-| `wrapper.Address.isUnspecified()` | class | todo |  |
-| `wrapper.Address.isV4()` | class | todo |  |
-| `wrapper.Address.isV6()` | class | todo |  |
-| `wrapper.Address.swig()` | class | todo |  |
-| `wrapper.Address.toString()` | class | todo |  |
+| `wrapper.Address` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.Address.Address()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.Address.Address(String)` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.Address.Address(address)` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.Address.clone()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.Address.compareTo(Address)` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.Address.isLoopback()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.Address.isMulticast()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.Address.isUnspecified()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.Address.isV4()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.Address.isV6()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.Address.swig()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.Address.toString()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
 | `wrapper.AlertListener` | interface | n/a | Java callback interface; Rust polls Session::pop_alerts (a listener layer is a later todo) |
 | `wrapper.AnnounceEndpoint` | class | todo |  |
 | `wrapper.AnnounceEndpoint.AnnounceEndpoint(announce_endpoint)` | class | todo |  |
@@ -382,24 +382,24 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionManager` | class | ported | rlibtorrent::Session |
 | `wrapper.SessionManager.SessionManager()` | class | ported | rlibtorrent::Session::new |
 | `wrapper.SessionManager.SessionManager(boolean)` | class | ported | rlibtorrent::Session::new |
-| `wrapper.SessionManager.addListener(AlertListener)` | class | todo |  |
+| `wrapper.SessionManager.addListener(AlertListener)` | class | ported | rlibtorrent::SessionManager::add_listener |
 | `wrapper.SessionManager.applySettings(SettingsPack)` | class | ported | rlibtorrent::Session::apply_settings |
 | `wrapper.SessionManager.dhtAnnounce(Sha1Hash)` | class | ported | rlibtorrent::Session::dht_announce |
 | `wrapper.SessionManager.dhtAnnounce(Sha1Hash,int,int)` | class | ported | rlibtorrent::Session::dht_announce |
 | `wrapper.SessionManager.dhtGetItem(Sha1Hash,int)` | class | ported | rlibtorrent::Session::dht_get_immutable |
 | `wrapper.SessionManager.dhtGetItem(final byte[],final byte[],int)` | class | ported | rlibtorrent::Session::dht_get_immutable |
 | `wrapper.SessionManager.dhtGetPeers(Sha1Hash,int)` | class | ported | rlibtorrent::Session::dht_get_peers |
-| `wrapper.SessionManager.dhtNodes()` | class | todo |  |
+| `wrapper.SessionManager.dhtNodes()` | class | ported | rlibtorrent::SessionStats::dht_nodes |
 | `wrapper.SessionManager.dhtPutItem(Entry)` | class | ported | rlibtorrent::Session::dht_put_immutable |
 | `wrapper.SessionManager.dhtPutItem(byte[],byte[],Entry,byte[])` | class | ported | rlibtorrent::Session::dht_put_immutable |
-| `wrapper.SessionManager.download(String,File,torrent_flags_t)` | class | todo |  |
-| `wrapper.SessionManager.download(TorrentInfo,File)` | class | todo |  |
-| `wrapper.SessionManager.download(TorrentInfo,File,File,Priority[],List<TcpEndpoint>,torrent_flags_t)` | class | todo |  |
-| `wrapper.SessionManager.downloadRate()` | class | todo |  |
-| `wrapper.SessionManager.downloadRateLimit()` | class | todo |  |
-| `wrapper.SessionManager.downloadRateLimit(int)` | class | todo |  |
+| `wrapper.SessionManager.download(String,File,torrent_flags_t)` | class | ported | rlibtorrent::SessionManager::download |
+| `wrapper.SessionManager.download(TorrentInfo,File)` | class | ported | rlibtorrent::SessionManager::download |
+| `wrapper.SessionManager.download(TorrentInfo,File,File,Priority[],List<TcpEndpoint>,torrent_flags_t)` | class | ported | rlibtorrent::SessionManager::download |
+| `wrapper.SessionManager.downloadRate()` | class | ported | rlibtorrent::SessionStats::download_rate |
+| `wrapper.SessionManager.downloadRateLimit()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::DOWNLOAD_RATE_LIMIT |
+| `wrapper.SessionManager.downloadRateLimit(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::DOWNLOAD_RATE_LIMIT |
 | `wrapper.SessionManager.externalAddress()` | class | todo |  |
-| `wrapper.SessionManager.fetchMagnet(String,int,File)` | class | todo |  |
+| `wrapper.SessionManager.fetchMagnet(String,int,File)` | class | ported | rlibtorrent::SessionManager::fetch_magnet |
 | `wrapper.SessionManager.find(Sha1Hash)` | class | ported | rlibtorrent::Session::find_torrent |
 | `wrapper.SessionManager.find(Sha256Hash)` | class | ported | rlibtorrent::Session::find_torrent |
 | `wrapper.SessionManager.find(TorrentInfo)` | class | ported | rlibtorrent::Session::find_torrent |
@@ -407,18 +407,18 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionManager.isDhtRunning()` | class | ported | rlibtorrent::Session::is_dht_running |
 | `wrapper.SessionManager.isFirewalled()` | class | todo |  |
 | `wrapper.SessionManager.isPaused()` | class | ported | rlibtorrent::Session::is_paused |
-| `wrapper.SessionManager.isRunning()` | class | todo |  |
+| `wrapper.SessionManager.isRunning()` | class | ported | rlibtorrent::SessionManager (a manager is running from start() until it is dropped or stopped) |
 | `wrapper.SessionManager.lastAlertError()` | class | todo |  |
 | `wrapper.SessionManager.listenEndpoints()` | class | todo |  |
-| `wrapper.SessionManager.listenInterfaces()` | class | todo |  |
-| `wrapper.SessionManager.listenInterfaces(String)` | class | todo |  |
+| `wrapper.SessionManager.listenInterfaces()` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES |
+| `wrapper.SessionManager.listenInterfaces(String)` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES |
 | `wrapper.SessionManager.magnetPeers()` | class | todo |  |
-| `wrapper.SessionManager.maxActiveDownloads()` | class | todo |  |
-| `wrapper.SessionManager.maxActiveDownloads(int)` | class | todo |  |
-| `wrapper.SessionManager.maxActiveSeeds()` | class | todo |  |
-| `wrapper.SessionManager.maxActiveSeeds(int)` | class | todo |  |
-| `wrapper.SessionManager.maxConnections()` | class | todo |  |
-| `wrapper.SessionManager.maxConnections(int)` | class | todo |  |
+| `wrapper.SessionManager.maxActiveDownloads()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS |
+| `wrapper.SessionManager.maxActiveDownloads(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS |
+| `wrapper.SessionManager.maxActiveSeeds()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_SEEDS |
+| `wrapper.SessionManager.maxActiveSeeds(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_SEEDS |
+| `wrapper.SessionManager.maxConnections()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::CONNECTIONS_LIMIT |
+| `wrapper.SessionManager.maxConnections(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::CONNECTIONS_LIMIT |
 | `wrapper.SessionManager.maxPeers()` | class | todo |  |
 | `wrapper.SessionManager.maxPeers(int)` | class | todo |  |
 | `wrapper.SessionManager.moveStorage(File)` | class | todo |  |
@@ -428,24 +428,24 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionManager.postTorrentUpdates()` | class | ported | rlibtorrent::Session::post_torrent_updates |
 | `wrapper.SessionManager.remove(TorrentHandle)` | class | ported | rlibtorrent::Session::remove_torrent |
 | `wrapper.SessionManager.remove(TorrentHandle,remove_flags_t)` | class | ported | rlibtorrent::Session::remove_torrent |
-| `wrapper.SessionManager.removeListener(AlertListener)` | class | todo |  |
+| `wrapper.SessionManager.removeListener(AlertListener)` | class | ported | rlibtorrent::SessionManager::remove_listener |
 | `wrapper.SessionManager.reopenNetworkSockets()` | class | ported | rlibtorrent::Session::reopen_network_sockets |
-| `wrapper.SessionManager.restart()` | class | todo |  |
+| `wrapper.SessionManager.restart()` | class | ported | rlibtorrent::SessionManager::start after stop |
 | `wrapper.SessionManager.resume()` | class | ported | rlibtorrent::Session::resume |
 | `wrapper.SessionManager.saveState()` | class | ported | rlibtorrent::Session::save_state |
 | `wrapper.SessionManager.settings()` | class | ported | rlibtorrent::Session::settings |
 | `wrapper.SessionManager.start()` | class | ported | rlibtorrent::Session::new / from_state |
 | `wrapper.SessionManager.start(SessionParams)` | class | ported | rlibtorrent::Session::new / from_state |
 | `wrapper.SessionManager.startDht()` | class | ported | rlibtorrent::SettingsPack::set_bool (setting enable_dht, then Session::apply_settings) |
-| `wrapper.SessionManager.stats()` | class | todo |  |
+| `wrapper.SessionManager.stats()` | class | ported | rlibtorrent::SessionManager::stats |
 | `wrapper.SessionManager.stop()` | class | ported | rlibtorrent::Session::drop(Session) |
 | `wrapper.SessionManager.stopDht()` | class | ported | rlibtorrent::SettingsPack::set_bool (setting enable_dht, then Session::apply_settings) |
 | `wrapper.SessionManager.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
-| `wrapper.SessionManager.totalDownload()` | class | todo |  |
-| `wrapper.SessionManager.totalUpload()` | class | todo |  |
-| `wrapper.SessionManager.uploadRate()` | class | todo |  |
-| `wrapper.SessionManager.uploadRateLimit()` | class | todo |  |
-| `wrapper.SessionManager.uploadRateLimit(int)` | class | todo |  |
+| `wrapper.SessionManager.totalDownload()` | class | ported | rlibtorrent::SessionStats::total_download |
+| `wrapper.SessionManager.totalUpload()` | class | ported | rlibtorrent::SessionStats::total_upload |
+| `wrapper.SessionManager.uploadRate()` | class | ported | rlibtorrent::SessionStats::upload_rate |
+| `wrapper.SessionManager.uploadRateLimit()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::UPLOAD_RATE_LIMIT |
+| `wrapper.SessionManager.uploadRateLimit(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::UPLOAD_RATE_LIMIT |
 | `wrapper.SessionParams` | class | todo |  |
 | `wrapper.SessionParams.SessionParams()` | class | todo |  |
 | `wrapper.SessionParams.SessionParams(File)` | class | todo |  |
@@ -458,12 +458,12 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionParams.setPreadDiskIO()` | class | todo |  |
 | `wrapper.SessionParams.setSettings(SettingsPack)` | class | todo |  |
 | `wrapper.SessionParams.swig()` | class | todo |  |
-| `wrapper.SessionStats` | class | todo |  |
-| `wrapper.SessionStats.dhtNodes()` | class | todo |  |
-| `wrapper.SessionStats.downloadRate()` | class | todo |  |
-| `wrapper.SessionStats.totalDownload()` | class | todo |  |
-| `wrapper.SessionStats.totalUpload()` | class | todo |  |
-| `wrapper.SessionStats.uploadRate()` | class | todo |  |
+| `wrapper.SessionStats` | class | ported | rlibtorrent::SessionStats |
+| `wrapper.SessionStats.dhtNodes()` | class | ported | rlibtorrent::SessionStats::dht_nodes |
+| `wrapper.SessionStats.downloadRate()` | class | ported | rlibtorrent::SessionStats::download_rate |
+| `wrapper.SessionStats.totalDownload()` | class | ported | rlibtorrent::SessionStats::total_download |
+| `wrapper.SessionStats.totalUpload()` | class | ported | rlibtorrent::SessionStats::total_upload |
+| `wrapper.SessionStats.uploadRate()` | class | ported | rlibtorrent::SessionStats::upload_rate |
 | `wrapper.SettingsPack` | class | ported | rlibtorrent::SettingsPack |
 | `wrapper.SettingsPack.DEFAULT_WEBTORRENT_STUN_SERVER` | class | todo |  |
 | `wrapper.SettingsPack.SettingsPack()` | class | ported | rlibtorrent::SettingsPack::new |
@@ -552,40 +552,40 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SettingsPack.validateHttpsTrackers(boolean)` | class | ported | rlibtorrent::SettingsPack::set_bool with settings::bools::VALIDATE_HTTPS_TRACKERS |
 | `wrapper.SettingsPack.webtorrentConnectionTimeout()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::WEBTORRENT_CONNECTION_TIMEOUT |
 | `wrapper.SettingsPack.webtorrentConnectionTimeout(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::WEBTORRENT_CONNECTION_TIMEOUT |
-| `wrapper.Sha1Hash` | class | todo |  |
-| `wrapper.Sha1Hash.Sha1Hash()` | class | todo |  |
-| `wrapper.Sha1Hash.Sha1Hash(String)` | class | todo |  |
-| `wrapper.Sha1Hash.Sha1Hash(byte[])` | class | todo |  |
-| `wrapper.Sha1Hash.Sha1Hash(sha1_hash)` | class | todo |  |
-| `wrapper.Sha1Hash.clear()` | class | todo |  |
-| `wrapper.Sha1Hash.clone()` | class | todo |  |
-| `wrapper.Sha1Hash.compareTo(Sha1Hash)` | class | todo |  |
-| `wrapper.Sha1Hash.countLeadingZeroes()` | class | todo |  |
-| `wrapper.Sha1Hash.equals(Object)` | class | todo |  |
-| `wrapper.Sha1Hash.hashCode()` | class | todo |  |
-| `wrapper.Sha1Hash.isAllZeros()` | class | todo |  |
-| `wrapper.Sha1Hash.max()` | class | todo |  |
-| `wrapper.Sha1Hash.min()` | class | todo |  |
-| `wrapper.Sha1Hash.swig()` | class | todo |  |
-| `wrapper.Sha1Hash.toHex()` | class | todo |  |
-| `wrapper.Sha1Hash.toString()` | class | todo |  |
-| `wrapper.Sha256Hash` | class | todo |  |
-| `wrapper.Sha256Hash.Sha256Hash()` | class | todo |  |
-| `wrapper.Sha256Hash.Sha256Hash(String)` | class | todo |  |
-| `wrapper.Sha256Hash.Sha256Hash(byte[])` | class | todo |  |
-| `wrapper.Sha256Hash.Sha256Hash(sha256_hash)` | class | todo |  |
-| `wrapper.Sha256Hash.clear()` | class | todo |  |
-| `wrapper.Sha256Hash.clone()` | class | todo |  |
-| `wrapper.Sha256Hash.compareTo(Sha256Hash)` | class | todo |  |
-| `wrapper.Sha256Hash.countLeadingZeroes()` | class | todo |  |
-| `wrapper.Sha256Hash.equals(Object)` | class | todo |  |
-| `wrapper.Sha256Hash.hashCode()` | class | todo |  |
-| `wrapper.Sha256Hash.isAllZeros()` | class | todo |  |
-| `wrapper.Sha256Hash.max()` | class | todo |  |
-| `wrapper.Sha256Hash.min()` | class | todo |  |
-| `wrapper.Sha256Hash.swig()` | class | todo |  |
-| `wrapper.Sha256Hash.toHex()` | class | todo |  |
-| `wrapper.Sha256Hash.toString()` | class | todo |  |
+| `wrapper.Sha1Hash` | class | ported | rlibtorrent::hash::Sha1Hash |
+| `wrapper.Sha1Hash.Sha1Hash()` | class | ported | rlibtorrent::hash::Sha1Hash::from_slice |
+| `wrapper.Sha1Hash.Sha1Hash(String)` | class | ported | rlibtorrent::hash::Sha1Hash::from_slice |
+| `wrapper.Sha1Hash.Sha1Hash(byte[])` | class | ported | rlibtorrent::hash::Sha1Hash::from_slice |
+| `wrapper.Sha1Hash.Sha1Hash(sha1_hash)` | class | ported | rlibtorrent::hash::Sha1Hash::from_slice |
+| `wrapper.Sha1Hash.clear()` | class | ported | rlibtorrent::hash::Sha1Hash::clear |
+| `wrapper.Sha1Hash.clone()` | class | ported | rlibtorrent::hash::Sha1Hash |
+| `wrapper.Sha1Hash.compareTo(Sha1Hash)` | class | ported | rlibtorrent::hash::Sha1Hash |
+| `wrapper.Sha1Hash.countLeadingZeroes()` | class | ported | rlibtorrent::hash::Sha1Hash::count_leading_zeroes |
+| `wrapper.Sha1Hash.equals(Object)` | class | ported | rlibtorrent::hash::Sha1Hash |
+| `wrapper.Sha1Hash.hashCode()` | class | ported | rlibtorrent::hash::Sha1Hash |
+| `wrapper.Sha1Hash.isAllZeros()` | class | ported | rlibtorrent::hash::Sha1Hash::is_all_zeros |
+| `wrapper.Sha1Hash.max()` | class | ported | rlibtorrent::hash::Sha1Hash::max |
+| `wrapper.Sha1Hash.min()` | class | ported | rlibtorrent::hash::Sha1Hash::min |
+| `wrapper.Sha1Hash.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.Sha1Hash.toHex()` | class | ported | rlibtorrent::hash::Sha1Hash::to_hex |
+| `wrapper.Sha1Hash.toString()` | class | ported | rlibtorrent::hash::Sha1Hash::to_hex |
+| `wrapper.Sha256Hash` | class | ported | rlibtorrent::hash::Sha256Hash |
+| `wrapper.Sha256Hash.Sha256Hash()` | class | ported | rlibtorrent::hash::Sha256Hash::from_slice |
+| `wrapper.Sha256Hash.Sha256Hash(String)` | class | ported | rlibtorrent::hash::Sha256Hash::from_slice |
+| `wrapper.Sha256Hash.Sha256Hash(byte[])` | class | ported | rlibtorrent::hash::Sha256Hash::from_slice |
+| `wrapper.Sha256Hash.Sha256Hash(sha256_hash)` | class | ported | rlibtorrent::hash::Sha256Hash::from_slice |
+| `wrapper.Sha256Hash.clear()` | class | ported | rlibtorrent::hash::Sha256Hash::clear |
+| `wrapper.Sha256Hash.clone()` | class | ported | rlibtorrent::hash::Sha256Hash |
+| `wrapper.Sha256Hash.compareTo(Sha256Hash)` | class | ported | rlibtorrent::hash::Sha256Hash |
+| `wrapper.Sha256Hash.countLeadingZeroes()` | class | ported | rlibtorrent::hash::Sha256Hash::count_leading_zeroes |
+| `wrapper.Sha256Hash.equals(Object)` | class | ported | rlibtorrent::hash::Sha256Hash |
+| `wrapper.Sha256Hash.hashCode()` | class | ported | rlibtorrent::hash::Sha256Hash |
+| `wrapper.Sha256Hash.isAllZeros()` | class | ported | rlibtorrent::hash::Sha256Hash::is_all_zeros |
+| `wrapper.Sha256Hash.max()` | class | ported | rlibtorrent::hash::Sha256Hash::max |
+| `wrapper.Sha256Hash.min()` | class | ported | rlibtorrent::hash::Sha256Hash::min |
+| `wrapper.Sha256Hash.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.Sha256Hash.toHex()` | class | ported | rlibtorrent::hash::Sha256Hash::to_hex |
+| `wrapper.Sha256Hash.toString()` | class | ported | rlibtorrent::hash::Sha256Hash::to_hex |
 | `wrapper.StatsMetric` | class | ported | rlibtorrent::stats::StatsMetric |
 | `wrapper.StatsMetric.DHT_NODES_GAUGE_INDEX` | class | todo |  |
 | `wrapper.StatsMetric.DHT_NODES_GAUGE_NAME` | class | todo |  |
@@ -617,16 +617,16 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.StorageMode` | enum | todo |  |
 | `wrapper.StorageMode.fromSwig(int)` | enum | todo |  |
 | `wrapper.StorageMode.swig()` | enum | todo |  |
-| `wrapper.TcpEndpoint` | class | todo |  |
-| `wrapper.TcpEndpoint.TcpEndpoint()` | class | todo |  |
-| `wrapper.TcpEndpoint.TcpEndpoint(Address,int)` | class | todo |  |
-| `wrapper.TcpEndpoint.TcpEndpoint(String,int)` | class | todo |  |
-| `wrapper.TcpEndpoint.TcpEndpoint(tcp_endpoint)` | class | todo |  |
-| `wrapper.TcpEndpoint.address()` | class | todo |  |
-| `wrapper.TcpEndpoint.clone()` | class | todo |  |
-| `wrapper.TcpEndpoint.port()` | class | todo |  |
-| `wrapper.TcpEndpoint.swig()` | class | todo |  |
-| `wrapper.TcpEndpoint.toString()` | class | todo |  |
+| `wrapper.TcpEndpoint` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.TcpEndpoint.TcpEndpoint()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.TcpEndpoint.TcpEndpoint(Address,int)` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.TcpEndpoint.TcpEndpoint(String,int)` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.TcpEndpoint.TcpEndpoint(tcp_endpoint)` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.TcpEndpoint.address()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.TcpEndpoint.clone()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.TcpEndpoint.port()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.TcpEndpoint.swig()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.TcpEndpoint.toString()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
 | `wrapper.TorrentBuilder` | class | ported | rlibtorrent::CreateTorrent |
 | `wrapper.TorrentBuilder.CANONICAL_FILES` | class | todo |  |
 | `wrapper.TorrentBuilder.MODIFICATION_TIME` | class | todo |  |
@@ -926,16 +926,16 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentStatus.uploadRate()` | class | ported | rlibtorrent::TorrentStatus::upload_rate |
 | `wrapper.TorrentStatus.uploadsLimit()` | class | ported | rlibtorrent::TorrentStatus::uploads_limit |
 | `wrapper.TorrentStatus.verifiedPieces()` | class | todo |  |
-| `wrapper.UdpEndpoint` | class | todo |  |
-| `wrapper.UdpEndpoint.UdpEndpoint()` | class | todo |  |
-| `wrapper.UdpEndpoint.UdpEndpoint(Address,int)` | class | todo |  |
-| `wrapper.UdpEndpoint.UdpEndpoint(String,int)` | class | todo |  |
-| `wrapper.UdpEndpoint.UdpEndpoint(udp_endpoint)` | class | todo |  |
-| `wrapper.UdpEndpoint.address()` | class | todo |  |
-| `wrapper.UdpEndpoint.clone()` | class | todo |  |
-| `wrapper.UdpEndpoint.port()` | class | todo |  |
-| `wrapper.UdpEndpoint.swig()` | class | todo |  |
-| `wrapper.UdpEndpoint.toString()` | class | todo |  |
+| `wrapper.UdpEndpoint` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.UdpEndpoint.UdpEndpoint()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.UdpEndpoint.UdpEndpoint(Address,int)` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.UdpEndpoint.UdpEndpoint(String,int)` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.UdpEndpoint.UdpEndpoint(udp_endpoint)` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.UdpEndpoint.address()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.UdpEndpoint.clone()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.UdpEndpoint.port()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.UdpEndpoint.swig()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
+| `wrapper.UdpEndpoint.toString()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
 | `wrapper.Vectors` | class | n/a | Rust uses Vec and slices |
 | `wrapper.Vectors.ascii2byte_vector(String)` | class | n/a | Rust uses Vec and slices |
 | `wrapper.Vectors.byte_array2bytes(byte_array_32)` | class | n/a | Rust uses Vec and slices |

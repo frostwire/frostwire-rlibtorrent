@@ -43,19 +43,19 @@ wrapper.AddTorrentParams.urlSeeds()	class	member	ported	rlibtorrent::AddTorrentP
 wrapper.AddTorrentParams.urlSeeds(List<String>)	class	member	ported	rlibtorrent::AddTorrentParams::url_seeds / add_url_seed
 wrapper.AddTorrentParams.version()	class	member	todo	
 wrapper.AddTorrentParams.writeResumeData(AddTorrentParams)	class	member	ported	rlibtorrent::AddTorrentParams::write_resume_data
-wrapper.Address	class	type	todo	
-wrapper.Address.Address()	class	member	todo	
-wrapper.Address.Address(String)	class	member	todo	
-wrapper.Address.Address(address)	class	member	todo	
-wrapper.Address.clone()	class	member	todo	
-wrapper.Address.compareTo(Address)	class	member	todo	
-wrapper.Address.isLoopback()	class	member	todo	
-wrapper.Address.isMulticast()	class	member	todo	
-wrapper.Address.isUnspecified()	class	member	todo	
-wrapper.Address.isV4()	class	member	todo	
-wrapper.Address.isV6()	class	member	todo	
-wrapper.Address.swig()	class	member	todo	
-wrapper.Address.toString()	class	member	todo	
+wrapper.Address	class	type	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.Address.Address()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.Address.Address(String)	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.Address.Address(address)	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.Address.clone()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.Address.compareTo(Address)	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.Address.isLoopback()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.Address.isMulticast()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.Address.isUnspecified()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.Address.isV4()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.Address.isV6()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.Address.swig()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.Address.toString()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.AlertListener	interface	type	n/a	Java callback interface; Rust polls Session::pop_alerts (a listener layer is a later todo)
 wrapper.AnnounceEndpoint	class	type	todo	
 wrapper.AnnounceEndpoint.AnnounceEndpoint(announce_endpoint)	class	member	todo	
@@ -365,24 +365,24 @@ wrapper.SessionHandle.torrents()	class	member	ported	rlibtorrent::Session::torre
 wrapper.SessionManager	class	type	ported	rlibtorrent::Session
 wrapper.SessionManager.SessionManager()	class	member	ported	rlibtorrent::Session::new
 wrapper.SessionManager.SessionManager(boolean)	class	member	ported	rlibtorrent::Session::new
-wrapper.SessionManager.addListener(AlertListener)	class	member	todo	
+wrapper.SessionManager.addListener(AlertListener)	class	member	ported	rlibtorrent::SessionManager::add_listener
 wrapper.SessionManager.applySettings(SettingsPack)	class	member	ported	rlibtorrent::Session::apply_settings
 wrapper.SessionManager.dhtAnnounce(Sha1Hash)	class	member	ported	rlibtorrent::Session::dht_announce
 wrapper.SessionManager.dhtAnnounce(Sha1Hash,int,int)	class	member	ported	rlibtorrent::Session::dht_announce
 wrapper.SessionManager.dhtGetItem(Sha1Hash,int)	class	member	ported	rlibtorrent::Session::dht_get_immutable
 wrapper.SessionManager.dhtGetItem(final byte[],final byte[],int)	class	member	ported	rlibtorrent::Session::dht_get_immutable
 wrapper.SessionManager.dhtGetPeers(Sha1Hash,int)	class	member	ported	rlibtorrent::Session::dht_get_peers
-wrapper.SessionManager.dhtNodes()	class	member	todo	
+wrapper.SessionManager.dhtNodes()	class	member	ported	rlibtorrent::SessionStats::dht_nodes
 wrapper.SessionManager.dhtPutItem(Entry)	class	member	ported	rlibtorrent::Session::dht_put_immutable
 wrapper.SessionManager.dhtPutItem(byte[],byte[],Entry,byte[])	class	member	ported	rlibtorrent::Session::dht_put_immutable
-wrapper.SessionManager.download(String,File,torrent_flags_t)	class	member	todo	
-wrapper.SessionManager.download(TorrentInfo,File)	class	member	todo	
-wrapper.SessionManager.download(TorrentInfo,File,File,Priority[],List<TcpEndpoint>,torrent_flags_t)	class	member	todo	
-wrapper.SessionManager.downloadRate()	class	member	todo	
-wrapper.SessionManager.downloadRateLimit()	class	member	todo	
-wrapper.SessionManager.downloadRateLimit(int)	class	member	todo	
+wrapper.SessionManager.download(String,File,torrent_flags_t)	class	member	ported	rlibtorrent::SessionManager::download
+wrapper.SessionManager.download(TorrentInfo,File)	class	member	ported	rlibtorrent::SessionManager::download
+wrapper.SessionManager.download(TorrentInfo,File,File,Priority[],List<TcpEndpoint>,torrent_flags_t)	class	member	ported	rlibtorrent::SessionManager::download
+wrapper.SessionManager.downloadRate()	class	member	ported	rlibtorrent::SessionStats::download_rate
+wrapper.SessionManager.downloadRateLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::DOWNLOAD_RATE_LIMIT
+wrapper.SessionManager.downloadRateLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::DOWNLOAD_RATE_LIMIT
 wrapper.SessionManager.externalAddress()	class	member	todo	
-wrapper.SessionManager.fetchMagnet(String,int,File)	class	member	todo	
+wrapper.SessionManager.fetchMagnet(String,int,File)	class	member	ported	rlibtorrent::SessionManager::fetch_magnet
 wrapper.SessionManager.find(Sha1Hash)	class	member	ported	rlibtorrent::Session::find_torrent
 wrapper.SessionManager.find(Sha256Hash)	class	member	ported	rlibtorrent::Session::find_torrent
 wrapper.SessionManager.find(TorrentInfo)	class	member	ported	rlibtorrent::Session::find_torrent
@@ -390,18 +390,18 @@ wrapper.SessionManager.getTorrentHandles()	class	member	ported	rlibtorrent::Sess
 wrapper.SessionManager.isDhtRunning()	class	member	ported	rlibtorrent::Session::is_dht_running
 wrapper.SessionManager.isFirewalled()	class	member	todo	
 wrapper.SessionManager.isPaused()	class	member	ported	rlibtorrent::Session::is_paused
-wrapper.SessionManager.isRunning()	class	member	todo	
+wrapper.SessionManager.isRunning()	class	member	ported	rlibtorrent::SessionManager (a manager is running from start() until it is dropped or stopped)
 wrapper.SessionManager.lastAlertError()	class	member	todo	
 wrapper.SessionManager.listenEndpoints()	class	member	todo	
-wrapper.SessionManager.listenInterfaces()	class	member	todo	
-wrapper.SessionManager.listenInterfaces(String)	class	member	todo	
+wrapper.SessionManager.listenInterfaces()	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES
+wrapper.SessionManager.listenInterfaces(String)	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES
 wrapper.SessionManager.magnetPeers()	class	member	todo	
-wrapper.SessionManager.maxActiveDownloads()	class	member	todo	
-wrapper.SessionManager.maxActiveDownloads(int)	class	member	todo	
-wrapper.SessionManager.maxActiveSeeds()	class	member	todo	
-wrapper.SessionManager.maxActiveSeeds(int)	class	member	todo	
-wrapper.SessionManager.maxConnections()	class	member	todo	
-wrapper.SessionManager.maxConnections(int)	class	member	todo	
+wrapper.SessionManager.maxActiveDownloads()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS
+wrapper.SessionManager.maxActiveDownloads(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS
+wrapper.SessionManager.maxActiveSeeds()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_SEEDS
+wrapper.SessionManager.maxActiveSeeds(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_SEEDS
+wrapper.SessionManager.maxConnections()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::CONNECTIONS_LIMIT
+wrapper.SessionManager.maxConnections(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::CONNECTIONS_LIMIT
 wrapper.SessionManager.maxPeers()	class	member	todo	
 wrapper.SessionManager.maxPeers(int)	class	member	todo	
 wrapper.SessionManager.moveStorage(File)	class	member	todo	
@@ -411,24 +411,24 @@ wrapper.SessionManager.postSessionStats()	class	member	ported	rlibtorrent::Sessi
 wrapper.SessionManager.postTorrentUpdates()	class	member	ported	rlibtorrent::Session::post_torrent_updates
 wrapper.SessionManager.remove(TorrentHandle)	class	member	ported	rlibtorrent::Session::remove_torrent
 wrapper.SessionManager.remove(TorrentHandle,remove_flags_t)	class	member	ported	rlibtorrent::Session::remove_torrent
-wrapper.SessionManager.removeListener(AlertListener)	class	member	todo	
+wrapper.SessionManager.removeListener(AlertListener)	class	member	ported	rlibtorrent::SessionManager::remove_listener
 wrapper.SessionManager.reopenNetworkSockets()	class	member	ported	rlibtorrent::Session::reopen_network_sockets
-wrapper.SessionManager.restart()	class	member	todo	
+wrapper.SessionManager.restart()	class	member	ported	rlibtorrent::SessionManager::start after stop
 wrapper.SessionManager.resume()	class	member	ported	rlibtorrent::Session::resume
 wrapper.SessionManager.saveState()	class	member	ported	rlibtorrent::Session::save_state
 wrapper.SessionManager.settings()	class	member	ported	rlibtorrent::Session::settings
 wrapper.SessionManager.start()	class	member	ported	rlibtorrent::Session::new / from_state
 wrapper.SessionManager.start(SessionParams)	class	member	ported	rlibtorrent::Session::new / from_state
 wrapper.SessionManager.startDht()	class	member	ported	rlibtorrent::SettingsPack::set_bool (setting enable_dht, then Session::apply_settings)
-wrapper.SessionManager.stats()	class	member	todo	
+wrapper.SessionManager.stats()	class	member	ported	rlibtorrent::SessionManager::stats
 wrapper.SessionManager.stop()	class	member	ported	rlibtorrent::Session::drop(Session)
 wrapper.SessionManager.stopDht()	class	member	ported	rlibtorrent::SettingsPack::set_bool (setting enable_dht, then Session::apply_settings)
 wrapper.SessionManager.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
-wrapper.SessionManager.totalDownload()	class	member	todo	
-wrapper.SessionManager.totalUpload()	class	member	todo	
-wrapper.SessionManager.uploadRate()	class	member	todo	
-wrapper.SessionManager.uploadRateLimit()	class	member	todo	
-wrapper.SessionManager.uploadRateLimit(int)	class	member	todo	
+wrapper.SessionManager.totalDownload()	class	member	ported	rlibtorrent::SessionStats::total_download
+wrapper.SessionManager.totalUpload()	class	member	ported	rlibtorrent::SessionStats::total_upload
+wrapper.SessionManager.uploadRate()	class	member	ported	rlibtorrent::SessionStats::upload_rate
+wrapper.SessionManager.uploadRateLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::UPLOAD_RATE_LIMIT
+wrapper.SessionManager.uploadRateLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::UPLOAD_RATE_LIMIT
 wrapper.SessionParams	class	type	todo	
 wrapper.SessionParams.SessionParams()	class	member	todo	
 wrapper.SessionParams.SessionParams(File)	class	member	todo	
@@ -441,12 +441,12 @@ wrapper.SessionParams.setPosixDiskIO()	class	member	todo
 wrapper.SessionParams.setPreadDiskIO()	class	member	todo	
 wrapper.SessionParams.setSettings(SettingsPack)	class	member	todo	
 wrapper.SessionParams.swig()	class	member	todo	
-wrapper.SessionStats	class	type	todo	
-wrapper.SessionStats.dhtNodes()	class	member	todo	
-wrapper.SessionStats.downloadRate()	class	member	todo	
-wrapper.SessionStats.totalDownload()	class	member	todo	
-wrapper.SessionStats.totalUpload()	class	member	todo	
-wrapper.SessionStats.uploadRate()	class	member	todo	
+wrapper.SessionStats	class	type	ported	rlibtorrent::SessionStats
+wrapper.SessionStats.dhtNodes()	class	member	ported	rlibtorrent::SessionStats::dht_nodes
+wrapper.SessionStats.downloadRate()	class	member	ported	rlibtorrent::SessionStats::download_rate
+wrapper.SessionStats.totalDownload()	class	member	ported	rlibtorrent::SessionStats::total_download
+wrapper.SessionStats.totalUpload()	class	member	ported	rlibtorrent::SessionStats::total_upload
+wrapper.SessionStats.uploadRate()	class	member	ported	rlibtorrent::SessionStats::upload_rate
 wrapper.SettingsPack	class	type	ported	rlibtorrent::SettingsPack
 wrapper.SettingsPack.DEFAULT_WEBTORRENT_STUN_SERVER	class	member	todo	
 wrapper.SettingsPack.SettingsPack()	class	member	ported	rlibtorrent::SettingsPack::new
@@ -535,40 +535,40 @@ wrapper.SettingsPack.validateHttpsTrackers()	class	member	ported	rlibtorrent::Se
 wrapper.SettingsPack.validateHttpsTrackers(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::VALIDATE_HTTPS_TRACKERS
 wrapper.SettingsPack.webtorrentConnectionTimeout()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::WEBTORRENT_CONNECTION_TIMEOUT
 wrapper.SettingsPack.webtorrentConnectionTimeout(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::WEBTORRENT_CONNECTION_TIMEOUT
-wrapper.Sha1Hash	class	type	todo	
-wrapper.Sha1Hash.Sha1Hash()	class	member	todo	
-wrapper.Sha1Hash.Sha1Hash(String)	class	member	todo	
-wrapper.Sha1Hash.Sha1Hash(byte[])	class	member	todo	
-wrapper.Sha1Hash.Sha1Hash(sha1_hash)	class	member	todo	
-wrapper.Sha1Hash.clear()	class	member	todo	
-wrapper.Sha1Hash.clone()	class	member	todo	
-wrapper.Sha1Hash.compareTo(Sha1Hash)	class	member	todo	
-wrapper.Sha1Hash.countLeadingZeroes()	class	member	todo	
-wrapper.Sha1Hash.equals(Object)	class	member	todo	
-wrapper.Sha1Hash.hashCode()	class	member	todo	
-wrapper.Sha1Hash.isAllZeros()	class	member	todo	
-wrapper.Sha1Hash.max()	class	member	todo	
-wrapper.Sha1Hash.min()	class	member	todo	
-wrapper.Sha1Hash.swig()	class	member	todo	
-wrapper.Sha1Hash.toHex()	class	member	todo	
-wrapper.Sha1Hash.toString()	class	member	todo	
-wrapper.Sha256Hash	class	type	todo	
-wrapper.Sha256Hash.Sha256Hash()	class	member	todo	
-wrapper.Sha256Hash.Sha256Hash(String)	class	member	todo	
-wrapper.Sha256Hash.Sha256Hash(byte[])	class	member	todo	
-wrapper.Sha256Hash.Sha256Hash(sha256_hash)	class	member	todo	
-wrapper.Sha256Hash.clear()	class	member	todo	
-wrapper.Sha256Hash.clone()	class	member	todo	
-wrapper.Sha256Hash.compareTo(Sha256Hash)	class	member	todo	
-wrapper.Sha256Hash.countLeadingZeroes()	class	member	todo	
-wrapper.Sha256Hash.equals(Object)	class	member	todo	
-wrapper.Sha256Hash.hashCode()	class	member	todo	
-wrapper.Sha256Hash.isAllZeros()	class	member	todo	
-wrapper.Sha256Hash.max()	class	member	todo	
-wrapper.Sha256Hash.min()	class	member	todo	
-wrapper.Sha256Hash.swig()	class	member	todo	
-wrapper.Sha256Hash.toHex()	class	member	todo	
-wrapper.Sha256Hash.toString()	class	member	todo	
+wrapper.Sha1Hash	class	type	ported	rlibtorrent::hash::Sha1Hash
+wrapper.Sha1Hash.Sha1Hash()	class	member	ported	rlibtorrent::hash::Sha1Hash::from_slice
+wrapper.Sha1Hash.Sha1Hash(String)	class	member	ported	rlibtorrent::hash::Sha1Hash::from_slice
+wrapper.Sha1Hash.Sha1Hash(byte[])	class	member	ported	rlibtorrent::hash::Sha1Hash::from_slice
+wrapper.Sha1Hash.Sha1Hash(sha1_hash)	class	member	ported	rlibtorrent::hash::Sha1Hash::from_slice
+wrapper.Sha1Hash.clear()	class	member	ported	rlibtorrent::hash::Sha1Hash::clear
+wrapper.Sha1Hash.clone()	class	member	ported	rlibtorrent::hash::Sha1Hash
+wrapper.Sha1Hash.compareTo(Sha1Hash)	class	member	ported	rlibtorrent::hash::Sha1Hash
+wrapper.Sha1Hash.countLeadingZeroes()	class	member	ported	rlibtorrent::hash::Sha1Hash::count_leading_zeroes
+wrapper.Sha1Hash.equals(Object)	class	member	ported	rlibtorrent::hash::Sha1Hash
+wrapper.Sha1Hash.hashCode()	class	member	ported	rlibtorrent::hash::Sha1Hash
+wrapper.Sha1Hash.isAllZeros()	class	member	ported	rlibtorrent::hash::Sha1Hash::is_all_zeros
+wrapper.Sha1Hash.max()	class	member	ported	rlibtorrent::hash::Sha1Hash::max
+wrapper.Sha1Hash.min()	class	member	ported	rlibtorrent::hash::Sha1Hash::min
+wrapper.Sha1Hash.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.Sha1Hash.toHex()	class	member	ported	rlibtorrent::hash::Sha1Hash::to_hex
+wrapper.Sha1Hash.toString()	class	member	ported	rlibtorrent::hash::Sha1Hash::to_hex
+wrapper.Sha256Hash	class	type	ported	rlibtorrent::hash::Sha256Hash
+wrapper.Sha256Hash.Sha256Hash()	class	member	ported	rlibtorrent::hash::Sha256Hash::from_slice
+wrapper.Sha256Hash.Sha256Hash(String)	class	member	ported	rlibtorrent::hash::Sha256Hash::from_slice
+wrapper.Sha256Hash.Sha256Hash(byte[])	class	member	ported	rlibtorrent::hash::Sha256Hash::from_slice
+wrapper.Sha256Hash.Sha256Hash(sha256_hash)	class	member	ported	rlibtorrent::hash::Sha256Hash::from_slice
+wrapper.Sha256Hash.clear()	class	member	ported	rlibtorrent::hash::Sha256Hash::clear
+wrapper.Sha256Hash.clone()	class	member	ported	rlibtorrent::hash::Sha256Hash
+wrapper.Sha256Hash.compareTo(Sha256Hash)	class	member	ported	rlibtorrent::hash::Sha256Hash
+wrapper.Sha256Hash.countLeadingZeroes()	class	member	ported	rlibtorrent::hash::Sha256Hash::count_leading_zeroes
+wrapper.Sha256Hash.equals(Object)	class	member	ported	rlibtorrent::hash::Sha256Hash
+wrapper.Sha256Hash.hashCode()	class	member	ported	rlibtorrent::hash::Sha256Hash
+wrapper.Sha256Hash.isAllZeros()	class	member	ported	rlibtorrent::hash::Sha256Hash::is_all_zeros
+wrapper.Sha256Hash.max()	class	member	ported	rlibtorrent::hash::Sha256Hash::max
+wrapper.Sha256Hash.min()	class	member	ported	rlibtorrent::hash::Sha256Hash::min
+wrapper.Sha256Hash.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.Sha256Hash.toHex()	class	member	ported	rlibtorrent::hash::Sha256Hash::to_hex
+wrapper.Sha256Hash.toString()	class	member	ported	rlibtorrent::hash::Sha256Hash::to_hex
 wrapper.StatsMetric	class	type	ported	rlibtorrent::stats::StatsMetric
 wrapper.StatsMetric.DHT_NODES_GAUGE_INDEX	class	member	todo	
 wrapper.StatsMetric.DHT_NODES_GAUGE_NAME	class	member	todo	
@@ -600,16 +600,16 @@ wrapper.StatsMetric.toString()	class	member	todo
 wrapper.StorageMode	enum	type	todo	
 wrapper.StorageMode.fromSwig(int)	enum	member	todo	
 wrapper.StorageMode.swig()	enum	member	todo	
-wrapper.TcpEndpoint	class	type	todo	
-wrapper.TcpEndpoint.TcpEndpoint()	class	member	todo	
-wrapper.TcpEndpoint.TcpEndpoint(Address,int)	class	member	todo	
-wrapper.TcpEndpoint.TcpEndpoint(String,int)	class	member	todo	
-wrapper.TcpEndpoint.TcpEndpoint(tcp_endpoint)	class	member	todo	
-wrapper.TcpEndpoint.address()	class	member	todo	
-wrapper.TcpEndpoint.clone()	class	member	todo	
-wrapper.TcpEndpoint.port()	class	member	todo	
-wrapper.TcpEndpoint.swig()	class	member	todo	
-wrapper.TcpEndpoint.toString()	class	member	todo	
+wrapper.TcpEndpoint	class	type	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.TcpEndpoint.TcpEndpoint()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.TcpEndpoint.TcpEndpoint(Address,int)	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.TcpEndpoint.TcpEndpoint(String,int)	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.TcpEndpoint.TcpEndpoint(tcp_endpoint)	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.TcpEndpoint.address()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.TcpEndpoint.clone()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.TcpEndpoint.port()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.TcpEndpoint.swig()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.TcpEndpoint.toString()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.TorrentBuilder	class	type	ported	rlibtorrent::CreateTorrent
 wrapper.TorrentBuilder.CANONICAL_FILES	class	member	todo	
 wrapper.TorrentBuilder.MODIFICATION_TIME	class	member	todo	
@@ -909,16 +909,16 @@ wrapper.TorrentStatus.uploadPayloadRate()	class	member	ported	rlibtorrent::Torre
 wrapper.TorrentStatus.uploadRate()	class	member	ported	rlibtorrent::TorrentStatus::upload_rate
 wrapper.TorrentStatus.uploadsLimit()	class	member	ported	rlibtorrent::TorrentStatus::uploads_limit
 wrapper.TorrentStatus.verifiedPieces()	class	member	todo	
-wrapper.UdpEndpoint	class	type	todo	
-wrapper.UdpEndpoint.UdpEndpoint()	class	member	todo	
-wrapper.UdpEndpoint.UdpEndpoint(Address,int)	class	member	todo	
-wrapper.UdpEndpoint.UdpEndpoint(String,int)	class	member	todo	
-wrapper.UdpEndpoint.UdpEndpoint(udp_endpoint)	class	member	todo	
-wrapper.UdpEndpoint.address()	class	member	todo	
-wrapper.UdpEndpoint.clone()	class	member	todo	
-wrapper.UdpEndpoint.port()	class	member	todo	
-wrapper.UdpEndpoint.swig()	class	member	todo	
-wrapper.UdpEndpoint.toString()	class	member	todo	
+wrapper.UdpEndpoint	class	type	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.UdpEndpoint.UdpEndpoint()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.UdpEndpoint.UdpEndpoint(Address,int)	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.UdpEndpoint.UdpEndpoint(String,int)	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.UdpEndpoint.UdpEndpoint(udp_endpoint)	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.UdpEndpoint.address()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.UdpEndpoint.clone()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.UdpEndpoint.port()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.UdpEndpoint.swig()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
+wrapper.UdpEndpoint.toString()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.Vectors	class	type	n/a	Rust uses Vec and slices
 wrapper.Vectors.ascii2byte_vector(String)	class	member	n/a	Rust uses Vec and slices
 wrapper.Vectors.byte_array2bytes(byte_array_32)	class	member	n/a	Rust uses Vec and slices

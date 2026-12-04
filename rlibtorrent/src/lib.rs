@@ -25,7 +25,9 @@ pub mod entry;
 pub mod error;
 mod ffi_util;
 pub mod flags;
+pub mod hash;
 pub mod info_hash;
+pub mod manager;
 pub mod session;
 pub mod settings;
 pub mod stats;
@@ -41,7 +43,9 @@ pub use error::{Error, Result};
 pub use flags::{
     AlertCategory, PauseFlags, RemoveFlags, ResumeDataFlags, StatusFlags, TorrentFlags,
 };
+pub use hash::{Sha1Hash, Sha256Hash};
 pub use info_hash::InfoHash;
+pub use manager::{AlertListener, SessionManager, SessionStats};
 pub use session::{PortmapProtocol, Session};
 pub use settings::SettingsPack;
 pub use torrent_handle::TorrentHandle;
