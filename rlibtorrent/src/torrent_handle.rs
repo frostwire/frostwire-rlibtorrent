@@ -15,8 +15,9 @@ pub const REANNOUNCE_HIGH_PRIORITY: u8 = 2;
 
 /// A copy of libtorrent's `torrent_handle`: a weak reference to a torrent that lives in a session.
 ///
-/// Cloning is cheap. All methods are safe to call from any thread. After the torrent was removed every
-/// method that needs it fails with [`Error::InvalidHandle`]; a handle never dangles.
+/// Cloning is cheap. All methods are safe to call from any thread. Once the torrent has been removed and libtorrent
+/// has released it (a moment after the `TorrentRemoved` alert) every method that needs it fails with
+/// [`Error::InvalidHandle`]; a handle never dangles.
 ///
 /// ```no_run
 /// use rlibtorrent::{AddTorrentParams, Session, SettingsPack};

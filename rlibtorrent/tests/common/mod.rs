@@ -100,3 +100,16 @@ pub fn bytes(len: usize, seed: u64) -> Vec<u8> {
         })
         .collect()
 }
+
+/// Waits until a removed torrent's handle reports invalid. libtorrent posts `TorrentRemoved` before it
+/// has released the torrent object, so the handle turns invalid a moment after the alert.
+pub fn wait_until_invalid(h: &rlibtorrent::TorrentHandle) {
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while h.is_valid() && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(
+        !h.is_valid(),
+        "the handle stayed valid after the torrent was removed"
+    );
+}

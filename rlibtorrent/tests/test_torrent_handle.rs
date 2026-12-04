@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{bytes, loopback_session, wait_for_alert, TempDir};
+use common::{bytes, loopback_session, wait_for_alert, wait_until_invalid, TempDir};
 use rlibtorrent::{
     AddTorrentParams, AlertKind, CreateTorrent, Error, InfoHash, RemoveFlags, StatusFlags,
     TorrentFlags, TorrentState, Tracker,
@@ -195,6 +195,7 @@ fn test_removed_torrent_handles_fail_cleanly_and_threads_can_share_handles() {
         matches!(a.kind, AlertKind::TorrentRemoved { .. })
     });
     assert!(gone);
+    wait_until_invalid(&h);
     assert!(matches!(h.pause(), Err(Error::InvalidHandle)));
     assert!(matches!(h.trackers(), Err(Error::InvalidHandle)));
     assert!(matches!(h.info_hash(), Err(Error::InvalidHandle)));

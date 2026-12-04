@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{bytes, loopback_session, wait_for_alert, TempDir};
+use common::{bytes, loopback_session, wait_for_alert, wait_until_invalid, TempDir};
 use rlibtorrent::{
     AddTorrentParams, AlertKind, CreateTorrent, RemoveFlags, ResumeDataFlags, TorrentInfo,
     TorrentState,
@@ -172,7 +172,7 @@ fn test_pause_resume_remove_and_resume_data_round_trip() {
         matches!(a.kind, AlertKind::TorrentRemoved { .. })
     });
     assert!(removed);
-    assert!(!handle.is_valid());
+    wait_until_invalid(&handle);
     assert!(matches!(
         handle.status(),
         Err(rlibtorrent::Error::InvalidHandle)
