@@ -1,6 +1,6 @@
 # rlibtorrent design
 
-Repository: <https://github.com/frostwire/frostwire-rlibtorrent> (crates `rlibtorrent-sys` and `rlibtorrent`).
+Repository: <https://github.com/frostwire/frostwire-rlibtorrent> (crates.io packages `frostwire-rlibtorrent-sys` and `frostwire-rlibtorrent`; the libraries are named `rlibtorrent_sys` and `rlibtorrent`).
 
 rlibtorrent is jlibtorrent for Rust: the same API shape, over the same C++ libtorrent, at the same
 pinned revision. The Java API is the specification; `docs/PARITY.md` is the ledger that tracks every

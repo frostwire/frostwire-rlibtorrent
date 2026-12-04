@@ -22,6 +22,18 @@ revision as jlibtorrent) behind a small C ABI shim; the Rust API is safe, docume
 Docs: [DESIGN](docs/DESIGN.md) (binding decision), [BUILD](docs/BUILD.md) (Boost, OpenSSL, CMake),
 [PARITY](docs/PARITY.md) (every public jlibtorrent type and method: ported, not applicable, or todo).
 
+Install from [crates.io](https://crates.io/crates/frostwire-rlibtorrent) (the package is `frostwire-rlibtorrent`,
+the library is `rlibtorrent`; libtorrent is bundled and built from source, so the host needs a C++17 compiler,
+CMake, Boost headers and OpenSSL, see [BUILD](docs/BUILD.md)):
+
+```
+cargo add frostwire-rlibtorrent
+```
+
+API docs: <https://docs.frostwire.com/rlibtorrent/latest/>
+
+Working on the crate itself:
+
 ```
 git clone --recurse-submodules https://github.com/frostwire/frostwire-rlibtorrent
 cd frostwire-rlibtorrent
