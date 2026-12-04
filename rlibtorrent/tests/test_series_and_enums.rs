@@ -187,3 +187,40 @@ fn test_force_reannounce_accepts_the_reannounce_flags() {
     )
     .unwrap();
 }
+
+#[test]
+fn test_every_operation_and_close_reason_number_round_trips_to_a_name() {
+    use rlibtorrent::enums::CloseReason;
+    let mut ops = std::collections::HashSet::new();
+    for n in 0..60 {
+        let op = Operation::from_raw(n);
+        if op != Operation::Unknown || n == 0 {
+            assert!(
+                ops.insert(op.native_name()),
+                "duplicate name for operation {n}"
+            );
+        }
+    }
+    assert_eq!(
+        ops.len(),
+        47,
+        "libtorrent defines 47 operations at this revision"
+    );
+    let known: Vec<_> = (0..300)
+        .map(CloseReason::from_raw)
+        .filter(|r| *r != CloseReason::Unknown)
+        .collect();
+    assert_eq!(
+        known.len(),
+        50,
+        "close_reason.hpp defines 50 reasons at this revision"
+    );
+    let names: std::collections::HashSet<_> = known.iter().map(|r| r.native_name()).collect();
+    assert_eq!(names.len(), 50);
+    for s in 0..10 {
+        assert!(SocketType::from_raw(s).is_some());
+    }
+    for p in 0..=7u8 {
+        assert_eq!(Priority::from_raw(p) as u8, p);
+    }
+}
