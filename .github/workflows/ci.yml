@@ -33,9 +33,9 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: target
-          key: target-linux-x86_64-${{ steps.lt.outputs.rev }}-${{ hashFiles('Cargo.lock', 'rlibtorrent-sys/build.rs', 'rlibtorrent-sys/native/**') }}
+          key: target-v2-linux-x86_64-${{ steps.lt.outputs.rev }}-${{ hashFiles('Cargo.lock', 'rlibtorrent-sys/build.rs', 'rlibtorrent-sys/native/**') }}
           restore-keys: |
-            target-linux-x86_64-${{ steps.lt.outputs.rev }}-
+            target-v2-linux-x86_64-${{ steps.lt.outputs.rev }}-
       - name: Gates
         run: make gates CARGO_FLAGS="$CARGO_FLAGS"
       - name: Package (builds both crates from their tarballs)
@@ -72,8 +72,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: target
-          key: target-${{ matrix.name }}-${{ steps.lt.outputs.rev }}-${{ hashFiles('Cargo.lock', 'rlibtorrent-sys/build.rs', 'rlibtorrent-sys/native/**') }}
+          key: target-v2-${{ matrix.name }}-${{ steps.lt.outputs.rev }}-${{ hashFiles('Cargo.lock', 'rlibtorrent-sys/build.rs', 'rlibtorrent-sys/native/**') }}
           restore-keys: |
-            target-${{ matrix.name }}-${{ steps.lt.outputs.rev }}-
+            target-v2-${{ matrix.name }}-${{ steps.lt.outputs.rev }}-
       - name: Test
         run: make test CARGO_FLAGS="$CARGO_FLAGS"
