@@ -117,3 +117,25 @@ module that does not need it.
 
 rlibtorrent is MIT, Copyright FrostWire, LLC. libtorrent is BSD-3-Clause (Arvid Norberg); its notice stays with
 the submodule and is reproduced in `THIRD_PARTY.md` when binaries or headers are redistributed.
+
+## Deviations from this design, found while building it
+
+- **ABI 4.** libtorrent is built with `deprecated-functions=off`, which selects TORRENT_ABI_VERSION 100 (>= 4).
+  In that API `torrent_info` no longer holds trackers, comment, creator, creation date, DHT nodes or web
+  seeds; they live on `add_torrent_params` (from `load_torrent_file`/`load_torrent_buffer`). The shim's
+  `rlt_tinfo` therefore carries the `torrent_info` and the parsed params; the fields are empty for a
+  `TorrentInfo` taken from a live torrent handle.
+- **Errors.** `Error::Libtorrent` carries the message only (the shim keeps a thread-local last-error
+  string); error codes of alerts are exposed as `<name>` and `<name>_message` fields.
+- **Alerts.** Besides the typed `AlertKind` variants, every alert carries all of its public members as named
+  fields. The extraction code is generated from `alert_types.hpp` (`tools/gen_alert_fields.py`), so all 98
+  alert types deliver their data without a hand-written decoder. Vector members that need structure
+  (peer info, status arrays, DHT stats) are decoded by hand.
+- **`SessionManager`.** libtorrent's alert queue has one consumer, so `SessionManager` owns it (a dispatcher
+  thread) and fans alerts out to listeners; `fetch_magnet` and live statistics are built on that.
+- **Generated tables.** `ffi.rs` (from `rlt.h`), alert names and ids, alert fields and setting names are
+  generated and checked by `make generate-check`; the parity ledger is generated from the Java sources.
+- **Not done yet.** WebTorrent (the `webtorrent` cargo feature builds only with the nested libdatachannel
+  submodule initialised and has not been exercised), custom plugins/extensions written in Rust, Windows and
+  macOS x86_64 builds, an end-to-end I2P test (it needs an I2P router).
+

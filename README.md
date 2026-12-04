@@ -5,7 +5,37 @@ BitTorrent engine API that FrostWire is built on, for Rust programs. The port ai
 functionality parity with jlibtorrent (session management, torrent handles, alerts, settings,
 DHT, I2P, torrent creation and more), under the same MIT license.
 
-Status: just started. The design notes and the parity ledger will live in `docs/`.
+## Status
+
+Early but working. The engine is the real libtorrent (pinned submodule, RC_2_1 at `2fdc87690`, the same
+revision as jlibtorrent) behind a small C ABI shim; the Rust API is safe, documented and tested.
+
+- Sessions, settings (generated typed names), torrents from files, magnet links and resume data, alerts
+  (all 98 types carry their data), status snapshots, trackers, peers, file and piece priorities.
+- DHT including BEP 44 mutable and immutable items, ed25519, IP and port filters, port mapping, I2P
+  settings, per-torrent I2P flag and I2P peers, SSL torrents, torrent creation, session statistics.
+- `SessionManager` with alert listeners, `fetch_magnet` and live statistics.
+- Proven over loopback in tests (two sessions in one process, no internet).
+
+Docs: [DESIGN](docs/DESIGN.md) (binding decision), [BUILD](docs/BUILD.md) (Boost, OpenSSL, CMake),
+[PARITY](docs/PARITY.md) (every public jlibtorrent type and method: ported, not applicable, or todo).
+
+```
+git clone --recurse-submodules https://github.com/frostwire/frostwire-rlibtorrent
+cd frostwire-rlibtorrent
+make test     # builds libtorrent (about a minute) and runs the loopback tests
+make gates    # what CI runs
+```
+
+```rust
+use rlibtorrent::{AddTorrentParams, Session, SettingsPack};
+
+let session = Session::new(&SettingsPack::new())?;
+let mut params = AddTorrentParams::from_magnet("magnet:?xt=urn:btih:...")?;
+params.set_save_path("/tmp/downloads")?;
+let handle = session.add_torrent(&params)?;
+println!("{:?}", handle.status()?.state);
+```
 
 ## Support FrostWire
 
