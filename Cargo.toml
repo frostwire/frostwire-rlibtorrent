@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = ["rlibtorrent-sys", "rlibtorrent"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+authors = ["Angel Leon <gubatron@gmail.com>"]
+repository = "https://github.com/frostwire/frostwire-rlibtorrent"
+
+[profile.release]
+lto = "thin"

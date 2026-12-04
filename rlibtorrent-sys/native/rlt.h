@@ -1,0 +1,345 @@
+/*
+ * rlt: the C ABI shim between rlibtorrent and libtorrent.
+ *
+ * MIT, Copyright FrostWire, LLC. libtorrent itself is BSD-3-Clause (see vendor/libtorrent/LICENSE).
+ *
+ * Conventions
+ *  - Opaque heap handles, created by rlt_*_new / returned by rlt_*, released by the matching rlt_*_free.
+ *  - Functions returning int return 0 on success and -1 on failure; rlt_last_error() then holds the message
+ *    of the calling thread. No C++ exception ever crosses this boundary.
+ *  - Strings are NUL terminated UTF-8 unless a length is passed. Buffers returned as rlt_bytes or char*
+ *    are malloc'd by the shim and released with rlt_bytes_free / rlt_string_free.
+ *  - Everything in rlt_alert and rlt_torrent_status that is a pointer stays valid until the owning
+ *    rlt_alerts batch (or the status, for rlt_torrent_status_clear) is released.
+ */
+#ifndef RLT_H
+#define RLT_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* ---- errors, memory, version ------------------------------------------------------------------- */
+
+/** Message of the last failed call on this thread (empty when none). Valid until the next call. */
+const char* rlt_last_error(void);
+/** libtorrent version string, e.g. "2.1.2.0". Static. */
+const char* rlt_libtorrent_version(void);
+
+typedef struct rlt_bytes {
+    uint8_t* data;
+    size_t len;
+} rlt_bytes;
+
+void rlt_bytes_free(rlt_bytes b);
+void rlt_string_free(char* s);
+
+/** 20 bytes for v1, 32 for v2; has_v1/has_v2 say which are set. */
+typedef struct rlt_info_hash {
+    uint8_t v1[20];
+    uint8_t v2[32];
+    int32_t has_v1;
+    int32_t has_v2;
+} rlt_info_hash;
+
+/* ---- settings_pack ----------------------------------------------------------------------------- */
+
+typedef struct rlt_settings rlt_settings;
+
+enum { RLT_SETTING_STRING = 0, RLT_SETTING_INT = 1, RLT_SETTING_BOOL = 2 };
+
+/** Preset: 0 default, 1 min_memory_usage, 2 high_performance_seed. */
+rlt_settings* rlt_settings_new(int preset);
+rlt_settings* rlt_settings_clone(const rlt_settings* s);
+void rlt_settings_free(rlt_settings* s);
+
+/** RLT_SETTING_* of a setting name, or -1 when libtorrent has no such setting. */
+int rlt_setting_kind(const char* name);
+/** Name of the i-th setting of a kind, or NULL past the end. Static. */
+const char* rlt_setting_name_at(int kind, int index);
+int rlt_setting_count(int kind);
+
+int rlt_settings_set_str(rlt_settings* s, const char* name, const char* value);
+int rlt_settings_set_int(rlt_settings* s, const char* name, int64_t value);
+int rlt_settings_set_bool(rlt_settings* s, const char* name, int value);
+/** 1 when the pack holds a value for this setting, 0 when not, -1 for an unknown name. */
+int rlt_settings_has(const rlt_settings* s, const char* name);
+/** The value as a malloc'd string (rlt_string_free), NULL for an unknown name. */
+char* rlt_settings_get_str(const rlt_settings* s, const char* name);
+int rlt_settings_get_int(const rlt_settings* s, const char* name, int64_t* out);
+int rlt_settings_get_bool(const rlt_settings* s, const char* name, int* out);
+
+/* ---- torrent_info ------------------------------------------------------------------------------ */
+
+typedef struct rlt_tinfo rlt_tinfo; /* shared_ptr<const torrent_info> */
+
+rlt_tinfo* rlt_tinfo_from_buffer(const uint8_t* data, size_t len);
+rlt_tinfo* rlt_tinfo_from_file(const char* path);
+rlt_tinfo* rlt_tinfo_clone(const rlt_tinfo* t);
+void rlt_tinfo_free(rlt_tinfo* t);
+
+char* rlt_tinfo_name(const rlt_tinfo* t);
+char* rlt_tinfo_comment(const rlt_tinfo* t);
+char* rlt_tinfo_creator(const rlt_tinfo* t);
+int64_t rlt_tinfo_creation_date(const rlt_tinfo* t);
+int64_t rlt_tinfo_total_size(const rlt_tinfo* t);
+int32_t rlt_tinfo_piece_length(const rlt_tinfo* t);
+int32_t rlt_tinfo_num_pieces(const rlt_tinfo* t);
+int32_t rlt_tinfo_num_files(const rlt_tinfo* t);
+int32_t rlt_tinfo_is_private(const rlt_tinfo* t);
+int32_t rlt_tinfo_is_i2p(const rlt_tinfo* t);
+rlt_info_hash rlt_tinfo_info_hash(const rlt_tinfo* t);
+rlt_bytes rlt_tinfo_metadata(const rlt_tinfo* t);
+rlt_bytes rlt_tinfo_hash_for_piece(const rlt_tinfo* t, int32_t piece);
+int32_t rlt_tinfo_piece_size(const rlt_tinfo* t, int32_t piece);
+char* rlt_tinfo_file_path(const rlt_tinfo* t, int32_t file);
+char* rlt_tinfo_file_name(const rlt_tinfo* t, int32_t file);
+int64_t rlt_tinfo_file_size(const rlt_tinfo* t, int32_t file);
+int64_t rlt_tinfo_file_offset(const rlt_tinfo* t, int32_t file);
+int32_t rlt_tinfo_file_flags(const rlt_tinfo* t, int32_t file);
+int32_t rlt_tinfo_num_trackers(const rlt_tinfo* t);
+char* rlt_tinfo_tracker_url(const rlt_tinfo* t, int32_t i);
+int32_t rlt_tinfo_tracker_tier(const rlt_tinfo* t, int32_t i);
+int32_t rlt_tinfo_num_web_seeds(const rlt_tinfo* t);
+char* rlt_tinfo_web_seed_url(const rlt_tinfo* t, int32_t i);
+int32_t rlt_tinfo_num_nodes(const rlt_tinfo* t);
+char* rlt_tinfo_node_host(const rlt_tinfo* t, int32_t i);
+int32_t rlt_tinfo_node_port(const rlt_tinfo* t, int32_t i);
+
+/* ---- add_torrent_params ------------------------------------------------------------------------ */
+
+typedef struct rlt_atp rlt_atp;
+
+rlt_atp* rlt_atp_new(void);
+rlt_atp* rlt_atp_clone(const rlt_atp* a);
+void rlt_atp_free(rlt_atp* a);
+
+rlt_atp* rlt_atp_load_file(const char* path);
+rlt_atp* rlt_atp_load_buffer(const uint8_t* data, size_t len);
+rlt_atp* rlt_atp_parse_magnet(const char* uri);
+rlt_atp* rlt_atp_read_resume(const uint8_t* data, size_t len);
+rlt_bytes rlt_atp_write_resume(const rlt_atp* a);
+
+void rlt_atp_set_save_path(rlt_atp* a, const char* path);
+char* rlt_atp_save_path(const rlt_atp* a);
+void rlt_atp_set_name(rlt_atp* a, const char* name);
+char* rlt_atp_name(const rlt_atp* a);
+void rlt_atp_set_flags(rlt_atp* a, uint64_t flags);
+uint64_t rlt_atp_flags(const rlt_atp* a);
+void rlt_atp_set_info_hash(rlt_atp* a, const rlt_info_hash* h);
+rlt_info_hash rlt_atp_info_hash(const rlt_atp* a);
+void rlt_atp_set_tinfo(rlt_atp* a, const rlt_tinfo* t);
+rlt_tinfo* rlt_atp_tinfo(const rlt_atp* a); /* NULL when no metadata */
+void rlt_atp_add_tracker(rlt_atp* a, const char* url, int32_t tier);
+int32_t rlt_atp_num_trackers(const rlt_atp* a);
+char* rlt_atp_tracker_url(const rlt_atp* a, int32_t i);
+int32_t rlt_atp_tracker_tier(const rlt_atp* a, int32_t i);
+void rlt_atp_add_url_seed(rlt_atp* a, const char* url);
+int32_t rlt_atp_num_url_seeds(const rlt_atp* a);
+char* rlt_atp_url_seed(const rlt_atp* a, int32_t i);
+void rlt_atp_add_peer(rlt_atp* a, const char* host, int32_t port);
+void rlt_atp_set_limits(rlt_atp* a, int32_t upload, int32_t download, int32_t max_conn, int32_t max_uploads);
+void rlt_atp_set_file_priorities(rlt_atp* a, const uint8_t* prios, size_t n);
+int64_t rlt_atp_total_downloaded(const rlt_atp* a);
+int64_t rlt_atp_total_uploaded(const rlt_atp* a);
+
+/* ---- torrent_status ---------------------------------------------------------------------------- */
+
+typedef struct rlt_torrent rlt_torrent;
+
+typedef struct rlt_torrent_status {
+    const rlt_torrent* handle; /* borrowed from the owning batch; NULL for rlt_torrent_status_get */
+    int32_t state;
+    uint64_t flags;
+    float progress;
+    int32_t progress_ppm;
+    int32_t error_code;
+    int32_t queue_position;
+    int64_t total_download, total_upload, total_payload_download, total_payload_upload;
+    int64_t total_failed_bytes, total_redundant_bytes, total_done, total, total_wanted_done, total_wanted;
+    int64_t all_time_upload, all_time_download;
+    int64_t added_time, completed_time, last_seen_complete;
+    int32_t storage_mode;
+    int32_t download_rate, upload_rate, download_payload_rate, upload_payload_rate;
+    int32_t num_seeds, num_peers, num_complete, num_incomplete, list_seeds, list_peers, connect_candidates;
+    int32_t num_pieces, distributed_full_copies, distributed_fraction;
+    float distributed_copies;
+    int32_t block_size, num_uploads, num_connections, uploads_limit, connections_limit;
+    int32_t up_bandwidth_queue, down_bandwidth_queue, seed_rank;
+    int32_t is_seeding, is_finished, has_metadata, has_incoming, moving_storage;
+    int64_t last_upload, last_download, active_duration, finished_duration, seeding_duration; /* seconds */
+    int64_t next_announce; /* seconds */
+    rlt_info_hash info_hash;
+    char* name;
+    char* save_path;
+    char* error;
+    char* current_tracker;
+} rlt_torrent_status;
+
+void rlt_torrent_status_clear(rlt_torrent_status* s);
+
+/* ---- alerts ------------------------------------------------------------------------------------ */
+
+typedef struct rlt_peer_info {
+    char* ip; /* host without port */
+    int32_t port;
+    char* client;
+    uint32_t flags;
+    uint32_t source;
+    int32_t down_speed, up_speed, payload_down_speed, payload_up_speed;
+    int64_t total_download, total_upload;
+    float progress;
+    int32_t connection_type;
+    int32_t num_pieces;
+    char* i2p_destination;
+    uint8_t pid[20];
+} rlt_peer_info;
+
+/**
+ * One alert. `type` is libtorrent's alert type id (alert::type()). Payload slots (s0..s2, i0..i4, bytes,
+ * statuses, params, peers) are filled per alert kind by fill_alert() in rlt.cpp.
+ */
+typedef struct rlt_alert {
+    int32_t type;
+    uint32_t category;
+    int64_t timestamp_ms; /* unix epoch */
+    const rlt_torrent* torrent; /* borrowed; NULL for session alerts */
+    const char* message;
+    const char* what;
+    const char* s0;
+    const char* s1;
+    const char* s2;
+    int64_t i0, i1, i2, i3, i4;
+    const uint8_t* bytes;
+    size_t bytes_len;
+    const rlt_torrent_status* statuses;
+    size_t n_statuses;
+    const struct rlt_atp* params; /* save_resume_data, add_torrent: borrowed, clone to keep */
+    const rlt_peer_info* peers;
+    size_t n_peers;
+} rlt_alert;
+
+typedef struct rlt_alerts rlt_alerts;
+
+size_t rlt_alerts_len(const rlt_alerts* a);
+const rlt_alert* rlt_alerts_at(const rlt_alerts* a, size_t i);
+void rlt_alerts_free(rlt_alerts* a);
+/** Name of an alert type id ("torrent_finished_alert") or "" if unknown. Static. */
+const char* rlt_alert_type_name(int32_t type);
+int32_t rlt_num_alert_types(void);
+
+/* ---- torrent_handle ---------------------------------------------------------------------------- */
+
+rlt_torrent* rlt_torrent_clone(const rlt_torrent* t);
+void rlt_torrent_free(rlt_torrent* t);
+int rlt_torrent_is_valid(const rlt_torrent* t);
+int rlt_torrent_equals(const rlt_torrent* a, const rlt_torrent* b);
+rlt_info_hash rlt_torrent_info_hash(const rlt_torrent* t);
+
+int rlt_torrent_status_get(const rlt_torrent* t, uint32_t flags, rlt_torrent_status* out);
+int rlt_torrent_pause(const rlt_torrent* t, uint8_t flags);
+int rlt_torrent_resume(const rlt_torrent* t);
+int rlt_torrent_force_recheck(const rlt_torrent* t);
+int rlt_torrent_force_reannounce(const rlt_torrent* t, int32_t seconds, int32_t tracker_index);
+int rlt_torrent_force_dht_announce(const rlt_torrent* t);
+int rlt_torrent_save_resume_data(const rlt_torrent* t, uint8_t flags);
+int rlt_torrent_need_save_resume_data(const rlt_torrent* t);
+int rlt_torrent_set_flags(const rlt_torrent* t, uint64_t flags, uint64_t mask);
+int rlt_torrent_unset_flags(const rlt_torrent* t, uint64_t flags);
+uint64_t rlt_torrent_flags(const rlt_torrent* t);
+int rlt_torrent_set_upload_limit(const rlt_torrent* t, int32_t limit);
+int rlt_torrent_set_download_limit(const rlt_torrent* t, int32_t limit);
+int32_t rlt_torrent_upload_limit(const rlt_torrent* t);
+int32_t rlt_torrent_download_limit(const rlt_torrent* t);
+int rlt_torrent_set_max_connections(const rlt_torrent* t, int32_t n);
+int rlt_torrent_set_max_uploads(const rlt_torrent* t, int32_t n);
+int32_t rlt_torrent_max_connections(const rlt_torrent* t);
+int32_t rlt_torrent_max_uploads(const rlt_torrent* t);
+rlt_tinfo* rlt_torrent_tinfo(const rlt_torrent* t); /* NULL when no metadata yet */
+int rlt_torrent_connect_peer(const rlt_torrent* t, const char* host, int32_t port, uint8_t flags, uint8_t source);
+int rlt_torrent_add_tracker(const rlt_torrent* t, const char* url, int32_t tier);
+int rlt_torrent_replace_trackers(const rlt_torrent* t, const char* const* urls, const int32_t* tiers, size_t n);
+int32_t rlt_torrent_num_trackers(const rlt_torrent* t);
+char* rlt_torrent_tracker_url(const rlt_torrent* t, int32_t i);
+int32_t rlt_torrent_tracker_tier(const rlt_torrent* t, int32_t i);
+int rlt_torrent_add_url_seed(const rlt_torrent* t, const char* url);
+int rlt_torrent_remove_url_seed(const rlt_torrent* t, const char* url);
+int rlt_torrent_prioritize_files(const rlt_torrent* t, const uint8_t* prios, size_t n);
+rlt_bytes rlt_torrent_file_priorities(const rlt_torrent* t);
+int rlt_torrent_set_piece_priority(const rlt_torrent* t, int32_t piece, uint8_t prio);
+int rlt_torrent_piece_priority(const rlt_torrent* t, int32_t piece);
+int rlt_torrent_have_piece(const rlt_torrent* t, int32_t piece);
+int rlt_torrent_move_storage(const rlt_torrent* t, const char* path, uint8_t flags);
+int rlt_torrent_rename_file(const rlt_torrent* t, int32_t file, const char* name);
+int rlt_torrent_clear_error(const rlt_torrent* t);
+int rlt_torrent_set_ssl_certificate(const rlt_torrent* t, const char* cert, const char* key, const char* dh,
+                                    const char* passphrase);
+int rlt_torrent_queue_position(const rlt_torrent* t);
+int rlt_torrent_queue_up(const rlt_torrent* t);
+int rlt_torrent_queue_down(const rlt_torrent* t);
+int rlt_torrent_queue_top(const rlt_torrent* t);
+int rlt_torrent_queue_bottom(const rlt_torrent* t);
+int rlt_torrent_set_queue_position(const rlt_torrent* t, int32_t pos);
+int rlt_torrent_read_piece(const rlt_torrent* t, int32_t piece);
+int rlt_torrent_add_piece(const rlt_torrent* t, int32_t piece, const uint8_t* data, size_t len, uint32_t flags);
+int rlt_torrent_scrape_tracker(const rlt_torrent* t, int32_t tracker_index);
+int rlt_torrent_flush_cache(const rlt_torrent* t);
+int rlt_torrent_post_status(const rlt_torrent* t, uint32_t flags);
+int rlt_torrent_post_peer_info(const rlt_torrent* t);
+int rlt_torrent_post_file_progress(const rlt_torrent* t, uint8_t flags);
+int rlt_torrent_post_piece_availability(const rlt_torrent* t);
+int rlt_torrent_post_download_queue(const rlt_torrent* t);
+int rlt_torrent_post_trackers(const rlt_torrent* t);
+/** Per-file bytes done; returns the number of files and a malloc'd int64 array (free with rlt_string_free). */
+size_t rlt_torrent_file_progress(const rlt_torrent* t, uint8_t flags, int64_t** out_values);
+
+/* ---- session ----------------------------------------------------------------------------------- */
+
+typedef struct rlt_session rlt_session;
+
+rlt_session* rlt_session_new(const rlt_settings* s);
+/** Restore a session from the bytes of rlt_session_save_state; `s` (may be NULL) overrides the settings. */
+rlt_session* rlt_session_new_from_state(const uint8_t* state, size_t len, const rlt_settings* s);
+void rlt_session_free(rlt_session* s);
+
+int rlt_session_apply_settings(rlt_session* s, const rlt_settings* pack);
+rlt_settings* rlt_session_get_settings(const rlt_session* s);
+rlt_torrent* rlt_session_add_torrent(rlt_session* s, const rlt_atp* params);
+int rlt_session_async_add_torrent(rlt_session* s, const rlt_atp* params);
+int rlt_session_remove_torrent(rlt_session* s, const rlt_torrent* t, uint8_t flags);
+rlt_torrent* rlt_session_find_torrent(const rlt_session* s, const rlt_info_hash* h);
+/** Handles of all torrents; the array and each element are owned by the caller (rlt_torrent_array_free). */
+size_t rlt_session_torrents(const rlt_session* s, rlt_torrent*** out);
+void rlt_torrent_array_free(rlt_torrent** arr, size_t n);
+
+int rlt_session_pause(rlt_session* s);
+int rlt_session_resume(rlt_session* s);
+int rlt_session_is_paused(const rlt_session* s);
+int rlt_session_is_dht_running(const rlt_session* s);
+int32_t rlt_session_listen_port(const rlt_session* s);
+int32_t rlt_session_ssl_listen_port(const rlt_session* s);
+
+/** Waits up to timeout_ms for alerts; returns 1 when some are pending. */
+int rlt_session_wait_for_alert(rlt_session* s, int32_t timeout_ms);
+rlt_alerts* rlt_session_pop_alerts(rlt_session* s);
+int rlt_session_post_torrent_updates(rlt_session* s, uint32_t flags);
+int rlt_session_post_session_stats(rlt_session* s);
+int rlt_session_post_dht_stats(rlt_session* s);
+rlt_bytes rlt_session_save_state(const rlt_session* s, uint32_t flags);
+
+/* ---- create_torrent ---------------------------------------------------------------------------- */
+
+/** Builds a .torrent from a file or directory. Returns the bencoded bytes (len 0 and last_error on failure). */
+rlt_bytes rlt_create_torrent(const char* path, int32_t piece_size, uint32_t flags,
+                             const char* const* trackers, size_t n_trackers,
+                             const char* const* web_seeds, size_t n_web_seeds,
+                             const char* comment, const char* creator, int32_t is_private);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

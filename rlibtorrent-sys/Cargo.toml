@@ -1,0 +1,12 @@
+[package]
+name = "rlibtorrent-sys"
+description = "Raw FFI to libtorrent through a small C ABI shim (use the rlibtorrent crate instead)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+links = "rlt"
+build = "build.rs"
+

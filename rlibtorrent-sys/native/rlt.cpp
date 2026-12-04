@@ -1,0 +1,1060 @@
+// rlt: the C ABI shim between rlibtorrent and libtorrent. See rlt.h for the conventions.
+// MIT, Copyright FrostWire, LLC. libtorrent itself is BSD-3-Clause (vendor/libtorrent/LICENSE).
+
+#include "rlt.h"
+
+#include <chrono>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "libtorrent/add_torrent_params.hpp"
+#include "libtorrent/alert_types.hpp"
+#include "libtorrent/bdecode.hpp"
+#include "libtorrent/create_torrent.hpp"
+#include "libtorrent/error_code.hpp"
+#include "libtorrent/hex.hpp"
+#include "libtorrent/load_torrent.hpp"
+#include "libtorrent/magnet_uri.hpp"
+#include "libtorrent/read_resume_data.hpp"
+#include "libtorrent/session.hpp"
+#include "libtorrent/session_params.hpp"
+#include "libtorrent/settings_pack.hpp"
+#include "libtorrent/torrent_flags.hpp"
+#include "libtorrent/torrent_handle.hpp"
+#include "libtorrent/torrent_info.hpp"
+#include "libtorrent/torrent_status.hpp"
+#include "libtorrent/version.hpp"
+#include "libtorrent/write_resume_data.hpp"
+
+namespace lt = libtorrent;
+
+// ------------------------------------------------------------------------------------------------
+// Opaque handle definitions and helpers
+// ------------------------------------------------------------------------------------------------
+
+struct rlt_settings { lt::settings_pack p; };
+// libtorrent 2.1 (ABI 4) keeps the .torrent fields that are not part of the info dictionary (trackers,
+// comment, creator, creation date, DHT nodes, web seeds) on add_torrent_params, not on torrent_info.
+// rlt_tinfo carries both: `meta` is empty when the torrent_info came from a live torrent handle.
+struct rlt_tinfo { std::shared_ptr<lt::torrent_info const> ti; lt::add_torrent_params meta; };
+struct rlt_atp { lt::add_torrent_params p; };
+struct rlt_torrent { lt::torrent_handle h; };
+struct rlt_session { lt::session s; };
+
+namespace {
+
+thread_local std::string g_last_error;
+
+void set_error(std::string msg) { g_last_error = std::move(msg); }
+
+#define RLT_TRY try {
+#define RLT_CATCH(fail_value)                                                    \
+    }                                                                            \
+    catch (std::exception const& e) { set_error(e.what()); return fail_value; } \
+    catch (...) { set_error("unknown C++ exception"); return fail_value; }
+
+#define RLT_VOID_CALL(expr) RLT_TRY expr; return 0; RLT_CATCH(-1)
+
+char* dup_str(std::string const& s)
+{
+    char* out = static_cast<char*>(std::malloc(s.size() + 1));
+    if (out == nullptr) return nullptr;
+    std::memcpy(out, s.data(), s.size());
+    out[s.size()] = '\0';
+    return out;
+}
+
+rlt_bytes make_bytes(void const* data, size_t len)
+{
+    rlt_bytes b{nullptr, 0};
+    if (len == 0) return b;
+    b.data = static_cast<uint8_t*>(std::malloc(len));
+    if (b.data == nullptr) return b;
+    std::memcpy(b.data, data, len);
+    b.len = len;
+    return b;
+}
+
+rlt_bytes make_bytes(std::vector<char> const& v) { return make_bytes(v.data(), v.size()); }
+
+rlt_info_hash to_info_hash(lt::info_hash_t const& ih)
+{
+    rlt_info_hash out;
+    std::memset(&out, 0, sizeof(out));
+    if (ih.has_v1()) {
+        out.has_v1 = 1;
+        std::memcpy(out.v1, ih.v1.data(), 20);
+    }
+    if (ih.has_v2()) {
+        out.has_v2 = 1;
+        std::memcpy(out.v2, ih.v2.data(), 32);
+    }
+    return out;
+}
+
+lt::info_hash_t from_info_hash(rlt_info_hash const& h)
+{
+    lt::sha1_hash v1;
+    lt::sha256_hash v2;
+    if (h.has_v1) std::memcpy(v1.data(), h.v1, 20);
+    if (h.has_v2) std::memcpy(v2.data(), h.v2, 32);
+    if (h.has_v1 && h.has_v2) return lt::info_hash_t(v1, v2);
+    if (h.has_v2) return lt::info_hash_t(v2);
+    return lt::info_hash_t(v1);
+}
+
+int64_t unix_ms_from(lt::time_point t)
+{
+    auto const age = lt::clock_type::now() - t;
+    auto const now = std::chrono::system_clock::now() - age;
+    return std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+}
+
+// Seconds since a steady-clock instant; -1 when the instant was never set.
+int64_t seconds_since(lt::time_point t)
+{
+    if (t.time_since_epoch().count() == 0) return -1;
+    return std::chrono::duration_cast<std::chrono::seconds>(lt::clock_type::now() - t).count();
+}
+
+template <class D>
+int64_t to_secs(D d) { return std::chrono::duration_cast<std::chrono::seconds>(d).count(); }
+
+lt::tcp::endpoint make_endpoint(char const* host, int32_t port)
+{
+    lt::error_code ec;
+    auto addr = lt::make_address(host, ec);
+    if (ec) throw std::runtime_error("invalid IP address: " + std::string(host));
+    return lt::tcp::endpoint(addr, static_cast<std::uint16_t>(port));
+}
+
+} // namespace
+
+extern "C" {
+
+// ------------------------------------------------------------------------------------------------
+// Errors, memory, version
+// ------------------------------------------------------------------------------------------------
+
+const char* rlt_last_error(void) { return g_last_error.c_str(); }
+const char* rlt_libtorrent_version(void) { return lt::version(); }
+void rlt_bytes_free(rlt_bytes b) { std::free(b.data); }
+void rlt_string_free(char* s) { std::free(s); }
+
+// ------------------------------------------------------------------------------------------------
+// settings_pack
+// ------------------------------------------------------------------------------------------------
+
+rlt_settings* rlt_settings_new(int preset)
+{
+    RLT_TRY
+    switch (preset) {
+        case 1: return new rlt_settings{lt::min_memory_usage()};
+        case 2: return new rlt_settings{lt::high_performance_seed()};
+        default: return new rlt_settings{lt::default_settings()};
+    }
+    RLT_CATCH(nullptr)
+}
+
+rlt_settings* rlt_settings_clone(const rlt_settings* s)
+{
+    RLT_TRY return new rlt_settings{s->p}; RLT_CATCH(nullptr)
+}
+
+void rlt_settings_free(rlt_settings* s) { delete s; }
+
+int rlt_setting_kind(const char* name)
+{
+    int const idx = lt::setting_by_name(name);
+    if (idx < 0) return -1;
+    switch (idx & lt::settings_pack::type_mask) {
+        case lt::settings_pack::string_type_base: return RLT_SETTING_STRING;
+        case lt::settings_pack::int_type_base: return RLT_SETTING_INT;
+        case lt::settings_pack::bool_type_base: return RLT_SETTING_BOOL;
+    }
+    return -1;
+}
+
+static int base_of(int kind)
+{
+    switch (kind) {
+        case RLT_SETTING_STRING: return lt::settings_pack::string_type_base;
+        case RLT_SETTING_INT: return lt::settings_pack::int_type_base;
+        case RLT_SETTING_BOOL: return lt::settings_pack::bool_type_base;
+    }
+    return -1;
+}
+
+int rlt_setting_count(int kind)
+{
+    switch (kind) {
+        case RLT_SETTING_STRING: return lt::settings_pack::num_string_settings;
+        case RLT_SETTING_INT: return lt::settings_pack::num_int_settings;
+        case RLT_SETTING_BOOL: return lt::settings_pack::num_bool_settings;
+    }
+    return 0;
+}
+
+const char* rlt_setting_name_at(int kind, int index)
+{
+    if (index < 0 || index >= rlt_setting_count(kind)) return nullptr;
+    char const* n = lt::name_for_setting(base_of(kind) + index);
+    return (n != nullptr && n[0] != '\0') ? n : nullptr;
+}
+
+static int checked_index(char const* name, int kind)
+{
+    int const idx = lt::setting_by_name(name);
+    if (idx < 0) { set_error(std::string("unknown setting: ") + name); return -1; }
+    if (rlt_setting_kind(name) != kind) { set_error(std::string("setting has another type: ") + name); return -1; }
+    return idx;
+}
+
+int rlt_settings_set_str(rlt_settings* s, const char* name, const char* value)
+{
+    RLT_TRY int i = checked_index(name, RLT_SETTING_STRING); if (i < 0) return -1; s->p.set_str(i, value); return 0; RLT_CATCH(-1)
+}
+int rlt_settings_set_int(rlt_settings* s, const char* name, int64_t value)
+{
+    RLT_TRY int i = checked_index(name, RLT_SETTING_INT); if (i < 0) return -1; s->p.set_int(i, static_cast<int>(value)); return 0; RLT_CATCH(-1)
+}
+int rlt_settings_set_bool(rlt_settings* s, const char* name, int value)
+{
+    RLT_TRY int i = checked_index(name, RLT_SETTING_BOOL); if (i < 0) return -1; s->p.set_bool(i, value != 0); return 0; RLT_CATCH(-1)
+}
+int rlt_settings_has(const rlt_settings* s, const char* name)
+{
+    int const i = lt::setting_by_name(name);
+    return i < 0 ? -1 : (s->p.has_val(i) ? 1 : 0);
+}
+char* rlt_settings_get_str(const rlt_settings* s, const char* name)
+{
+    RLT_TRY int i = checked_index(name, RLT_SETTING_STRING); if (i < 0) return nullptr; return dup_str(s->p.get_str(i)); RLT_CATCH(nullptr)
+}
+int rlt_settings_get_int(const rlt_settings* s, const char* name, int64_t* out)
+{
+    RLT_TRY int i = checked_index(name, RLT_SETTING_INT); if (i < 0) return -1; *out = s->p.get_int(i); return 0; RLT_CATCH(-1)
+}
+int rlt_settings_get_bool(const rlt_settings* s, const char* name, int* out)
+{
+    RLT_TRY int i = checked_index(name, RLT_SETTING_BOOL); if (i < 0) return -1; *out = s->p.get_bool(i) ? 1 : 0; return 0; RLT_CATCH(-1)
+}
+
+// ------------------------------------------------------------------------------------------------
+// torrent_info
+// ------------------------------------------------------------------------------------------------
+
+static rlt_tinfo* tinfo_from_params(lt::add_torrent_params&& p)
+{
+    if (!p.ti) throw std::runtime_error("the torrent has no info dictionary");
+    auto ti = p.ti;
+    return new rlt_tinfo{ti, std::move(p)};
+}
+rlt_tinfo* rlt_tinfo_from_buffer(const uint8_t* data, size_t len)
+{
+    RLT_TRY
+    return tinfo_from_params(lt::load_torrent_buffer(
+        lt::span<char const>(reinterpret_cast<char const*>(data), static_cast<std::ptrdiff_t>(len))));
+    RLT_CATCH(nullptr)
+}
+rlt_tinfo* rlt_tinfo_from_file(const char* path)
+{
+    RLT_TRY return tinfo_from_params(lt::load_torrent_file(std::string(path))); RLT_CATCH(nullptr)
+}
+rlt_tinfo* rlt_tinfo_clone(const rlt_tinfo* t)
+{
+    RLT_TRY return new rlt_tinfo{t->ti, t->meta}; RLT_CATCH(nullptr)
+}
+void rlt_tinfo_free(rlt_tinfo* t) { delete t; }
+
+char* rlt_tinfo_name(const rlt_tinfo* t) { return dup_str(t->ti->name()); }
+char* rlt_tinfo_comment(const rlt_tinfo* t) { return dup_str(t->meta.comment); }
+char* rlt_tinfo_creator(const rlt_tinfo* t) { return dup_str(t->meta.created_by); }
+int64_t rlt_tinfo_creation_date(const rlt_tinfo* t) { return static_cast<int64_t>(t->meta.creation_date); }
+int64_t rlt_tinfo_total_size(const rlt_tinfo* t) { return t->ti->total_size(); }
+int32_t rlt_tinfo_piece_length(const rlt_tinfo* t) { return t->ti->piece_length(); }
+int32_t rlt_tinfo_num_pieces(const rlt_tinfo* t) { return t->ti->num_pieces(); }
+int32_t rlt_tinfo_num_files(const rlt_tinfo* t) { return t->ti->num_files(); }
+int32_t rlt_tinfo_is_private(const rlt_tinfo* t) { return t->ti->priv() ? 1 : 0; }
+int32_t rlt_tinfo_is_i2p(const rlt_tinfo* t) { return t->ti->is_i2p() ? 1 : 0; }
+rlt_info_hash rlt_tinfo_info_hash(const rlt_tinfo* t) { return to_info_hash(t->ti->info_hashes()); }
+rlt_bytes rlt_tinfo_metadata(const rlt_tinfo* t)
+{
+    auto const s = t->ti->info_section();
+    return make_bytes(s.data(), static_cast<size_t>(s.size()));
+}
+rlt_bytes rlt_tinfo_hash_for_piece(const rlt_tinfo* t, int32_t piece)
+{
+    RLT_TRY
+    auto const h = t->ti->hash_for_piece(lt::piece_index_t(piece));
+    return make_bytes(h.data(), 20);
+    RLT_CATCH((rlt_bytes{nullptr, 0}))
+}
+int32_t rlt_tinfo_piece_size(const rlt_tinfo* t, int32_t piece) { return t->ti->piece_size(lt::piece_index_t(piece)); }
+
+static lt::file_storage const& fs_of(const rlt_tinfo* t) { return t->ti->layout(); }
+
+char* rlt_tinfo_file_path(const rlt_tinfo* t, int32_t f) { return dup_str(fs_of(t).file_path(lt::file_index_t(f))); }
+char* rlt_tinfo_file_name(const rlt_tinfo* t, int32_t f) { return dup_str(std::string(fs_of(t).file_name(lt::file_index_t(f)))); }
+int64_t rlt_tinfo_file_size(const rlt_tinfo* t, int32_t f) { return fs_of(t).file_size(lt::file_index_t(f)); }
+int64_t rlt_tinfo_file_offset(const rlt_tinfo* t, int32_t f) { return fs_of(t).file_offset(lt::file_index_t(f)); }
+int32_t rlt_tinfo_file_flags(const rlt_tinfo* t, int32_t f) { return static_cast<int32_t>(static_cast<std::uint8_t>(fs_of(t).file_flags(lt::file_index_t(f)))); }
+int32_t rlt_tinfo_num_trackers(const rlt_tinfo* t) { return static_cast<int32_t>(t->meta.trackers.size()); }
+char* rlt_tinfo_tracker_url(const rlt_tinfo* t, int32_t i) { return dup_str(t->meta.trackers.at(static_cast<size_t>(i))); }
+int32_t rlt_tinfo_tracker_tier(const rlt_tinfo* t, int32_t i)
+{
+    size_t const k = static_cast<size_t>(i);
+    return k < t->meta.tracker_tiers.size() ? t->meta.tracker_tiers[k] : 0;
+}
+int32_t rlt_tinfo_num_web_seeds(const rlt_tinfo* t) { return static_cast<int32_t>(t->meta.url_seeds.size()); }
+char* rlt_tinfo_web_seed_url(const rlt_tinfo* t, int32_t i)
+{
+    size_t const k = static_cast<size_t>(i);
+    size_t const n = t->meta.url_seeds.size();
+    (void)n;
+    return dup_str(t->meta.url_seeds.at(k));
+}
+int32_t rlt_tinfo_num_nodes(const rlt_tinfo* t) { return static_cast<int32_t>(t->meta.dht_nodes.size()); }
+char* rlt_tinfo_node_host(const rlt_tinfo* t, int32_t i) { return dup_str(t->meta.dht_nodes.at(static_cast<size_t>(i)).first); }
+int32_t rlt_tinfo_node_port(const rlt_tinfo* t, int32_t i) { return t->meta.dht_nodes.at(static_cast<size_t>(i)).second; }
+
+// ------------------------------------------------------------------------------------------------
+// add_torrent_params
+// ------------------------------------------------------------------------------------------------
+
+rlt_atp* rlt_atp_new(void)
+{
+    RLT_TRY return new rlt_atp{lt::add_torrent_params()}; RLT_CATCH(nullptr)
+}
+rlt_atp* rlt_atp_clone(const rlt_atp* a)
+{
+    RLT_TRY return new rlt_atp{a->p}; RLT_CATCH(nullptr)
+}
+void rlt_atp_free(rlt_atp* a) { delete a; }
+
+rlt_atp* rlt_atp_load_file(const char* path)
+{
+    RLT_TRY return new rlt_atp{lt::load_torrent_file(std::string(path))}; RLT_CATCH(nullptr)
+}
+rlt_atp* rlt_atp_load_buffer(const uint8_t* data, size_t len)
+{
+    RLT_TRY
+    return new rlt_atp{lt::load_torrent_buffer(
+        lt::span<char const>(reinterpret_cast<char const*>(data), static_cast<std::ptrdiff_t>(len)))};
+    RLT_CATCH(nullptr)
+}
+rlt_atp* rlt_atp_parse_magnet(const char* uri)
+{
+    RLT_TRY
+    lt::error_code ec;
+    lt::add_torrent_params p = lt::parse_magnet_uri(uri, ec);
+    if (ec) { set_error(ec.message()); return nullptr; }
+    return new rlt_atp{std::move(p)};
+    RLT_CATCH(nullptr)
+}
+rlt_atp* rlt_atp_read_resume(const uint8_t* data, size_t len)
+{
+    RLT_TRY
+    lt::error_code ec;
+    lt::add_torrent_params p = lt::read_resume_data(
+        lt::span<char const>(reinterpret_cast<char const*>(data), static_cast<std::ptrdiff_t>(len)), ec);
+    if (ec) { set_error(ec.message()); return nullptr; }
+    return new rlt_atp{std::move(p)};
+    RLT_CATCH(nullptr)
+}
+rlt_bytes rlt_atp_write_resume(const rlt_atp* a)
+{
+    RLT_TRY return make_bytes(lt::write_resume_data_buf(a->p)); RLT_CATCH((rlt_bytes{nullptr, 0}))
+}
+
+void rlt_atp_set_save_path(rlt_atp* a, const char* path) { a->p.save_path = path; }
+char* rlt_atp_save_path(const rlt_atp* a) { return dup_str(a->p.save_path); }
+void rlt_atp_set_name(rlt_atp* a, const char* name) { a->p.name = name; }
+char* rlt_atp_name(const rlt_atp* a) { return dup_str(a->p.name); }
+void rlt_atp_set_flags(rlt_atp* a, uint64_t flags) { a->p.flags = lt::torrent_flags_t(flags); }
+uint64_t rlt_atp_flags(const rlt_atp* a) { return static_cast<uint64_t>(a->p.flags); }
+void rlt_atp_set_info_hash(rlt_atp* a, const rlt_info_hash* h) { a->p.info_hashes = from_info_hash(*h); }
+rlt_info_hash rlt_atp_info_hash(const rlt_atp* a)
+{
+    if (a->p.ti) return to_info_hash(a->p.ti->info_hashes());
+    return to_info_hash(a->p.info_hashes);
+}
+void rlt_atp_set_tinfo(rlt_atp* a, const rlt_tinfo* t) { a->p.ti = t->ti; }
+rlt_tinfo* rlt_atp_tinfo(const rlt_atp* a)
+{
+    if (!a->p.ti) return nullptr;
+    return new rlt_tinfo{a->p.ti, a->p};
+}
+void rlt_atp_add_tracker(rlt_atp* a, const char* url, int32_t tier)
+{
+    a->p.trackers.emplace_back(url);
+    a->p.tracker_tiers.push_back(tier);
+}
+int32_t rlt_atp_num_trackers(const rlt_atp* a) { return static_cast<int32_t>(a->p.trackers.size()); }
+char* rlt_atp_tracker_url(const rlt_atp* a, int32_t i) { return dup_str(a->p.trackers.at(static_cast<size_t>(i))); }
+int32_t rlt_atp_tracker_tier(const rlt_atp* a, int32_t i)
+{
+    size_t const k = static_cast<size_t>(i);
+    return k < a->p.tracker_tiers.size() ? a->p.tracker_tiers[k] : 0;
+}
+void rlt_atp_add_url_seed(rlt_atp* a, const char* url) { a->p.url_seeds.emplace_back(url); }
+int32_t rlt_atp_num_url_seeds(const rlt_atp* a) { return static_cast<int32_t>(a->p.url_seeds.size()); }
+char* rlt_atp_url_seed(const rlt_atp* a, int32_t i) { return dup_str(a->p.url_seeds.at(static_cast<size_t>(i))); }
+void rlt_atp_add_peer(rlt_atp* a, const char* host, int32_t port)
+{
+    try { a->p.peers.push_back(make_endpoint(host, port)); } catch (std::exception const& e) { set_error(e.what()); }
+}
+void rlt_atp_set_limits(rlt_atp* a, int32_t upload, int32_t download, int32_t max_conn, int32_t max_uploads)
+{
+    a->p.upload_limit = upload;
+    a->p.download_limit = download;
+    a->p.max_connections = max_conn;
+    a->p.max_uploads = max_uploads;
+}
+void rlt_atp_set_file_priorities(rlt_atp* a, const uint8_t* prios, size_t n)
+{
+    a->p.file_priorities.clear();
+    for (size_t i = 0; i < n; ++i) a->p.file_priorities.push_back(lt::download_priority_t(prios[i]));
+}
+int64_t rlt_atp_total_downloaded(const rlt_atp* a) { return a->p.total_downloaded; }
+int64_t rlt_atp_total_uploaded(const rlt_atp* a) { return a->p.total_uploaded; }
+
+} // extern "C"
+
+// ------------------------------------------------------------------------------------------------
+// torrent_status
+// ------------------------------------------------------------------------------------------------
+
+namespace {
+
+void fill_status(rlt_torrent_status& o, lt::torrent_status const& s)
+{
+    std::memset(&o, 0, sizeof(o));
+    o.state = static_cast<int32_t>(s.state);
+    o.flags = static_cast<uint64_t>(s.flags);
+    o.progress = s.progress;
+    o.progress_ppm = s.progress_ppm;
+    o.error_code = s.errc.value();
+    o.queue_position = static_cast<int32_t>(static_cast<int>(s.queue_position));
+    o.total_download = s.total_download;
+    o.total_upload = s.total_upload;
+    o.total_payload_download = s.total_payload_download;
+    o.total_payload_upload = s.total_payload_upload;
+    o.total_failed_bytes = s.total_failed_bytes;
+    o.total_redundant_bytes = s.total_redundant_bytes;
+    o.total_done = s.total_done;
+    o.total = s.total;
+    o.total_wanted_done = s.total_wanted_done;
+    o.total_wanted = s.total_wanted;
+    o.all_time_upload = s.all_time_upload;
+    o.all_time_download = s.all_time_download;
+    o.added_time = s.added_time;
+    o.completed_time = s.completed_time;
+    o.last_seen_complete = s.last_seen_complete;
+    o.storage_mode = static_cast<int32_t>(s.storage_mode);
+    o.download_rate = s.download_rate;
+    o.upload_rate = s.upload_rate;
+    o.download_payload_rate = s.download_payload_rate;
+    o.upload_payload_rate = s.upload_payload_rate;
+    o.num_seeds = s.num_seeds;
+    o.num_peers = s.num_peers;
+    o.num_complete = s.num_complete;
+    o.num_incomplete = s.num_incomplete;
+    o.list_seeds = s.list_seeds;
+    o.list_peers = s.list_peers;
+    o.connect_candidates = s.connect_candidates;
+    o.num_pieces = s.num_pieces;
+    o.distributed_full_copies = s.distributed_full_copies;
+    o.distributed_fraction = s.distributed_fraction;
+    o.distributed_copies = s.distributed_copies;
+    o.block_size = s.block_size;
+    o.num_uploads = s.num_uploads;
+    o.num_connections = s.num_connections;
+    o.uploads_limit = s.uploads_limit;
+    o.connections_limit = s.connections_limit;
+    o.up_bandwidth_queue = s.up_bandwidth_queue;
+    o.down_bandwidth_queue = s.down_bandwidth_queue;
+    o.seed_rank = s.seed_rank;
+    o.is_seeding = s.is_seeding;
+    o.is_finished = s.is_finished;
+    o.has_metadata = s.has_metadata;
+    o.has_incoming = s.has_incoming;
+    o.moving_storage = s.moving_storage;
+    o.last_upload = seconds_since(s.last_upload);
+    o.last_download = seconds_since(s.last_download);
+    o.active_duration = to_secs(s.active_duration);
+    o.finished_duration = to_secs(s.finished_duration);
+    o.seeding_duration = to_secs(s.seeding_duration);
+    o.next_announce = to_secs(s.next_announce);
+    o.info_hash = to_info_hash(s.info_hashes);
+    o.name = dup_str(s.name);
+    o.save_path = dup_str(s.save_path);
+    o.error = dup_str(s.errc ? s.errc.message() : std::string());
+    o.current_tracker = dup_str(s.current_tracker);
+}
+
+} // namespace
+
+extern "C" {
+
+void rlt_torrent_status_clear(rlt_torrent_status* s)
+{
+    std::free(s->name);
+    std::free(s->save_path);
+    std::free(s->error);
+    std::free(s->current_tracker);
+    s->name = s->save_path = s->error = s->current_tracker = nullptr;
+}
+
+// ------------------------------------------------------------------------------------------------
+// torrent_handle
+// ------------------------------------------------------------------------------------------------
+
+rlt_torrent* rlt_torrent_clone(const rlt_torrent* t)
+{
+    RLT_TRY return new rlt_torrent{t->h}; RLT_CATCH(nullptr)
+}
+void rlt_torrent_free(rlt_torrent* t) { delete t; }
+int rlt_torrent_is_valid(const rlt_torrent* t) { return t->h.is_valid() ? 1 : 0; }
+int rlt_torrent_equals(const rlt_torrent* a, const rlt_torrent* b) { return a->h == b->h ? 1 : 0; }
+rlt_info_hash rlt_torrent_info_hash(const rlt_torrent* t)
+{
+    RLT_TRY return to_info_hash(t->h.info_hashes()); RLT_CATCH(rlt_info_hash{})
+}
+
+int rlt_torrent_status_get(const rlt_torrent* t, uint32_t flags, rlt_torrent_status* out)
+{
+    RLT_TRY
+    if (!t->h.is_valid()) { set_error("invalid torrent handle"); return -1; }
+    fill_status(*out, t->h.status(lt::status_flags_t(flags)));
+    return 0;
+    RLT_CATCH(-1)
+}
+int rlt_torrent_pause(const rlt_torrent* t, uint8_t f) { RLT_VOID_CALL(t->h.pause(lt::pause_flags_t(f))) }
+int rlt_torrent_resume(const rlt_torrent* t) { RLT_VOID_CALL(t->h.resume()) }
+int rlt_torrent_force_recheck(const rlt_torrent* t) { RLT_VOID_CALL(t->h.force_recheck()) }
+int rlt_torrent_force_reannounce(const rlt_torrent* t, int32_t seconds, int32_t idx)
+{
+    RLT_VOID_CALL(t->h.force_reannounce(seconds, idx))
+}
+int rlt_torrent_force_dht_announce(const rlt_torrent* t) { RLT_VOID_CALL(t->h.force_dht_announce()) }
+int rlt_torrent_save_resume_data(const rlt_torrent* t, uint8_t f) { RLT_VOID_CALL(t->h.save_resume_data(lt::resume_data_flags_t(f))) }
+int rlt_torrent_need_save_resume_data(const rlt_torrent* t)
+{
+    RLT_TRY return t->h.need_save_resume_data() ? 1 : 0; RLT_CATCH(-1)
+}
+int rlt_torrent_set_flags(const rlt_torrent* t, uint64_t flags, uint64_t mask)
+{
+    RLT_VOID_CALL(t->h.set_flags(lt::torrent_flags_t(flags), lt::torrent_flags_t(mask)))
+}
+int rlt_torrent_unset_flags(const rlt_torrent* t, uint64_t flags) { RLT_VOID_CALL(t->h.unset_flags(lt::torrent_flags_t(flags))) }
+uint64_t rlt_torrent_flags(const rlt_torrent* t)
+{
+    RLT_TRY return static_cast<uint64_t>(t->h.flags()); RLT_CATCH(0)
+}
+int rlt_torrent_set_upload_limit(const rlt_torrent* t, int32_t v) { RLT_VOID_CALL(t->h.set_upload_limit(v)) }
+int rlt_torrent_set_download_limit(const rlt_torrent* t, int32_t v) { RLT_VOID_CALL(t->h.set_download_limit(v)) }
+int32_t rlt_torrent_upload_limit(const rlt_torrent* t) { RLT_TRY return t->h.upload_limit(); RLT_CATCH(-1) }
+int32_t rlt_torrent_download_limit(const rlt_torrent* t) { RLT_TRY return t->h.download_limit(); RLT_CATCH(-1) }
+int rlt_torrent_set_max_connections(const rlt_torrent* t, int32_t v) { RLT_VOID_CALL(t->h.set_max_connections(v)) }
+int rlt_torrent_set_max_uploads(const rlt_torrent* t, int32_t v) { RLT_VOID_CALL(t->h.set_max_uploads(v)) }
+int32_t rlt_torrent_max_connections(const rlt_torrent* t) { RLT_TRY return t->h.max_connections(); RLT_CATCH(-1) }
+int32_t rlt_torrent_max_uploads(const rlt_torrent* t) { RLT_TRY return t->h.max_uploads(); RLT_CATCH(-1) }
+rlt_tinfo* rlt_torrent_tinfo(const rlt_torrent* t)
+{
+    RLT_TRY
+    auto ti = t->h.torrent_file();
+    if (!ti) return nullptr;
+    return new rlt_tinfo{ti, lt::add_torrent_params()};
+    RLT_CATCH(nullptr)
+}
+int rlt_torrent_connect_peer(const rlt_torrent* t, const char* host, int32_t port, uint8_t flags, uint8_t source)
+{
+    RLT_VOID_CALL(t->h.connect_peer(make_endpoint(host, port), lt::peer_source_flags_t(source), lt::pex_flags_t(flags)))
+}
+int rlt_torrent_add_tracker(const rlt_torrent* t, const char* url, int32_t tier)
+{
+    RLT_TRY
+    lt::announce_entry e(url);
+    e.tier = static_cast<std::uint8_t>(tier);
+    t->h.add_tracker(e);
+    return 0;
+    RLT_CATCH(-1)
+}
+int rlt_torrent_replace_trackers(const rlt_torrent* t, const char* const* urls, const int32_t* tiers, size_t n)
+{
+    RLT_TRY
+    std::vector<lt::announce_entry> v;
+    for (size_t i = 0; i < n; ++i) {
+        lt::announce_entry e(urls[i]);
+        e.tier = static_cast<std::uint8_t>(tiers[i]);
+        v.push_back(e);
+    }
+    t->h.replace_trackers(v);
+    return 0;
+    RLT_CATCH(-1)
+}
+int32_t rlt_torrent_num_trackers(const rlt_torrent* t) { RLT_TRY return static_cast<int32_t>(t->h.trackers().size()); RLT_CATCH(-1) }
+char* rlt_torrent_tracker_url(const rlt_torrent* t, int32_t i) { RLT_TRY return dup_str(t->h.trackers().at(static_cast<size_t>(i)).url); RLT_CATCH(nullptr) }
+int32_t rlt_torrent_tracker_tier(const rlt_torrent* t, int32_t i) { RLT_TRY return t->h.trackers().at(static_cast<size_t>(i)).tier; RLT_CATCH(-1) }
+int rlt_torrent_add_url_seed(const rlt_torrent* t, const char* url) { RLT_VOID_CALL(t->h.add_url_seed(url)) }
+int rlt_torrent_remove_url_seed(const rlt_torrent* t, const char* url) { RLT_VOID_CALL(t->h.remove_url_seed(url)) }
+int rlt_torrent_prioritize_files(const rlt_torrent* t, const uint8_t* prios, size_t n)
+{
+    RLT_TRY
+    std::vector<lt::download_priority_t> v;
+    for (size_t i = 0; i < n; ++i) v.push_back(lt::download_priority_t(prios[i]));
+    t->h.prioritize_files(v);
+    return 0;
+    RLT_CATCH(-1)
+}
+rlt_bytes rlt_torrent_file_priorities(const rlt_torrent* t)
+{
+    RLT_TRY
+    auto const v = t->h.get_file_priorities();
+    std::vector<char> out;
+    for (auto p : v) out.push_back(static_cast<char>(static_cast<std::uint8_t>(p)));
+    return make_bytes(out);
+    RLT_CATCH((rlt_bytes{nullptr, 0}))
+}
+int rlt_torrent_set_piece_priority(const rlt_torrent* t, int32_t piece, uint8_t prio)
+{
+    RLT_VOID_CALL(t->h.piece_priority(lt::piece_index_t(piece), lt::download_priority_t(prio)))
+}
+int rlt_torrent_piece_priority(const rlt_torrent* t, int32_t piece)
+{
+    RLT_TRY return static_cast<int>(static_cast<std::uint8_t>(t->h.piece_priority(lt::piece_index_t(piece)))); RLT_CATCH(-1)
+}
+int rlt_torrent_have_piece(const rlt_torrent* t, int32_t piece)
+{
+    RLT_TRY return t->h.have_piece(lt::piece_index_t(piece)) ? 1 : 0; RLT_CATCH(-1)
+}
+int rlt_torrent_move_storage(const rlt_torrent* t, const char* path, uint8_t flags)
+{
+    RLT_VOID_CALL(t->h.move_storage(path, static_cast<lt::move_flags_t>(flags)))
+}
+int rlt_torrent_rename_file(const rlt_torrent* t, int32_t file, const char* name)
+{
+    RLT_VOID_CALL(t->h.rename_file(lt::file_index_t(file), name))
+}
+int rlt_torrent_clear_error(const rlt_torrent* t) { RLT_VOID_CALL(t->h.clear_error()) }
+int rlt_torrent_set_ssl_certificate(const rlt_torrent* t, const char* cert, const char* key, const char* dh, const char* pass)
+{
+    lt::torrent_handle h = t->h;
+    RLT_VOID_CALL(h.set_ssl_certificate(cert, key, dh, pass))
+}
+int rlt_torrent_queue_position(const rlt_torrent* t) { RLT_TRY return static_cast<int>(t->h.queue_position()); RLT_CATCH(-1) }
+int rlt_torrent_queue_up(const rlt_torrent* t) { RLT_VOID_CALL(t->h.queue_position_up()) }
+int rlt_torrent_queue_down(const rlt_torrent* t) { RLT_VOID_CALL(t->h.queue_position_down()) }
+int rlt_torrent_queue_top(const rlt_torrent* t) { RLT_VOID_CALL(t->h.queue_position_top()) }
+int rlt_torrent_queue_bottom(const rlt_torrent* t) { RLT_VOID_CALL(t->h.queue_position_bottom()) }
+int rlt_torrent_set_queue_position(const rlt_torrent* t, int32_t pos) { RLT_VOID_CALL(t->h.queue_position_set(lt::queue_position_t(pos))) }
+int rlt_torrent_read_piece(const rlt_torrent* t, int32_t piece) { RLT_VOID_CALL(t->h.read_piece(lt::piece_index_t(piece))) }
+int rlt_torrent_add_piece(const rlt_torrent* t, int32_t piece, const uint8_t* data, size_t len, uint32_t flags)
+{
+    RLT_VOID_CALL(t->h.add_piece(lt::piece_index_t(piece),
+        std::vector<char>(reinterpret_cast<char const*>(data), reinterpret_cast<char const*>(data) + len),
+        lt::add_piece_flags_t(static_cast<std::uint8_t>(flags))))
+}
+int rlt_torrent_scrape_tracker(const rlt_torrent* t, int32_t idx) { RLT_VOID_CALL(t->h.scrape_tracker(idx)) }
+int rlt_torrent_flush_cache(const rlt_torrent* t) { RLT_VOID_CALL(t->h.flush_cache()) }
+int rlt_torrent_post_status(const rlt_torrent* t, uint32_t flags) { RLT_VOID_CALL(t->h.post_status(lt::status_flags_t(flags))) }
+int rlt_torrent_post_peer_info(const rlt_torrent* t) { RLT_VOID_CALL(t->h.post_peer_info()) }
+int rlt_torrent_post_file_progress(const rlt_torrent* t, uint8_t f) { RLT_VOID_CALL(t->h.post_file_progress(lt::file_progress_flags_t(f))) }
+int rlt_torrent_post_piece_availability(const rlt_torrent* t) { RLT_VOID_CALL(t->h.post_piece_availability()) }
+int rlt_torrent_post_download_queue(const rlt_torrent* t) { RLT_VOID_CALL(t->h.post_download_queue()) }
+int rlt_torrent_post_trackers(const rlt_torrent* t) { RLT_VOID_CALL(t->h.post_trackers()) }
+size_t rlt_torrent_file_progress(const rlt_torrent* t, uint8_t flags, int64_t** out)
+{
+    RLT_TRY
+    auto const v = t->h.file_progress(lt::file_progress_flags_t(flags));
+    *out = static_cast<int64_t*>(std::malloc(v.size() * sizeof(int64_t) + 1));
+    if (*out == nullptr) return 0;
+    for (size_t i = 0; i < v.size(); ++i) (*out)[i] = v[i];
+    return v.size();
+    RLT_CATCH(0)
+}
+
+// ------------------------------------------------------------------------------------------------
+// session
+// ------------------------------------------------------------------------------------------------
+
+rlt_session* rlt_session_new(const rlt_settings* s)
+{
+    RLT_TRY
+    lt::session_params params = s != nullptr ? lt::session_params(s->p) : lt::session_params();
+    return new rlt_session{lt::session(std::move(params))};
+    RLT_CATCH(nullptr)
+}
+rlt_session* rlt_session_new_from_state(const uint8_t* state, size_t len, const rlt_settings* s)
+{
+    RLT_TRY
+    lt::session_params params = lt::read_session_params(
+        lt::span<char const>(reinterpret_cast<char const*>(state), static_cast<std::ptrdiff_t>(len)));
+    if (s != nullptr) params.settings = s->p;
+    return new rlt_session{lt::session(std::move(params))};
+    RLT_CATCH(nullptr)
+}
+void rlt_session_free(rlt_session* s) { delete s; }
+
+int rlt_session_apply_settings(rlt_session* s, const rlt_settings* pack) { RLT_VOID_CALL(s->s.apply_settings(pack->p)) }
+rlt_settings* rlt_session_get_settings(const rlt_session* s)
+{
+    RLT_TRY return new rlt_settings{s->s.get_settings()}; RLT_CATCH(nullptr)
+}
+rlt_torrent* rlt_session_add_torrent(rlt_session* s, const rlt_atp* params)
+{
+    RLT_TRY
+    lt::error_code ec;
+    lt::torrent_handle h = s->s.add_torrent(params->p, ec);
+    if (ec) { set_error(ec.message()); return nullptr; }
+    return new rlt_torrent{h};
+    RLT_CATCH(nullptr)
+}
+int rlt_session_async_add_torrent(rlt_session* s, const rlt_atp* params) { RLT_VOID_CALL(s->s.async_add_torrent(params->p)) }
+int rlt_session_remove_torrent(rlt_session* s, const rlt_torrent* t, uint8_t flags)
+{
+    RLT_VOID_CALL(s->s.remove_torrent(t->h, lt::remove_flags_t(flags)))
+}
+rlt_torrent* rlt_session_find_torrent(const rlt_session* s, const rlt_info_hash* h)
+{
+    RLT_TRY
+    lt::torrent_handle th = s->s.find_torrent(from_info_hash(*h).get_best());
+    if (!th.is_valid()) return nullptr;
+    return new rlt_torrent{th};
+    RLT_CATCH(nullptr)
+}
+size_t rlt_session_torrents(const rlt_session* s, rlt_torrent*** out)
+{
+    RLT_TRY
+    auto const v = s->s.get_torrents();
+    *out = static_cast<rlt_torrent**>(std::malloc(v.size() * sizeof(rlt_torrent*) + 1));
+    if (*out == nullptr) return 0;
+    for (size_t i = 0; i < v.size(); ++i) (*out)[i] = new rlt_torrent{v[i]};
+    return v.size();
+    RLT_CATCH(0)
+}
+void rlt_torrent_array_free(rlt_torrent** arr, size_t n)
+{
+    if (arr == nullptr) return;
+    for (size_t i = 0; i < n; ++i) delete arr[i];
+    std::free(arr);
+}
+
+int rlt_session_pause(rlt_session* s) { RLT_VOID_CALL(s->s.pause()) }
+int rlt_session_resume(rlt_session* s) { RLT_VOID_CALL(s->s.resume()) }
+int rlt_session_is_paused(const rlt_session* s) { RLT_TRY return s->s.is_paused() ? 1 : 0; RLT_CATCH(-1) }
+int rlt_session_is_dht_running(const rlt_session* s) { RLT_TRY return s->s.is_dht_running() ? 1 : 0; RLT_CATCH(-1) }
+int32_t rlt_session_listen_port(const rlt_session* s) { RLT_TRY return s->s.listen_port(); RLT_CATCH(-1) }
+int32_t rlt_session_ssl_listen_port(const rlt_session* s) { RLT_TRY return s->s.ssl_listen_port(); RLT_CATCH(-1) }
+
+int rlt_session_wait_for_alert(rlt_session* s, int32_t timeout_ms)
+{
+    RLT_TRY return s->s.wait_for_alert(lt::milliseconds(timeout_ms)) ? 1 : 0; RLT_CATCH(-1)
+}
+int rlt_session_post_torrent_updates(rlt_session* s, uint32_t flags) { RLT_VOID_CALL(s->s.post_torrent_updates(lt::status_flags_t(flags))) }
+int rlt_session_post_session_stats(rlt_session* s) { RLT_VOID_CALL(s->s.post_session_stats()) }
+int rlt_session_post_dht_stats(rlt_session* s) { RLT_VOID_CALL(s->s.post_dht_stats()) }
+rlt_bytes rlt_session_save_state(const rlt_session* s, uint32_t flags)
+{
+    RLT_TRY
+    auto const params = s->s.session_state(lt::save_state_flags_t(flags));
+    return make_bytes(lt::write_session_params_buf(params, lt::save_state_flags_t(flags)));
+    RLT_CATCH((rlt_bytes{nullptr, 0}))
+}
+
+// ------------------------------------------------------------------------------------------------
+// create_torrent
+// ------------------------------------------------------------------------------------------------
+
+rlt_bytes rlt_create_torrent(const char* path, int32_t piece_size, uint32_t flags,
+                             const char* const* trackers, size_t n_trackers,
+                             const char* const* web_seeds, size_t n_web_seeds,
+                             const char* comment, const char* creator, int32_t is_private)
+{
+    RLT_TRY
+    std::string const full(path);
+    std::vector<lt::create_file_entry> entries = lt::list_files(full);
+    if (entries.empty()) { set_error("no files found at " + full); return rlt_bytes{nullptr, 0}; }
+    lt::create_torrent ct(std::move(entries), piece_size, lt::create_flags_t(flags));
+    for (size_t i = 0; i < n_trackers; ++i) ct.add_tracker(trackers[i], static_cast<int>(i));
+    for (size_t i = 0; i < n_web_seeds; ++i) ct.add_url_seed(web_seeds[i]);
+    if (comment != nullptr) ct.set_comment(comment);
+    if (creator != nullptr) ct.set_creator(creator);
+    ct.set_priv(is_private != 0);
+    lt::error_code ec;
+    lt::set_piece_hashes(ct, lt::parent_path(lt::complete(full)), ec);
+    if (ec) { set_error(ec.message()); return rlt_bytes{nullptr, 0}; }
+    return make_bytes(ct.generate_buf());
+    RLT_CATCH((rlt_bytes{nullptr, 0}))
+}
+
+} // extern "C"
+
+// ------------------------------------------------------------------------------------------------
+// alerts
+// ------------------------------------------------------------------------------------------------
+
+struct rlt_alerts {
+    std::vector<rlt_alert> items;
+    std::deque<std::string> strings;
+    std::deque<rlt_torrent> torrents;
+    std::deque<rlt_atp> params;
+    std::deque<std::vector<rlt_torrent_status>> status_arrays;
+    std::deque<std::vector<rlt_peer_info>> peer_arrays;
+    std::deque<std::vector<uint8_t>> blobs;
+
+    char const* keep(std::string s)
+    {
+        strings.push_back(std::move(s));
+        return strings.back().c_str();
+    }
+    rlt_torrent const* keep(lt::torrent_handle const& h)
+    {
+        torrents.push_back(rlt_torrent{h});
+        return &torrents.back();
+    }
+    ~rlt_alerts()
+    {
+        for (auto& v : status_arrays) for (auto& s : v) rlt_torrent_status_clear(&s);
+        for (auto& v : peer_arrays) for (auto& p : v) { std::free(p.ip); std::free(p.client); std::free(p.i2p_destination); }
+    }
+};
+
+namespace {
+
+rlt_peer_info convert_peer(lt::peer_info const& p)
+{
+    rlt_peer_info o;
+    std::memset(&o, 0, sizeof(o));
+    if (!(p.flags & lt::peer_info::i2p_socket)) {
+        auto const ep = p.remote_endpoint();
+        o.ip = dup_str(ep.address().to_string());
+        o.port = ep.port();
+    } else {
+        o.ip = dup_str("");
+    }
+    o.client = dup_str(p.client);
+    o.flags = static_cast<uint32_t>(p.flags);
+    o.source = static_cast<uint32_t>(static_cast<std::uint8_t>(p.source));
+    o.down_speed = p.down_speed;
+    o.up_speed = p.up_speed;
+    o.payload_down_speed = p.payload_down_speed;
+    o.payload_up_speed = p.payload_up_speed;
+    o.total_download = p.total_download;
+    o.total_upload = p.total_upload;
+    o.progress = p.progress;
+    o.connection_type = static_cast<int32_t>(static_cast<std::uint8_t>(p.connection_type));
+    o.num_pieces = p.pieces.count();
+    if (p.flags & lt::peer_info::i2p_socket) {
+        auto const d = p.i2p_destination();
+        o.i2p_destination = dup_str(lt::aux::to_hex(std::string(d.data(), d.size())));
+    }
+    std::memcpy(o.pid, p.pid.data(), 20);
+    return o;
+}
+
+// Peer alerts carry either a TCP endpoint or an I2P destination hash. s0 = address (or the hex of the
+// destination hash), i0 = port (0 for I2P), i4 = 1 when the peer is an I2P peer.
+void fill_peer_endpoint(rlt_alerts& b, rlt_alert& o, lt::peer_endpoint_t const& ep)
+{
+    if (auto const* tcp = std::get_if<lt::aux::noexcept_movable<lt::tcp::endpoint>>(&ep)) {
+        o.s0 = b.keep(tcp->address().to_string());
+        o.i0 = tcp->port();
+        o.i4 = 0;
+    } else {
+        auto const& h = std::get<lt::sha256_hash>(ep);
+        o.s0 = b.keep(lt::aux::to_hex(std::string(h.data(), h.size())));
+        o.i0 = 0;
+        o.i4 = 1;
+    }
+}
+
+void set_blob(rlt_alerts& batch, rlt_alert& o, void const* data, size_t len)
+{
+    batch.blobs.emplace_back(static_cast<uint8_t const*>(data), static_cast<uint8_t const*>(data) + len);
+    o.bytes = batch.blobs.back().data();
+    o.bytes_len = len;
+}
+
+// Payload slots by alert kind. Anything not listed still carries type, category, timestamp, the torrent
+// handle (for torrent alerts), message and what(). The meaning of each slot per alert kind is mirrored by
+// the Alert decoder in rlibtorrent/src/alert.
+void fill_alert(rlt_alerts& b, rlt_alert& o, lt::alert const* a)
+{
+    if (auto const* x = lt::alert_cast<lt::state_changed_alert>(a)) {
+        o.i0 = static_cast<int>(x->state);
+        o.i1 = static_cast<int>(x->prev_state);
+    } else if (auto const* x = lt::alert_cast<lt::state_update_alert>(a)) {
+        b.status_arrays.emplace_back();
+        auto& v = b.status_arrays.back();
+        v.resize(x->status.size());
+        for (size_t i = 0; i < x->status.size(); ++i) {
+            fill_status(v[i], x->status[i]);
+            v[i].handle = b.keep(x->status[i].handle);
+        }
+        o.statuses = v.data();
+        o.n_statuses = v.size();
+    } else if (auto const* x = lt::alert_cast<lt::save_resume_data_alert>(a)) {
+        b.params.push_back(rlt_atp{x->params});
+        o.params = &b.params.back();
+    } else if (auto const* x = lt::alert_cast<lt::add_torrent_alert>(a)) {
+        b.params.push_back(rlt_atp{x->params});
+        o.params = &b.params.back();
+        o.i0 = x->error.value();
+        if (x->error) o.s0 = b.keep(x->error.message());
+    } else if (auto const* x = lt::alert_cast<lt::torrent_error_alert>(a)) {
+        o.i0 = x->error.value();
+        o.s0 = b.keep(x->error.message());
+        o.s1 = b.keep(x->filename());
+    } else if (auto const* x = lt::alert_cast<lt::file_error_alert>(a)) {
+        o.s0 = b.keep(x->filename());
+        o.s1 = b.keep(x->error.message());
+        o.i0 = x->error.value();
+    } else if (auto const* x = lt::alert_cast<lt::save_resume_data_failed_alert>(a)) {
+        o.i0 = x->error.value();
+        o.s0 = b.keep(x->error.message());
+    } else if (auto const* x = lt::alert_cast<lt::metadata_failed_alert>(a)) {
+        o.i0 = x->error.value();
+        o.s0 = b.keep(x->error.message());
+    } else if (auto const* x = lt::alert_cast<lt::torrent_removed_alert>(a)) {
+        auto ih = to_info_hash(x->info_hashes);
+        set_blob(b, o, ih.has_v1 ? static_cast<void const*>(ih.v1) : static_cast<void const*>(ih.v2), ih.has_v1 ? 20 : 32);
+        o.i0 = ih.has_v1;
+        o.i1 = ih.has_v2;
+    } else if (auto const* x = lt::alert_cast<lt::piece_finished_alert>(a)) {
+        o.i0 = static_cast<int>(x->piece_index);
+    } else if (auto const* x = lt::alert_cast<lt::block_finished_alert>(a)) {
+        o.i1 = x->block_index;
+        o.i2 = static_cast<int>(x->piece_index);
+        fill_peer_endpoint(b, o, x->ep);
+    } else if (auto const* x = lt::alert_cast<lt::file_completed_alert>(a)) {
+        o.i0 = static_cast<int>(x->index);
+    } else if (auto const* x = lt::alert_cast<lt::read_piece_alert>(a)) {
+        o.i0 = static_cast<int>(x->piece);
+        o.i1 = x->error.value();
+        o.i2 = x->size;
+        if (x->buffer && x->size > 0) set_blob(b, o, x->buffer.get(), static_cast<size_t>(x->size));
+    } else if (auto const* x = lt::alert_cast<lt::tracker_error_alert>(a)) {
+        o.s0 = b.keep(x->tracker_url());
+        o.s1 = b.keep(x->error.message());
+        o.s2 = b.keep(x->error_message());
+        o.i0 = x->error.value();
+        o.i1 = x->times_in_row;
+        o.i2 = static_cast<int>(x->op);
+    } else if (auto const* x = lt::alert_cast<lt::tracker_warning_alert>(a)) {
+        o.s0 = b.keep(x->tracker_url());
+        o.s1 = b.keep(x->warning_message());
+    } else if (auto const* x = lt::alert_cast<lt::tracker_reply_alert>(a)) {
+        o.s0 = b.keep(x->tracker_url());
+        o.i0 = x->num_peers;
+    } else if (auto const* x = lt::alert_cast<lt::tracker_announce_alert>(a)) {
+        o.s0 = b.keep(x->tracker_url());
+        o.i0 = static_cast<int>(x->event);
+    } else if (auto const* x = lt::alert_cast<lt::scrape_reply_alert>(a)) {
+        o.s0 = b.keep(x->tracker_url());
+        o.i0 = x->incomplete;
+        o.i1 = x->complete;
+    } else if (auto const* x = lt::alert_cast<lt::scrape_failed_alert>(a)) {
+        o.s0 = b.keep(x->tracker_url());
+        o.s1 = b.keep(x->error_message());
+        o.i0 = x->error.value();
+    } else if (auto const* x = lt::alert_cast<lt::listen_succeeded_alert>(a)) {
+        o.s0 = b.keep(x->address.to_string());
+        o.i0 = x->port;
+        o.i1 = static_cast<int>(x->socket_type);
+    } else if (auto const* x = lt::alert_cast<lt::listen_failed_alert>(a)) {
+        o.s0 = b.keep(x->address.to_string());
+        o.s1 = b.keep(x->error.message());
+        o.i0 = x->port;
+        o.i1 = static_cast<int>(x->socket_type);
+        o.i2 = x->error.value();
+        o.i3 = static_cast<int>(x->op);
+    } else if (auto const* x = lt::alert_cast<lt::external_ip_alert>(a)) {
+        o.s0 = b.keep(x->external_address.to_string());
+    } else if (auto const* x = lt::alert_cast<lt::peer_disconnected_alert>(a)) {
+        fill_peer_endpoint(b, o, x->ep);
+        o.s1 = b.keep(x->error.message());
+        o.i1 = x->error.value();
+        o.i2 = static_cast<int>(x->reason);
+        o.i3 = static_cast<int>(x->op);
+        set_blob(b, o, x->pid.data(), 20);
+    } else if (auto const* x = lt::alert_cast<lt::peer_error_alert>(a)) {
+        fill_peer_endpoint(b, o, x->ep);
+        o.s1 = b.keep(x->error.message());
+        o.i1 = x->error.value();
+        o.i3 = static_cast<int>(x->op);
+        set_blob(b, o, x->pid.data(), 20);
+    } else if (auto const* x = lt::alert_cast<lt::peer_info_alert>(a)) {
+        b.peer_arrays.emplace_back();
+        auto& v = b.peer_arrays.back();
+        for (auto const& p : x->peer_info) v.push_back(convert_peer(p));
+        o.peers = v.data();
+        o.n_peers = v.size();
+    } else if (auto const* x = dynamic_cast<lt::peer_alert const*>(a)) {
+        // peer_connect, peer_ban, peer_snubbed, peer_unsnubbed, ... (peer_alert subclasses without extras)
+        fill_peer_endpoint(b, o, x->ep);
+        set_blob(b, o, x->pid.data(), 20);
+        if (auto const* c = lt::alert_cast<lt::peer_connect_alert>(a)) o.i1 = static_cast<int>(c->socket_type);
+    } else if (auto const* x = lt::alert_cast<lt::session_stats_alert>(a)) {
+        auto const counters = x->counters();
+        set_blob(b, o, counters.data(), static_cast<size_t>(counters.size()) * sizeof(std::int64_t));
+    } else if (auto const* x = lt::alert_cast<lt::file_renamed_alert>(a)) {
+        o.s0 = b.keep(x->new_name());
+        o.i0 = static_cast<int>(x->index);
+    } else if (auto const* x = lt::alert_cast<lt::storage_moved_alert>(a)) {
+        o.s0 = b.keep(x->storage_path());
+        o.s1 = b.keep(x->old_path());
+    } else if (auto const* x = lt::alert_cast<lt::hash_failed_alert>(a)) {
+        o.i0 = static_cast<int>(x->piece_index);
+    }
+}
+
+} // namespace
+
+extern "C" {
+
+rlt_alerts* rlt_session_pop_alerts(rlt_session* s)
+{
+    RLT_TRY
+    std::vector<lt::alert*> raw;
+    s->s.pop_alerts(&raw);
+    auto batch = std::make_unique<rlt_alerts>();
+    batch->items.reserve(raw.size());
+    for (lt::alert* a : raw) {
+        rlt_alert o;
+        std::memset(&o, 0, sizeof(o));
+        o.type = a->type();
+        o.category = static_cast<uint32_t>(a->category());
+        o.timestamp_ms = unix_ms_from(a->timestamp());
+        o.message = batch->keep(a->message());
+        o.what = a->what();
+        if (auto const* ta = dynamic_cast<lt::torrent_alert const*>(a)) o.torrent = batch->keep(ta->handle);
+        fill_alert(*batch, o, a);
+        batch->items.push_back(o);
+    }
+    return batch.release();
+    RLT_CATCH(nullptr)
+}
+
+size_t rlt_alerts_len(const rlt_alerts* a) { return a->items.size(); }
+const rlt_alert* rlt_alerts_at(const rlt_alerts* a, size_t i) { return i < a->items.size() ? &a->items[i] : nullptr; }
+void rlt_alerts_free(rlt_alerts* a) { delete a; }
+
+int32_t rlt_num_alert_types(void) { return lt::num_alert_types; }
+
+const char* rlt_alert_type_name(int32_t type)
+{
+    switch (type) {
+#define RLT_ALERT_NAME(cls) case lt::cls::alert_type: return #cls;
+#include "rlt_alert_names.inc"
+#undef RLT_ALERT_NAME
+        default: return "";
+    }
+}
+
+} // extern "C"
