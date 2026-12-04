@@ -17,10 +17,19 @@ pub const FLAG_SYMLINK: u8 = 8;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FileSlice {
     /// Index of the file.
+    ///
+    /// <!-- libtorrent:file_slice::file_index -->
+    /// the index of the file
     pub file_index: i32,
     /// Offset inside the file.
+    ///
+    /// <!-- libtorrent:file_slice::offset -->
+    /// the offset from the start of the file, in bytes
     pub offset: i64,
     /// Number of bytes.
+    ///
+    /// <!-- libtorrent:file_slice::size -->
+    /// the size of the window, in bytes
     pub size: i32,
 }
 
@@ -28,10 +37,19 @@ pub struct FileSlice {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PeerRequest {
     /// Piece index.
+    ///
+    /// <!-- libtorrent:peer_request::piece -->
+    /// The index of the piece in which the range starts.
     pub piece: i32,
     /// Start offset inside the piece.
+    ///
+    /// <!-- libtorrent:peer_request::start -->
+    /// The byte offset within that piece where the range starts.
     pub start: i32,
     /// Length in bytes.
+    ///
+    /// <!-- libtorrent:peer_request::length -->
+    /// The size of the range, in bytes.
     pub length: i32,
 }
 
@@ -75,6 +93,9 @@ impl FileStorage {
     }
 
     /// Always true: a view exists only for a parsed torrent.
+    ///
+    /// <!-- libtorrent:file_storage::is_valid -->
+    /// returns true if the piece length has been initialized on the file_storage. This is typically taken as a proxy of whether the file_storage as a whole is initialized or not.
     pub fn is_valid(&self) -> bool {
         true
     }
@@ -85,11 +106,17 @@ impl FileStorage {
     }
 
     /// Number of files, pad files included.
+    ///
+    /// <!-- libtorrent:file_storage::num_files -->
+    /// returns the number of files in the file_storage
     pub fn num_files(&self) -> i32 {
         self.info.num_files()
     }
 
     /// Total size of all files.
+    ///
+    /// <!-- libtorrent:file_storage::total_size -->
+    /// returns the total number of bytes all the files in this torrent spans including pad files
     pub fn total_size(&self) -> i64 {
         self.info.total_size()
     }
@@ -105,6 +132,9 @@ impl FileStorage {
     }
 
     /// Size of a piece.
+    ///
+    /// <!-- libtorrent:file_storage::piece_size -->
+    /// returns the piece size of `index`. This will be the same as piece_length(), except for the last piece, which may be shorter.
     pub fn piece_size(&self, piece: i32) -> i32 {
         self.info.piece_size(piece)
     }
@@ -122,6 +152,9 @@ impl FileStorage {
     }
 
     /// Path of a file below `save_path`.
+    ///
+    /// <!-- libtorrent:file_storage::file_absolute_path -->
+    /// returns true if the file at the specified index has been renamed to have an absolute path, i.e. is not anchored in the save path of the torrent.
     pub fn file_absolute_path(&self, file: i32, save_path: &str) -> Result<String> {
         self.entry(file)
             .map(|e| format!("{}/{}", save_path.trim_end_matches('/'), e.path))
@@ -143,6 +176,9 @@ impl FileStorage {
     }
 
     /// The file flags ([`FLAG_PAD_FILE`], ...).
+    ///
+    /// <!-- libtorrent:file_storage::file_flags -->
+    /// returns a bitmask of flags from file_flags_t that apply to file at `index`.
     pub fn file_flags(&self, file: i32) -> Result<u8> {
         self.entry(file).map(|e| e.flags)
     }
@@ -153,6 +189,9 @@ impl FileStorage {
     }
 
     /// The file that contains a byte offset of the torrent.
+    ///
+    /// <!-- libtorrent:file_storage::file_index_at_offset -->
+    /// returns the index of the file at the given offset or piece in the torrent
     pub fn file_index_at_offset(&self, offset: i64) -> Option<i32> {
         if offset < 0 {
             return None;
@@ -164,6 +203,15 @@ impl FileStorage {
     }
 
     /// The files covered by `size` bytes at `offset` of a piece.
+    ///
+    /// <!-- libtorrent:file_storage::map_block -->
+    /// returns a list of file_slice objects representing the portions of files the specified piece index, byte offset and size range overlaps. this is the inverse mapping of map_file().
+    ///
+    /// Preconditions of this function is that the input range is within the torrents address space. `piece` may not be negative and
+    ///
+    /// `piece` * piece_size + `offset` + `size`
+    ///
+    /// may not exceed the total size of the torrent.
     pub fn map_block(&self, piece: i32, offset: i64, size: i32) -> Vec<FileSlice> {
         self.info
             .map_block(piece, offset, size)
@@ -177,6 +225,9 @@ impl FileStorage {
     }
 
     /// The piece range covering `size` bytes at `offset` of a file.
+    ///
+    /// <!-- libtorrent:file_storage::map_file -->
+    /// returns a peer_request representing the piece index, byte offset and size the specified file range overlaps. This is the inverse mapping over map_block(). Note that the `peer_request` return type is meant to hold bittorrent block requests, which may not be larger than 16 kiB. Mapping a range larger than that may return an overflown integer.
     pub fn map_file(&self, file: i32, offset: i64, size: i32) -> Result<PeerRequest> {
         self.info
             .map_file(file, offset, size)
@@ -224,6 +275,9 @@ impl PieceBitfield {
     }
 
     /// Number of bits.
+    ///
+    /// <!-- libtorrent:bitfield::size -->
+    /// returns the size of the bitfield in bits.
     pub fn size(&self) -> usize {
         self.bits.len()
     }
@@ -234,6 +288,9 @@ impl PieceBitfield {
     }
 
     /// Resizes, filling new bits with `value`.
+    ///
+    /// <!-- libtorrent:bitfield::resize -->
+    /// set the size of the bitfield to `bits` length. If the bitfield is extended, the new bits are initialized to `val`.
     pub fn resize(&mut self, size: usize, value: bool) {
         self.bits.resize(size, value);
     }
@@ -251,6 +308,9 @@ impl PieceBitfield {
     }
 
     /// Clears a bit (ignored out of range).
+    ///
+    /// <!-- libtorrent:bitfield::clear_bit -->
+    /// set bit at `index` to 0 (clear_bit) or 1 (set_bit).
     pub fn clear_bit(&mut self, index: usize) {
         if let Some(b) = self.bits.get_mut(index) {
             *b = false;
@@ -258,6 +318,9 @@ impl PieceBitfield {
     }
 
     /// Sets every bit.
+    ///
+    /// <!-- libtorrent:bitfield::set_all -->
+    /// set all bits in the bitfield to 1 (set_all) or 0 (clear_all).
     pub fn set_all(&mut self) {
         self.bits.iter_mut().for_each(|b| *b = true);
     }
@@ -268,11 +331,17 @@ impl PieceBitfield {
     }
 
     /// Removes every bit (size becomes 0).
+    ///
+    /// <!-- libtorrent:bitfield::clear -->
+    /// make the bitfield empty, of zero size.
     pub fn clear(&mut self) {
         self.bits.clear();
     }
 
     /// Number of set bits.
+    ///
+    /// <!-- libtorrent:bitfield::count -->
+    /// count the number of bits in the bitfield that are set to 1.
     pub fn count(&self) -> usize {
         self.bits.iter().filter(|b| **b).count()
     }
@@ -288,11 +357,17 @@ impl PieceBitfield {
     }
 
     /// Index of the first set bit.
+    ///
+    /// <!-- libtorrent:bitfield::find_first_set -->
+    /// returns the index of the first set bit in the bitfield, i.e. 1 bit.
     pub fn find_first_set(&self) -> Option<usize> {
         self.bits.iter().position(|b| *b)
     }
 
     /// Index of the last clear bit.
+    ///
+    /// <!-- libtorrent:bitfield::find_last_clear -->
+    /// returns the index to the last cleared bit in the bitfield, i.e. 0 bit.
     pub fn find_last_clear(&self) -> Option<usize> {
         self.bits.iter().rposition(|b| !*b)
     }

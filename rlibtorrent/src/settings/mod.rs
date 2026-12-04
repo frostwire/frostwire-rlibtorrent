@@ -135,6 +135,9 @@ impl SettingsPack {
     }
 
     /// Sets a string setting, e.g. [`strings::LISTEN_INTERFACES`].
+    ///
+    /// <!-- libtorrent:settings_pack::set_str -->
+    /// set a configuration option in the settings_pack. `name` is one of the enum values from string_types, int_types or bool_types. They must match the respective type of the set_* function.
     pub fn set_str(&mut self, name: &str, value: &str) -> Result<&mut Self> {
         let (n, v) = (cstring(name)?, cstring(value)?);
         // SAFETY: raw is a live pack owned by self; n and v are valid C strings for the call.
@@ -159,6 +162,9 @@ impl SettingsPack {
     }
 
     /// Removes every value from the pack (it then changes nothing when applied).
+    ///
+    /// <!-- libtorrent:settings_pack::clear -->
+    /// clear the settings pack from all settings
     pub fn clear(&mut self) -> &mut Self {
         // SAFETY: raw is a live pack owned by self.
         unsafe { sys::rlt_settings_clear(self.raw) };
@@ -185,6 +191,9 @@ impl SettingsPack {
     }
 
     /// Reads a string setting.
+    ///
+    /// <!-- libtorrent:settings_pack::get_str -->
+    /// queries the current configuration option from the settings_pack. `name` is one of the enumeration values from string_types, int_types or bool_types. The enum value must match the type of the get_* function. If the specified setting field has not been set, the default value is returned.
     pub fn get_str(&self, name: &str) -> Result<String> {
         let n = cstring(name)?;
         // SAFETY: raw is live; n is valid; the returned string is malloc'd and taken by take_string.

@@ -106,6 +106,13 @@ impl AddTorrentParams {
     }
 
     /// The save path.
+    ///
+    /// <!-- libtorrent:add_torrent_params::save_path -->
+    /// The path to the directory where the torrent is or will be stored.
+    ///
+    /// .. note:: On windows this path (and other paths) are interpreted as UNC paths. This means they must use backslashes as directory separators and may not contain the special directories "." or "..".
+    ///
+    /// Setting this to an absolute path performs slightly better than a relative path.
     pub fn save_path(&self) -> String {
         // SAFETY: raw is live for &self.
         take_string(unsafe { sys::rlt_atp_save_path(self.raw) })
@@ -120,6 +127,9 @@ impl AddTorrentParams {
     }
 
     /// The name, empty when unset.
+    ///
+    /// <!-- libtorrent:add_torrent_params::name -->
+    /// in case there's no other name in this torrent, this name will be used. The name out of the torrent_info object takes precedence if available.
     pub fn name(&self) -> String {
         // SAFETY: raw is live for &self.
         take_string(unsafe { sys::rlt_atp_name(self.raw) })
@@ -133,6 +143,11 @@ impl AddTorrentParams {
     }
 
     /// The torrent flags.
+    ///
+    /// <!-- libtorrent:add_torrent_params::flags -->
+    /// flags controlling aspects of this torrent and how it's added. See torrent_flags_t for details.
+    ///
+    /// .. note:: The `flags` field is initialized with default flags by the constructor. In order to preserve default behavior when clearing or setting other flags, make sure to bitwise OR or in a flag or bitwise AND the inverse of a flag to clear it.
     pub fn flags(&self) -> TorrentFlags {
         // SAFETY: raw is live for &self.
         TorrentFlags(unsafe { sys::rlt_atp_flags(self.raw) })
@@ -167,6 +182,9 @@ impl AddTorrentParams {
     }
 
     /// The trackers as (url, tier).
+    ///
+    /// <!-- libtorrent:add_torrent_params::trackers -->
+    /// If the torrent doesn't have a tracker, but relies on the DHT to find peers, the `trackers` can specify tracker URLs for the torrent.
     pub fn trackers(&self) -> Vec<(String, i32)> {
         // SAFETY: raw is live for &self; indices stay below the count.
         unsafe {
@@ -279,12 +297,18 @@ impl AddTorrentParams {
     }
 
     /// The storage mode.
+    ///
+    /// <!-- libtorrent:add_torrent_params::storage_mode -->
+    /// One of the values from storage_mode_t. For more information, see storage-allocation_.
     pub fn storage_mode(&self) -> i32 {
         // SAFETY: raw is live for &self.
         unsafe { sys::rlt_atp_storage_mode(self.raw) }
     }
 
     /// The libtorrent version the params were created with (for forward compatibility).
+    ///
+    /// <!-- libtorrent:add_torrent_params::version -->
+    /// filled in by the constructor and should be left untouched. It is used for forward binary compatibility.
     pub fn version(&self) -> i32 {
         // SAFETY: raw is live for &self.
         unsafe { sys::rlt_atp_version(self.raw) }
@@ -306,6 +330,9 @@ impl AddTorrentParams {
     }
 
     /// Total bytes uploaded in earlier sessions (from resume data).
+    ///
+    /// <!-- libtorrent:add_torrent_params::total_uploaded -->
+    /// the total number of bytes uploaded and downloaded by this torrent so far.
     pub fn total_uploaded(&self) -> i64 {
         // SAFETY: raw is live for &self.
         unsafe { sys::rlt_atp_total_uploaded(self.raw) }

@@ -44,6 +44,9 @@ impl InfoHash {
     }
 
     /// The v1 (SHA-1) hash, if any.
+    ///
+    /// <!-- libtorrent:info_hash_t::v1 -->
+    /// the v1 (SHA-1) info-hash and the v2 (SHA-256) info-hash. For a hybrid torrent both are populated. For a pure v1 or pure v2 torrent, the unused field is the all-zero hash.
     pub fn v1(&self) -> Option<&[u8; 20]> {
         self.v1.as_ref()
     }

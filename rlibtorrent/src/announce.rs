@@ -11,20 +11,38 @@ pub struct AnnounceInfohash {
     /// True while an announce is in flight.
     pub updating: bool,
     /// True when the last announce worked (`fails == 0`).
+    ///
+    /// <!-- libtorrent:announce_infohash::is_working -->
+    /// returns true if the last time we tried to announce to this tracker succeeded, or if we haven't tried yet.
     pub is_working: bool,
     /// The tracker's last message or error text.
+    ///
+    /// <!-- libtorrent:announce_infohash::message -->
+    /// if this tracker has returned an error or warning message that message is stored here
     pub message: String,
     /// libtorrent error code of the last failure (0 none).
+    ///
+    /// <!-- libtorrent:announce_infohash::last_error -->
+    /// if this tracker failed the last time it was contacted this error code specifies what error occurred
     pub last_error: i32,
     /// Seeds reported by a scrape, -1 unknown.
     pub scrape_complete: i32,
     /// Leechers reported by a scrape, -1 unknown.
+    ///
+    /// <!-- libtorrent:announce_infohash::scrape_incomplete -->
+    /// if this tracker has returned scrape data, these fields are filled in with valid numbers. Otherwise they are set to -1. `incomplete` counts the number of current downloaders. `complete` counts the number of current peers completed the download, or "seeds". `downloaded` is the cumulative number of completed downloads.
     pub scrape_incomplete: i32,
     /// Completed downloads reported by a scrape, -1 unknown.
     pub scrape_downloaded: i32,
     /// Seconds until the next announce, `None` when unset.
+    ///
+    /// <!-- libtorrent:announce_infohash::next_announce -->
+    /// the time of next tracker announce
     pub next_announce: Option<i64>,
     /// Seconds until the minimum announce interval passes, `None` when unset.
+    ///
+    /// <!-- libtorrent:announce_infohash::min_announce -->
+    /// no announces before this time
     pub min_announce: Option<i64>,
 }
 
@@ -36,6 +54,9 @@ pub struct AnnounceEndpoint {
     /// The local port.
     pub local_port: u16,
     /// False when the endpoint is disabled.
+    ///
+    /// <!-- libtorrent:announce_endpoint::enabled -->
+    /// set to false to not announce from this endpoint
     pub enabled: bool,
     /// State of the v1 info hash.
     pub v1: AnnounceInfohash,
@@ -47,18 +68,30 @@ pub struct AnnounceEndpoint {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AnnounceEntry {
     /// The announce URL.
+    ///
+    /// <!-- libtorrent:announce_entry::url -->
+    /// tracker URL as it appeared in the torrent file
     pub url: String,
     /// The tracker id the tracker handed out.
     pub tracker_id: String,
     /// Tier.
+    ///
+    /// <!-- libtorrent:announce_entry::tier -->
+    /// the tier this tracker belongs to
     pub tier: u8,
     /// Failures after which the tracker is skipped (0 never).
+    ///
+    /// <!-- libtorrent:announce_entry::fail_limit -->
+    /// the max number of failures to announce to this tracker in a row, before this tracker is not used anymore. 0 means unlimited
     pub fail_limit: u8,
     /// Bitmask of where the tracker came from (1 torrent file, 2 client, 4 magnet link, 8 tex).
     pub source: u8,
     /// True once the tracker answered an announce.
     pub verified: bool,
     /// Per local endpoint state.
+    ///
+    /// <!-- libtorrent:announce_entry::endpoints -->
+    /// each local listen socket (endpoint) will announce to the tracker. This list contains state per endpoint.
     pub endpoints: Vec<AnnounceEndpoint>,
 }
 

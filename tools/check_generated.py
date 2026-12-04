@@ -13,6 +13,10 @@ GENERATED = [
     "docs/alert-fields.tsv",
     "rlibtorrent/src/alert/type_ids.rs",
     "rlibtorrent/src/settings/names.rs",
+    "rlibtorrent/src/stats.rs",
+    "rlibtorrent/src/torrent_status.rs",
+    "rlibtorrent/src/torrent_handle.rs",
+    "rlibtorrent/src/alert/mod.rs",
 ]
 
 

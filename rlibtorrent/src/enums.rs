@@ -85,10 +85,19 @@ impl StorageMode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MoveFlags {
     /// Replace existing files (the default).
+    ///
+    /// <!-- libtorrent:move_flags_t::always_replace_files -->
+    /// replace any files in the destination when copying or moving the storage
     AlwaysReplaceFiles,
     /// Fail when any file exists.
+    ///
+    /// <!-- libtorrent:move_flags_t::fail_if_exist -->
+    /// if any files that we want to copy exist in the destination exist, fail the whole operation and don't perform any copy or move. There is an inherent race condition in this mode. The files are checked for existence before the operation starts. In between the check and performing the copy, the destination files may be created, in which case they are replaced.
     FailIfExist,
     /// Keep existing files and use them.
+    ///
+    /// <!-- libtorrent:move_flags_t::dont_replace -->
+    /// if any file exist in the target, take those files instead of the ones we may have in the source.
     DontReplace,
 }
 
@@ -159,98 +168,239 @@ impl SocketType {
 #[non_exhaustive]
 pub enum Operation {
     /// `unknown`.
+    ///
+    /// <!-- libtorrent:operation_t::unknown -->
+    /// the error was unexpected and it is unknown which operation caused it
     Unknown,
     /// `bittorrent`.
+    ///
+    /// <!-- libtorrent:operation_t::bittorrent -->
+    /// this is used when the bittorrent logic determines to disconnect
     Bittorrent,
     /// `iocontrol`.
+    ///
+    /// <!-- libtorrent:operation_t::iocontrol -->
+    /// a call to iocontrol failed
     Iocontrol,
     /// `getpeername`.
+    ///
+    /// <!-- libtorrent:operation_t::getpeername -->
+    /// a call to `getpeername()` failed (querying the remote IP of a connection)
     Getpeername,
     /// `getname`.
+    ///
+    /// <!-- libtorrent:operation_t::getname -->
+    /// a call to getname failed (querying the local IP of a connection)
     Getname,
     /// `alloc_recvbuf`.
+    ///
+    /// <!-- libtorrent:operation_t::alloc_recvbuf -->
+    /// an attempt to allocate a receive buffer failed
     AllocRecvbuf,
     /// `alloc_sndbuf`.
+    ///
+    /// <!-- libtorrent:operation_t::alloc_sndbuf -->
+    /// an attempt to allocate a send buffer failed
     AllocSndbuf,
     /// `file_write`.
+    ///
+    /// <!-- libtorrent:operation_t::file_write -->
+    /// writing to a file failed
     FileWrite,
     /// `file_read`.
+    ///
+    /// <!-- libtorrent:operation_t::file_read -->
+    /// reading from a file failed
     FileRead,
     /// `file`.
+    ///
+    /// <!-- libtorrent:operation_t::file -->
+    /// a non-read and non-write file operation failed
     File,
     /// `sock_write`.
+    ///
+    /// <!-- libtorrent:operation_t::sock_write -->
+    /// a socket write operation failed
     SockWrite,
     /// `sock_read`.
+    ///
+    /// <!-- libtorrent:operation_t::sock_read -->
+    /// a socket read operation failed
     SockRead,
     /// `sock_open`.
+    ///
+    /// <!-- libtorrent:operation_t::sock_open -->
+    /// a call to open(), to create a socket socket failed
     SockOpen,
     /// `sock_bind`.
+    ///
+    /// <!-- libtorrent:operation_t::sock_bind -->
+    /// a call to bind() on a socket failed
     SockBind,
     /// `available`.
+    ///
+    /// <!-- libtorrent:operation_t::available -->
+    /// an attempt to query the number of bytes available to read from a socket failed
     Available,
     /// `encryption`.
+    ///
+    /// <!-- libtorrent:operation_t::encryption -->
+    /// a call related to bittorrent protocol encryption failed
     Encryption,
     /// `connect`.
+    ///
+    /// <!-- libtorrent:operation_t::connect -->
+    /// an attempt to connect a socket failed
     Connect,
     /// `ssl_handshake`.
+    ///
+    /// <!-- libtorrent:operation_t::ssl_handshake -->
+    /// establishing an SSL connection failed
     SslHandshake,
     /// `get_interface`.
+    ///
+    /// <!-- libtorrent:operation_t::get_interface -->
+    /// a connection failed to satisfy the bind interface setting
     GetInterface,
     /// `sock_listen`.
+    ///
+    /// <!-- libtorrent:operation_t::sock_listen -->
+    /// a call to listen() on a socket
     SockListen,
     /// `sock_bind_to_device`.
+    ///
+    /// <!-- libtorrent:operation_t::sock_bind_to_device -->
+    /// a call to the ioctl to bind a socket to a specific network device or adapter
     SockBindToDevice,
     /// `sock_accept`.
+    ///
+    /// <!-- libtorrent:operation_t::sock_accept -->
+    /// a call to accept() on a socket
     SockAccept,
     /// `parse_address`.
+    ///
+    /// <!-- libtorrent:operation_t::parse_address -->
+    /// convert a string into a valid network address
     ParseAddress,
     /// `enum_if`.
+    ///
+    /// <!-- libtorrent:operation_t::enum_if -->
+    /// enumeration network devices or adapters
     EnumIf,
     /// `file_stat`.
+    ///
+    /// <!-- libtorrent:operation_t::file_stat -->
+    /// invoking stat() on a file
     FileStat,
     /// `file_copy`.
+    ///
+    /// <!-- libtorrent:operation_t::file_copy -->
+    /// copying a file
     FileCopy,
     /// `file_fallocate`.
+    ///
+    /// <!-- libtorrent:operation_t::file_fallocate -->
+    /// allocating storage for a file
     FileFallocate,
     /// `file_hard_link`.
+    ///
+    /// <!-- libtorrent:operation_t::file_hard_link -->
+    /// creating a hard link
     FileHardLink,
     /// `file_remove`.
+    ///
+    /// <!-- libtorrent:operation_t::file_remove -->
+    /// removing a file
     FileRemove,
     /// `file_rename`.
+    ///
+    /// <!-- libtorrent:operation_t::file_rename -->
+    /// renaming a file
     FileRename,
     /// `file_open`.
+    ///
+    /// <!-- libtorrent:operation_t::file_open -->
+    /// opening a file
     FileOpen,
     /// `mkdir`.
+    ///
+    /// <!-- libtorrent:operation_t::mkdir -->
+    /// creating a directory
     Mkdir,
     /// `check_resume`.
+    ///
+    /// <!-- libtorrent:operation_t::check_resume -->
+    /// check fast resume data against files on disk
     CheckResume,
     /// `exception`.
+    ///
+    /// <!-- libtorrent:operation_t::exception -->
+    /// an unknown exception
     Exception,
     /// `alloc_cache_piece`.
+    ///
+    /// <!-- libtorrent:operation_t::alloc_cache_piece -->
+    /// allocate space for a piece in the cache
     AllocCachePiece,
     /// `partfile_move`.
+    ///
+    /// <!-- libtorrent:operation_t::partfile_move -->
+    /// move a part-file
     PartfileMove,
     /// `partfile_read`.
+    ///
+    /// <!-- libtorrent:operation_t::partfile_read -->
+    /// read from a part file
     PartfileRead,
     /// `partfile_write`.
+    ///
+    /// <!-- libtorrent:operation_t::partfile_write -->
+    /// write to a part-file
     PartfileWrite,
     /// `hostname_lookup`.
+    ///
+    /// <!-- libtorrent:operation_t::hostname_lookup -->
+    /// a hostname lookup
     HostnameLookup,
     /// `symlink`.
+    ///
+    /// <!-- libtorrent:operation_t::symlink -->
+    /// create or read a symlink
     Symlink,
     /// `handshake`.
+    ///
+    /// <!-- libtorrent:operation_t::handshake -->
+    /// handshake with a peer or server
     Handshake,
     /// `sock_option`.
+    ///
+    /// <!-- libtorrent:operation_t::sock_option -->
+    /// set socket option
     SockOption,
     /// `enum_route`.
+    ///
+    /// <!-- libtorrent:operation_t::enum_route -->
+    /// enumeration of network routes
     EnumRoute,
     /// `file_seek`.
+    ///
+    /// <!-- libtorrent:operation_t::file_seek -->
+    /// moving read/write position in a file
     FileSeek,
     /// `timer`.
+    ///
+    /// <!-- libtorrent:operation_t::timer -->
+    /// an async wait operation on a timer
     Timer,
     /// `file_mmap`.
+    ///
+    /// <!-- libtorrent:operation_t::file_mmap -->
+    /// call to mmap() (or windows counterpart)
     FileMmap,
     /// `file_truncate`.
+    ///
+    /// <!-- libtorrent:operation_t::file_truncate -->
+    /// call to ftruncate() (or SetEndOfFile() on windows)
     FileTruncate,
 }
 
@@ -375,6 +525,9 @@ pub enum PortmapTransport {
     /// NAT-PMP or PCP.
     NatPmp,
     /// UPnP IGD.
+    ///
+    /// <!-- libtorrent:portmap_transport::upnp -->
+    /// UPnP IGD
     Upnp,
 }
 
@@ -401,48 +554,111 @@ impl PortmapTransport {
 #[non_exhaustive]
 pub enum CloseReason {
     /// `none`.
+    ///
+    /// <!-- libtorrent:close_reason_t::none -->
+    /// no reason specified. Generic close.
     None = 0,
     /// `duplicate_peer_id`.
+    ///
+    /// <!-- libtorrent:close_reason_t::duplicate_peer_id -->
+    /// we're already connected to
     DuplicatePeerId = 1,
     /// `torrent_removed`.
+    ///
+    /// <!-- libtorrent:close_reason_t::torrent_removed -->
+    /// this torrent has been removed, paused or stopped from this client.
     TorrentRemoved = 2,
     /// `no_memory`.
+    ///
+    /// <!-- libtorrent:close_reason_t::no_memory -->
+    /// client failed to allocate necessary memory for this peer connection
     NoMemory = 3,
     /// `port_blocked`.
+    ///
+    /// <!-- libtorrent:close_reason_t::port_blocked -->
+    /// the source port of this peer is blocked
     PortBlocked = 4,
     /// `blocked`.
+    ///
+    /// <!-- libtorrent:close_reason_t::blocked -->
+    /// the source IP has been blocked
     Blocked = 5,
     /// `upload_to_upload`.
+    ///
+    /// <!-- libtorrent:close_reason_t::upload_to_upload -->
+    /// both ends of the connection are upload-only. staying connected would be redundant
     UploadToUpload = 6,
     /// `not_interested_upload_only`.
+    ///
+    /// <!-- libtorrent:close_reason_t::not_interested_upload_only -->
+    /// connection was closed because the other end is upload only and does not have any pieces we're interested in
     NotInterestedUploadOnly = 7,
     /// `timeout`.
+    ///
+    /// <!-- libtorrent:close_reason_t::timeout -->
+    /// peer connection timed out (generic timeout)
     Timeout = 8,
     /// `timed_out_interest`.
+    ///
+    /// <!-- libtorrent:close_reason_t::timed_out_interest -->
+    /// the peers have not been interested in each other for a very long time. disconnect
     TimedOutInterest = 9,
     /// `timed_out_activity`.
+    ///
+    /// <!-- libtorrent:close_reason_t::timed_out_activity -->
+    /// the peer has not sent any message in a long time.
     TimedOutActivity = 10,
     /// `timed_out_handshake`.
+    ///
+    /// <!-- libtorrent:close_reason_t::timed_out_handshake -->
+    /// the peer did not complete the handshake in too long
     TimedOutHandshake = 11,
     /// `timed_out_request`.
+    ///
+    /// <!-- libtorrent:close_reason_t::timed_out_request -->
+    /// the peer sent an interested message, but did not send a request after a very long time after being unchoked.
     TimedOutRequest = 12,
     /// `protocol_blocked`.
+    ///
+    /// <!-- libtorrent:close_reason_t::protocol_blocked -->
+    /// the encryption mode is blocked
     ProtocolBlocked = 13,
     /// `peer_churn`.
+    ///
+    /// <!-- libtorrent:close_reason_t::peer_churn -->
+    /// the peer was disconnected in the hopes of finding a better peer in the swarm
     PeerChurn = 14,
     /// `too_many_connections`.
+    ///
+    /// <!-- libtorrent:close_reason_t::too_many_connections -->
+    /// we have too many peers connected
     TooManyConnections = 15,
     /// `too_many_files`.
+    ///
+    /// <!-- libtorrent:close_reason_t::too_many_files -->
+    /// we have too many file-descriptors open
     TooManyFiles = 16,
     /// `encryption_error`.
+    ///
+    /// <!-- libtorrent:close_reason_t::encryption_error -->
+    /// the encryption handshake failed
     EncryptionError = 256,
     /// `invalid_info_hash`.
+    ///
+    /// <!-- libtorrent:close_reason_t::invalid_info_hash -->
+    /// the info hash sent as part of the handshake was not what we expected
     InvalidInfoHash = 257,
     /// `self_connection`.
     SelfConnection = 258,
     /// `invalid_metadata`.
+    ///
+    /// <!-- libtorrent:close_reason_t::invalid_metadata -->
+    /// the metadata received matched the info-hash, but failed to parse. this is either someone finding a SHA1 collision, or the author of the magnet link creating it from an invalid torrent
     InvalidMetadata = 259,
     /// `metadata_too_big`.
+    ///
+    /// <!-- libtorrent:close_reason_t::metadata_too_big -->
+    /// the advertised metadata size
     MetadataTooBig = 260,
     /// `message_too_big`.
     MessageTooBig = 261,
@@ -493,8 +709,14 @@ pub enum CloseReason {
     /// `invalid_metadata_offset`.
     InvalidMetadataOffset = 284,
     /// `request_when_choked`.
+    ///
+    /// <!-- libtorrent:close_reason_t::request_when_choked -->
+    /// the peer sent a request while being choked
     RequestWhenChoked = 285,
     /// `corrupt_pieces`.
+    ///
+    /// <!-- libtorrent:close_reason_t::corrupt_pieces -->
+    /// the peer sent corrupt data
     CorruptPieces = 286,
     /// `pex_message_too_big`.
     PexMessageTooBig = 287,

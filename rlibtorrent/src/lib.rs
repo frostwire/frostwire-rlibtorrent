@@ -14,6 +14,12 @@
 //! println!("{:.1}%", handle.status()?.progress * 100.0);
 //! # Ok::<(), rlibtorrent::Error>(())
 //! ```
+//! ## Documentation from libtorrent
+//!
+//! Much of this documentation is adapted from libtorrent's own documentation (BSD-3-Clause, Copyright (c)
+//! Arvid Norberg). Each such passage sits below a hidden `libtorrent:SYMBOL` marker and is written by
+//! `tools/lt_rust_docs.py` from `docs/lt-docs.json`, which jlibtorrent's `tools/lt_docs.py` exports from libtorrent's
+//! headers. Names in `snake_case` (such as `settings_pack::max_queued_disk_bytes`) are libtorrent's C++ names.
 //!
 //! Support FrostWire: <https://www.frostwire.com/give>.
 

@@ -86,6 +86,9 @@ impl TorrentInfo {
     }
 
     /// The torrent name (the root directory for multi-file torrents).
+    ///
+    /// <!-- libtorrent:torrent_info::name -->
+    /// `name()` returns the name of the torrent. name contains UTF-8 encoded string.
     pub fn name(&self) -> String {
         // SAFETY: raw is live for &self.
         take_string(unsafe { sys::rlt_tinfo_name(self.raw) })
@@ -110,12 +113,18 @@ impl TorrentInfo {
     }
 
     /// Total size of all files in bytes.
+    ///
+    /// <!-- libtorrent:torrent_info::total_size -->
+    /// `total_size()` returns the total number of bytes the torrent-file represents. Note that this is the number of pieces times the piece size (modulo the last piece possibly being smaller). With pad files, the total size will be larger than the sum of all (regular) file sizes.
     pub fn total_size(&self) -> i64 {
         // SAFETY: raw is live for &self.
         unsafe { sys::rlt_tinfo_total_size(self.raw) }
     }
 
     /// Piece length in bytes.
+    ///
+    /// <!-- libtorrent:torrent_info::piece_length -->
+    /// `piece_length()` and `num_pieces()` returns the number of byte for each piece and the total number of pieces, respectively. The difference between `piece_size()` and `piece_length()` is that `piece_size()` takes the piece index as argument and gives you the exact size of that piece. It will always be the same as `piece_length()` except in the case of the last piece, which may be smaller.
     pub fn piece_length(&self) -> i32 {
         // SAFETY: raw is live for &self.
         unsafe { sys::rlt_tinfo_piece_length(self.raw) }
@@ -128,12 +137,18 @@ impl TorrentInfo {
     }
 
     /// Size of one piece (the last piece is usually shorter), 0 for an out of range index.
+    ///
+    /// <!-- libtorrent:torrent_info::piece_size -->
+    /// returns the piece size of file with `index`. This will be the same as piece_length(), except for the last piece, which may be shorter.
     pub fn piece_size(&self, piece: i32) -> i32 {
         // SAFETY: raw is live for &self.
         unsafe { sys::rlt_tinfo_piece_size(self.raw, piece) }
     }
 
     /// Number of files.
+    ///
+    /// <!-- libtorrent:torrent_info::num_files -->
+    /// If you need index-access to files you can use the `num_files()` along with the `file_path()`, `file_size()`-family of functions to access files using indices.
     pub fn num_files(&self) -> i32 {
         // SAFETY: raw is live for &self.
         unsafe { sys::rlt_tinfo_num_files(self.raw) }
@@ -146,12 +161,18 @@ impl TorrentInfo {
     }
 
     /// True when the torrent only uses I2P trackers and web seeds.
+    ///
+    /// <!-- libtorrent:torrent_info::is_i2p -->
+    /// returns true if this is an i2p torrent. This is determined by whether or not it has a tracker whose URL domain name ends with ".i2p". i2p torrents disable the DHT and local peer discovery as well as talking to peers over anything other than the i2p network. This is not reliably set for torrents created via resume data or magnet links. Prefer using torrent::is_i2p() instead.
     pub fn is_i2p(&self) -> bool {
         // SAFETY: raw is live for &self.
         unsafe { sys::rlt_tinfo_is_i2p(self.raw) != 0 }
     }
 
     /// The info hash (v1, v2 or both).
+    ///
+    /// <!-- libtorrent:torrent_info::info_hash -->
+    /// returns the info-hash of the torrent. For BitTorrent v2 support, use `info_hashes()` to get an object that may hold both a v1 and v2 info-hash
     pub fn info_hash(&self) -> InfoHash {
         // SAFETY: raw is live for &self.
         InfoHash::from_raw(&unsafe { sys::rlt_tinfo_info_hash(self.raw) })
@@ -178,6 +199,9 @@ impl TorrentInfo {
     }
 
     /// The SHA-1 hash of a piece (v1 torrents).
+    ///
+    /// <!-- libtorrent:torrent_info::hash_for_piece -->
+    /// `hash_for_piece()` takes a piece-index and returns the 20-bytes sha1-hash for that piece. `hash_for_piece_ptr()` returns a pointer to the 20 byte sha1 digest for the piece. Note that the string is not 0-terminated.
     pub fn hash_for_piece(&self, piece: i32) -> Result<[u8; 20]> {
         if piece < 0 || piece >= self.num_pieces() {
             return Err(Error::InvalidArgument(format!(
@@ -238,6 +262,9 @@ impl TorrentInfo {
     }
 
     /// Maps a byte range inside a piece to the files it covers: (file index, offset in file, size).
+    ///
+    /// <!-- libtorrent:torrent_info::map_block -->
+    /// This function will map a piece index, a byte offset within that piece and a size (in bytes) into the corresponding files with offsets where that data for that piece is supposed to be stored. See file_slice.
     pub fn map_block(&self, piece: i32, offset: i64, size: i32) -> Vec<(i32, i64, i32)> {
         let mut out = [0i64; 3 * 64];
         // SAFETY: raw is live; out has room for the 64 triples offered.
@@ -250,6 +277,11 @@ impl TorrentInfo {
     }
 
     /// Maps a range of a file to a piece range: (piece, start in piece, length).
+    ///
+    /// <!-- libtorrent:torrent_info::map_file -->
+    /// This function will map a range in a specific file into a range in the torrent. The `file_offset` parameter is the offset in the file, given in bytes, where 0 is the start of the file. See peer_request.
+    ///
+    /// The input range is assumed to be valid within the torrent. `file_offset` + `size` is not allowed to be greater than the file size. `file_index` must refer to a valid file, i.e. it cannot be &gt;= `num_files()`.
     pub fn map_file(&self, file: i32, offset: i64, size: i32) -> Result<(i32, i32, i32)> {
         if file < 0 || file >= self.num_files() {
             return Err(Error::InvalidArgument(format!("file {file} out of range")));
@@ -263,6 +295,9 @@ impl TorrentInfo {
     }
 
     /// The piece size to use for requests (the last piece may be shorter than the piece length).
+    ///
+    /// <!-- libtorrent:torrent_info::piece_size_for_req -->
+    /// returns the piece size appropriate for computing request lengths. for v2-only torrents, pieces at the end of files may be shorter than the main piece size. For v1 and hybrid torrents, piece sizes must be full (except for the last piece) in order to correctly compute the piece hash. Note: this is not a trivial accessor. For v2-only torrents it calls file_storage::piece_size2(), which performs an O(log n) upper_bound over the file list to find the file boundary that may shorten the piece. Cache the result when calling it repeatedly for the same piece in a hot path.
     pub fn piece_size_for_req(&self, piece: i32) -> i32 {
         // SAFETY: raw is live for &self.
         unsafe { sys::rlt_tinfo_piece_size_for_req(self.raw, piece) }

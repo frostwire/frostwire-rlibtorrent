@@ -36,6 +36,9 @@ use rlibtorrent_sys as sys;
 
 impl PeerInfo {
     /// Progress in parts per million (`progress` is the fraction).
+    ///
+    /// <!-- libtorrent:peer_info::progress_ppm -->
+    /// indicates the download progress of the peer in the range \[0, 1000000\] (parts per million).
     pub fn progress_ppm(&self) -> i32 {
         (f64::from(self.progress) * 1_000_000.0).round() as i32
     }
@@ -60,30 +63,60 @@ pub struct PeerInfo {
     /// Remote port, 0 for I2P peers.
     pub port: u16,
     /// Client name from the peer id or extension handshake.
+    ///
+    /// <!-- libtorrent:peer_info::client -->
+    /// A human readable string describing the software at the other end of the connection. In some cases this information is not available, then it will contain a string that may give away something about which software is running in the other end. In the case of a web seed, the server type and version will be a part of this string. This is UTF-8 encoded.
     pub client: String,
     /// libtorrent peer flags.
+    ///
+    /// <!-- libtorrent:peer_info::flags -->
+    /// tells you in which state the peer is in. It is set to any combination of the peer_flags_t flags above.
     pub flags: u32,
     /// libtorrent peer source flags (tracker, DHT, PEX, LSD, ...).
+    ///
+    /// <!-- libtorrent:peer_info::source -->
+    /// a combination of flags describing from which sources this peer was received. A combination of the peer_source_flags_t above.
     pub source: u32,
     /// Download speed, bytes/s.
     pub down_speed: i32,
     /// Upload speed, bytes/s.
+    ///
+    /// <!-- libtorrent:peer_info::up_speed -->
+    /// the current upload and download speed we have to and from this peer (including any protocol messages). updated about once per second
     pub up_speed: i32,
     /// Payload download speed, bytes/s.
     pub payload_down_speed: i32,
     /// Payload upload speed, bytes/s.
+    ///
+    /// <!-- libtorrent:peer_info::payload_up_speed -->
+    /// The transfer rates of payload data only updated about once per second
     pub payload_up_speed: i32,
     /// Bytes downloaded from this peer.
+    ///
+    /// <!-- libtorrent:peer_info::total_download -->
+    /// the total number of bytes downloaded from and uploaded to this peer. These numbers do not include the protocol chatter, but only the payload data.
     pub total_download: i64,
     /// Bytes uploaded to this peer.
     pub total_upload: i64,
     /// Fraction of the torrent the peer has.
+    ///
+    /// <!-- libtorrent:peer_info::progress -->
+    /// the progress of the peer in the range \[0, 1\]. This is always 0 when floating point operations are disabled, instead use `progress_ppm`.
     pub progress: f32,
     /// libtorrent connection type bits.
+    ///
+    /// <!-- libtorrent:peer_info::connection_type -->
+    /// the kind of connection this peer uses. See connection_type_t.
     pub connection_type: i32,
     /// Pieces the peer has.
+    ///
+    /// <!-- libtorrent:peer_info::num_pieces -->
+    /// the number of pieces this peer has.
     pub num_pieces: i32,
     /// For I2P peers, the hex of the destination hash.
+    ///
+    /// <!-- libtorrent:peer_info::i2p_destination -->
+    /// If this peer is an i2p peer, this function returns the destination address of the peer
     pub i2p_destination: Option<String>,
     /// The 20-byte peer id.
     pub peer_id: [u8; 20],
@@ -94,92 +127,239 @@ pub struct PeerInfo {
 #[non_exhaustive]
 pub enum AlertKind {
     /// `add_torrent_alert`: the result of an asynchronous add. `error` is `None` on success.
+    ///
+    /// <!-- libtorrent:add_torrent_alert -->
+    /// This alert is always posted when a torrent was attempted to be added and contains the return status of the add operation. The torrent handle of the new torrent can be found as the `handle` member in the base class. If adding the torrent failed, `error` contains the error code.
     AddTorrent {
         /// The params the torrent was added with (carry the metadata once known).
+        ///
+        /// <!-- libtorrent:add_torrent_alert::params -->
+        /// This contains copies of the most important fields from the original add_torrent_params object, passed to add_torrent() or async_add_torrent(). Specifically, these fields are copied:
+        ///
+        /// * version
+        /// * ti
+        /// * name
+        /// * save_path
+        /// * userdata
+        /// * tracker_id
+        /// * flags
+        /// * info_hash
+        ///
+        /// the info_hash field will be updated with the info-hash of the torrent specified by `ti`.
         params: AddTorrentParams,
         /// libtorrent's error message, when the add failed.
+        ///
+        /// <!-- libtorrent:add_torrent_alert::error -->
+        /// set to the error, if one occurred while adding the torrent.
         error: Option<String>,
     },
     /// `torrent_removed_alert`.
+    ///
+    /// <!-- libtorrent:torrent_removed_alert -->
+    /// The `torrent_removed_alert` is posted whenever a torrent is removed. Since the torrent handle in its base class will usually be invalid (since the torrent is already removed) it has the info hash as a member, to identify it. It's posted when the `alert_category::status` bit is set in the alert_mask.
+    ///
+    /// Note that the `handle` remains valid for some time after torrent_removed_alert is posted, as long as some internal libtorrent task (such as an I/O task) refers to it. Additionally, other alerts like save_resume_data_alert may be posted after torrent_removed_alert. To synchronize on whether the torrent has been removed or not, call torrent_handle::in_session(). This will return true before torrent_removed_alert is posted, and false afterward.
+    ///
+    /// Even though the `handle` member doesn't point to an existing torrent anymore, it is still useful for comparing to other handles, which may also no longer point to existing torrents, but to the same non-existing torrents.
+    ///
+    /// The `torrent_handle` acts as a `weak_ptr`, even though its object no longer exists, it can still compare equal to another weak pointer which points to the same non-existent object.
     TorrentRemoved {
         /// The info hash of the removed torrent (its handle is no longer valid).
         info_hash: InfoHash,
     },
     /// `torrent_finished_alert`: all wanted pieces are downloaded.
+    ///
+    /// <!-- libtorrent:torrent_finished_alert -->
+    /// This alert is generated when a torrent switches from being a downloader to a seed. It will only be generated once per torrent. It contains a torrent_handle to the torrent in question.
     TorrentFinished,
     /// `torrent_paused_alert`.
+    ///
+    /// <!-- libtorrent:torrent_paused_alert -->
+    /// This alert is generated as a response to a `torrent_handle::pause` request. It is generated once all disk IO is complete and the files in the torrent have been closed. This is useful for synchronizing with the disk.
     TorrentPaused,
     /// `torrent_resumed_alert`.
+    ///
+    /// <!-- libtorrent:torrent_resumed_alert -->
+    /// This alert is generated as a response to a torrent_handle::resume() request. It is generated when a torrent goes from a paused state to an active state.
     TorrentResumed,
     /// `torrent_checked_alert`: the initial file check finished.
+    ///
+    /// <!-- libtorrent:torrent_checked_alert -->
+    /// This alert is posted when a torrent completes checking. i.e. when it transitions out of the `checking files` state into a state where it is ready to start downloading
     TorrentChecked,
     /// `state_changed_alert`.
+    ///
+    /// <!-- libtorrent:state_changed_alert -->
+    /// Generated whenever a torrent changes its state.
     StateChanged {
         /// The new state.
+        ///
+        /// <!-- libtorrent:state_changed_alert::state -->
+        /// the new state of the torrent.
         state: TorrentState,
         /// The previous state.
         previous: TorrentState,
     },
     /// `state_update_alert`: statuses of the torrents that changed (from `post_torrent_updates`).
+    ///
+    /// <!-- libtorrent:state_update_alert -->
+    /// This alert is only posted when requested by the user, by calling session::post_torrent_updates() on the session. It contains the torrent status of all torrents that changed since last time this message was posted. Its category is `alert_category::status`, but it's not subject to filtering, since it's only manually posted anyway.
     StateUpdate {
         /// One status per changed torrent.
         statuses: Vec<TorrentStatus>,
     },
     /// `save_resume_data_alert`: the answer to `save_resume_data`.
+    ///
+    /// <!-- libtorrent:save_resume_data_alert -->
+    /// This alert is generated as a response to a `torrent_handle::save_resume_data` request. It is generated once the disk IO thread is done writing the state for this torrent.
     SaveResumeData {
         /// The params to persist with [`AddTorrentParams::write_resume_data`].
+        ///
+        /// <!-- libtorrent:save_resume_data_alert::params -->
+        /// the `params` object is populated with the torrent file whose resume data was saved. It is suitable to be:
+        ///
+        /// * added to a session with add_torrent() or async_add_torrent()
+        /// * saved to disk with write_resume_data()
+        /// * turned into a magnet link with make_magnet_uri()
+        /// * saved as a .torrent file with write_torrent_file()
         params: AddTorrentParams,
     },
     /// `save_resume_data_failed_alert`.
+    ///
+    /// <!-- libtorrent:save_resume_data_failed_alert -->
+    /// This alert is generated instead of `save_resume_data_alert` if there was an error generating the resume data. `error` describes what went wrong.
     SaveResumeDataFailed {
         /// The failure message.
+        ///
+        /// <!-- libtorrent:save_resume_data_failed_alert::error -->
+        /// the error code from the resume_data failure
         error: String,
     },
     /// `metadata_received_alert`: a magnet link got its metadata.
+    ///
+    /// <!-- libtorrent:metadata_received_alert -->
+    /// This alert is generated when the metadata has been completely received and the torrent can start downloading. It is not generated on torrents that are started with metadata, but only those that needs to download it from peers (via ut_metadata).
+    ///
+    /// There are no additional data members in this alert.
+    ///
+    /// Typically, when receiving this alert, you would want to trigger saving its resume data. You do that by calling save_resume_data() on the torrent handle, like this: .. code:: c++
+    ///
+    /// torrent_handle h = alert-&gt;handle; h.save_resume_data(torrent_handle::save_info_dict);
+    ///
+    /// In the handler for the save_resume_alert, you can save the resume data but also a copy of torrent file: .. code:: c++
+    ///
+    /// save_resume_data_alert* alert = ...; std::vector&lt;char&gt; buf = write_resume_data_buf(alert-&gt;params); std::ofstream f("resume-data"); f.write(buf.data(), buf.size());
+    ///
+    /// If writing a .torrent file that may be a v2 torrent and may not yet have downloaded the piece layers from its peers, you need to specify the allow_missing_piece_layer flag.
+    ///
+    /// ```text
+    /// std::vector<char> buf = write_torrent_file_buf(alert->params
+    ///     , write_flags::allow_missing_piece_layer);
+    /// std::ofstream f("resume-data");
+    /// f.write(buf.data(), buf.size());
+    /// ```
     MetadataReceived,
     /// `metadata_failed_alert`.
+    ///
+    /// <!-- libtorrent:metadata_failed_alert -->
+    /// This alert is generated when the metadata has been completely received and the info-hash failed to match it. i.e. the metadata that was received was corrupt. libtorrent will automatically retry to fetch it in this case. This is only relevant when running a torrent-less download, with the metadata extension provided by libtorrent.
     MetadataFailed {
         /// The failure message.
+        ///
+        /// <!-- libtorrent:metadata_failed_alert::error -->
+        /// indicates what failed when parsing the metadata. This error is what's returned from lazy_bdecode().
         error: String,
     },
     /// `listen_succeeded_alert`.
+    ///
+    /// <!-- libtorrent:listen_succeeded_alert -->
+    /// This alert is posted when the listen port succeeds to be opened on a particular interface. `address` and `port` is the endpoint that successfully was opened for listening.
     ListenSucceeded {
         /// The local address.
+        ///
+        /// <!-- libtorrent:listen_succeeded_alert::address -->
+        /// the address libtorrent ended up listening on. This address refers to the local interface.
         address: String,
         /// The port.
+        ///
+        /// <!-- libtorrent:listen_succeeded_alert::port -->
+        /// the port libtorrent ended up listening on.
         port: u16,
         /// libtorrent's socket type (0 tcp, 1 tcp_ssl, 2 udp, 3 i2p, ...).
+        ///
+        /// <!-- libtorrent:listen_succeeded_alert::socket_type -->
+        /// the type of listen socket this alert refers to.
         socket_type: i32,
     },
     /// `listen_failed_alert`.
+    ///
+    /// <!-- libtorrent:listen_failed_alert -->
+    /// This alert is generated when none of the ports, given in the port range, to session can be opened for listening. The `listen_interface` member is the interface that failed, `error` is the error code describing the failure.
+    ///
+    /// In the case an endpoint was created before generating the alert, it is represented by `address` and `port`. The combinations of socket type and operation in which such address and port are not valid are: accept  - i2p accept  - socks5 enum_if - tcp
+    ///
+    /// libtorrent may sometimes try to listen on port 0, if all other ports failed. Port 0 asks the operating system to pick a port that's free). If that fails you may see a listen_failed_alert with port 0 even if you didn't ask to listen on it.
     ListenFailed {
         /// The interface that failed.
+        ///
+        /// <!-- libtorrent:listen_failed_alert::address -->
+        /// the address libtorrent attempted to listen on see alert documentation for validity of this value
         address: String,
         /// The port.
+        ///
+        /// <!-- libtorrent:listen_failed_alert::port -->
+        /// the port libtorrent attempted to listen on see alert documentation for validity of this value
         port: u16,
         /// Failure message.
+        ///
+        /// <!-- libtorrent:listen_failed_alert::error -->
+        /// the error the system returned
         error: String,
     },
     /// `torrent_error_alert`: the torrent stopped because of an error.
+    ///
+    /// <!-- libtorrent:torrent_error_alert -->
+    /// This is posted whenever a torrent is transitioned into the error state. If the error code is duplicate_torrent (error_code_enum) error, it suggests two magnet links ended up resolving to the same hybrid torrent. For more details, see BitTorrent-v2-torrents_.
     TorrentError {
         /// The error message.
+        ///
+        /// <!-- libtorrent:torrent_error_alert::error -->
+        /// specifies which error the torrent encountered.
         error: String,
         /// The file involved, if any.
+        ///
+        /// <!-- libtorrent:torrent_error_alert::filename -->
+        /// the filename (or object) the error occurred on.
         filename: String,
     },
     /// `file_error_alert`.
+    ///
+    /// <!-- libtorrent:file_error_alert -->
+    /// If the storage fails to read or write files that it needs access to, this alert is generated and the torrent is paused.
     FileError {
         /// The file.
+        ///
+        /// <!-- libtorrent:file_error_alert::filename -->
+        /// the file that experienced the error
         filename: String,
         /// The error message.
+        ///
+        /// <!-- libtorrent:file_error_alert::error -->
+        /// the error code describing the error.
         error: String,
     },
     /// `piece_finished_alert`.
+    ///
+    /// <!-- libtorrent:piece_finished_alert -->
+    /// this alert is posted every time a piece completes downloading and passes the hash check. This alert derives from torrent_alert which contains the torrent_handle to the torrent the piece belongs to. Note that being downloaded and passing the hash check may happen before the piece is also fully flushed to disk. So torrent_handle::have_piece() may still return false
     PieceFinished {
         /// Piece index.
         piece: i32,
     },
     /// `block_finished_alert`.
+    ///
+    /// <!-- libtorrent:block_finished_alert -->
+    /// This alert is generated when a block request receives a response.
     BlockFinished {
         /// The peer the block came from.
         peer: PeerEndpoint,
@@ -189,23 +369,44 @@ pub enum AlertKind {
         block: i32,
     },
     /// `hash_failed_alert`.
+    ///
+    /// <!-- libtorrent:hash_failed_alert -->
+    /// This alert is generated when a finished piece fails its hash check. You can get the handle to the torrent which got the failed piece and the index of the piece itself from the alert.
     HashFailed {
         /// Piece index.
         piece: i32,
     },
     /// `file_completed_alert`.
+    ///
+    /// <!-- libtorrent:file_completed_alert -->
+    /// This is posted whenever an individual file completes its download. i.e. All pieces overlapping this file have passed their hash check.
     FileCompleted {
         /// File index.
+        ///
+        /// <!-- libtorrent:file_completed_alert::index -->
+        /// refers to the index of the file that completed.
         index: i32,
     },
     /// `file_renamed_alert`.
+    ///
+    /// <!-- libtorrent:file_renamed_alert -->
+    /// This is posted as a response to a torrent_handle::rename_file() call, if the rename operation succeeds.
     FileRenamed {
         /// File index.
+        ///
+        /// <!-- libtorrent:file_renamed_alert::index -->
+        /// refers to the index of the file that was renamed,
         index: i32,
         /// The new name.
+        ///
+        /// <!-- libtorrent:file_renamed_alert::new_name -->
+        /// returns the new and previous file name, respectively.
         new_name: String,
     },
     /// `storage_moved_alert`.
+    ///
+    /// <!-- libtorrent:storage_moved_alert -->
+    /// The `storage_moved_alert` is generated when all the disk IO has completed and the files have been moved, as an effect of a call to `torrent_handle::move_storage`. This is useful to synchronize with the actual disk. The `storage_path()` member return the new path of the storage.
     StorageMoved {
         /// The new path.
         path: String,
@@ -213,6 +414,11 @@ pub enum AlertKind {
         old_path: String,
     },
     /// `read_piece_alert`.
+    ///
+    /// <!-- libtorrent:read_piece_alert -->
+    /// This alert is posted when the asynchronous read operation initiated by a call to torrent_handle::read_piece() is completed. If the read failed, the torrent is paused and an error state is set and the buffer member of the alert is 0. If successful, `buffer` points to a buffer containing all the data of the piece. `piece` is the piece index that was read. `size` is the number of bytes that was read.
+    ///
+    /// If the operation fails, `error` will indicate what went wrong.
     ReadPiece {
         /// Piece index.
         piece: i32,
@@ -222,17 +428,32 @@ pub enum AlertKind {
         error_code: i32,
     },
     /// `tracker_error_alert`.
+    ///
+    /// <!-- libtorrent:tracker_error_alert -->
+    /// This alert is generated on tracker time outs, premature disconnects, invalid response or a HTTP response other than "200 OK". From the alert you can get the handle to the torrent the tracker belongs to.
     TrackerError {
         /// The tracker URL.
         url: String,
         /// libtorrent's error message.
+        ///
+        /// <!-- libtorrent:tracker_error_alert::error -->
+        /// the error code indicating why the tracker announce failed. If it is is `lt::errors::tracker_failure` the failure_reason() might contain a more detailed description of why the tracker rejected the request. HTTP status codes indicating errors are also set in this field.
         error: String,
         /// The failure reason the tracker sent.
+        ///
+        /// <!-- libtorrent:tracker_error_alert::failure_reason -->
+        /// if the tracker sent a "failure reason" string, it will be returned here.
         failure_reason: String,
         /// Consecutive failures.
+        ///
+        /// <!-- libtorrent:tracker_error_alert::times_in_row -->
+        /// This member says how many times in a row this tracker has failed.
         times_in_row: i32,
     },
     /// `tracker_warning_alert`.
+    ///
+    /// <!-- libtorrent:tracker_warning_alert -->
+    /// This alert is triggered if the tracker reply contains a warning field. Usually this means that the tracker announce was successful, but the tracker has a message to the client.
     TrackerWarning {
         /// The tracker URL.
         url: String,
@@ -240,36 +461,63 @@ pub enum AlertKind {
         warning: String,
     },
     /// `tracker_reply_alert`.
+    ///
+    /// <!-- libtorrent:tracker_reply_alert -->
+    /// This alert is only for informational purpose. It is generated when a tracker announce succeeds. It is generated regardless what kind of tracker was used, be it UDP, HTTP or the DHT.
     TrackerReply {
         /// The tracker URL.
         url: String,
         /// Peers in the reply.
+        ///
+        /// <!-- libtorrent:tracker_reply_alert::num_peers -->
+        /// tells how many peers the tracker returned in this response. This is not expected to be greater than the `num_want` settings. These are not necessarily all new peers, some of them may already be connected.
         num_peers: i32,
     },
     /// `tracker_announce_alert`.
+    ///
+    /// <!-- libtorrent:tracker_announce_alert -->
+    /// This alert is generated each time a tracker announce is sent (or attempted to be sent). There are no extra data members in this alert. The url can be found in the base class however.
     TrackerAnnounce {
         /// The tracker URL.
         url: String,
         /// The announce event (0 none, 1 completed, 2 started, 3 stopped, 4 paused).
+        ///
+        /// <!-- libtorrent:tracker_announce_alert::event -->
+        /// specifies what event was sent to the tracker. See event_t.
         event: i32,
     },
     /// `scrape_reply_alert`.
+    ///
+    /// <!-- libtorrent:scrape_reply_alert -->
+    /// This alert is generated when a scrape request succeeds.
     ScrapeReply {
         /// The tracker URL.
         url: String,
         /// Seeds.
         complete: i32,
         /// Leechers.
+        ///
+        /// <!-- libtorrent:scrape_reply_alert::incomplete -->
+        /// the data returned in the scrape response. These numbers may be -1 if the response was malformed.
         incomplete: i32,
     },
     /// `scrape_failed_alert`.
+    ///
+    /// <!-- libtorrent:scrape_failed_alert -->
+    /// If a scrape request fails, this alert is generated. This might be due to the tracker timing out, refusing connection or returning an http response code indicating an error.
     ScrapeFailed {
         /// The tracker URL.
         url: String,
         /// The message.
+        ///
+        /// <!-- libtorrent:scrape_failed_alert::error -->
+        /// the error itself. This may indicate that the tracker sent an error message (`error::tracker_failure`), in which case it can be retrieved by calling `error_message()`.
         error: String,
     },
     /// `peer_connect_alert`.
+    ///
+    /// <!-- libtorrent:peer_connect_alert -->
+    /// This alert is posted every time an incoming peer connection both successfully passes the protocol handshake and is associated with a torrent, or an outgoing peer connection attempt succeeds. For arbitrary incoming connections, see incoming_connection_alert.
     PeerConnect {
         /// The peer.
         peer: PeerEndpoint,
@@ -277,22 +525,40 @@ pub enum AlertKind {
         socket_type: i32,
     },
     /// `peer_disconnected_alert`.
+    ///
+    /// <!-- libtorrent:peer_disconnected_alert -->
+    /// This alert is generated when a peer is disconnected for any reason (other than the ones covered by peer_error_alert ).
     PeerDisconnected {
         /// The peer.
         peer: PeerEndpoint,
         /// The message.
+        ///
+        /// <!-- libtorrent:peer_disconnected_alert::error -->
+        /// tells you what error caused peer to disconnect.
         error: String,
         /// libtorrent's close reason code.
+        ///
+        /// <!-- libtorrent:peer_disconnected_alert::reason -->
+        /// the reason the peer disconnected (if specified)
         reason: i32,
     },
     /// `peer_error_alert`.
+    ///
+    /// <!-- libtorrent:peer_error_alert -->
+    /// This alert is generated when a peer sends invalid data over the peer-peer protocol. The peer will be disconnected, but you get its ip address from the alert, to identify it.
     PeerError {
         /// The peer.
         peer: PeerEndpoint,
         /// The message.
+        ///
+        /// <!-- libtorrent:peer_error_alert::error -->
+        /// tells you what error caused this alert.
         error: String,
     },
     /// `peer_ban_alert`.
+    ///
+    /// <!-- libtorrent:peer_ban_alert -->
+    /// This alert is generated when a peer is banned because it has sent too many corrupt pieces to us. `ip` is the endpoint to the peer that was banned.
     PeerBan {
         /// The peer.
         peer: PeerEndpoint,
@@ -303,11 +569,26 @@ pub enum AlertKind {
         peers: Vec<PeerInfo>,
     },
     /// `session_stats_alert`: the counters, in the order of `session_stats_metrics`.
+    ///
+    /// <!-- libtorrent:session_stats_alert -->
+    /// The session_stats_alert is posted when the user requests session statistics by calling post_session_stats() on the session object. This alert does not have a category, since it's only posted in response to an API call. It is not subject to the alert_mask filter.
+    ///
+    /// the `message()` member function returns a string representation of the values that properly match the line returned in `session_stats_header_alert::message()`.
+    ///
+    /// this specific output is parsed by tools/parse_session_stats.py if this is changed, that parser should also be changed
     SessionStats {
         /// Counter values.
+        ///
+        /// <!-- libtorrent:session_stats_alert::counters -->
+        /// An array are a mix of *counters* and *gauges*, which meanings can be queries via the session_stats_metrics() function on the session. The mapping from a specific metric to an index into this array is constant for a specific version of libtorrent, but may differ for other versions. The intended usage is to request the mapping, i.e. call session_stats_metrics(), once on startup, and then use that mapping to interpret these values throughout the process' runtime.
+        ///
+        /// For more information, see the session-statistics_ section.
         counters: Vec<i64>,
     },
     /// `dht_stats_alert`: active lookups and routing table buckets.
+    ///
+    /// <!-- libtorrent:dht_stats_alert -->
+    /// contains current DHT state. Posted in response to session::post_dht_stats().
     DhtStats {
         /// Lookups in flight.
         lookups: Vec<DhtLookup>,
@@ -315,55 +596,105 @@ pub enum AlertKind {
         buckets: Vec<DhtRoutingBucket>,
     },
     /// `dht_get_peers_reply_alert`: peers found for an info hash.
+    ///
+    /// <!-- libtorrent:dht_get_peers_reply_alert -->
+    /// Posted when we receive a response to a DHT get_peers request.
     DhtGetPeersReply {
         /// The peers as (ip, port).
         peers: Vec<(String, u16)>,
     },
     /// `dht_live_nodes_alert`: live DHT nodes near an id.
+    ///
+    /// <!-- libtorrent:dht_live_nodes_alert -->
+    /// posted in response to a call to session::dht_live_nodes(). It contains the live nodes from the DHT routing table of one of the DHT nodes running locally.
     DhtLiveNodes {
         /// Nodes as (id hex, ip, port).
         nodes: Vec<DhtNode>,
     },
     /// `dht_sample_infohashes_alert` (BEP 51).
+    ///
+    /// <!-- libtorrent:dht_sample_infohashes_alert -->
+    /// posted as a response to a call to session::dht_sample_infohashes() with the information from the DHT response message.
     DhtSampleInfohashes {
         /// Sampled info hashes (hex).
         samples: Vec<String>,
         /// Nodes the answer pointed to.
+        ///
+        /// <!-- libtorrent:dht_sample_infohashes_alert::nodes -->
+        /// This is the set of more DHT nodes returned by the request.
+        ///
+        /// The information is included so that indexing nodes can perform a key space traversal with a single RPC per node by adjusting the target value for each RPC.
         nodes: Vec<DhtNode>,
     },
     /// `file_progress_alert`: bytes done per file.
+    ///
+    /// <!-- libtorrent:file_progress_alert -->
+    /// posted when torrent_handle::post_file_progress() is called
     FileProgress {
         /// One entry per file.
         files: Vec<i64>,
     },
     /// `file_priorities_alert`.
+    ///
+    /// <!-- libtorrent:file_priorities_alert -->
+    /// posted when torrent_handle::post_file_priorities() is called
     FilePriorities {
         /// One priority per file.
+        ///
+        /// <!-- libtorrent:file_priorities_alert::priorities -->
+        /// the download priority of each file in the torrent
         priorities: Vec<u8>,
     },
     /// `dht_immutable_item_alert`: an immutable item (BEP 44) was fetched.
+    ///
+    /// <!-- libtorrent:dht_immutable_item_alert -->
+    /// this alert is posted as a response to a call to session::get_item(), specifically the overload for looking up immutable items in the DHT.
     DhtImmutableItem {
         /// The item's target hash (hex).
+        ///
+        /// <!-- libtorrent:dht_immutable_item_alert::target -->
+        /// the target hash of the immutable item. This must match the SHA-1 hash of the bencoded form of `item`.
         target: String,
         /// The stored value.
+        ///
+        /// <!-- libtorrent:dht_immutable_item_alert::item -->
+        /// the data for this item
         item: Option<Entry>,
     },
     /// `dht_mutable_item_alert`: a mutable item (BEP 44) was fetched.
+    ///
+    /// <!-- libtorrent:dht_mutable_item_alert -->
+    /// this alert is posted as a response to a call to session::get_item(), specifically the overload for looking up mutable items in the DHT.
     DhtMutableItem {
         /// The publisher's public key (hex).
         key: String,
         /// The signature (hex).
         signature: String,
         /// The sequence number.
+        ///
+        /// <!-- libtorrent:dht_mutable_item_alert::seq -->
+        /// the sequence number of this item
         seq: i64,
         /// The salt.
+        ///
+        /// <!-- libtorrent:dht_mutable_item_alert::salt -->
+        /// the salt, if any, used to lookup and store this item. If no salt was used, this is an empty string
         salt: String,
         /// The stored value.
+        ///
+        /// <!-- libtorrent:dht_mutable_item_alert::item -->
+        /// the data for this item
         item: Option<Entry>,
         /// True when the item came from the nodes closest to the target.
+        ///
+        /// <!-- libtorrent:dht_mutable_item_alert::authoritative -->
+        /// the last response for mutable data is authoritative.
         authoritative: bool,
     },
     /// `dht_direct_response_alert`: the answer (or timeout) of `dht_direct_request`.
+    ///
+    /// <!-- libtorrent:dht_direct_response_alert -->
+    /// This is posted exactly once for every call to session_handle::dht_direct_request. If the request failed, response() will return a default constructed bdecode_node.
     DhtDirectResponse {
         /// The node that answered.
         endpoint: String,
@@ -371,16 +702,25 @@ pub enum AlertKind {
         response: Option<Entry>,
     },
     /// `piece_info_alert`: pieces being downloaded, with their blocks (from `post_download_queue`).
+    ///
+    /// <!-- libtorrent:piece_info_alert -->
+    /// posted when torrent_handle::post_download_queue() is called
     PieceInfo {
         /// The pieces in progress.
         pieces: Vec<PartialPieceInfo>,
     },
     /// `piece_availability_alert`: how many peers have each piece.
+    ///
+    /// <!-- libtorrent:piece_availability_alert -->
+    /// posted when torrent_handle::post_piece_availability() is called
     PieceAvailability {
         /// One count per piece.
         availability: Vec<i32>,
     },
     /// `external_ip_alert`.
+    ///
+    /// <!-- libtorrent:external_ip_alert -->
+    /// Whenever libtorrent learns about the machines external IP, this alert is generated. The external IP address can be acquired from the tracker (if it supports that) or from peers that supports the extension protocol. The address can be accessed through the `external_address` member.
     ExternalIp {
         /// Our address as seen from outside.
         address: String,
@@ -436,16 +776,36 @@ pub struct BlockInfo {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PartialPieceInfo {
     /// The piece index.
+    ///
+    /// <!-- libtorrent:partial_piece_info::piece_index -->
+    /// the index of the piece in question. `blocks_in_piece` is the number of blocks in this particular piece. This number will be the same for most pieces, but the last piece may have fewer blocks than the standard pieces.
     pub piece_index: i32,
     /// Blocks in the piece.
+    ///
+    /// <!-- libtorrent:partial_piece_info::blocks_in_piece -->
+    /// the number of blocks in this piece
     pub blocks_in_piece: i32,
     /// Blocks downloaded and hashed.
+    ///
+    /// <!-- libtorrent:partial_piece_info::finished -->
+    /// the number of blocks that are in the finished state
     pub finished: i32,
     /// Blocks being written to disk.
+    ///
+    /// <!-- libtorrent:partial_piece_info::writing -->
+    /// the number of blocks that are in the writing state
     pub writing: i32,
     /// Blocks requested.
+    ///
+    /// <!-- libtorrent:partial_piece_info::requested -->
+    /// the number of blocks that are in the requested state
     pub requested: i32,
     /// The blocks, in order.
+    ///
+    /// <!-- libtorrent:partial_piece_info::blocks -->
+    /// this is an array of `blocks_in_piece` number of items. One for each block in the piece.
+    ///
+    /// .. warning:: This is a pointer that points to an array that's owned by the session object. The next time get_download_queue() is called, it will be invalidated. In the case of piece_info_alert, these pointers point into the alert object itself, and will be invalidated when the alert destruct.
     pub blocks: Vec<BlockInfo>,
 }
 
@@ -466,20 +826,44 @@ pub struct DhtLookup {
     /// The kind of lookup, e.g. `get_peers`.
     pub kind: String,
     /// Requests in flight.
+    ///
+    /// <!-- libtorrent:dht_lookup::outstanding_requests -->
+    /// the number of outstanding request to individual nodes this lookup has right now
     pub outstanding_requests: i32,
     /// Requests that timed out.
+    ///
+    /// <!-- libtorrent:dht_lookup::timeouts -->
+    /// the total number of requests that have timed out so far for this lookup
     pub timeouts: i32,
     /// Responses received.
+    ///
+    /// <!-- libtorrent:dht_lookup::responses -->
+    /// the total number of responses we have received for this lookup so far for this lookup
     pub responses: i32,
     /// Branch factor.
+    ///
+    /// <!-- libtorrent:dht_lookup::branch_factor -->
+    /// the branch factor for this lookup. This is the number of nodes we keep outstanding requests to in parallel by default. when nodes time out we may increase this.
     pub branch_factor: i32,
     /// Nodes left to query.
+    ///
+    /// <!-- libtorrent:dht_lookup::nodes_left -->
+    /// the number of nodes left that could be queries for this lookup. Many of these are likely to be part of the trail while performing the lookup and would never end up actually being queried.
     pub nodes_left: i32,
     /// Seconds since the last request was sent.
+    ///
+    /// <!-- libtorrent:dht_lookup::last_sent -->
+    /// the number of seconds ago the last message was sent that's still outstanding
     pub last_sent: i32,
     /// Seconds since the first timeout.
+    ///
+    /// <!-- libtorrent:dht_lookup::first_timeout -->
+    /// the number of outstanding requests that have exceeded the short timeout and are considered timed out in the sense that they increased the branch factor
     pub first_timeout: i32,
     /// The lookup target (hex).
+    ///
+    /// <!-- libtorrent:dht_lookup::target -->
+    /// the node-id or info-hash target for this lookup
     pub target: String,
 }
 
@@ -487,10 +871,16 @@ pub struct DhtLookup {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DhtRoutingBucket {
     /// Nodes in the bucket.
+    ///
+    /// <!-- libtorrent:dht_routing_bucket::num_nodes -->
+    /// the total number of nodes and replacement nodes in the routing table
     pub num_nodes: i32,
     /// Replacement nodes.
     pub num_replacements: i32,
     /// Seconds since the bucket was last active.
+    ///
+    /// <!-- libtorrent:dht_routing_bucket::last_active -->
+    /// number of seconds since last activity
     pub last_active: i32,
 }
 

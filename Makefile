@@ -3,7 +3,7 @@
 # Every build, test and CI job goes through these targets. Nothing is committed unless `make clippy` is
 # clean, and `make gates` is what CI runs. libtorrent is built from the subset bundled in rlibtorrent-sys/libtorrent (copied from the vendor/libtorrent submodule) by
 # rlibtorrent-sys/build.rs (see docs/BUILD.md for Boost and OpenSSL).
-.PHONY: help build check test doc fmt fmt-check lint clippy coverage gates generate generate-check parity \
+.PHONY: lt-docs help build check test doc fmt fmt-check lint clippy coverage gates generate generate-check parity \
 	parity-check bench fuzz-build vendor-subset vendor-subset-check package-check clean
 
 default: help
@@ -46,7 +46,11 @@ generate: ## Regenerate the tables derived from libtorrent's headers and rlt.h
 	python3 tools/gen_alert_types.py
 	python3 tools/gen_alert_fields.py
 	python3 tools/gen_settings.py
+	python3 tools/lt_rust_docs.py
 	$(CARGO) fmt --all
+
+lt-docs: ## Refresh docs/lt-docs.json (libtorrent's doc comments as Markdown) with jlibtorrent's tools/lt_docs.py (JLIBTORRENT=<checkout>)
+	python3 $(JLIBTORRENT)/tools/lt_docs.py export --libtorrent vendor/libtorrent --out docs/lt-docs.json
 
 generate-check: ## Fail when a generated file differs from what the generators write now
 	python3 tools/check_generated.py
