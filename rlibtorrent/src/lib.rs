@@ -122,3 +122,23 @@ pub fn openssl_version() -> String {
     // SAFETY: returns a static NUL-terminated string.
     unsafe { ffi_util::borrow_string(rlibtorrent_sys::rlt_openssl_version()) }
 }
+
+/// Boost's numeric version (`BOOST_VERSION`, e.g. 109200).
+///
+/// ```
+/// assert!(rlibtorrent::boost_version_num() > 100_000);
+/// ```
+pub fn boost_version_num() -> i32 {
+    // SAFETY: plain integer query.
+    unsafe { rlibtorrent_sys::rlt_boost_version_num() }
+}
+
+/// OpenSSL's numeric version (`OPENSSL_VERSION_NUMBER`), 0 when unknown.
+///
+/// ```
+/// let _ = rlibtorrent::openssl_version_num();
+/// ```
+pub fn openssl_version_num() -> i64 {
+    // SAFETY: plain integer query.
+    unsafe { rlibtorrent_sys::rlt_openssl_version_num() }
+}

@@ -202,3 +202,32 @@ fn test_i2p_settings_flag_and_peer_calls_do_not_need_a_router_to_be_accepted() {
     h.clear_piece_deadlines().unwrap();
     assert!(!rlibtorrent::has_webtorrent_support());
 }
+
+#[test]
+fn test_ed25519_key_blinding_and_key_exchange() {
+    use rlibtorrent::ed25519::{add_scalar_public, add_scalar_secret, key_exchange};
+    let (pa, sa) = create_keypair(&create_seed());
+    let (pb, sb) = create_keypair(&create_seed());
+    assert_eq!(
+        key_exchange(&pb, &sa),
+        key_exchange(&pa, &sb),
+        "both sides derive the same secret"
+    );
+    let scalar = [3u8; 32];
+    let (bp, bs) = (
+        add_scalar_public(&pa, &scalar),
+        add_scalar_secret(&sa, &scalar),
+    );
+    assert_ne!(bp, pa);
+    let sig = sign(b"blinded", &bp, &bs);
+    assert!(
+        verify(&sig, b"blinded", &bp),
+        "a blinded secret signs for the blinded public key"
+    );
+}
+
+#[test]
+fn test_numeric_versions() {
+    assert!(rlibtorrent::boost_version_num() > 100_000);
+    assert!(rlibtorrent::openssl_version_num() > 0);
+}

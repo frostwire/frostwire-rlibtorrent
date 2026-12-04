@@ -93,12 +93,70 @@ struct Indexes {
 
 type Listeners = Mutex<Vec<Arc<dyn AlertListener>>>;
 
+/// Network facts the dispatcher learns from alerts.
+struct NetState {
+    firewalled: AtomicBool,
+    external_address: Mutex<Option<String>>,
+    external_port: AtomicI64,
+    endpoints: Mutex<std::collections::BTreeMap<String, String>>,
+    last_listener_panic: Mutex<Option<String>>,
+}
+
+impl NetState {
+    fn new() -> Self {
+        NetState {
+            firewalled: AtomicBool::new(true),
+            external_address: Mutex::new(None),
+            external_port: AtomicI64::new(0),
+            endpoints: Mutex::new(std::collections::BTreeMap::new()),
+            last_listener_panic: Mutex::new(None),
+        }
+    }
+
+    fn observe(&self, alert: &Alert) {
+        match &alert.kind {
+            AlertKind::ExternalIp { address } => {
+                *plock(&self.external_address) = Some(address.clone())
+            }
+            AlertKind::ListenSucceeded { address, port, .. } => {
+                if !address.contains(':') {
+                    self.external_port
+                        .store(i64::from(*port), Ordering::Relaxed);
+                }
+                if !address.is_empty()
+                    && !address.starts_with("127.")
+                    && !address.starts_with("fe80::")
+                {
+                    let shown = if address.contains(':') {
+                        format!("[{address}]:{port}")
+                    } else {
+                        format!("{address}:{port}")
+                    };
+                    plock(&self.endpoints).insert(address.clone(), shown);
+                }
+            }
+            AlertKind::Other { name, .. } if name == "portmap" => {
+                self.firewalled.store(false, Ordering::Relaxed)
+            }
+            AlertKind::Other { name, .. } if name == "portmap_error" => {
+                self.firewalled.store(true, Ordering::Relaxed)
+            }
+            _ => {}
+        }
+    }
+}
+
+fn plock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 /// A session with an alert dispatcher thread, listeners, torrent conveniences and statistics.
 pub struct SessionManager {
     session: Arc<Session>,
     listeners: Arc<Listeners>,
     stop: Arc<AtomicBool>,
     counters: Arc<Counters>,
+    net: Arc<NetState>,
     worker: Option<JoinHandle<()>>,
 }
 
@@ -114,6 +172,7 @@ impl SessionManager {
         let listeners: Arc<Listeners> = Arc::new(Mutex::new(Vec::new()));
         let stop = Arc::new(AtomicBool::new(false));
         let counters = Arc::new(Counters::default());
+        let net = Arc::new(NetState::new());
         let idx = Indexes {
             recv: stats::find_idx("net.recv_bytes").unwrap_or(0),
             sent: stats::find_idx("net.sent_bytes").unwrap_or(0),
@@ -122,15 +181,16 @@ impl SessionManager {
             dht_nodes: stats::find_idx("dht.dht_nodes").unwrap_or(0),
         };
         let worker = {
-            let (session, listeners, stop, counters) = (
+            let (session, listeners, stop, counters, net) = (
                 Arc::clone(&session),
                 Arc::clone(&listeners),
                 Arc::clone(&stop),
                 Arc::clone(&counters),
+                Arc::clone(&net),
             );
             std::thread::Builder::new()
                 .name("rlibtorrent-alerts".into())
-                .spawn(move || dispatch_loop(&session, &listeners, &stop, &counters, &idx))
+                .spawn(move || dispatch_loop(&session, &listeners, &stop, &counters, &net, &idx))
                 .map_err(|e| Error::Io(e.to_string()))?
         };
         Ok(SessionManager {
@@ -138,6 +198,7 @@ impl SessionManager {
             listeners,
             stop,
             counters,
+            net,
             worker: Some(worker),
         })
     }
@@ -170,6 +231,64 @@ impl SessionManager {
             upload_rate: c.upload_rate.load(Ordering::Relaxed),
             dht_nodes: c.dht_nodes.load(Ordering::Relaxed),
         }
+    }
+
+    /// True until a port mapping (UPnP, NAT-PMP) succeeded; false after a `Portmap` alert, true again
+    /// after a `PortmapError`.
+    pub fn is_firewalled(&self) -> bool {
+        self.net.firewalled.load(Ordering::Relaxed)
+    }
+
+    /// Our external address as reported by the swarm or the router, once known.
+    pub fn external_address(&self) -> Option<String> {
+        plock(&self.net.external_address).clone()
+    }
+
+    /// The non-loopback, non-link-local endpoints the session listens on, as `ip:port` (`[ip]:port` for IPv6).
+    pub fn listen_endpoints(&self) -> Vec<String> {
+        plock(&self.net.endpoints).values().cloned().collect()
+    }
+
+    /// The `&x.pe=` parameters that add this client's addresses to a magnet link as initial peers.
+    pub fn magnet_peers(&self) -> String {
+        let mut out = String::new();
+        let port = self.net.external_port.load(Ordering::Relaxed);
+        if let (Some(a), true) = (self.external_address(), port > 0) {
+            out.push_str(&format!("&x.pe={a}:{port}"));
+        }
+        for e in self.listen_endpoints() {
+            out.push_str(&format!("&x.pe={e}"));
+        }
+        out
+    }
+
+    /// The message of the last panic of an [`AlertListener`], if one panicked.
+    pub fn last_alert_error(&self) -> Option<String> {
+        plock(&self.net.last_listener_panic).clone()
+    }
+
+    /// The `max_peerlist_size` setting.
+    pub fn max_peers(&self) -> Result<i64> {
+        self.session
+            .settings()?
+            .get_int(crate::settings::ints::MAX_PEERLIST_SIZE)
+    }
+
+    /// Sets `max_peerlist_size`.
+    pub fn set_max_peers(&self, limit: i64) -> Result<()> {
+        let mut pack = SettingsPack::new();
+        pack.clear();
+        pack.set_int(crate::settings::ints::MAX_PEERLIST_SIZE, limit)?;
+        self.session.apply_settings(&pack)
+    }
+
+    /// Moves the files of every torrent to `dir` (each torrent's progress arrives as storage alerts).
+    pub fn move_storage(&self, dir: impl AsRef<Path>) -> Result<()> {
+        let dir = dir.as_ref().to_string_lossy().into_owned();
+        for t in self.session.torrents() {
+            t.move_storage(&dir, 0)?;
+        }
+        Ok(())
     }
 
     /// Adds a torrent that downloads into `save_dir`.
@@ -303,6 +422,7 @@ fn dispatch_loop(
     listeners: &Listeners,
     stop: &AtomicBool,
     counters: &Counters,
+    net: &NetState,
     idx: &Indexes,
 ) {
     let mut last_stats = Instant::now() - Duration::from_secs(10);
@@ -342,9 +462,21 @@ fn dispatch_loop(
                     .dht_nodes
                     .store(get(idx.dht_nodes), Ordering::Relaxed);
             }
+            net.observe(&alert);
             for l in &snapshot {
                 if l.types().is_none_or(|t| t.contains(&alert.type_id)) {
-                    l.alert(&alert);
+                    // A panicking listener must not kill the dispatcher; its message is kept for
+                    // `SessionManager::last_alert_error`.
+                    if let Err(p) =
+                        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| l.alert(&alert)))
+                    {
+                        let msg = p
+                            .downcast_ref::<&str>()
+                            .map(|s| (*s).to_string())
+                            .or_else(|| p.downcast_ref::<String>().cloned())
+                            .unwrap_or_else(|| "alert listener panicked".to_string());
+                        *plock(&net.last_listener_panic) = Some(msg);
+                    }
                 }
             }
         }

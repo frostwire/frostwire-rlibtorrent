@@ -33,6 +33,13 @@ use crate::torrent_handle::TorrentHandle;
 use crate::torrent_status::{TorrentState, TorrentStatus};
 use rlibtorrent_sys as sys;
 
+impl PeerInfo {
+    /// Progress in parts per million (`progress` is the fraction).
+    pub fn progress_ppm(&self) -> i32 {
+        (f64::from(self.progress) * 1_000_000.0).round() as i32
+    }
+}
+
 /// The address of a peer: an IP endpoint, or an I2P destination (identified by its SHA-256 hash).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PeerEndpoint {

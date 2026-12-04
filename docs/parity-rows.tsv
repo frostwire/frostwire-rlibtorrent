@@ -86,10 +86,10 @@ wrapper.AnnounceInfohash.isWorking()	class	member	ported	rlibtorrent::AnnounceIn
 wrapper.AnnounceInfohash.message()	class	member	ported	rlibtorrent::AnnounceInfohash::message
 wrapper.AnnounceInfohash.updating()	class	member	ported	rlibtorrent::AnnounceInfohash::updating
 wrapper.BDecodeNode	class	type	ported	rlibtorrent::Entry
-wrapper.BDecodeNode.BDecodeNode(bdecode_node)	class	member	todo	
-wrapper.BDecodeNode.BDecodeNode(bdecode_node,byte_vector)	class	member	todo	
+wrapper.BDecodeNode.BDecodeNode(bdecode_node)	class	member	n/a	SWIG wrapper plumbing: Entry::decode parses straight into Rust values
+wrapper.BDecodeNode.BDecodeNode(bdecode_node,byte_vector)	class	member	n/a	SWIG wrapper plumbing: Entry::decode parses straight into Rust values
 wrapper.BDecodeNode.bdecode(byte[])	class	member	ported	rlibtorrent::Entry::decode
-wrapper.BDecodeNode.buffer()	class	member	todo	
+wrapper.BDecodeNode.buffer()	class	member	ported	rlibtorrent::Entry::encode
 wrapper.BDecodeNode.getDict(String)	class	member	ported	rlibtorrent::Entry::get
 wrapper.BDecodeNode.getInt(String)	class	member	ported	rlibtorrent::Entry::get
 wrapper.BDecodeNode.getList(String)	class	member	ported	rlibtorrent::Entry::get
@@ -98,8 +98,8 @@ wrapper.BDecodeNode.hasDict(String)	class	member	ported	rlibtorrent::Entry::get
 wrapper.BDecodeNode.hasInt(String)	class	member	ported	rlibtorrent::Entry::get
 wrapper.BDecodeNode.hasList(String)	class	member	ported	rlibtorrent::Entry::get
 wrapper.BDecodeNode.hasString(String)	class	member	ported	rlibtorrent::Entry::get
-wrapper.BDecodeNode.swig()	class	member	todo	
-wrapper.BDecodeNode.toString()	class	member	todo	
+wrapper.BDecodeNode.swig()	class	member	n/a	SWIG wrapper plumbing: Entry::decode parses straight into Rust values
+wrapper.BDecodeNode.toString()	class	member	ported	rlibtorrent::Entry
 wrapper.BlockInfo	class	type	todo	
 wrapper.BlockInfo.BlockInfo(block_info)	class	member	todo	
 wrapper.BlockInfo.blockSize()	class	member	todo	
@@ -127,11 +127,11 @@ wrapper.DhtRoutingBucket.numNodes()	class	member	ported	rlibtorrent::DhtRoutingB
 wrapper.DhtRoutingBucket.numReplacements()	class	member	ported	rlibtorrent::DhtRoutingBucket::num_replacements
 wrapper.DhtRoutingBucket.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.Ed25519	class	type	ported	rlibtorrent::ed25519
-wrapper.Ed25519.addScalarPublic(byte[],byte[])	class	member	todo	
-wrapper.Ed25519.addScalarSecret(byte[],byte[])	class	member	todo	
+wrapper.Ed25519.addScalarPublic(byte[],byte[])	class	member	ported	rlibtorrent::ed25519::add_scalar_public
+wrapper.Ed25519.addScalarSecret(byte[],byte[])	class	member	ported	rlibtorrent::ed25519::add_scalar_secret
 wrapper.Ed25519.createKeypair(byte[])	class	member	ported	rlibtorrent::ed25519::create_keypair
 wrapper.Ed25519.createSeed()	class	member	ported	rlibtorrent::ed25519::create_seed
-wrapper.Ed25519.keyExchange(byte[],byte[])	class	member	todo	
+wrapper.Ed25519.keyExchange(byte[],byte[])	class	member	ported	rlibtorrent::ed25519::key_exchange
 wrapper.Ed25519.sign(byte[],byte[],byte[])	class	member	ported	rlibtorrent::ed25519::sign
 wrapper.Ed25519.verify(byte[],byte[],byte[])	class	member	ported	rlibtorrent::ed25519::verify
 wrapper.Entry	class	type	ported	rlibtorrent::Entry
@@ -143,17 +143,17 @@ wrapper.Entry.bdecode(byte[])	class	member	ported	rlibtorrent::Entry::decode
 wrapper.Entry.bencode()	class	member	ported	rlibtorrent::Entry::encode
 wrapper.Entry.bytes()	class	member	ported	rlibtorrent::Entry::as_bytes
 wrapper.Entry.dictionary()	class	member	ported	rlibtorrent::Entry::as_dict
-wrapper.Entry.dictionaryKeys()	class	member	todo	
+wrapper.Entry.dictionaryKeys()	class	member	ported	rlibtorrent::Entry::as_dict
 wrapper.Entry.equals(Object)	class	member	ported	rlibtorrent::Entry
-wrapper.Entry.fromList(List<?>)	class	member	todo	
-wrapper.Entry.fromMap(Map<String,?>)	class	member	todo	
+wrapper.Entry.fromList(List<?>)	class	member	ported	rlibtorrent::Entry::List
+wrapper.Entry.fromMap(Map<String,?>)	class	member	ported	rlibtorrent::Entry::List
 wrapper.Entry.get(byte[])	class	member	ported	rlibtorrent::Entry::get
 wrapper.Entry.hashCode()	class	member	ported	rlibtorrent::Entry
 wrapper.Entry.integer()	class	member	ported	rlibtorrent::Entry::as_int
 wrapper.Entry.list()	class	member	ported	rlibtorrent::Entry::as_list
 wrapper.Entry.string()	class	member	ported	rlibtorrent::Entry::as_str
-wrapper.Entry.swig()	class	member	todo	
-wrapper.Entry.toString()	class	member	todo	
+wrapper.Entry.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.Entry.toString()	class	member	ported	rlibtorrent::Entry
 wrapper.EnumNet	class	type	todo	
 wrapper.EnumNet.enumInterfaces(SessionManager)	class	member	todo	
 wrapper.EnumNet.enumRoutes(SessionManager)	class	member	todo	
@@ -220,13 +220,13 @@ wrapper.IntSeries.size()	class	member	ported	rlibtorrent::series::IntSeries::siz
 wrapper.IntSeries.toString()	class	member	ported	rlibtorrent::series::IntSeries::to_vec
 wrapper.LibTorrent	class	type	todo	
 wrapper.LibTorrent.boostVersion()	class	member	ported	rlibtorrent::boost_version
-wrapper.LibTorrent.boostVersionNum()	class	member	todo	
+wrapper.LibTorrent.boostVersionNum()	class	member	ported	rlibtorrent::boost_version_num
 wrapper.LibTorrent.findMetricIdx(String)	class	member	ported	rlibtorrent::stats::find_idx
 wrapper.LibTorrent.hasArmNeonSupport()	class	member	n/a	libtorrent selects CPU features at compile time; there is no runtime query to expose
 wrapper.LibTorrent.hasWebTorrentSupport()	class	member	ported	rlibtorrent::has_webtorrent_support
 wrapper.LibTorrent.jlibtorrentVersion()	class	member	n/a	this is the Rust port; its version is the crate version (env!("CARGO_PKG_VERSION"))
 wrapper.LibTorrent.opensslVersion()	class	member	ported	rlibtorrent::openssl_version
-wrapper.LibTorrent.opensslVersionNum()	class	member	todo	
+wrapper.LibTorrent.opensslVersionNum()	class	member	ported	rlibtorrent::openssl_version_num
 wrapper.LibTorrent.revision()	class	member	ported	rlibtorrent::libtorrent_revision
 wrapper.LibTorrent.sessionStatsMetrics()	class	member	ported	rlibtorrent::stats::metrics
 wrapper.LibTorrent.version()	class	member	ported	rlibtorrent::libtorrent_version
@@ -254,14 +254,14 @@ wrapper.PartialPieceInfo.requested()	class	member	todo
 wrapper.PartialPieceInfo.swig()	class	member	todo	
 wrapper.PartialPieceInfo.writing()	class	member	todo	
 wrapper.PeerInfo	class	type	ported	rlibtorrent::PeerInfo
-wrapper.PeerInfo.PeerInfo(peer_info)	class	member	todo	
+wrapper.PeerInfo.PeerInfo(peer_info)	class	member	n/a	SWIG wrapper plumbing: Rust peers are built by the shim
 wrapper.PeerInfo.client()	class	member	ported	rlibtorrent::PeerInfo::client
 wrapper.PeerInfo.connectionType()	class	member	ported	rlibtorrent::PeerInfo::connection_type
 wrapper.PeerInfo.downSpeed()	class	member	ported	rlibtorrent::PeerInfo::down_speed
 wrapper.PeerInfo.flags()	class	member	ported	rlibtorrent::PeerInfo::flags
 wrapper.PeerInfo.ip()	class	member	ported	rlibtorrent::PeerInfo::ip
 wrapper.PeerInfo.progress()	class	member	ported	rlibtorrent::PeerInfo::progress
-wrapper.PeerInfo.progressPpm()	class	member	todo	
+wrapper.PeerInfo.progressPpm()	class	member	ported	rlibtorrent::PeerInfo::progress_ppm
 wrapper.PeerInfo.source()	class	member	ported	rlibtorrent::PeerInfo::source
 wrapper.PeerInfo.totalDownload()	class	member	ported	rlibtorrent::PeerInfo::total_download
 wrapper.PeerInfo.totalUpload()	class	member	ported	rlibtorrent::PeerInfo::total_upload
@@ -304,8 +304,8 @@ wrapper.PortmapProtocol	enum	type	ported	rlibtorrent::PortmapProtocol
 wrapper.PortmapProtocol.fromSwig(int)	enum	member	ported	rlibtorrent::PortmapProtocol
 wrapper.PortmapProtocol.swig()	enum	member	ported	rlibtorrent::PortmapProtocol
 wrapper.PortmapTransport	enum	type	ported	rlibtorrent::enums::PortmapTransport
-wrapper.PortmapTransport.fromSwig(int)	enum	member	todo	
-wrapper.PortmapTransport.swig()	enum	member	todo	
+wrapper.PortmapTransport.fromSwig(int)	enum	member	ported	rlibtorrent::enums::PortmapTransport::from_raw
+wrapper.PortmapTransport.swig()	enum	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.Priority	enum	type	ported	rlibtorrent::enums::Priority
 wrapper.Priority.array(Priority,int)	enum	member	ported	rlibtorrent::enums::Priority::array
 wrapper.Priority.fromSwig(int)	enum	member	ported	rlibtorrent::enums::Priority::from_raw
@@ -323,8 +323,8 @@ wrapper.SessionHandle.SAVE_EXTENSION_STATE	class	member	ported	rlibtorrent::Save
 wrapper.SessionHandle.SAVE_IP_FILTER	class	member	ported	rlibtorrent::SaveStateFlags::SAVE_IP_FILTER
 wrapper.SessionHandle.SAVE_SETTINGS	class	member	ported	rlibtorrent::SaveStateFlags::SAVE_SETTINGS
 wrapper.SessionHandle.SessionHandle(session_handle)	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
-wrapper.SessionHandle.TCP	class	member	todo	
-wrapper.SessionHandle.UDP	class	member	todo	
+wrapper.SessionHandle.TCP	class	member	ported	rlibtorrent::PortmapProtocol::Tcp
+wrapper.SessionHandle.UDP	class	member	ported	rlibtorrent::PortmapProtocol::Udp
 wrapper.SessionHandle.addDhtNode(Pair<String,Integer>)	class	member	ported	rlibtorrent::Session::add_dht_node
 wrapper.SessionHandle.addPortMapping(PortmapProtocol,int,int)	class	member	ported	rlibtorrent::Session::add_port_mapping
 wrapper.SessionHandle.addTorrent(AddTorrentParams,ErrorCode)	class	member	ported	rlibtorrent::Session::add_torrent
@@ -381,30 +381,30 @@ wrapper.SessionManager.download(TorrentInfo,File,File,Priority[],List<TcpEndpoin
 wrapper.SessionManager.downloadRate()	class	member	ported	rlibtorrent::SessionStats::download_rate
 wrapper.SessionManager.downloadRateLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::DOWNLOAD_RATE_LIMIT
 wrapper.SessionManager.downloadRateLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::DOWNLOAD_RATE_LIMIT
-wrapper.SessionManager.externalAddress()	class	member	todo	
+wrapper.SessionManager.externalAddress()	class	member	ported	rlibtorrent::SessionManager::external_address
 wrapper.SessionManager.fetchMagnet(String,int,File)	class	member	ported	rlibtorrent::SessionManager::fetch_magnet
 wrapper.SessionManager.find(Sha1Hash)	class	member	ported	rlibtorrent::Session::find_torrent
 wrapper.SessionManager.find(Sha256Hash)	class	member	ported	rlibtorrent::Session::find_torrent
 wrapper.SessionManager.find(TorrentInfo)	class	member	ported	rlibtorrent::Session::find_torrent
 wrapper.SessionManager.getTorrentHandles()	class	member	ported	rlibtorrent::Session::torrents
 wrapper.SessionManager.isDhtRunning()	class	member	ported	rlibtorrent::Session::is_dht_running
-wrapper.SessionManager.isFirewalled()	class	member	todo	
+wrapper.SessionManager.isFirewalled()	class	member	ported	rlibtorrent::SessionManager::is_firewalled
 wrapper.SessionManager.isPaused()	class	member	ported	rlibtorrent::Session::is_paused
 wrapper.SessionManager.isRunning()	class	member	ported	rlibtorrent::SessionManager (a manager is running from start() until it is dropped or stopped)
-wrapper.SessionManager.lastAlertError()	class	member	todo	
-wrapper.SessionManager.listenEndpoints()	class	member	todo	
+wrapper.SessionManager.lastAlertError()	class	member	ported	rlibtorrent::SessionManager::last_alert_error
+wrapper.SessionManager.listenEndpoints()	class	member	ported	rlibtorrent::SessionManager::listen_endpoints
 wrapper.SessionManager.listenInterfaces()	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES
 wrapper.SessionManager.listenInterfaces(String)	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES
-wrapper.SessionManager.magnetPeers()	class	member	todo	
+wrapper.SessionManager.magnetPeers()	class	member	ported	rlibtorrent::SessionManager::magnet_peers
 wrapper.SessionManager.maxActiveDownloads()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS
 wrapper.SessionManager.maxActiveDownloads(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS
 wrapper.SessionManager.maxActiveSeeds()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_SEEDS
 wrapper.SessionManager.maxActiveSeeds(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_SEEDS
 wrapper.SessionManager.maxConnections()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::CONNECTIONS_LIMIT
 wrapper.SessionManager.maxConnections(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::CONNECTIONS_LIMIT
-wrapper.SessionManager.maxPeers()	class	member	todo	
-wrapper.SessionManager.maxPeers(int)	class	member	todo	
-wrapper.SessionManager.moveStorage(File)	class	member	todo	
+wrapper.SessionManager.maxPeers()	class	member	ported	rlibtorrent::SessionManager::max_peers
+wrapper.SessionManager.maxPeers(int)	class	member	ported	rlibtorrent::SessionManager::max_peers
+wrapper.SessionManager.moveStorage(File)	class	member	ported	rlibtorrent::SessionManager::move_storage
 wrapper.SessionManager.pause()	class	member	ported	rlibtorrent::Session::pause
 wrapper.SessionManager.postDhtStats()	class	member	ported	rlibtorrent::Session::post_dht_stats
 wrapper.SessionManager.postSessionStats()	class	member	ported	rlibtorrent::Session::post_session_stats
@@ -477,14 +477,14 @@ wrapper.SettingsPack.clear()	class	member	ported	rlibtorrent::SettingsPack::clea
 wrapper.SettingsPack.clear(int)	class	member	ported	rlibtorrent::SettingsPack::clear / clear_setting
 wrapper.SettingsPack.connectionsLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::CONNECTIONS_LIMIT, ..)
 wrapper.SettingsPack.connectionsLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::CONNECTIONS_LIMIT, ..)
-wrapper.SettingsPack.dhtUploadRate()	class	member	todo	
-wrapper.SettingsPack.dhtUploadRate(int)	class	member	todo	
+wrapper.SettingsPack.dhtUploadRate()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::DHT_UPLOAD_RATE_LIMIT
+wrapper.SettingsPack.dhtUploadRate(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::DHT_UPLOAD_RATE_LIMIT
 wrapper.SettingsPack.diskDisableCopyOnWrite()	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::DISK_DISABLE_COPY_ON_WRITE
 wrapper.SettingsPack.diskDisableCopyOnWrite(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::DISK_DISABLE_COPY_ON_WRITE
 wrapper.SettingsPack.downloadRateLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::DOWNLOAD_RATE_LIMIT, ..)
 wrapper.SettingsPack.downloadRateLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::DOWNLOAD_RATE_LIMIT, ..)
 wrapper.SettingsPack.getBoolean(int)	class	member	ported	rlibtorrent::SettingsPack::get_bool
-wrapper.SettingsPack.getBytes(int)	class	member	todo	
+wrapper.SettingsPack.getBytes(int)	class	member	n/a	string settings are Rust &str values; binary values (peer_fingerprint) round-trip through get_str/set_str
 wrapper.SettingsPack.getDhtBootstrapNodes()	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::DHT_BOOTSTRAP_NODES
 wrapper.SettingsPack.getInteger(int)	class	member	ported	rlibtorrent::SettingsPack::get_int
 wrapper.SettingsPack.getMaxMetadataSize()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::MAX_METADATA_SIZE
@@ -515,7 +515,7 @@ wrapper.SettingsPack.seedingOutgoingConnections(boolean)	class	member	ported	rli
 wrapper.SettingsPack.sendBufferWatermark()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::SEND_BUFFER_WATERMARK
 wrapper.SettingsPack.sendBufferWatermark(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::SEND_BUFFER_WATERMARK
 wrapper.SettingsPack.setBoolean(int,boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool
-wrapper.SettingsPack.setBytes(int,byte[])	class	member	todo	
+wrapper.SettingsPack.setBytes(int,byte[])	class	member	n/a	string settings are Rust &str values; binary values (peer_fingerprint) round-trip through get_str/set_str
 wrapper.SettingsPack.setDhtBootstrapNodes(String)	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::DHT_BOOTSTRAP_NODES
 wrapper.SettingsPack.setEnableDht(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool(settings::bools::ENABLE_DHT, ..)
 wrapper.SettingsPack.setEnableLsd(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool(settings::bools::ENABLE_LSD, ..)
@@ -724,7 +724,7 @@ wrapper.TorrentHandle.pieceAvailability()	class	member	ported	rlibtorrent::Torre
 wrapper.TorrentHandle.piecePriorities()	class	member	ported	rlibtorrent::TorrentHandle::piece_priorities
 wrapper.TorrentHandle.piecePriority(int)	class	member	ported	rlibtorrent::TorrentHandle::piece_priority
 wrapper.TorrentHandle.piecePriority(int,Priority)	class	member	ported	rlibtorrent::TorrentHandle::piece_priority
-wrapper.TorrentHandle.postFilePriorities()	class	member	todo	
+wrapper.TorrentHandle.postFilePriorities()	class	member	ported	rlibtorrent::TorrentHandle::post_file_priorities
 wrapper.TorrentHandle.postFileStatus()	class	member	ported	rlibtorrent::TorrentHandle::post_status
 wrapper.TorrentHandle.prioritizeFiles(Priority[])	class	member	ported	rlibtorrent::TorrentHandle::prioritize_files
 wrapper.TorrentHandle.prioritizePieces(Priority[])	class	member	ported	rlibtorrent::TorrentHandle::prioritize_pieces
@@ -767,20 +767,20 @@ wrapper.TorrentInfo.TorrentInfo(MappedByteBuffer)	class	member	ported	rlibtorren
 wrapper.TorrentInfo.TorrentInfo(add_torrent_params)	class	member	ported	rlibtorrent::TorrentInfo::from_bytes / from_file
 wrapper.TorrentInfo.TorrentInfo(byte[])	class	member	ported	rlibtorrent::TorrentInfo::from_bytes / from_file
 wrapper.TorrentInfo.TorrentInfo(torrent_info)	class	member	ported	rlibtorrent::TorrentInfo::from_bytes / from_file
-wrapper.TorrentInfo.addNode(String,int)	class	member	todo	
-wrapper.TorrentInfo.addTracker(String)	class	member	todo	
-wrapper.TorrentInfo.addTracker(String,int)	class	member	todo	
-wrapper.TorrentInfo.addUrlSeed(String)	class	member	todo	
-wrapper.TorrentInfo.bdecode(byte[])	class	member	todo	
+wrapper.TorrentInfo.addNode(String,int)	class	member	n/a	a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle
+wrapper.TorrentInfo.addTracker(String)	class	member	n/a	a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle
+wrapper.TorrentInfo.addTracker(String,int)	class	member	n/a	a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle
+wrapper.TorrentInfo.addUrlSeed(String)	class	member	n/a	a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle
+wrapper.TorrentInfo.bdecode(byte[])	class	member	ported	rlibtorrent::Entry::decode
 wrapper.TorrentInfo.bencode()	class	member	ported	rlibtorrent::TorrentInfo::to_torrent_bytes
-wrapper.TorrentInfo.clearTrackers()	class	member	todo	
+wrapper.TorrentInfo.clearTrackers()	class	member	n/a	a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle
 wrapper.TorrentInfo.collections()	class	member	todo	
 wrapper.TorrentInfo.comment()	class	member	ported	rlibtorrent::TorrentInfo::comment
 wrapper.TorrentInfo.creationDate()	class	member	ported	rlibtorrent::TorrentInfo::creation_date
 wrapper.TorrentInfo.creator()	class	member	ported	rlibtorrent::TorrentInfo::creator
 wrapper.TorrentInfo.files()	class	member	ported	rlibtorrent::TorrentInfo::files / file
 wrapper.TorrentInfo.hashForPiece(int)	class	member	ported	rlibtorrent::TorrentInfo::hash_for_piece
-wrapper.TorrentInfo.infoHashType()	class	member	todo	
+wrapper.TorrentInfo.infoHashType()	class	member	n/a	the v1/v2 kind is InfoHash::v1 / InfoHash::v2
 wrapper.TorrentInfo.infoHashV1()	class	member	ported	rlibtorrent::TorrentInfo::info_hash
 wrapper.TorrentInfo.infoHashV2()	class	member	ported	rlibtorrent::TorrentInfo::info_hash
 wrapper.TorrentInfo.isI2p()	class	member	ported	rlibtorrent::TorrentInfo::is_i2p
@@ -794,11 +794,11 @@ wrapper.TorrentInfo.name()	class	member	ported	rlibtorrent::TorrentInfo::name
 wrapper.TorrentInfo.nodes()	class	member	ported	rlibtorrent::TorrentInfo::nodes
 wrapper.TorrentInfo.numFiles()	class	member	ported	rlibtorrent::TorrentInfo::num_files
 wrapper.TorrentInfo.numPieces()	class	member	ported	rlibtorrent::TorrentInfo::num_pieces
-wrapper.TorrentInfo.origFiles()	class	member	todo	
+wrapper.TorrentInfo.origFiles()	class	member	n/a	libtorrent 2.1 (ABI 4) removed remap_files, so there is no original layout to expose
 wrapper.TorrentInfo.pieceLength()	class	member	ported	rlibtorrent::TorrentInfo::piece_length
 wrapper.TorrentInfo.pieceSize(int)	class	member	ported	rlibtorrent::TorrentInfo::piece_size
 wrapper.TorrentInfo.pieceSizeForReq(int)	class	member	ported	rlibtorrent::TorrentInfo::piece_size_for_req
-wrapper.TorrentInfo.setWebSeeds(List<WebSeedEntry>)	class	member	todo	
+wrapper.TorrentInfo.setWebSeeds(List<WebSeedEntry>)	class	member	n/a	a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle
 wrapper.TorrentInfo.similarTorrents()	class	member	todo	
 wrapper.TorrentInfo.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.TorrentInfo.swigParams()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
@@ -1293,25 +1293,25 @@ swig.add_files_listener	swig	type	n/a	Java callback interface; Rust uses closure
 swig.add_piece_flags_t	swig	type	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
 swig.add_torrent_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.add_torrent_params	swig	type	ported	rlibtorrent::AddTorrentParams
-swig.address	swig	type	todo	
+swig.address	swig	type	n/a	Rust uses std::net::IpAddr; alerts carry addresses as strings
 swig.address_sha1_hash_pair	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
 swig.address_sha1_hash_pair_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.alert	swig	type	ported	rlibtorrent::Alert
 swig.alert_category_t	swig	type	ported	rlibtorrent::AlertCategory
 swig.alert_notify_callback	swig	type	n/a	Java callback interface; Rust uses closures
-swig.alert_priority	swig	type	todo	
+swig.alert_priority	swig	type	n/a	alert priority is an internal queue detail libtorrent does not expose through the stable API
 swig.alert_ptr_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.alerts_dropped_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.announce_endpoint	swig	type	todo	
+swig.announce_endpoint	swig	type	ported	rlibtorrent::AnnounceEndpoint
 swig.announce_endpoint_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
-swig.announce_entry	swig	type	todo	
+swig.announce_entry	swig	type	ported	rlibtorrent::AnnounceEntry
 swig.announce_entry_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
-swig.announce_infohash	swig	type	todo	
+swig.announce_infohash	swig	type	ported	rlibtorrent::AnnounceInfohash
 swig.bandwidth_state_flags_t	swig	type	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
 swig.bdecode_errors	swig	type	todo	
 swig.bdecode_node	swig	type	ported	rlibtorrent::Entry
 swig.bdecode_node_bdecode_node_pair	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
-swig.bitfield	swig	type	todo	
+swig.bitfield	swig	type	ported	rlibtorrent::files::PieceBitfield
 swig.bitfield_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.bitset_128	swig	type	n/a	C++ span/view type; Rust uses slices and arrays
 swig.bitset_96	swig	type	n/a	C++ span/view type; Rust uses slices and arrays
@@ -1336,12 +1336,12 @@ swig.byte_vector_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.cache_flushed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.client_data_t	swig	type	n/a	C++ implementation detail not reachable as a Rust concept
 swig.close_reason_t	swig	type	todo	
-swig.connection_type	swig	type	todo	
-swig.connection_type_t	swig	type	todo	
-swig.counters	swig	type	todo	
-swig.create_file_entry	swig	type	todo	
+swig.connection_type	swig	type	n/a	peer connection kinds are the connection_type bits of rlibtorrent::PeerInfo
+swig.connection_type_t	swig	type	n/a	peer connection kinds are the connection_type bits of rlibtorrent::PeerInfo
+swig.counters	swig	type	n/a	session counters arrive as the Vec<i64> of AlertKind::SessionStats, indexed by stats::StatsMetric::value_index
+swig.create_file_entry	swig	type	n/a	CreateTorrent walks a directory itself; per-entry construction is not exposed
 swig.create_file_entry_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
-swig.create_flags_t	swig	type	todo	
+swig.create_flags_t	swig	type	ported	rlibtorrent::CreateFlags
 swig.create_torrent	swig	type	ported	rlibtorrent::CreateTorrent
 swig.deadline_flags_t	swig	type	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
 swig.dht_announce_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
@@ -1353,27 +1353,27 @@ swig.dht_get_peers_reply_alert	swig	type	ported	rlibtorrent::Alert (type id from
 swig.dht_immutable_item_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.dht_live_nodes_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.dht_log_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.dht_lookup	swig	type	todo	
+swig.dht_lookup	swig	type	ported	rlibtorrent::DhtLookup
 swig.dht_lookup_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.dht_mutable_item_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.dht_outgoing_get_peers_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.dht_pkt_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.dht_put_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.dht_reply_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.dht_routing_bucket	swig	type	todo	
+swig.dht_routing_bucket	swig	type	ported	rlibtorrent::DhtRoutingBucket
 swig.dht_routing_bucket_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.dht_sample_infohashes_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.dht_state	swig	type	todo	
+swig.dht_state	swig	type	n/a	the DHT state is part of the bytes of Session::save_state / SaveStateFlags::SAVE_DHT_STATE
 swig.dht_stats_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.entry	swig	type	ported	rlibtorrent::Entry
 swig.entry_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.error_code	swig	type	ported	rlibtorrent::Error
-swig.event_t	swig	type	todo	
+swig.event_t	swig	type	n/a	tracker announce events are the integer event of AlertKind::TrackerAnnounce
 swig.external_ip_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.fastresume_rejected_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.file_completed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.file_error_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.file_flags_t	swig	type	todo	
+swig.file_flags_t	swig	type	ported	rlibtorrent::files::FLAG_PAD_FILE
 swig.file_index_string_map	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
 swig.file_index_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.file_prio_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
@@ -1382,10 +1382,10 @@ swig.file_progress_alert	swig	type	ported	rlibtorrent::Alert (type id from alert
 swig.file_progress_flags_t	swig	type	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
 swig.file_rename_failed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.file_renamed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.file_slice	swig	type	todo	
+swig.file_slice	swig	type	ported	rlibtorrent::files::FileSlice
 swig.file_slice_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.file_status_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.file_storage	swig	type	todo	
+swig.file_storage	swig	type	ported	rlibtorrent::files::FileStorage
 swig.from_info_section_t	swig	type	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
 swig.hash_failed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.http_errors	swig	type	todo	
@@ -1406,7 +1406,7 @@ swig.ip_interface	swig	type	todo
 swig.ip_interface_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.ip_route	swig	type	todo	
 swig.ip_route_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
-swig.libtorrent	swig	type	todo	
+swig.libtorrent	swig	type	n/a	SWIG class listing the library constants: see rlibtorrent::libtorrent_version and friends
 swig.libtorrentConstants	swig	type	n/a	SWIG/JNI plumbing
 swig.libtorrent_errors	swig	type	todo	
 swig.libtorrent_jni	swig	type	n/a	SWIG/JNI plumbing
@@ -1419,9 +1419,9 @@ swig.lsd_error_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::AL
 swig.lsd_peer_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.metadata_failed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.metadata_received_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.metric_type_t	swig	type	todo	
-swig.move_flags_t	swig	type	todo	
-swig.operation_t	swig	type	todo	
+swig.metric_type_t	swig	type	ported	rlibtorrent::stats::MetricType
+swig.move_flags_t	swig	type	ported	rlibtorrent::enums::MoveFlags
+swig.operation_t	swig	type	ported	rlibtorrent::enums::Operation
 swig.oversized_file_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.partial_piece_info	swig	type	todo	
 swig.partial_piece_info_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
@@ -1435,17 +1435,17 @@ swig.peer_connect_alert	swig	type	ported	rlibtorrent::Alert (type id from alert:
 swig.peer_connection_handle	swig	type	todo	
 swig.peer_disconnected_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.peer_error_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.peer_flags_t	swig	type	todo	
+swig.peer_flags_t	swig	type	n/a	the raw flag bits are PeerInfo::flags
 swig.peer_info	swig	type	ported	rlibtorrent::PeerInfo
 swig.peer_info_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.peer_info_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.peer_log_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.peer_request	swig	type	todo	
+swig.peer_request	swig	type	ported	rlibtorrent::files::PeerRequest
 swig.peer_snubbed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.peer_source_flags_t	swig	type	todo	
+swig.peer_source_flags_t	swig	type	n/a	the raw source bits are PeerInfo::source and the source argument of connect_peer
 swig.peer_unsnubbed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.performance_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.pex_flags_t	swig	type	todo	
+swig.pex_flags_t	swig	type	n/a	the flags argument of TorrentHandle::connect_peer
 swig.picker_flags_t	swig	type	todo	
 swig.picker_log_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.piece_availability_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
@@ -1461,14 +1461,14 @@ swig.portmap_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALER
 swig.portmap_error_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.portmap_log_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.portmap_protocol	swig	type	ported	rlibtorrent::PortmapProtocol
-swig.portmap_transport	swig	type	todo	
+swig.portmap_transport	swig	type	ported	rlibtorrent::enums::PortmapTransport
 swig.posix_stat_t	swig	type	n/a	SWIG/JNI plumbing
 swig.posix_wrapper	swig	type	n/a	SWIG/JNI plumbing
-swig.protocol_version	swig	type	todo	
+swig.protocol_version	swig	type	n/a	v1/v2 are the two halves of InfoHash
 swig.read_piece_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.reannounce_flags_t	swig	type	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
 swig.remove_flags_t	swig	type	ported	rlibtorrent::RemoveFlags
-swig.renamed_files	swig	type	todo	
+swig.renamed_files	swig	type	n/a	internal libtorrent bookkeeping of renamed files, not part of the stable API
 swig.reopen_network_flags_t	swig	type	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
 swig.request_dropped_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.resume_data_flags_t	swig	type	ported	rlibtorrent::ResumeDataFlags
@@ -1481,12 +1481,12 @@ swig.session	swig	type	ported	rlibtorrent::Session
 swig.session_error_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.session_flags_t	swig	type	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
 swig.session_handle	swig	type	ported	rlibtorrent::Session
-swig.session_params	swig	type	todo	
+swig.session_params	swig	type	ported	rlibtorrent::Session::from_state
 swig.session_proxy	swig	type	n/a	C++ implementation detail not reachable as a Rust concept
-swig.session_stats_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.session_stats_header_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+swig.session_stats_alert	swig	type	ported	rlibtorrent::AlertKind::SessionStats
+swig.session_stats_header_alert	swig	type	ported	rlibtorrent::stats::metrics
 swig.set_piece_hashes_listener	swig	type	n/a	Java callback interface; Rust uses closures
-swig.settings_interface	swig	type	todo	
+swig.settings_interface	swig	type	n/a	Rust reads settings through SettingsPack::get_* and Session::settings
 swig.settings_pack	swig	type	ported	rlibtorrent::SettingsPack
 swig.sha1_hash	swig	type	ported	rlibtorrent::InfoHash
 swig.sha1_hash_udp_endpoint_pair	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
@@ -1495,14 +1495,14 @@ swig.sha1_hash_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.sha256_hash	swig	type	ported	rlibtorrent::InfoHash
 swig.sha256_hash_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.sha256_hash_vector_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
-swig.socket_type_t	swig	type	todo	
+swig.socket_type_t	swig	type	ported	rlibtorrent::enums::SocketType
 swig.socks5_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.state_changed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.state_update_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.stats_metric	swig	type	ported	rlibtorrent::stats::StatsMetric
 swig.stats_metric_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.status_flags_t	swig	type	ported	rlibtorrent::StatusFlags
-swig.storage_mode_t	swig	type	todo	
+swig.storage_mode_t	swig	type	ported	rlibtorrent::enums::StorageMode
 swig.storage_moved_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.storage_moved_failed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.string_entry_map	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
@@ -1515,7 +1515,7 @@ swig.string_string_pair_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses
 swig.string_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.string_view	swig	type	n/a	C++ span/view type; Rust uses slices and arrays
 swig.string_view_bdecode_node_pair	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
-swig.tcp_endpoint	swig	type	todo	
+swig.tcp_endpoint	swig	type	n/a	Rust uses std::net::SocketAddr; peer endpoints are rlibtorrent::PeerEndpoint
 swig.tcp_endpoint_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.torrent_alert	swig	type	ported	rlibtorrent::Alert
 swig.torrent_checked_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
@@ -1542,7 +1542,7 @@ swig.tracker_list_alert	swig	type	ported	rlibtorrent::Alert (type id from alert:
 swig.tracker_reply_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.tracker_warning_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.trackerid_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.udp_endpoint	swig	type	todo	
+swig.udp_endpoint	swig	type	n/a	Rust uses std::net::SocketAddr
 swig.udp_endpoint_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.udp_error_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.unwanted_block_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)

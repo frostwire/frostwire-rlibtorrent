@@ -382,6 +382,11 @@ extern "C" {
     pub fn rlt_atp_set_piece_priorities(a: *mut rlt_atp, prios: *const u8, n: usize);
     pub fn rlt_settings_clear(s: *mut rlt_settings);
     pub fn rlt_settings_clear_name(s: *mut rlt_settings, name: *const c_char) -> c_int;
+    pub fn rlt_ed25519_add_scalar_public(pub32: *const u8, scalar32: *const u8, out32: *mut u8);
+    pub fn rlt_ed25519_add_scalar_secret(secret64: *const u8, scalar32: *const u8, out64: *mut u8);
+    pub fn rlt_ed25519_key_exchange(pub32: *const u8, secret64: *const u8, out32: *mut u8);
+    pub fn rlt_boost_version_num() -> i32;
+    pub fn rlt_openssl_version_num() -> i64;
     pub fn rlt_torrent_make_magnet(t: *const rlt_torrent) -> *mut c_char;
     pub fn rlt_tinfo_make_magnet(t: *const rlt_tinfo) -> *mut c_char;
     pub fn rlt_torrent_set_piece_deadline(

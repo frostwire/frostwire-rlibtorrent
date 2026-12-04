@@ -1491,6 +1491,36 @@ int rlt_ed25519_verify(const uint8_t* sig64, const uint8_t* msg, size_t len, con
         lt::span<char const>(reinterpret_cast<char const*>(msg), static_cast<std::ptrdiff_t>(len)), pk) ? 1 : 0;
 }
 
+void rlt_ed25519_add_scalar_public(const uint8_t* pub32, const uint8_t* scalar32, uint8_t* out32)
+{
+    std::array<char, 32> sc;
+    std::memcpy(sc.data(), scalar32, 32);
+    auto const r = lt::dht::ed25519_add_scalar(lt::dht::public_key(reinterpret_cast<char const*>(pub32)), sc);
+    std::memcpy(out32, r.bytes.data(), 32);
+}
+void rlt_ed25519_add_scalar_secret(const uint8_t* secret64, const uint8_t* scalar32, uint8_t* out64)
+{
+    std::array<char, 32> sc;
+    std::memcpy(sc.data(), scalar32, 32);
+    auto const r = lt::dht::ed25519_add_scalar(lt::dht::secret_key(reinterpret_cast<char const*>(secret64)), sc);
+    std::memcpy(out64, r.bytes.data(), 64);
+}
+void rlt_ed25519_key_exchange(const uint8_t* pub32, const uint8_t* secret64, uint8_t* out32)
+{
+    auto const r = lt::dht::ed25519_key_exchange(lt::dht::public_key(reinterpret_cast<char const*>(pub32)),
+                                                 lt::dht::secret_key(reinterpret_cast<char const*>(secret64)));
+    std::memcpy(out32, r.data(), 32);
+}
+int32_t rlt_boost_version_num(void) { return BOOST_VERSION; }
+int64_t rlt_openssl_version_num(void)
+{
+#ifdef OPENSSL_VERSION_NUMBER
+    return static_cast<int64_t>(OPENSSL_VERSION_NUMBER);
+#else
+    return 0;
+#endif
+}
+
 char* rlt_torrent_make_magnet(const rlt_torrent* t)
 {
     RLT_TRY

@@ -160,3 +160,38 @@ fn test_sha_hash_types() {
     );
     assert_eq!(Sha1Hash::default(), Sha1Hash::zero());
 }
+
+struct Panicker;
+impl AlertListener for Panicker {
+    fn alert(&self, _alert: &Alert) {
+        panic!("listener bug");
+    }
+}
+
+#[test]
+fn test_network_facts_listener_panics_and_settings_helpers() {
+    let mgr = SessionManager::start(&loopback_settings()).unwrap();
+    assert!(
+        mgr.is_firewalled(),
+        "firewalled until a port mapping succeeds"
+    );
+    assert_eq!(mgr.last_alert_error(), None);
+    mgr.add_listener(Arc::new(Panicker));
+    let deadline = std::time::Instant::now() + Duration::from_secs(10);
+    while mgr.last_alert_error().is_none() && std::time::Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    assert_eq!(mgr.last_alert_error().as_deref(), Some("listener bug"));
+    // The dispatcher survived: stats keep being delivered and commands still work.
+    mgr.set_max_peers(321).unwrap();
+    assert_eq!(mgr.max_peers().unwrap(), 321);
+    // Loopback listeners are not advertised; the helper must still return a well-formed value.
+    assert!(mgr
+        .listen_endpoints()
+        .iter()
+        .all(|e| !e.starts_with("127.")));
+    assert!(mgr.magnet_peers().is_empty() || mgr.magnet_peers().starts_with("&x.pe="));
+    assert_eq!(mgr.external_address(), None);
+    let dir = TempDir::new("mgr-move");
+    mgr.move_storage(dir.path()).unwrap();
+}

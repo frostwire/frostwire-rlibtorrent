@@ -729,3 +729,79 @@ AlertType#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 Alerts	ported	rlibtorrent::alert::native_num_alert_types
 Alerts#NUM_ALERT_TYPES	ported	rlibtorrent::alert::native_num_alert_types
 Alerts#cast	n/a	Alert is one concrete Rust type; match on Alert::kind instead of casting
+swig.address	n/a	Rust uses std::net::IpAddr; alerts carry addresses as strings
+swig.tcp_endpoint	n/a	Rust uses std::net::SocketAddr; peer endpoints are rlibtorrent::PeerEndpoint
+swig.udp_endpoint	n/a	Rust uses std::net::SocketAddr
+swig.connection_type	n/a	peer connection kinds are the connection_type bits of rlibtorrent::PeerInfo
+swig.connection_type_t	n/a	peer connection kinds are the connection_type bits of rlibtorrent::PeerInfo
+swig.peer_flags_t	n/a	the raw flag bits are PeerInfo::flags
+swig.peer_source_flags_t	n/a	the raw source bits are PeerInfo::source and the source argument of connect_peer
+swig.pex_flags_t	n/a	the flags argument of TorrentHandle::connect_peer
+swig.counters	n/a	session counters arrive as the Vec<i64> of AlertKind::SessionStats, indexed by stats::StatsMetric::value_index
+swig.event_t	n/a	tracker announce events are the integer event of AlertKind::TrackerAnnounce
+swig.alert_priority	n/a	alert priority is an internal queue detail libtorrent does not expose through the stable API
+swig.dht_state	n/a	the DHT state is part of the bytes of Session::save_state / SaveStateFlags::SAVE_DHT_STATE
+swig.settings_interface	n/a	Rust reads settings through SettingsPack::get_* and Session::settings
+swig.renamed_files	n/a	internal libtorrent bookkeeping of renamed files, not part of the stable API
+swig.create_file_entry	n/a	CreateTorrent walks a directory itself; per-entry construction is not exposed
+swig.protocol_version	n/a	v1/v2 are the two halves of InfoHash
+swig.libtorrent	n/a	SWIG class listing the library constants: see rlibtorrent::libtorrent_version and friends
+swig.portmap_transport	ported	rlibtorrent::enums::PortmapTransport
+swig.metric_type_t	ported	rlibtorrent::stats::MetricType
+swig.bitfield	ported	rlibtorrent::files::PieceBitfield
+swig.create_flags_t	ported	rlibtorrent::CreateFlags
+swig.file_flags_t	ported	rlibtorrent::files::FLAG_PAD_FILE
+swig.storage_mode_t	ported	rlibtorrent::enums::StorageMode
+swig.move_flags_t	ported	rlibtorrent::enums::MoveFlags
+swig.operation_t	ported	rlibtorrent::enums::Operation
+swig.socket_type_t	ported	rlibtorrent::enums::SocketType
+swig.dht_lookup	ported	rlibtorrent::DhtLookup
+swig.dht_routing_bucket	ported	rlibtorrent::DhtRoutingBucket
+swig.file_slice	ported	rlibtorrent::files::FileSlice
+swig.peer_request	ported	rlibtorrent::files::PeerRequest
+swig.file_storage	ported	rlibtorrent::files::FileStorage
+swig.announce_entry	ported	rlibtorrent::AnnounceEntry
+swig.announce_endpoint	ported	rlibtorrent::AnnounceEndpoint
+swig.announce_infohash	ported	rlibtorrent::AnnounceInfohash
+swig.session_params	ported	rlibtorrent::Session::from_state
+swig.session_stats_alert	ported	rlibtorrent::AlertKind::SessionStats
+swig.session_stats_header_alert	ported	rlibtorrent::stats::metrics
+SessionManager#externalAddress	ported	rlibtorrent::SessionManager::external_address
+SessionManager#isFirewalled	ported	rlibtorrent::SessionManager::is_firewalled
+SessionManager#lastAlertError	ported	rlibtorrent::SessionManager::last_alert_error
+SessionManager#listenEndpoints	ported	rlibtorrent::SessionManager::listen_endpoints
+SessionManager#magnetPeers	ported	rlibtorrent::SessionManager::magnet_peers
+SessionManager#maxPeers	ported	rlibtorrent::SessionManager::max_peers
+SessionManager#moveStorage	ported	rlibtorrent::SessionManager::move_storage
+SettingsPack#dhtUploadRate	ported	rlibtorrent::SettingsPack::set_int with settings::ints::DHT_UPLOAD_RATE_LIMIT
+SettingsPack#getBytes	n/a	string settings are Rust &str values; binary values (peer_fingerprint) round-trip through get_str/set_str
+SettingsPack#setBytes	n/a	string settings are Rust &str values; binary values (peer_fingerprint) round-trip through get_str/set_str
+Ed25519#addScalarPublic	ported	rlibtorrent::ed25519::add_scalar_public
+Ed25519#addScalarSecret	ported	rlibtorrent::ed25519::add_scalar_secret
+Ed25519#keyExchange	ported	rlibtorrent::ed25519::key_exchange
+LibTorrent#boostVersionNum	ported	rlibtorrent::boost_version_num
+LibTorrent#opensslVersionNum	ported	rlibtorrent::openssl_version_num
+PeerInfo#progressPpm	ported	rlibtorrent::PeerInfo::progress_ppm
+PeerInfo#PeerInfo	n/a	SWIG wrapper plumbing: Rust peers are built by the shim
+TorrentInfo#addNode	n/a	a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle
+TorrentInfo#addTracker	n/a	a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle
+TorrentInfo#addUrlSeed	n/a	a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle
+TorrentInfo#clearTrackers	n/a	a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle
+TorrentInfo#setWebSeeds	n/a	a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle
+TorrentInfo#bdecode	ported	rlibtorrent::Entry::decode
+TorrentInfo#infoHashType	n/a	the v1/v2 kind is InfoHash::v1 / InfoHash::v2
+TorrentInfo#origFiles	n/a	libtorrent 2.1 (ABI 4) removed remap_files, so there is no original layout to expose
+PortmapTransport#fromSwig	ported	rlibtorrent::enums::PortmapTransport::from_raw
+PortmapTransport#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+SessionHandle#TCP	ported	rlibtorrent::PortmapProtocol::Tcp
+SessionHandle#UDP	ported	rlibtorrent::PortmapProtocol::Udp
+TorrentHandle#postFilePriorities	ported	rlibtorrent::TorrentHandle::post_file_priorities
+Entry#fromList	ported	rlibtorrent::Entry::List
+Entry#fromMap	ported	rlibtorrent::Entry::List
+Entry#dictionaryKeys	ported	rlibtorrent::Entry::as_dict
+Entry#toString	ported	rlibtorrent::Entry
+Entry#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+BDecodeNode#BDecodeNode	n/a	SWIG wrapper plumbing: Entry::decode parses straight into Rust values
+BDecodeNode#swig	n/a	SWIG wrapper plumbing: Entry::decode parses straight into Rust values
+BDecodeNode#buffer	ported	rlibtorrent::Entry::encode
+BDecodeNode#toString	ported	rlibtorrent::Entry

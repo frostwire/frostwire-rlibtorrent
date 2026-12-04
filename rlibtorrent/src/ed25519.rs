@@ -64,3 +64,31 @@ pub fn verify(signature: &Signature, message: &[u8], public: &PublicKey) -> bool
         ) != 0
     }
 }
+
+/// Derives a key from `public` by adding a 32 byte scalar (key blinding / hierarchical keys).
+pub fn add_scalar_public(public: &PublicKey, scalar: &[u8; 32]) -> PublicKey {
+    let mut out = [0u8; 32];
+    // SAFETY: public and scalar are 32 readable bytes; out is 32 writable bytes.
+    unsafe {
+        sys::rlt_ed25519_add_scalar_public(public.as_ptr(), scalar.as_ptr(), out.as_mut_ptr())
+    };
+    out
+}
+
+/// The secret key matching [`add_scalar_public`].
+pub fn add_scalar_secret(secret: &SecretKey, scalar: &[u8; 32]) -> SecretKey {
+    let mut out = [0u8; 64];
+    // SAFETY: secret is 64 readable bytes, scalar 32; out is 64 writable bytes.
+    unsafe {
+        sys::rlt_ed25519_add_scalar_secret(secret.as_ptr(), scalar.as_ptr(), out.as_mut_ptr())
+    };
+    out
+}
+
+/// A shared secret both sides derive from their own secret key and the other side's public key.
+pub fn key_exchange(public: &PublicKey, secret: &SecretKey) -> [u8; 32] {
+    let mut out = [0u8; 32];
+    // SAFETY: public is 32 readable bytes, secret 64; out is 32 writable bytes.
+    unsafe { sys::rlt_ed25519_key_exchange(public.as_ptr(), secret.as_ptr(), out.as_mut_ptr()) };
+    out
+}
