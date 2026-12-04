@@ -4,7 +4,7 @@
 # clean, and `make gates` is what CI runs. libtorrent is built from the subset bundled in rlibtorrent-sys/libtorrent (copied from the vendor/libtorrent submodule) by
 # rlibtorrent-sys/build.rs (see docs/BUILD.md for Boost and OpenSSL).
 .PHONY: help build check test doc fmt fmt-check lint clippy coverage gates generate generate-check parity \
-	parity-check bench fuzz-build vendor-subset vendor-subset-check clean
+	parity-check bench fuzz-build vendor-subset vendor-subset-check package-check clean
 
 default: help
 
@@ -56,6 +56,9 @@ vendor-subset: ## Refresh rlibtorrent-sys/libtorrent (the sources shipped to cra
 
 vendor-subset-check: ## Fail when the bundled libtorrent subset differs from the submodule
 	tools/vendor_subset_check.sh
+
+package-check: ## Package both crates and build them from the tarballs (what crates.io users get; never publishes)
+	$(CARGO) package --workspace --allow-dirty
 
 parity: ## Regenerate docs/PARITY.md from the jlibtorrent sources (JLIBTORRENT=<checkout>)
 	python3 tools/gen_parity.py --jlibtorrent $(JLIBTORRENT)
