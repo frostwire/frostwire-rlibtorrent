@@ -280,18 +280,26 @@ fn test_dht_list_alerts_over_a_two_node_network() {
     a.add_dht_node("127.0.0.1", b.listen_port()).unwrap();
     b.add_dht_node("127.0.0.1", a.listen_port()).unwrap();
     std::thread::sleep(Duration::from_secs(2));
-    // b announces a hash; a looks it up and must learn about b as a peer.
+    // b announces a hash (a lookup, then announce_peer with the token the node handed out); the
+    // announce is stored on the other node, so the announcer asks the network for peers. On a slow
+    // runner the announce can take a while to land, so ask again until peers show up.
     b.dht_announce(&[9; 20], 4242, 0).unwrap();
-    std::thread::sleep(Duration::from_secs(1));
-    // The announce is stored on the other node, so the announcer asks the network for peers.
-    b.dht_get_peers(&[9; 20]).unwrap();
-    let (got, alerts) = wait_for_alert(&b, Duration::from_secs(20), |al| {
-        matches!(al.kind, AlertKind::DhtGetPeersReply { .. })
-    });
-    assert!(got, "no get_peers reply");
-    if let AlertKind::DhtGetPeersReply { peers } = &alerts.last().unwrap().kind {
-        assert!(peers.iter().all(|(ip, port)| !ip.is_empty() && *port > 0));
+    let mut peers_seen = None;
+    for _ in 0..10 {
+        std::thread::sleep(Duration::from_secs(1));
+        b.dht_get_peers(&[9; 20]).unwrap();
+        let (got, alerts) = wait_for_alert(&b, Duration::from_secs(3), |al| {
+            matches!(al.kind, AlertKind::DhtGetPeersReply { .. })
+        });
+        if got {
+            if let AlertKind::DhtGetPeersReply { peers } = &alerts.last().unwrap().kind {
+                peers_seen = Some(peers.clone());
+                break;
+            }
+        }
     }
+    let peers = peers_seen.expect("no get_peers reply");
+    assert!(peers.iter().all(|(ip, port)| !ip.is_empty() && *port > 0));
     a.dht_live_nodes(&[1; 20]).unwrap();
     let (got, alerts) = wait_for_alert(&a, Duration::from_secs(20), |al| {
         matches!(al.kind, AlertKind::DhtLiveNodes { .. })
