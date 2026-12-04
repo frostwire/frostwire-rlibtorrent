@@ -1,0 +1,266 @@
+//! Immutable torrent metadata (jlibtorrent `TorrentInfo`, `FileStorage`).
+
+use crate::error::{Error, Result};
+use crate::ffi_util::{check_ptr, cstring, take_bytes, take_string};
+use crate::info_hash::InfoHash;
+use rlibtorrent_sys as sys;
+use std::path::Path;
+
+/// One file of a torrent.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileEntry {
+    /// Path relative to the save path, using `/` separators, including the torrent's root directory.
+    pub path: String,
+    /// File name without directories.
+    pub name: String,
+    /// Size in bytes.
+    pub size: i64,
+    /// Offset of the file in the torrent's contiguous byte space.
+    pub offset: i64,
+    /// libtorrent's file flags (pad file, hidden, executable, symlink).
+    pub flags: u8,
+}
+
+/// A tracker of a torrent with its tier.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Tracker {
+    /// The announce URL.
+    pub url: String,
+    /// Tier: trackers of a lower tier are tried first.
+    pub tier: u8,
+}
+
+/// A parsed `.torrent` (the metadata of a torrent).
+///
+/// Holds a reference-counted native `torrent_info`, so it stays valid after the torrent it came from is
+/// removed from its session (the lesson of jlibtorrent's `torrent_info_ref`). Cloning is cheap.
+///
+/// libtorrent 2.1 keeps the fields outside the info dictionary (trackers, comment, creator, creation date,
+/// DHT nodes, web seeds) beside the metadata; they are present when the `TorrentInfo` was parsed from a
+/// file or buffer, and empty when it was taken from a live [`TorrentHandle`](crate::TorrentHandle).
+///
+/// ```
+/// use rlibtorrent::{CreateTorrent, TorrentInfo};
+///
+/// let dir = std::env::temp_dir().join("rlibtorrent-doc-torrent-info");
+/// std::fs::create_dir_all(&dir)?;
+/// std::fs::write(dir.join("hello.txt"), vec![b'x'; 40_000])?;
+/// let bytes = CreateTorrent::new().piece_size(16 * 1024).build(&dir)?;
+/// let info = TorrentInfo::from_bytes(&bytes)?;
+/// assert_eq!(info.name(), "rlibtorrent-doc-torrent-info");
+/// assert_eq!(info.num_files(), 1);
+/// assert_eq!(info.total_size(), 40_000);
+/// assert_eq!(info.num_pieces(), 3);
+/// # Ok::<(), rlibtorrent::Error>(())
+/// ```
+pub struct TorrentInfo {
+    raw: *mut sys::rlt_tinfo,
+}
+
+// SAFETY: the native object is an immutable shared_ptr<const torrent_info> plus plain data; const access
+// from several threads is safe, and the shared_ptr control block is atomic.
+unsafe impl Send for TorrentInfo {}
+// SAFETY: see above; every method takes &self and only reads.
+unsafe impl Sync for TorrentInfo {}
+
+impl TorrentInfo {
+    pub(crate) fn from_raw(raw: *mut sys::rlt_tinfo) -> Result<Self> {
+        check_ptr(raw).map(|raw| TorrentInfo { raw })
+    }
+
+    pub(crate) fn as_ptr(&self) -> *const sys::rlt_tinfo {
+        self.raw
+    }
+
+    /// Parses the bytes of a `.torrent` file.
+    pub fn from_bytes(data: &[u8]) -> Result<Self> {
+        // SAFETY: data is a valid readable slice for the call.
+        Self::from_raw(unsafe { sys::rlt_tinfo_from_buffer(data.as_ptr(), data.len()) })
+    }
+
+    /// Reads and parses a `.torrent` file.
+    pub fn from_file(path: impl AsRef<Path>) -> Result<Self> {
+        let p = cstring(&path.as_ref().to_string_lossy())?;
+        // SAFETY: p is a valid C string for the call.
+        Self::from_raw(unsafe { sys::rlt_tinfo_from_file(p.as_ptr()) })
+    }
+
+    /// The torrent name (the root directory for multi-file torrents).
+    pub fn name(&self) -> String {
+        // SAFETY: raw is live for &self.
+        take_string(unsafe { sys::rlt_tinfo_name(self.raw) })
+    }
+
+    /// The comment, empty when absent.
+    pub fn comment(&self) -> String {
+        // SAFETY: raw is live for &self.
+        take_string(unsafe { sys::rlt_tinfo_comment(self.raw) })
+    }
+
+    /// The `created by` field, empty when absent.
+    pub fn creator(&self) -> String {
+        // SAFETY: raw is live for &self.
+        take_string(unsafe { sys::rlt_tinfo_creator(self.raw) })
+    }
+
+    /// Creation time in seconds since the Unix epoch, 0 when absent.
+    pub fn creation_date(&self) -> i64 {
+        // SAFETY: raw is live for &self.
+        unsafe { sys::rlt_tinfo_creation_date(self.raw) }
+    }
+
+    /// Total size of all files in bytes.
+    pub fn total_size(&self) -> i64 {
+        // SAFETY: raw is live for &self.
+        unsafe { sys::rlt_tinfo_total_size(self.raw) }
+    }
+
+    /// Piece length in bytes.
+    pub fn piece_length(&self) -> i32 {
+        // SAFETY: raw is live for &self.
+        unsafe { sys::rlt_tinfo_piece_length(self.raw) }
+    }
+
+    /// Number of pieces.
+    pub fn num_pieces(&self) -> i32 {
+        // SAFETY: raw is live for &self.
+        unsafe { sys::rlt_tinfo_num_pieces(self.raw) }
+    }
+
+    /// Size of one piece (the last piece is usually shorter), 0 for an out of range index.
+    pub fn piece_size(&self, piece: i32) -> i32 {
+        // SAFETY: raw is live for &self.
+        unsafe { sys::rlt_tinfo_piece_size(self.raw, piece) }
+    }
+
+    /// Number of files.
+    pub fn num_files(&self) -> i32 {
+        // SAFETY: raw is live for &self.
+        unsafe { sys::rlt_tinfo_num_files(self.raw) }
+    }
+
+    /// True for private torrents (no DHT, PEX or LSD).
+    pub fn is_private(&self) -> bool {
+        // SAFETY: raw is live for &self.
+        unsafe { sys::rlt_tinfo_is_private(self.raw) != 0 }
+    }
+
+    /// True when the torrent only uses I2P trackers and web seeds.
+    pub fn is_i2p(&self) -> bool {
+        // SAFETY: raw is live for &self.
+        unsafe { sys::rlt_tinfo_is_i2p(self.raw) != 0 }
+    }
+
+    /// The info hash (v1, v2 or both).
+    pub fn info_hash(&self) -> InfoHash {
+        // SAFETY: raw is live for &self.
+        InfoHash::from_raw(&unsafe { sys::rlt_tinfo_info_hash(self.raw) })
+    }
+
+    /// The raw bencoded info dictionary (the "metadata" of ut_metadata).
+    pub fn metadata(&self) -> Vec<u8> {
+        // SAFETY: raw is live for &self; take_bytes frees the shim buffer.
+        take_bytes(unsafe { sys::rlt_tinfo_metadata(self.raw) })
+    }
+
+    /// The SHA-1 hash of a piece (v1 torrents).
+    pub fn hash_for_piece(&self, piece: i32) -> Result<[u8; 20]> {
+        if piece < 0 || piece >= self.num_pieces() {
+            return Err(Error::InvalidArgument(format!(
+                "piece {piece} out of range"
+            )));
+        }
+        // SAFETY: raw is live for &self.
+        let v = take_bytes(unsafe { sys::rlt_tinfo_hash_for_piece(self.raw, piece) });
+        v.try_into()
+            .map_err(|_| Error::Libtorrent("torrent has no v1 piece hashes".into()))
+    }
+
+    /// The file at an index.
+    pub fn file(&self, index: i32) -> Result<FileEntry> {
+        if index < 0 || index >= self.num_files() {
+            return Err(Error::InvalidArgument(format!("file {index} out of range")));
+        }
+        // SAFETY: raw is live for &self and index is in range.
+        unsafe {
+            Ok(FileEntry {
+                path: take_string(sys::rlt_tinfo_file_path(self.raw, index)),
+                name: take_string(sys::rlt_tinfo_file_name(self.raw, index)),
+                size: sys::rlt_tinfo_file_size(self.raw, index),
+                offset: sys::rlt_tinfo_file_offset(self.raw, index),
+                flags: sys::rlt_tinfo_file_flags(self.raw, index) as u8,
+            })
+        }
+    }
+
+    /// All files in order.
+    pub fn files(&self) -> Vec<FileEntry> {
+        (0..self.num_files())
+            .filter_map(|i| self.file(i).ok())
+            .collect()
+    }
+
+    /// The trackers stored in the `.torrent`.
+    pub fn trackers(&self) -> Vec<Tracker> {
+        // SAFETY: raw is live for &self and the index stays below the count.
+        unsafe {
+            (0..sys::rlt_tinfo_num_trackers(self.raw))
+                .map(|i| Tracker {
+                    url: take_string(sys::rlt_tinfo_tracker_url(self.raw, i)),
+                    tier: sys::rlt_tinfo_tracker_tier(self.raw, i) as u8,
+                })
+                .collect()
+        }
+    }
+
+    /// The web seed URLs stored in the `.torrent`.
+    pub fn web_seeds(&self) -> Vec<String> {
+        // SAFETY: raw is live for &self and the index stays below the count.
+        unsafe {
+            (0..sys::rlt_tinfo_num_web_seeds(self.raw))
+                .map(|i| take_string(sys::rlt_tinfo_web_seed_url(self.raw, i)))
+                .collect()
+        }
+    }
+
+    /// The DHT bootstrap nodes (host, port) stored in the `.torrent`.
+    pub fn nodes(&self) -> Vec<(String, u16)> {
+        // SAFETY: raw is live for &self and the index stays below the count.
+        unsafe {
+            (0..sys::rlt_tinfo_num_nodes(self.raw))
+                .map(|i| {
+                    (
+                        take_string(sys::rlt_tinfo_node_host(self.raw, i)),
+                        sys::rlt_tinfo_node_port(self.raw, i) as u16,
+                    )
+                })
+                .collect()
+        }
+    }
+}
+
+impl Clone for TorrentInfo {
+    fn clone(&self) -> Self {
+        // SAFETY: raw is live for &self; the clone shares the immutable metadata.
+        let raw = unsafe { sys::rlt_tinfo_clone(self.raw) };
+        assert!(!raw.is_null(), "out of memory cloning torrent info");
+        TorrentInfo { raw }
+    }
+}
+
+impl Drop for TorrentInfo {
+    fn drop(&mut self) {
+        // SAFETY: raw is owned by self and freed exactly once.
+        unsafe { sys::rlt_tinfo_free(self.raw) }
+    }
+}
+
+impl std::fmt::Debug for TorrentInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TorrentInfo")
+            .field("name", &self.name())
+            .field("info_hash", &self.info_hash())
+            .field("total_size", &self.total_size())
+            .finish()
+    }
+}

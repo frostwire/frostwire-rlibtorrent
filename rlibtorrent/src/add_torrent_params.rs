@@ -1,0 +1,279 @@
+//! Parameters for adding a torrent (jlibtorrent `AddTorrentParams`).
+
+use crate::error::{Error, Result};
+use crate::ffi_util::{check_ptr, cstring, take_bytes, take_string};
+use crate::flags::TorrentFlags;
+use crate::info_hash::InfoHash;
+use crate::torrent_info::TorrentInfo;
+use rlibtorrent_sys as sys;
+use std::path::Path;
+
+/// Everything libtorrent needs to add a torrent: where it comes from (a `.torrent`, a magnet link, resume
+/// data or a bare info hash), where to save it, flags, trackers, limits.
+///
+/// The usual starting points are [`AddTorrentParams::from_file`], [`AddTorrentParams::from_magnet`] and
+/// [`AddTorrentParams::from_resume_data`]. Pass the result to [`Session::add_torrent`](crate::Session::add_torrent).
+///
+/// ```
+/// use rlibtorrent::{AddTorrentParams, TorrentFlags};
+///
+/// let mut params = AddTorrentParams::from_magnet(
+///     "magnet:?xt=urn:btih:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&dn=example&tr=http://tracker.invalid/announce",
+/// )?;
+/// params.set_save_path("/tmp/downloads")?.set_flags(TorrentFlags::PAUSED | TorrentFlags::AUTO_MANAGED);
+/// assert_eq!(params.name(), "example");
+/// assert_eq!(params.trackers().len(), 1);
+/// # Ok::<(), rlibtorrent::Error>(())
+/// ```
+pub struct AddTorrentParams {
+    raw: *mut sys::rlt_atp,
+}
+
+// SAFETY: add_torrent_params is plain owned data; mutation needs &mut self.
+unsafe impl Send for AddTorrentParams {}
+// SAFETY: &self methods only read.
+unsafe impl Sync for AddTorrentParams {}
+
+impl AddTorrentParams {
+    pub(crate) fn from_raw(raw: *mut sys::rlt_atp) -> Result<Self> {
+        check_ptr(raw).map(|raw| AddTorrentParams { raw })
+    }
+
+    pub(crate) fn as_ptr(&self) -> *const sys::rlt_atp {
+        self.raw
+    }
+
+    /// Empty params with libtorrent's defaults (flags: auto managed, update subscribe, apply IP filter).
+    pub fn new() -> Self {
+        // SAFETY: returns a fresh owned object.
+        Self::from_raw(unsafe { sys::rlt_atp_new() })
+            .expect("out of memory creating add_torrent_params")
+    }
+
+    /// Params for the `.torrent` file at `path`.
+    pub fn from_file(path: impl AsRef<Path>) -> Result<Self> {
+        let p = cstring(&path.as_ref().to_string_lossy())?;
+        // SAFETY: p is a valid C string for the call.
+        Self::from_raw(unsafe { sys::rlt_atp_load_file(p.as_ptr()) })
+    }
+
+    /// Params for the bytes of a `.torrent` file.
+    pub fn from_bytes(data: &[u8]) -> Result<Self> {
+        // SAFETY: data is a valid slice for the call.
+        Self::from_raw(unsafe { sys::rlt_atp_load_buffer(data.as_ptr(), data.len()) })
+    }
+
+    /// Params for a magnet link (`magnet:?xt=urn:btih:...`, also v2 `urn:btmh:`).
+    pub fn from_magnet(uri: &str) -> Result<Self> {
+        let u = cstring(uri)?;
+        // SAFETY: u is a valid C string for the call.
+        Self::from_raw(unsafe { sys::rlt_atp_parse_magnet(u.as_ptr()) })
+    }
+
+    /// Params from bencoded resume data (as saved by [`AddTorrentParams::write_resume_data`]).
+    pub fn from_resume_data(data: &[u8]) -> Result<Self> {
+        // SAFETY: data is a valid slice for the call.
+        Self::from_raw(unsafe { sys::rlt_atp_read_resume(data.as_ptr(), data.len()) })
+    }
+
+    /// Params for a torrent identified only by its info hash (metadata is fetched from peers).
+    pub fn from_info_hash(hash: InfoHash) -> Self {
+        let p = Self::new();
+        let raw = hash.to_raw();
+        // SAFETY: p.raw is live; raw is a valid struct for the call.
+        unsafe { sys::rlt_atp_set_info_hash(p.raw, &raw) };
+        p
+    }
+
+    /// Serialises the params (including progress state, once they came from a save_resume_data alert) as
+    /// bencoded resume data.
+    pub fn write_resume_data(&self) -> Result<Vec<u8>> {
+        // SAFETY: raw is live for &self.
+        let v = take_bytes(unsafe { sys::rlt_atp_write_resume(self.raw) });
+        if v.is_empty() {
+            Err(crate::ffi_util::lt_error())
+        } else {
+            Ok(v)
+        }
+    }
+
+    /// Where to save the files.
+    pub fn set_save_path(&mut self, path: &str) -> Result<&mut Self> {
+        let c = cstring(path)?;
+        // SAFETY: raw is live; c is valid for the call (the shim copies it).
+        unsafe { sys::rlt_atp_set_save_path(self.raw, c.as_ptr()) };
+        Ok(self)
+    }
+
+    /// The save path.
+    pub fn save_path(&self) -> String {
+        // SAFETY: raw is live for &self.
+        take_string(unsafe { sys::rlt_atp_save_path(self.raw) })
+    }
+
+    /// Overrides the display name (used before metadata arrives).
+    pub fn set_name(&mut self, name: &str) -> Result<&mut Self> {
+        let c = cstring(name)?;
+        // SAFETY: raw is live; c is valid for the call.
+        unsafe { sys::rlt_atp_set_name(self.raw, c.as_ptr()) };
+        Ok(self)
+    }
+
+    /// The name, empty when unset.
+    pub fn name(&self) -> String {
+        // SAFETY: raw is live for &self.
+        take_string(unsafe { sys::rlt_atp_name(self.raw) })
+    }
+
+    /// Replaces the torrent flags.
+    pub fn set_flags(&mut self, flags: TorrentFlags) -> &mut Self {
+        // SAFETY: raw is live.
+        unsafe { sys::rlt_atp_set_flags(self.raw, flags.bits()) };
+        self
+    }
+
+    /// The torrent flags.
+    pub fn flags(&self) -> TorrentFlags {
+        // SAFETY: raw is live for &self.
+        TorrentFlags(unsafe { sys::rlt_atp_flags(self.raw) })
+    }
+
+    /// The info hash (from the metadata when present).
+    pub fn info_hash(&self) -> InfoHash {
+        // SAFETY: raw is live for &self.
+        InfoHash::from_raw(&unsafe { sys::rlt_atp_info_hash(self.raw) })
+    }
+
+    /// Supplies the metadata.
+    pub fn set_torrent_info(&mut self, info: &TorrentInfo) -> &mut Self {
+        // SAFETY: both pointers are live.
+        unsafe { sys::rlt_atp_set_tinfo(self.raw, info.as_ptr()) };
+        self
+    }
+
+    /// The metadata, when the params carry it.
+    pub fn torrent_info(&self) -> Option<TorrentInfo> {
+        // SAFETY: raw is live for &self.
+        let p = unsafe { sys::rlt_atp_tinfo(self.raw) };
+        (!p.is_null()).then(|| TorrentInfo::from_raw(p).expect("non-null"))
+    }
+
+    /// Adds a tracker in a tier.
+    pub fn add_tracker(&mut self, url: &str, tier: i32) -> Result<&mut Self> {
+        let c = cstring(url)?;
+        // SAFETY: raw is live; c is valid for the call.
+        unsafe { sys::rlt_atp_add_tracker(self.raw, c.as_ptr(), tier) };
+        Ok(self)
+    }
+
+    /// The trackers as (url, tier).
+    pub fn trackers(&self) -> Vec<(String, i32)> {
+        // SAFETY: raw is live for &self; indices stay below the count.
+        unsafe {
+            (0..sys::rlt_atp_num_trackers(self.raw))
+                .map(|i| {
+                    (
+                        take_string(sys::rlt_atp_tracker_url(self.raw, i)),
+                        sys::rlt_atp_tracker_tier(self.raw, i),
+                    )
+                })
+                .collect()
+        }
+    }
+
+    /// Adds a web seed (BEP 19 URL seed).
+    pub fn add_url_seed(&mut self, url: &str) -> Result<&mut Self> {
+        let c = cstring(url)?;
+        // SAFETY: raw is live; c is valid for the call.
+        unsafe { sys::rlt_atp_add_url_seed(self.raw, c.as_ptr()) };
+        Ok(self)
+    }
+
+    /// The web seed URLs.
+    pub fn url_seeds(&self) -> Vec<String> {
+        // SAFETY: raw is live for &self; indices stay below the count.
+        unsafe {
+            (0..sys::rlt_atp_num_url_seeds(self.raw))
+                .map(|i| take_string(sys::rlt_atp_url_seed(self.raw, i)))
+                .collect()
+        }
+    }
+
+    /// Adds a peer to connect to as soon as the torrent starts.
+    pub fn add_peer(&mut self, host: &str, port: u16) -> Result<&mut Self> {
+        let c = cstring(host)?;
+        if host.parse::<std::net::IpAddr>().is_err() {
+            return Err(Error::InvalidArgument(format!("not an IP address: {host}")));
+        }
+        // SAFETY: raw is live; c is valid for the call.
+        unsafe { sys::rlt_atp_add_peer(self.raw, c.as_ptr(), i32::from(port)) };
+        Ok(self)
+    }
+
+    /// Per-torrent limits: upload and download rate in bytes/s (-1 unlimited), connections, upload slots.
+    pub fn set_limits(
+        &mut self,
+        upload: i32,
+        download: i32,
+        max_connections: i32,
+        max_uploads: i32,
+    ) -> &mut Self {
+        // SAFETY: raw is live.
+        unsafe {
+            sys::rlt_atp_set_limits(self.raw, upload, download, max_connections, max_uploads)
+        };
+        self
+    }
+
+    /// Initial per-file priorities (0 skips the file, 4 is normal, 7 is top).
+    pub fn set_file_priorities(&mut self, priorities: &[u8]) -> &mut Self {
+        // SAFETY: raw is live; the slice is valid for the call (the shim copies it).
+        unsafe {
+            sys::rlt_atp_set_file_priorities(self.raw, priorities.as_ptr(), priorities.len())
+        };
+        self
+    }
+
+    /// Total bytes downloaded in earlier sessions (from resume data).
+    pub fn total_downloaded(&self) -> i64 {
+        // SAFETY: raw is live for &self.
+        unsafe { sys::rlt_atp_total_downloaded(self.raw) }
+    }
+
+    /// Total bytes uploaded in earlier sessions (from resume data).
+    pub fn total_uploaded(&self) -> i64 {
+        // SAFETY: raw is live for &self.
+        unsafe { sys::rlt_atp_total_uploaded(self.raw) }
+    }
+}
+
+impl Default for AddTorrentParams {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Clone for AddTorrentParams {
+    fn clone(&self) -> Self {
+        // SAFETY: raw is live for &self.
+        Self::from_raw(unsafe { sys::rlt_atp_clone(self.raw) })
+            .expect("out of memory cloning add_torrent_params")
+    }
+}
+
+impl Drop for AddTorrentParams {
+    fn drop(&mut self) {
+        // SAFETY: raw is owned by self and freed exactly once.
+        unsafe { sys::rlt_atp_free(self.raw) }
+    }
+}
+
+impl std::fmt::Debug for AddTorrentParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AddTorrentParams")
+            .field("name", &self.name())
+            .field("info_hash", &self.info_hash())
+            .field("save_path", &self.save_path())
+            .finish()
+    }
+}

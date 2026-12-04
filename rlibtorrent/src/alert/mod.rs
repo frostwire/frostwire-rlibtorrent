@@ -1,0 +1,592 @@
+//! Alerts: libtorrent's event stream (jlibtorrent `Alert` and the `alerts` package).
+//!
+//! Poll them with [`Session::pop_alerts`](crate::Session::pop_alerts). Every alert is an owned value with
+//! the common fields (type id, category, timestamp, message, torrent handle) and a typed payload in
+//! [`AlertKind`]. Alert kinds this crate does not decode yet arrive as [`AlertKind::Other`] with the
+//! libtorrent name and message, so nothing is dropped.
+//!
+//! ```no_run
+//! use rlibtorrent::{AlertKind, Session, SettingsPack};
+//! use std::time::Duration;
+//!
+//! let session = Session::new(&SettingsPack::new())?;
+//! if session.wait_for_alert(Duration::from_millis(500)) {
+//!     for alert in session.pop_alerts() {
+//!         match alert.kind {
+//!             AlertKind::TorrentFinished => println!("done: {}", alert.message),
+//!             _ => {}
+//!         }
+//!     }
+//! }
+//! # Ok::<(), rlibtorrent::Error>(())
+//! ```
+
+mod type_ids;
+
+pub use type_ids::ALERT_TYPES;
+
+use crate::add_torrent_params::AddTorrentParams;
+use crate::ffi_util::{borrow_bytes, borrow_string};
+use crate::flags::AlertCategory;
+use crate::info_hash::InfoHash;
+use crate::torrent_handle::TorrentHandle;
+use crate::torrent_status::{TorrentState, TorrentStatus};
+use rlibtorrent_sys as sys;
+
+/// The address of a peer: an IP endpoint, or an I2P destination (identified by its SHA-256 hash).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PeerEndpoint {
+    /// IP address in text form, or the hex SHA-256 hash of the I2P destination.
+    pub address: String,
+    /// Port, 0 for I2P peers.
+    pub port: u16,
+    /// True for an I2P peer.
+    pub i2p: bool,
+}
+
+/// A connected peer as reported by a `PeerInfo` alert (jlibtorrent `PeerInfo`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct PeerInfo {
+    /// Remote IP, empty for I2P peers.
+    pub ip: String,
+    /// Remote port, 0 for I2P peers.
+    pub port: u16,
+    /// Client name from the peer id or extension handshake.
+    pub client: String,
+    /// libtorrent peer flags.
+    pub flags: u32,
+    /// libtorrent peer source flags (tracker, DHT, PEX, LSD, ...).
+    pub source: u32,
+    /// Download speed, bytes/s.
+    pub down_speed: i32,
+    /// Upload speed, bytes/s.
+    pub up_speed: i32,
+    /// Payload download speed, bytes/s.
+    pub payload_down_speed: i32,
+    /// Payload upload speed, bytes/s.
+    pub payload_up_speed: i32,
+    /// Bytes downloaded from this peer.
+    pub total_download: i64,
+    /// Bytes uploaded to this peer.
+    pub total_upload: i64,
+    /// Fraction of the torrent the peer has.
+    pub progress: f32,
+    /// libtorrent connection type bits.
+    pub connection_type: i32,
+    /// Pieces the peer has.
+    pub num_pieces: i32,
+    /// For I2P peers, the hex of the destination hash.
+    pub i2p_destination: Option<String>,
+    /// The 20-byte peer id.
+    pub peer_id: [u8; 20],
+}
+
+/// The typed payload of an alert.
+#[derive(Debug, Clone)]
+#[non_exhaustive]
+pub enum AlertKind {
+    /// `add_torrent_alert`: the result of an asynchronous add. `error` is `None` on success.
+    AddTorrent {
+        /// The params the torrent was added with (carry the metadata once known).
+        params: AddTorrentParams,
+        /// libtorrent's error message, when the add failed.
+        error: Option<String>,
+    },
+    /// `torrent_removed_alert`.
+    TorrentRemoved {
+        /// The info hash of the removed torrent (its handle is no longer valid).
+        info_hash: InfoHash,
+    },
+    /// `torrent_finished_alert`: all wanted pieces are downloaded.
+    TorrentFinished,
+    /// `torrent_paused_alert`.
+    TorrentPaused,
+    /// `torrent_resumed_alert`.
+    TorrentResumed,
+    /// `torrent_checked_alert`: the initial file check finished.
+    TorrentChecked,
+    /// `state_changed_alert`.
+    StateChanged {
+        /// The new state.
+        state: TorrentState,
+        /// The previous state.
+        previous: TorrentState,
+    },
+    /// `state_update_alert`: statuses of the torrents that changed (from `post_torrent_updates`).
+    StateUpdate {
+        /// One status per changed torrent.
+        statuses: Vec<TorrentStatus>,
+    },
+    /// `save_resume_data_alert`: the answer to `save_resume_data`.
+    SaveResumeData {
+        /// The params to persist with [`AddTorrentParams::write_resume_data`].
+        params: AddTorrentParams,
+    },
+    /// `save_resume_data_failed_alert`.
+    SaveResumeDataFailed {
+        /// The failure message.
+        error: String,
+    },
+    /// `metadata_received_alert`: a magnet link got its metadata.
+    MetadataReceived,
+    /// `metadata_failed_alert`.
+    MetadataFailed {
+        /// The failure message.
+        error: String,
+    },
+    /// `listen_succeeded_alert`.
+    ListenSucceeded {
+        /// The local address.
+        address: String,
+        /// The port.
+        port: u16,
+        /// libtorrent's socket type (0 tcp, 1 tcp_ssl, 2 udp, 3 i2p, ...).
+        socket_type: i32,
+    },
+    /// `listen_failed_alert`.
+    ListenFailed {
+        /// The interface that failed.
+        address: String,
+        /// The port.
+        port: u16,
+        /// Failure message.
+        error: String,
+    },
+    /// `torrent_error_alert`: the torrent stopped because of an error.
+    TorrentError {
+        /// The error message.
+        error: String,
+        /// The file involved, if any.
+        filename: String,
+    },
+    /// `file_error_alert`.
+    FileError {
+        /// The file.
+        filename: String,
+        /// The error message.
+        error: String,
+    },
+    /// `piece_finished_alert`.
+    PieceFinished {
+        /// Piece index.
+        piece: i32,
+    },
+    /// `block_finished_alert`.
+    BlockFinished {
+        /// The peer the block came from.
+        peer: PeerEndpoint,
+        /// Piece index.
+        piece: i32,
+        /// Block index within the piece.
+        block: i32,
+    },
+    /// `hash_failed_alert`.
+    HashFailed {
+        /// Piece index.
+        piece: i32,
+    },
+    /// `file_completed_alert`.
+    FileCompleted {
+        /// File index.
+        index: i32,
+    },
+    /// `file_renamed_alert`.
+    FileRenamed {
+        /// File index.
+        index: i32,
+        /// The new name.
+        new_name: String,
+    },
+    /// `storage_moved_alert`.
+    StorageMoved {
+        /// The new path.
+        path: String,
+        /// The old path.
+        old_path: String,
+    },
+    /// `read_piece_alert`.
+    ReadPiece {
+        /// Piece index.
+        piece: i32,
+        /// The piece bytes (empty on error).
+        data: Vec<u8>,
+        /// libtorrent error code, 0 on success.
+        error_code: i32,
+    },
+    /// `tracker_error_alert`.
+    TrackerError {
+        /// The tracker URL.
+        url: String,
+        /// libtorrent's error message.
+        error: String,
+        /// The failure reason the tracker sent.
+        failure_reason: String,
+        /// Consecutive failures.
+        times_in_row: i32,
+    },
+    /// `tracker_warning_alert`.
+    TrackerWarning {
+        /// The tracker URL.
+        url: String,
+        /// The warning.
+        warning: String,
+    },
+    /// `tracker_reply_alert`.
+    TrackerReply {
+        /// The tracker URL.
+        url: String,
+        /// Peers in the reply.
+        num_peers: i32,
+    },
+    /// `tracker_announce_alert`.
+    TrackerAnnounce {
+        /// The tracker URL.
+        url: String,
+        /// The announce event (0 none, 1 completed, 2 started, 3 stopped, 4 paused).
+        event: i32,
+    },
+    /// `scrape_reply_alert`.
+    ScrapeReply {
+        /// The tracker URL.
+        url: String,
+        /// Seeds.
+        complete: i32,
+        /// Leechers.
+        incomplete: i32,
+    },
+    /// `scrape_failed_alert`.
+    ScrapeFailed {
+        /// The tracker URL.
+        url: String,
+        /// The message.
+        error: String,
+    },
+    /// `peer_connect_alert`.
+    PeerConnect {
+        /// The peer.
+        peer: PeerEndpoint,
+        /// libtorrent socket type.
+        socket_type: i32,
+    },
+    /// `peer_disconnected_alert`.
+    PeerDisconnected {
+        /// The peer.
+        peer: PeerEndpoint,
+        /// The message.
+        error: String,
+        /// libtorrent's close reason code.
+        reason: i32,
+    },
+    /// `peer_error_alert`.
+    PeerError {
+        /// The peer.
+        peer: PeerEndpoint,
+        /// The message.
+        error: String,
+    },
+    /// `peer_ban_alert`.
+    PeerBan {
+        /// The peer.
+        peer: PeerEndpoint,
+    },
+    /// `peer_info_alert`: the answer to `post_peer_info`.
+    PeerInfoList {
+        /// Connected peers.
+        peers: Vec<PeerInfo>,
+    },
+    /// `session_stats_alert`: the counters, in the order of `session_stats_metrics`.
+    SessionStats {
+        /// Counter values.
+        counters: Vec<i64>,
+    },
+    /// `external_ip_alert`.
+    ExternalIp {
+        /// Our address as seen from outside.
+        address: String,
+    },
+    /// An alert type without a typed payload yet. `peer` is set for peer alerts.
+    Other {
+        /// libtorrent's `what()` name, e.g. `"dht_bootstrap"`.
+        name: String,
+        /// The peer, for peer alerts.
+        peer: Option<PeerEndpoint>,
+    },
+}
+
+/// One libtorrent alert.
+#[derive(Debug, Clone)]
+pub struct Alert {
+    /// libtorrent's alert type id (see [`ALERT_TYPES`]).
+    pub type_id: i32,
+    /// The categories the alert belongs to.
+    pub category: AlertCategory,
+    /// Milliseconds since the Unix epoch.
+    pub timestamp_ms: i64,
+    /// libtorrent's human readable description.
+    pub message: String,
+    /// The torrent the alert is about (torrent alerts only).
+    pub torrent: Option<TorrentHandle>,
+    /// The typed payload.
+    pub kind: AlertKind,
+}
+
+impl Alert {
+    /// The libtorrent class name of the alert, e.g. `"torrent_finished_alert"`, from the type id.
+    ///
+    /// ```
+    /// use rlibtorrent::alert::{type_name, ALERT_TYPES};
+    /// assert_eq!(type_name(ALERT_TYPES[0].0), Some("torrent_removed_alert"));
+    /// ```
+    pub fn type_name(&self) -> Option<&'static str> {
+        type_name(self.type_id)
+    }
+}
+
+/// The class name for a type id, if libtorrent defines one.
+pub fn type_name(id: i32) -> Option<&'static str> {
+    ALERT_TYPES.iter().find(|(i, _)| *i == id).map(|(_, n)| *n)
+}
+
+/// The class name libtorrent itself reports for a type id (empty when unknown). The table behind
+/// [`type_name`] is generated from the headers; a test keeps the two in agreement.
+pub fn native_type_name(id: i32) -> String {
+    // SAFETY: rlt_alert_type_name returns a static NUL-terminated string.
+    unsafe { borrow_string(sys::rlt_alert_type_name(id)) }
+}
+
+/// The number of alert types libtorrent defines at the pinned revision (including types this build does
+/// not compile in).
+pub fn native_num_alert_types() -> i32 {
+    // SAFETY: plain integer query.
+    unsafe { sys::rlt_num_alert_types() }
+}
+
+fn peer_endpoint(a: &sys::rlt_alert) -> PeerEndpoint {
+    // SAFETY: s0 is null or a valid string owned by the batch for the duration of the decode.
+    let address = unsafe { borrow_string(a.s0) };
+    PeerEndpoint {
+        address,
+        port: a.i0 as u16,
+        i2p: a.i4 == 1,
+    }
+}
+
+fn peer_info(p: &sys::rlt_peer_info) -> PeerInfo {
+    // SAFETY: the strings are null or valid, owned by the batch for the duration of the decode.
+    let (ip, client, dest) = unsafe {
+        (
+            borrow_string(p.ip),
+            borrow_string(p.client),
+            borrow_string(p.i2p_destination),
+        )
+    };
+    PeerInfo {
+        ip,
+        port: p.port as u16,
+        client,
+        flags: p.flags,
+        source: p.source,
+        down_speed: p.down_speed,
+        up_speed: p.up_speed,
+        payload_down_speed: p.payload_down_speed,
+        payload_up_speed: p.payload_up_speed,
+        total_download: p.total_download,
+        total_upload: p.total_upload,
+        progress: p.progress,
+        connection_type: p.connection_type,
+        num_pieces: p.num_pieces,
+        i2p_destination: (!p.i2p_destination.is_null()).then_some(dest),
+        peer_id: p.pid,
+    }
+}
+
+/// Converts one native alert into an owned [`Alert`].
+///
+/// # Safety
+/// `a` must be a valid alert from a live `rlt_alerts` batch (all pointers valid for the call).
+pub(crate) unsafe fn decode(a: &sys::rlt_alert) -> Alert {
+    // SAFETY: the caller guarantees the pointers in `a`.
+    let (message, what, s0, s1, s2) = unsafe {
+        (
+            borrow_string(a.message),
+            borrow_string(a.what),
+            borrow_string(a.s0),
+            borrow_string(a.s1),
+            borrow_string(a.s2),
+        )
+    };
+    // SAFETY: as above.
+    let torrent = unsafe { TorrentHandle::from_borrowed(a.torrent) };
+    let kind = match what.as_str() {
+        "add_torrent" => AlertKind::AddTorrent {
+            // SAFETY: params is null or a live atp of the batch; it is cloned.
+            params: unsafe { clone_params(a.params) },
+            error: (a.i0 != 0).then_some(s0),
+        },
+        "torrent_removed" => {
+            // SAFETY: bytes/bytes_len describe a buffer of the batch.
+            let b = unsafe { borrow_bytes(a.bytes, a.bytes_len) };
+            let info_hash = match (a.i0 != 0, a.i1 != 0, b.len()) {
+                (true, true, 20) => InfoHash::from_v1(b.try_into().unwrap_or([0; 20])),
+                (true, _, 20) => InfoHash::from_v1(b.try_into().unwrap_or([0; 20])),
+                (_, true, 32) => InfoHash::from_v2(b.try_into().unwrap_or([0; 32])),
+                _ => InfoHash::default(),
+            };
+            AlertKind::TorrentRemoved { info_hash }
+        }
+        "torrent_finished" => AlertKind::TorrentFinished,
+        "torrent_paused" => AlertKind::TorrentPaused,
+        "torrent_resumed" => AlertKind::TorrentResumed,
+        "torrent_checked" => AlertKind::TorrentChecked,
+        "state_changed" => AlertKind::StateChanged {
+            state: TorrentState::from_raw(a.i0 as i32),
+            previous: TorrentState::from_raw(a.i1 as i32),
+        },
+        "state_update" => {
+            let statuses = if a.statuses.is_null() {
+                Vec::new()
+            } else {
+                // SAFETY: statuses points to n_statuses initialised entries of the batch.
+                unsafe { std::slice::from_raw_parts(a.statuses, a.n_statuses) }
+                    .iter()
+                    // SAFETY: each entry is fully initialised with valid strings.
+                    .map(|s| unsafe { TorrentStatus::from_raw(s) })
+                    .collect()
+            };
+            AlertKind::StateUpdate { statuses }
+        }
+        // SAFETY: params is null or a live atp of the batch; it is cloned.
+        "save_resume_data" => AlertKind::SaveResumeData {
+            params: unsafe { clone_params(a.params) },
+        },
+        "save_resume_data_failed" => AlertKind::SaveResumeDataFailed { error: s0 },
+        "metadata_received" => AlertKind::MetadataReceived,
+        "metadata_failed" => AlertKind::MetadataFailed { error: s0 },
+        "listen_succeeded" => AlertKind::ListenSucceeded {
+            address: s0,
+            port: a.i0 as u16,
+            socket_type: a.i1 as i32,
+        },
+        "listen_failed" => AlertKind::ListenFailed {
+            address: s0,
+            port: a.i0 as u16,
+            error: s1,
+        },
+        "torrent_error" => AlertKind::TorrentError {
+            error: s0,
+            filename: s1,
+        },
+        "file_error" => AlertKind::FileError {
+            filename: s0,
+            error: s1,
+        },
+        "piece_finished" => AlertKind::PieceFinished { piece: a.i0 as i32 },
+        "block_finished" => AlertKind::BlockFinished {
+            peer: peer_endpoint(a),
+            block: a.i1 as i32,
+            piece: a.i2 as i32,
+        },
+        "hash_failed" => AlertKind::HashFailed { piece: a.i0 as i32 },
+        "file_completed" => AlertKind::FileCompleted { index: a.i0 as i32 },
+        "file_renamed" => AlertKind::FileRenamed {
+            index: a.i0 as i32,
+            new_name: s0,
+        },
+        "storage_moved" => AlertKind::StorageMoved {
+            path: s0,
+            old_path: s1,
+        },
+        "read_piece" => AlertKind::ReadPiece {
+            piece: a.i0 as i32,
+            error_code: a.i1 as i32,
+            // SAFETY: bytes/bytes_len describe a buffer of the batch.
+            data: unsafe { borrow_bytes(a.bytes, a.bytes_len) },
+        },
+        "tracker_error" => AlertKind::TrackerError {
+            url: s0,
+            error: s1,
+            failure_reason: s2,
+            times_in_row: a.i1 as i32,
+        },
+        "tracker_warning" => AlertKind::TrackerWarning {
+            url: s0,
+            warning: s1,
+        },
+        "tracker_reply" => AlertKind::TrackerReply {
+            url: s0,
+            num_peers: a.i0 as i32,
+        },
+        "tracker_announce" => AlertKind::TrackerAnnounce {
+            url: s0,
+            event: a.i0 as i32,
+        },
+        "scrape_reply" => AlertKind::ScrapeReply {
+            url: s0,
+            incomplete: a.i0 as i32,
+            complete: a.i1 as i32,
+        },
+        "scrape_failed" => AlertKind::ScrapeFailed { url: s0, error: s1 },
+        "peer_connect" => AlertKind::PeerConnect {
+            peer: peer_endpoint(a),
+            socket_type: a.i1 as i32,
+        },
+        "peer_disconnected" => AlertKind::PeerDisconnected {
+            peer: peer_endpoint(a),
+            error: s1,
+            reason: a.i2 as i32,
+        },
+        "peer_error" => AlertKind::PeerError {
+            peer: peer_endpoint(a),
+            error: s1,
+        },
+        "peer_ban" => AlertKind::PeerBan {
+            peer: peer_endpoint(a),
+        },
+        "peer_info" => {
+            let peers = if a.peers.is_null() {
+                Vec::new()
+            } else {
+                // SAFETY: peers points to n_peers initialised entries of the batch.
+                unsafe { std::slice::from_raw_parts(a.peers, a.n_peers) }
+                    .iter()
+                    .map(peer_info)
+                    .collect()
+            };
+            AlertKind::PeerInfoList { peers }
+        }
+        "session_stats" => {
+            // SAFETY: bytes/bytes_len describe a buffer of the batch holding native-endian i64 counters.
+            let b = unsafe { borrow_bytes(a.bytes, a.bytes_len) };
+            let counters = b
+                .chunks_exact(8)
+                .map(|c| i64::from_ne_bytes(c.try_into().unwrap_or([0; 8])))
+                .collect();
+            AlertKind::SessionStats { counters }
+        }
+        "external_ip" => AlertKind::ExternalIp { address: s0 },
+        _ => AlertKind::Other {
+            peer: (!a.s0.is_null() && a.bytes_len == 20).then(|| peer_endpoint(a)),
+            name: what,
+        },
+    };
+    Alert {
+        type_id: a.type_,
+        category: AlertCategory(a.category),
+        timestamp_ms: a.timestamp_ms,
+        message,
+        torrent,
+        kind,
+    }
+}
+
+/// Clones a borrowed native `add_torrent_params` (null gives empty params).
+///
+/// # Safety
+/// `p` must be null or a live `rlt_atp`.
+unsafe fn clone_params(p: *const sys::rlt_atp) -> AddTorrentParams {
+    if p.is_null() {
+        return AddTorrentParams::new();
+    }
+    // SAFETY: the caller guarantees p is live.
+    AddTorrentParams::from_raw(unsafe { sys::rlt_atp_clone(p) }).unwrap_or_default()
+}
