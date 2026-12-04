@@ -388,3 +388,234 @@ impl PortmapTransport {
         }
     }
 }
+
+/// Why libtorrent closed a peer connection (jlibtorrent `CloseReason`), from a `PeerDisconnected` alert's
+/// `reason` field.
+///
+/// ```
+/// use rlibtorrent::enums::CloseReason;
+/// assert_eq!(CloseReason::from_raw(0), CloseReason::None);
+/// assert_eq!(CloseReason::from_raw(2).native_name(), "torrent_removed");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum CloseReason {
+    /// `none`.
+    None = 0,
+    /// `duplicate_peer_id`.
+    DuplicatePeerId = 1,
+    /// `torrent_removed`.
+    TorrentRemoved = 2,
+    /// `no_memory`.
+    NoMemory = 3,
+    /// `port_blocked`.
+    PortBlocked = 4,
+    /// `blocked`.
+    Blocked = 5,
+    /// `upload_to_upload`.
+    UploadToUpload = 6,
+    /// `not_interested_upload_only`.
+    NotInterestedUploadOnly = 7,
+    /// `timeout`.
+    Timeout = 8,
+    /// `timed_out_interest`.
+    TimedOutInterest = 9,
+    /// `timed_out_activity`.
+    TimedOutActivity = 10,
+    /// `timed_out_handshake`.
+    TimedOutHandshake = 11,
+    /// `timed_out_request`.
+    TimedOutRequest = 12,
+    /// `protocol_blocked`.
+    ProtocolBlocked = 13,
+    /// `peer_churn`.
+    PeerChurn = 14,
+    /// `too_many_connections`.
+    TooManyConnections = 15,
+    /// `too_many_files`.
+    TooManyFiles = 16,
+    /// `encryption_error`.
+    EncryptionError = 256,
+    /// `invalid_info_hash`.
+    InvalidInfoHash = 257,
+    /// `self_connection`.
+    SelfConnection = 258,
+    /// `invalid_metadata`.
+    InvalidMetadata = 259,
+    /// `metadata_too_big`.
+    MetadataTooBig = 260,
+    /// `message_too_big`.
+    MessageTooBig = 261,
+    /// `invalid_message_id`.
+    InvalidMessageId = 262,
+    /// `invalid_message`.
+    InvalidMessage = 263,
+    /// `invalid_piece_message`.
+    InvalidPieceMessage = 264,
+    /// `invalid_have_message`.
+    InvalidHaveMessage = 265,
+    /// `invalid_bitfield_message`.
+    InvalidBitfieldMessage = 266,
+    /// `invalid_choke_message`.
+    InvalidChokeMessage = 267,
+    /// `invalid_unchoke_message`.
+    InvalidUnchokeMessage = 268,
+    /// `invalid_interested_message`.
+    InvalidInterestedMessage = 269,
+    /// `invalid_not_interested_message`.
+    InvalidNotInterestedMessage = 270,
+    /// `invalid_request_message`.
+    InvalidRequestMessage = 271,
+    /// `invalid_reject_message`.
+    InvalidRejectMessage = 272,
+    /// `invalid_allow_fast_message`.
+    InvalidAllowFastMessage = 273,
+    /// `invalid_extended_message`.
+    InvalidExtendedMessage = 274,
+    /// `invalid_cancel_message`.
+    InvalidCancelMessage = 275,
+    /// `invalid_dht_port_message`.
+    InvalidDhtPortMessage = 276,
+    /// `invalid_suggest_message`.
+    InvalidSuggestMessage = 277,
+    /// `invalid_have_all_message`.
+    InvalidHaveAllMessage = 278,
+    /// `invalid_dont_have_message`.
+    InvalidDontHaveMessage = 279,
+    /// `invalid_have_none_message`.
+    InvalidHaveNoneMessage = 280,
+    /// `invalid_pex_message`.
+    InvalidPexMessage = 281,
+    /// `invalid_metadata_request_message`.
+    InvalidMetadataRequestMessage = 282,
+    /// `invalid_metadata_message`.
+    InvalidMetadataMessage = 283,
+    /// `invalid_metadata_offset`.
+    InvalidMetadataOffset = 284,
+    /// `request_when_choked`.
+    RequestWhenChoked = 285,
+    /// `corrupt_pieces`.
+    CorruptPieces = 286,
+    /// `pex_message_too_big`.
+    PexMessageTooBig = 287,
+    /// `pex_too_frequent`.
+    PexTooFrequent = 288,
+    /// A reason this crate does not know yet.
+    Unknown,
+}
+
+impl CloseReason {
+    /// Maps libtorrent's number; unknown numbers give [`CloseReason::Unknown`].
+    pub fn from_raw(v: i32) -> Self {
+        match v {
+            0 => CloseReason::None,
+            1 => CloseReason::DuplicatePeerId,
+            2 => CloseReason::TorrentRemoved,
+            3 => CloseReason::NoMemory,
+            4 => CloseReason::PortBlocked,
+            5 => CloseReason::Blocked,
+            6 => CloseReason::UploadToUpload,
+            7 => CloseReason::NotInterestedUploadOnly,
+            8 => CloseReason::Timeout,
+            9 => CloseReason::TimedOutInterest,
+            10 => CloseReason::TimedOutActivity,
+            11 => CloseReason::TimedOutHandshake,
+            12 => CloseReason::TimedOutRequest,
+            13 => CloseReason::ProtocolBlocked,
+            14 => CloseReason::PeerChurn,
+            15 => CloseReason::TooManyConnections,
+            16 => CloseReason::TooManyFiles,
+            256 => CloseReason::EncryptionError,
+            257 => CloseReason::InvalidInfoHash,
+            258 => CloseReason::SelfConnection,
+            259 => CloseReason::InvalidMetadata,
+            260 => CloseReason::MetadataTooBig,
+            261 => CloseReason::MessageTooBig,
+            262 => CloseReason::InvalidMessageId,
+            263 => CloseReason::InvalidMessage,
+            264 => CloseReason::InvalidPieceMessage,
+            265 => CloseReason::InvalidHaveMessage,
+            266 => CloseReason::InvalidBitfieldMessage,
+            267 => CloseReason::InvalidChokeMessage,
+            268 => CloseReason::InvalidUnchokeMessage,
+            269 => CloseReason::InvalidInterestedMessage,
+            270 => CloseReason::InvalidNotInterestedMessage,
+            271 => CloseReason::InvalidRequestMessage,
+            272 => CloseReason::InvalidRejectMessage,
+            273 => CloseReason::InvalidAllowFastMessage,
+            274 => CloseReason::InvalidExtendedMessage,
+            275 => CloseReason::InvalidCancelMessage,
+            276 => CloseReason::InvalidDhtPortMessage,
+            277 => CloseReason::InvalidSuggestMessage,
+            278 => CloseReason::InvalidHaveAllMessage,
+            279 => CloseReason::InvalidDontHaveMessage,
+            280 => CloseReason::InvalidHaveNoneMessage,
+            281 => CloseReason::InvalidPexMessage,
+            282 => CloseReason::InvalidMetadataRequestMessage,
+            283 => CloseReason::InvalidMetadataMessage,
+            284 => CloseReason::InvalidMetadataOffset,
+            285 => CloseReason::RequestWhenChoked,
+            286 => CloseReason::CorruptPieces,
+            287 => CloseReason::PexMessageTooBig,
+            288 => CloseReason::PexTooFrequent,
+            _ => CloseReason::Unknown,
+        }
+    }
+
+    /// libtorrent's own name for the reason.
+    pub fn native_name(self) -> &'static str {
+        match self {
+            CloseReason::None => "none",
+            CloseReason::DuplicatePeerId => "duplicate_peer_id",
+            CloseReason::TorrentRemoved => "torrent_removed",
+            CloseReason::NoMemory => "no_memory",
+            CloseReason::PortBlocked => "port_blocked",
+            CloseReason::Blocked => "blocked",
+            CloseReason::UploadToUpload => "upload_to_upload",
+            CloseReason::NotInterestedUploadOnly => "not_interested_upload_only",
+            CloseReason::Timeout => "timeout",
+            CloseReason::TimedOutInterest => "timed_out_interest",
+            CloseReason::TimedOutActivity => "timed_out_activity",
+            CloseReason::TimedOutHandshake => "timed_out_handshake",
+            CloseReason::TimedOutRequest => "timed_out_request",
+            CloseReason::ProtocolBlocked => "protocol_blocked",
+            CloseReason::PeerChurn => "peer_churn",
+            CloseReason::TooManyConnections => "too_many_connections",
+            CloseReason::TooManyFiles => "too_many_files",
+            CloseReason::EncryptionError => "encryption_error",
+            CloseReason::InvalidInfoHash => "invalid_info_hash",
+            CloseReason::SelfConnection => "self_connection",
+            CloseReason::InvalidMetadata => "invalid_metadata",
+            CloseReason::MetadataTooBig => "metadata_too_big",
+            CloseReason::MessageTooBig => "message_too_big",
+            CloseReason::InvalidMessageId => "invalid_message_id",
+            CloseReason::InvalidMessage => "invalid_message",
+            CloseReason::InvalidPieceMessage => "invalid_piece_message",
+            CloseReason::InvalidHaveMessage => "invalid_have_message",
+            CloseReason::InvalidBitfieldMessage => "invalid_bitfield_message",
+            CloseReason::InvalidChokeMessage => "invalid_choke_message",
+            CloseReason::InvalidUnchokeMessage => "invalid_unchoke_message",
+            CloseReason::InvalidInterestedMessage => "invalid_interested_message",
+            CloseReason::InvalidNotInterestedMessage => "invalid_not_interested_message",
+            CloseReason::InvalidRequestMessage => "invalid_request_message",
+            CloseReason::InvalidRejectMessage => "invalid_reject_message",
+            CloseReason::InvalidAllowFastMessage => "invalid_allow_fast_message",
+            CloseReason::InvalidExtendedMessage => "invalid_extended_message",
+            CloseReason::InvalidCancelMessage => "invalid_cancel_message",
+            CloseReason::InvalidDhtPortMessage => "invalid_dht_port_message",
+            CloseReason::InvalidSuggestMessage => "invalid_suggest_message",
+            CloseReason::InvalidHaveAllMessage => "invalid_have_all_message",
+            CloseReason::InvalidDontHaveMessage => "invalid_dont_have_message",
+            CloseReason::InvalidHaveNoneMessage => "invalid_have_none_message",
+            CloseReason::InvalidPexMessage => "invalid_pex_message",
+            CloseReason::InvalidMetadataRequestMessage => "invalid_metadata_request_message",
+            CloseReason::InvalidMetadataMessage => "invalid_metadata_message",
+            CloseReason::InvalidMetadataOffset => "invalid_metadata_offset",
+            CloseReason::RequestWhenChoked => "request_when_choked",
+            CloseReason::CorruptPieces => "corrupt_pieces",
+            CloseReason::PexMessageTooBig => "pex_message_too_big",
+            CloseReason::PexTooFrequent => "pex_too_frequent",
+            CloseReason::Unknown => "unknown",
+        }
+    }
+}

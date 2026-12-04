@@ -258,7 +258,7 @@ int rlt_torrent_status_get(const rlt_torrent* t, uint32_t flags, rlt_torrent_sta
 int rlt_torrent_pause(const rlt_torrent* t, uint8_t flags);
 int rlt_torrent_resume(const rlt_torrent* t);
 int rlt_torrent_force_recheck(const rlt_torrent* t);
-int rlt_torrent_force_reannounce(const rlt_torrent* t, int32_t seconds, int32_t tracker_index);
+int rlt_torrent_force_reannounce(const rlt_torrent* t, int32_t seconds, int32_t tracker_index, uint8_t flags);
 int rlt_torrent_force_dht_announce(const rlt_torrent* t);
 int rlt_torrent_save_resume_data(const rlt_torrent* t, uint8_t flags);
 int rlt_torrent_need_save_resume_data(const rlt_torrent* t);

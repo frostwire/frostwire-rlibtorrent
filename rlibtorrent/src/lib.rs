@@ -60,7 +60,7 @@ pub use session::{
     DHT_ANNOUNCE_SEED, DHT_ANNOUNCE_SSL_TORRENT,
 };
 pub use settings::SettingsPack;
-pub use torrent_handle::TorrentHandle;
+pub use torrent_handle::{TorrentHandle, REANNOUNCE_HIGH_PRIORITY, REANNOUNCE_IGNORE_MIN_INTERVAL};
 pub use torrent_info::{FileEntry, TorrentInfo, Tracker};
 pub use torrent_status::{TorrentState, TorrentStatus};
 

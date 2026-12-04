@@ -6,9 +6,9 @@ Statuses come from `tools/parity_status.tsv`. Regenerate with
 
 | status | rows |
 |---|---|
-| ported | 1247 |
-| n/a | 274 |
-| todo | 29 |
+| ported | 1255 |
+| n/a | 276 |
+| todo | 19 |
 | total | 1550 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
@@ -646,8 +646,8 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentBuilder.addTrackers(List<Pair<String,Integer>>)` | class | ported | rlibtorrent::CreateTorrent::tracker_in_tier |
 | `wrapper.TorrentBuilder.addUrlSeed(String)` | class | ported | rlibtorrent::CreateTorrent::web_seed |
 | `wrapper.TorrentBuilder.addUrlSeeds(List<String>)` | class | ported | rlibtorrent::CreateTorrent::web_seed |
-| `wrapper.TorrentBuilder.alignment()` | class | todo |  |
-| `wrapper.TorrentBuilder.alignment(int)` | class | todo |  |
+| `wrapper.TorrentBuilder.alignment()` | class | ported | rlibtorrent::CreateFlags::OPTIMIZE_ALIGNMENT (libtorrent 2.1 no longer takes an alignment size, only the flag) |
+| `wrapper.TorrentBuilder.alignment(int)` | class | ported | rlibtorrent::CreateFlags::OPTIMIZE_ALIGNMENT (libtorrent 2.1 no longer takes an alignment size, only the flag) |
 | `wrapper.TorrentBuilder.collections()` | class | ported | rlibtorrent::CreateTorrent::collections |
 | `wrapper.TorrentBuilder.comment()` | class | ported | rlibtorrent::CreateTorrent::get_comment |
 | `wrapper.TorrentBuilder.comment(String)` | class | ported | rlibtorrent::CreateTorrent::get_comment |
@@ -690,8 +690,8 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentHandle` | class | ported | rlibtorrent::TorrentHandle |
 | `wrapper.TorrentHandle.ALERT_WHEN_AVAILABLE` | class | ported | rlibtorrent::TorrentHandle::set_piece_deadline |
 | `wrapper.TorrentHandle.FLUSH_DISK_CACHE` | class | ported | rlibtorrent::ResumeDataFlags::FLUSH_DISK_CACHE |
-| `wrapper.TorrentHandle.HIGH_PRIORITY` | class | todo |  |
-| `wrapper.TorrentHandle.IGNORE_MIN_INTERVAL` | class | todo |  |
+| `wrapper.TorrentHandle.HIGH_PRIORITY` | class | ported | rlibtorrent::REANNOUNCE_HIGH_PRIORITY |
+| `wrapper.TorrentHandle.IGNORE_MIN_INTERVAL` | class | ported | rlibtorrent::REANNOUNCE_IGNORE_MIN_INTERVAL |
 | `wrapper.TorrentHandle.ONLY_IF_MODIFIED` | class | ported | rlibtorrent::ResumeDataFlags::IF_COUNTERS_CHANGED |
 | `wrapper.TorrentHandle.OVERWRITE_EXISTING` | class | ported | TorrentHandle::add_piece(.., overwrite: bool) |
 | `wrapper.TorrentHandle.PIECE_GRANULARITY` | class | ported | TorrentHandle::file_progress(piece_granularity: bool) |
@@ -997,8 +997,8 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.BlockUploadedAlert.blockIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "block_index") |
 | `wrapper.alerts.BlockUploadedAlert.pieceIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "piece_index") |
 | `wrapper.alerts.CacheFlushedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
-| `wrapper.alerts.CloseReason` | enum | todo |  |
-| `wrapper.alerts.CloseReason.fromSwig(int)` | enum | todo |  |
+| `wrapper.alerts.CloseReason` | enum | ported | rlibtorrent::enums::CloseReason |
+| `wrapper.alerts.CloseReason.fromSwig(int)` | enum | ported | rlibtorrent::enums::CloseReason::from_raw |
 | `wrapper.alerts.CloseReason.swig()` | enum | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.alerts.DhtAnnounceAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.DhtAnnounceAlert.infoHash()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "info_hash") |
@@ -1148,7 +1148,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.PeerInfoAlert.getPeerInfo()` | class | ported | rlibtorrent::AlertKind::PeerInfoList |
 | `wrapper.alerts.PeerLogAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.PeerLogAlert.direction()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "direction") |
-| `wrapper.alerts.PeerLogAlert.event()` | class | todo |  |
+| `wrapper.alerts.PeerLogAlert.event()` | class | ported | rlibtorrent::Alert::field_int |
 | `wrapper.alerts.PeerLogAlert.eventType()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "event_type") |
 | `wrapper.alerts.PeerLogAlert.logMessage()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "log_message") |
 | `wrapper.alerts.PeerSnubbedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
@@ -1342,7 +1342,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.bloom_filter_256` | swig | todo |  |
 | `swig.bool_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.bool_vector_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.bt_peer_connection_handle` | swig | todo |  |
+| `swig.bt_peer_connection_handle` | swig | n/a | handles into the connection layer exist for C++ plugins; Rust-written plugins are not supported (see docs/DESIGN.md) |
 | `swig.byte_array_32` | swig | n/a | C++ span/view type; Rust uses slices and arrays |
 | `swig.byte_array_64` | swig | n/a | C++ span/view type; Rust uses slices and arrays |
 | `swig.byte_const_span` | swig | n/a | C++ span/view type; Rust uses slices and arrays |
@@ -1352,7 +1352,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.byte_vector_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.cache_flushed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.client_data_t` | swig | n/a | C++ implementation detail not reachable as a Rust concept |
-| `swig.close_reason_t` | swig | todo |  |
+| `swig.close_reason_t` | swig | ported | rlibtorrent::enums::CloseReason |
 | `swig.connection_type` | swig | n/a | peer connection kinds are the connection_type bits of rlibtorrent::PeerInfo |
 | `swig.connection_type_t` | swig | n/a | peer connection kinds are the connection_type bits of rlibtorrent::PeerInfo |
 | `swig.counters` | swig | n/a | session counters arrive as the Vec<i64> of AlertKind::SessionStats, indexed by stats::StatsMetric::value_index |
@@ -1449,7 +1449,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.peer_class_info` | swig | ported | rlibtorrent::PeerClassInfo |
 | `swig.peer_class_type_filter` | swig | ported | rlibtorrent::PeerClassSocket |
 | `swig.peer_connect_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
-| `swig.peer_connection_handle` | swig | todo |  |
+| `swig.peer_connection_handle` | swig | n/a | handles into the connection layer exist for C++ plugins; Rust-written plugins are not supported (see docs/DESIGN.md) |
 | `swig.peer_disconnected_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.peer_error_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.peer_flags_t` | swig | n/a | the raw flag bits are PeerInfo::flags |

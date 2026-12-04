@@ -587,9 +587,9 @@ int rlt_torrent_status_get(const rlt_torrent* t, uint32_t flags, rlt_torrent_sta
 int rlt_torrent_pause(const rlt_torrent* t, uint8_t f) { RLT_VOID_CALL(t->h.pause(lt::pause_flags_t(f))) }
 int rlt_torrent_resume(const rlt_torrent* t) { RLT_VOID_CALL(t->h.resume()) }
 int rlt_torrent_force_recheck(const rlt_torrent* t) { RLT_VOID_CALL(t->h.force_recheck()) }
-int rlt_torrent_force_reannounce(const rlt_torrent* t, int32_t seconds, int32_t idx)
+int rlt_torrent_force_reannounce(const rlt_torrent* t, int32_t seconds, int32_t idx, uint8_t flags)
 {
-    RLT_VOID_CALL(t->h.force_reannounce(seconds, idx))
+    RLT_VOID_CALL(t->h.force_reannounce(seconds, idx, lt::reannounce_flags_t(flags)))
 }
 int rlt_torrent_force_dht_announce(const rlt_torrent* t) { RLT_VOID_CALL(t->h.force_dht_announce()) }
 int rlt_torrent_save_resume_data(const rlt_torrent* t, uint8_t f) { RLT_VOID_CALL(t->h.save_resume_data(lt::resume_data_flags_t(f))) }

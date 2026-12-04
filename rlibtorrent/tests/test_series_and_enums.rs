@@ -162,3 +162,28 @@ fn test_status_storage_mode_maps_through_the_enum() {
         Some(StorageMode::Sparse)
     );
 }
+
+#[test]
+fn test_close_reason_maps_numbers_and_names() {
+    use rlibtorrent::enums::CloseReason;
+    assert_eq!(CloseReason::from_raw(0), CloseReason::None);
+    assert_eq!(CloseReason::from_raw(1).native_name(), "duplicate_peer_id");
+    assert_eq!(CloseReason::from_raw(288).native_name(), "pex_too_frequent");
+    assert_eq!(CloseReason::from_raw(5000), CloseReason::Unknown);
+    assert_eq!(CloseReason::Unknown.native_name(), "unknown");
+}
+
+#[test]
+fn test_force_reannounce_accepts_the_reannounce_flags() {
+    let s = loopback_session();
+    let mut p =
+        AddTorrentParams::from_magnet(&format!("magnet:?xt=urn:btih:{}", "34".repeat(20))).unwrap();
+    p.set_save_path("/tmp").unwrap();
+    let h = s.add_torrent(&p).unwrap();
+    h.force_reannounce_with(
+        0,
+        -1,
+        rlibtorrent::REANNOUNCE_IGNORE_MIN_INTERVAL | rlibtorrent::REANNOUNCE_HIGH_PRIORITY,
+    )
+    .unwrap();
+}

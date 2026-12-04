@@ -98,7 +98,8 @@ fn test_ported_rows_name_rust_items_that_exist() {
                                 || src.contains(&format!("enum {name}"))
                                 || src.contains(&format!("fn {name}"))
                                 || src.contains(&format!("    {name}("))
-                                || src.contains(&format!("mod {name}")),
+                                || src.contains(&format!("mod {name}"))
+                                || src.contains(&format!("const {name}")),
                             "{}: no item {name}",
                             r.java
                         );

@@ -123,6 +123,7 @@ extern "C" {
         t: *const rlt_torrent,
         seconds: i32,
         tracker_index: i32,
+        flags: u8,
     ) -> c_int;
     pub fn rlt_torrent_force_dht_announce(t: *const rlt_torrent) -> c_int;
     pub fn rlt_torrent_save_resume_data(t: *const rlt_torrent, flags: u8) -> c_int;

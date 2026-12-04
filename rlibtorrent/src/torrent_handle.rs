@@ -8,6 +8,11 @@ use crate::torrent_info::{TorrentInfo, Tracker};
 use crate::torrent_status::TorrentStatus;
 use rlibtorrent_sys as sys;
 
+/// `force_reannounce_with` flag: announce even if the tracker's minimum interval has not passed.
+pub const REANNOUNCE_IGNORE_MIN_INTERVAL: u8 = 1;
+/// `force_reannounce_with` flag: announce with high priority, skipping the announce queue.
+pub const REANNOUNCE_HIGH_PRIORITY: u8 = 2;
+
 /// A copy of libtorrent's `torrent_handle`: a weak reference to a torrent that lives in a session.
 ///
 /// Cloning is cheap. All methods are safe to call from any thread. After the torrent was removed every
@@ -127,9 +132,15 @@ impl TorrentHandle {
 
     /// Announces to the trackers now (all of them with `tracker_index` -1).
     pub fn force_reannounce(&self, seconds: i32, tracker_index: i32) -> Result<()> {
+        self.force_reannounce_with(seconds, tracker_index, 0)
+    }
+
+    /// Like [`TorrentHandle::force_reannounce`] with libtorrent's reannounce flags
+    /// ([`REANNOUNCE_IGNORE_MIN_INTERVAL`], [`REANNOUNCE_HIGH_PRIORITY`]).
+    pub fn force_reannounce_with(&self, seconds: i32, tracker_index: i32, flags: u8) -> Result<()> {
         self.ensure_valid()?;
         // SAFETY: raw is live.
-        check(unsafe { sys::rlt_torrent_force_reannounce(self.raw, seconds, tracker_index) })
+        check(unsafe { sys::rlt_torrent_force_reannounce(self.raw, seconds, tracker_index, flags) })
     }
 
     /// Announces to the DHT now.

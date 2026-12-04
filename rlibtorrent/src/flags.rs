@@ -247,6 +247,8 @@ impl StatusFlags {
 flag_type! {
     /// Flags for [`CreateTorrent::flags`](crate::CreateTorrent::flags) (`lt::create_flags_t`).
     CreateFlags(u32) {
+        /// Align large files to piece boundaries (jlibtorrent `TorrentBuilder.alignment`).
+        OPTIMIZE_ALIGNMENT = 0,
         /// Store merkle trees (deprecated BEP 30 style).
         MERKLE = 1,
         /// Record file modification times.

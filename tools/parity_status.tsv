@@ -874,3 +874,13 @@ swig.tracker_alert	ported	rlibtorrent::Alert
 swig.piece_block	n/a	internal piece picker pair, only visible inside picker log alerts
 swig.peer_class_info	ported	rlibtorrent::PeerClassInfo
 swig.peer_class_type_filter	ported	rlibtorrent::PeerClassSocket
+CloseReason	ported	rlibtorrent::enums::CloseReason
+CloseReason#fromSwig	ported	rlibtorrent::enums::CloseReason::from_raw
+CloseReason#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+swig.close_reason_t	ported	rlibtorrent::enums::CloseReason
+TorrentHandle#IGNORE_MIN_INTERVAL	ported	rlibtorrent::REANNOUNCE_IGNORE_MIN_INTERVAL
+TorrentHandle#HIGH_PRIORITY	ported	rlibtorrent::REANNOUNCE_HIGH_PRIORITY
+PeerLogAlert#event	ported	rlibtorrent::Alert::field_int
+swig.bt_peer_connection_handle	n/a	handles into the connection layer exist for C++ plugins; Rust-written plugins are not supported (see docs/DESIGN.md)
+swig.peer_connection_handle	n/a	handles into the connection layer exist for C++ plugins; Rust-written plugins are not supported (see docs/DESIGN.md)
+TorrentBuilder#alignment	ported	rlibtorrent::CreateFlags::OPTIMIZE_ALIGNMENT (libtorrent 2.1 no longer takes an alignment size, only the flag)
