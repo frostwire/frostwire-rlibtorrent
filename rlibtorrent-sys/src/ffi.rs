@@ -402,6 +402,36 @@ extern "C" {
         dest_hash32: *const u8,
         source: u8,
     ) -> c_int;
+    pub fn rlt_session_create_peer_class(s: *mut rlt_session, name: *const c_char) -> i32;
+    pub fn rlt_session_delete_peer_class(s: *mut rlt_session, id: i32) -> c_int;
+    pub fn rlt_session_get_peer_class(
+        s: *const rlt_session,
+        id: i32,
+        out: *mut rlt_peer_class_info,
+    ) -> c_int;
+    pub fn rlt_session_set_peer_class(
+        s: *mut rlt_session,
+        id: i32,
+        info: *const rlt_peer_class_info,
+    ) -> c_int;
+    pub fn rlt_peer_class_info_clear(i: *mut rlt_peer_class_info);
+    pub fn rlt_session_peer_class_filter_add(
+        s: *mut rlt_session,
+        first: *const c_char,
+        last: *const c_char,
+        class_mask: u32,
+    ) -> c_int;
+    pub fn rlt_session_peer_class_filter_clear(s: *mut rlt_session) -> c_int;
+    pub fn rlt_session_peer_class_type_add(
+        s: *mut rlt_session,
+        socket_kind: i32,
+        class_id: i32,
+    ) -> c_int;
+    pub fn rlt_session_peer_class_type_remove(
+        s: *mut rlt_session,
+        socket_kind: i32,
+        class_id: i32,
+    ) -> c_int;
     pub fn rlt_torrent_tracker_info(
         t: *const rlt_torrent,
         i: i32,

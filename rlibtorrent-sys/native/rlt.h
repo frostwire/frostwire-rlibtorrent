@@ -447,6 +447,27 @@ int rlt_torrent_clear_piece_deadlines(const rlt_torrent* t);
 /** Connects to an I2P peer identified by the 32 byte SHA-256 hash of its destination. */
 int rlt_torrent_connect_peer_i2p(const rlt_torrent* t, const uint8_t* dest_hash32, uint8_t source);
 
+/* ---- peer classes (bandwidth groups) ----------------------------------------------------------- */
+
+typedef struct rlt_peer_class_info {
+    int32_t ignore_unchoke_slots;
+    int32_t connection_limit_factor;
+    char* label; /* released by rlt_peer_class_info_clear */
+    int32_t upload_limit, download_limit, upload_priority, download_priority;
+} rlt_peer_class_info;
+
+int32_t rlt_session_create_peer_class(rlt_session* s, const char* name); /* -1 on failure */
+int rlt_session_delete_peer_class(rlt_session* s, int32_t id);
+int rlt_session_get_peer_class(const rlt_session* s, int32_t id, rlt_peer_class_info* out);
+int rlt_session_set_peer_class(rlt_session* s, int32_t id, const rlt_peer_class_info* info);
+void rlt_peer_class_info_clear(rlt_peer_class_info* i);
+/** Assigns the peer classes in `class_mask` (bit n = class n) to peers whose address is in first..=last. */
+int rlt_session_peer_class_filter_add(rlt_session* s, const char* first, const char* last, uint32_t class_mask);
+int rlt_session_peer_class_filter_clear(rlt_session* s);
+/** socket kind: 0 tcp, 1 tcp_ssl, 2 utp, 3 utp_ssl, 4 i2p, 5 rtc. */
+int rlt_session_peer_class_type_add(rlt_session* s, int32_t socket_kind, int32_t class_id);
+int rlt_session_peer_class_type_remove(rlt_session* s, int32_t socket_kind, int32_t class_id);
+
 /* ---- tracker details, disk io, build info ----------------------------------------------------- */
 
 typedef struct rlt_tracker_ih {

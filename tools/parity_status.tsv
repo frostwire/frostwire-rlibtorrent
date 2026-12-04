@@ -872,3 +872,5 @@ swig.picker_flags_t	ported	rlibtorrent::PickerFlags
 swig.peer_alert	ported	rlibtorrent::Alert
 swig.tracker_alert	ported	rlibtorrent::Alert
 swig.piece_block	n/a	internal piece picker pair, only visible inside picker log alerts
+swig.peer_class_info	ported	rlibtorrent::PeerClassInfo
+swig.peer_class_type_filter	ported	rlibtorrent::PeerClassSocket

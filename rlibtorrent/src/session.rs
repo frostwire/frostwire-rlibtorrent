@@ -36,6 +36,43 @@ pub const DHT_ANNOUNCE_IMPLIED_PORT: u8 = 2;
 /// `dht_announce` flag: the announce is for an SSL torrent.
 pub const DHT_ANNOUNCE_SSL_TORRENT: u8 = 4;
 
+/// Settings of a peer class: a group of peers that share rate limits and priorities
+/// (libtorrent `peer_class_info`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PeerClassInfo {
+    /// Peers of this class do not count against the unchoke slots.
+    pub ignore_unchoke_slots: bool,
+    /// Percentage by which the class scales the connection limit (100 is neutral).
+    pub connection_limit_factor: i32,
+    /// A label for debugging.
+    pub label: String,
+    /// Upload limit in bytes/s shared by the class (0 unlimited).
+    pub upload_limit: i32,
+    /// Download limit in bytes/s shared by the class (0 unlimited).
+    pub download_limit: i32,
+    /// Upload priority (1 to 255).
+    pub upload_priority: i32,
+    /// Download priority (1 to 255).
+    pub download_priority: i32,
+}
+
+/// The kind of connection a peer class can be attached to by default.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PeerClassSocket {
+    /// Plain TCP.
+    Tcp = 0,
+    /// TLS over TCP.
+    TcpSsl = 1,
+    /// uTP.
+    Utp = 2,
+    /// TLS over uTP.
+    UtpSsl = 3,
+    /// I2P.
+    I2p = 4,
+    /// WebRTC.
+    Rtc = 5,
+}
+
 /// The protocol of a port mapping request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PortmapProtocol {
@@ -429,6 +466,88 @@ impl Session {
     pub fn is_listening(&self) -> bool {
         // SAFETY: raw is live.
         unsafe { sys::rlt_session_is_listening(self.raw) > 0 }
+    }
+
+    /// Creates a peer class (a bandwidth group) and returns its id (0 to 31).
+    pub fn create_peer_class(&self, name: &str) -> Result<i32> {
+        let n = cstring(name)?;
+        // SAFETY: raw is live; n is valid for the call.
+        match unsafe { sys::rlt_session_create_peer_class(self.raw, n.as_ptr()) } {
+            -1 => Err(crate::ffi_util::lt_error()),
+            id => Ok(id),
+        }
+    }
+
+    /// Deletes a peer class.
+    pub fn delete_peer_class(&self, id: i32) -> Result<()> {
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_session_delete_peer_class(self.raw, id) })
+    }
+
+    /// Reads the settings of a peer class.
+    pub fn peer_class(&self, id: i32) -> Result<PeerClassInfo> {
+        // SAFETY: zeroed is a valid bit pattern for the plain-data info (null label, zero numbers).
+        let mut info: sys::rlt_peer_class_info = unsafe { std::mem::zeroed() };
+        // SAFETY: raw is live; info is a valid destination; the label is cleared after the copy.
+        check(unsafe { sys::rlt_session_get_peer_class(self.raw, id, &mut info) })?;
+        let out = PeerClassInfo {
+            ignore_unchoke_slots: info.ignore_unchoke_slots != 0,
+            connection_limit_factor: info.connection_limit_factor,
+            // SAFETY: label is null or a valid string until cleared.
+            label: unsafe { crate::ffi_util::borrow_string(info.label) },
+            upload_limit: info.upload_limit,
+            download_limit: info.download_limit,
+            upload_priority: info.upload_priority,
+            download_priority: info.download_priority,
+        };
+        // SAFETY: the label was allocated by the shim and is freed exactly once.
+        unsafe { sys::rlt_peer_class_info_clear(&mut info) };
+        Ok(out)
+    }
+
+    /// Changes the settings of a peer class (limits take effect immediately).
+    pub fn set_peer_class(&self, id: i32, info: &PeerClassInfo) -> Result<()> {
+        let label = cstring(&info.label)?;
+        let raw = sys::rlt_peer_class_info {
+            ignore_unchoke_slots: i32::from(info.ignore_unchoke_slots),
+            connection_limit_factor: info.connection_limit_factor,
+            label: label.as_ptr().cast_mut(),
+            upload_limit: info.upload_limit,
+            download_limit: info.download_limit,
+            upload_priority: info.upload_priority,
+            download_priority: info.download_priority,
+        };
+        // SAFETY: raw_session is live; `raw` and its label are valid for the call (the shim only reads the
+        // label and copies it).
+        check(unsafe { sys::rlt_session_set_peer_class(self.raw, id, &raw) })
+    }
+
+    /// Puts peers whose address is in `first..=last` into the peer classes of `class_mask` (bit n is
+    /// class n).
+    pub fn peer_class_filter_add(&self, first: &str, last: &str, class_mask: u32) -> Result<()> {
+        let (a, b) = (cstring(first)?, cstring(last)?);
+        // SAFETY: raw is live; a and b are valid for the call.
+        check(unsafe {
+            sys::rlt_session_peer_class_filter_add(self.raw, a.as_ptr(), b.as_ptr(), class_mask)
+        })
+    }
+
+    /// Removes every peer class filter rule.
+    pub fn peer_class_filter_clear(&self) -> Result<()> {
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_session_peer_class_filter_clear(self.raw) })
+    }
+
+    /// Puts every connection of a kind into a peer class.
+    pub fn peer_class_type_add(&self, kind: PeerClassSocket, class_id: i32) -> Result<()> {
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_session_peer_class_type_add(self.raw, kind as i32, class_id) })
+    }
+
+    /// Takes a connection kind out of a peer class.
+    pub fn peer_class_type_remove(&self, kind: PeerClassSocket, class_id: i32) -> Result<()> {
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_session_peer_class_type_remove(self.raw, kind as i32, class_id) })
     }
 
     /// Serialises the whole session state (settings, DHT nodes, IP filter, ...) for [`Session::from_state`].

@@ -56,8 +56,8 @@ pub use hash::{Sha1Hash, Sha256Hash};
 pub use info_hash::InfoHash;
 pub use manager::{AlertListener, SessionManager, SessionStats};
 pub use session::{
-    DiskIo, PortmapProtocol, Session, DHT_ANNOUNCE_IMPLIED_PORT, DHT_ANNOUNCE_SEED,
-    DHT_ANNOUNCE_SSL_TORRENT,
+    DiskIo, PeerClassInfo, PeerClassSocket, PortmapProtocol, Session, DHT_ANNOUNCE_IMPLIED_PORT,
+    DHT_ANNOUNCE_SEED, DHT_ANNOUNCE_SSL_TORRENT,
 };
 pub use settings::SettingsPack;
 pub use torrent_handle::TorrentHandle;

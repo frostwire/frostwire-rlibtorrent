@@ -1429,8 +1429,8 @@ swig.pause_flags_t	swig	type	ported	rlibtorrent::PauseFlags
 swig.peer_alert	swig	type	ported	rlibtorrent::Alert
 swig.peer_ban_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.peer_blocked_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.peer_class_info	swig	type	todo	
-swig.peer_class_type_filter	swig	type	todo	
+swig.peer_class_info	swig	type	ported	rlibtorrent::PeerClassInfo
+swig.peer_class_type_filter	swig	type	ported	rlibtorrent::PeerClassSocket
 swig.peer_connect_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.peer_connection_handle	swig	type	todo	
 swig.peer_disconnected_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)

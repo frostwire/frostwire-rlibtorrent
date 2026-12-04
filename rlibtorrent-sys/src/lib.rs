@@ -250,3 +250,16 @@ pub struct rlt_tracker_info {
     pub endpoints: *mut rlt_tracker_endpoint,
     pub n_endpoints: usize,
 }
+
+/// Settings of a peer class; release `label` with [`rlt_peer_class_info_clear`].
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct rlt_peer_class_info {
+    pub ignore_unchoke_slots: i32,
+    pub connection_limit_factor: i32,
+    pub label: *mut core::ffi::c_char,
+    pub upload_limit: i32,
+    pub download_limit: i32,
+    pub upload_priority: i32,
+    pub download_priority: i32,
+}

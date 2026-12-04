@@ -6,9 +6,9 @@ Statuses come from `tools/parity_status.tsv`. Regenerate with
 
 | status | rows |
 |---|---|
-| ported | 1245 |
+| ported | 1247 |
 | n/a | 274 |
-| todo | 31 |
+| todo | 29 |
 | total | 1550 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
@@ -1446,8 +1446,8 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.peer_alert` | swig | ported | rlibtorrent::Alert |
 | `swig.peer_ban_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.peer_blocked_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
-| `swig.peer_class_info` | swig | todo |  |
-| `swig.peer_class_type_filter` | swig | todo |  |
+| `swig.peer_class_info` | swig | ported | rlibtorrent::PeerClassInfo |
+| `swig.peer_class_type_filter` | swig | ported | rlibtorrent::PeerClassSocket |
 | `swig.peer_connect_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.peer_connection_handle` | swig | todo |  |
 | `swig.peer_disconnected_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |

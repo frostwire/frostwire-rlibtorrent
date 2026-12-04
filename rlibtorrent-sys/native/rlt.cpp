@@ -31,6 +31,8 @@
 #include "libtorrent/kademlia/item.hpp"
 #include "libtorrent/kademlia/types.hpp"
 #include "libtorrent/portmap.hpp"
+#include "libtorrent/peer_class.hpp"
+#include "libtorrent/peer_class_type_filter.hpp"
 #include "libtorrent/session_stats.hpp"
 #include "libtorrent/hex.hpp"
 #include "libtorrent/load_torrent.hpp"
@@ -64,6 +66,8 @@ struct rlt_session {
     std::mutex mtx; // serialises read-modify-write of the filters below
     lt::ip_filter ip_filter;
     lt::port_filter port_filter;
+    lt::ip_filter peer_class_filter;
+    lt::peer_class_type_filter peer_class_type_filter;
     explicit rlt_session(lt::session&& x) : s(std::move(x)) {}
 };
 
@@ -1809,6 +1813,101 @@ const char* rlt_openssl_version(void)
 #else
     return "unknown";
 #endif
+}
+
+} // extern "C"
+
+extern "C" {
+
+int32_t rlt_session_create_peer_class(rlt_session* s, const char* name)
+{
+    RLT_TRY return static_cast<int32_t>(static_cast<std::uint32_t>(s->s.create_peer_class(name))); RLT_CATCH(-1)
+}
+int rlt_session_delete_peer_class(rlt_session* s, int32_t id) { RLT_VOID_CALL(s->s.delete_peer_class(lt::peer_class_t(id))) }
+int rlt_session_get_peer_class(const rlt_session* s, int32_t id, rlt_peer_class_info* out)
+{
+    RLT_TRY
+    auto const i = s->s.get_peer_class(lt::peer_class_t(id));
+    out->ignore_unchoke_slots = i.ignore_unchoke_slots;
+    out->connection_limit_factor = i.connection_limit_factor;
+    out->label = dup_str(i.label);
+    out->upload_limit = i.upload_limit;
+    out->download_limit = i.download_limit;
+    out->upload_priority = i.upload_priority;
+    out->download_priority = i.download_priority;
+    return 0;
+    RLT_CATCH(-1)
+}
+int rlt_session_set_peer_class(rlt_session* s, int32_t id, const rlt_peer_class_info* info)
+{
+    RLT_TRY
+    lt::peer_class_info i = s->s.get_peer_class(lt::peer_class_t(id));
+    i.ignore_unchoke_slots = info->ignore_unchoke_slots != 0;
+    i.connection_limit_factor = info->connection_limit_factor;
+    if (info->label != nullptr) i.label = info->label;
+    i.upload_limit = info->upload_limit;
+    i.download_limit = info->download_limit;
+    i.upload_priority = info->upload_priority;
+    i.download_priority = info->download_priority;
+    s->s.set_peer_class(lt::peer_class_t(id), i);
+    return 0;
+    RLT_CATCH(-1)
+}
+void rlt_peer_class_info_clear(rlt_peer_class_info* i)
+{
+    std::free(i->label);
+    i->label = nullptr;
+}
+int rlt_session_peer_class_filter_add(rlt_session* s, const char* first, const char* last, uint32_t class_mask)
+{
+    RLT_TRY
+    lt::error_code ec1, ec2;
+    auto a = lt::make_address(first, ec1);
+    auto b = lt::make_address(last, ec2);
+    if (ec1 || ec2) { set_error("invalid IP address in filter range"); return -1; }
+    std::lock_guard<std::mutex> lock(s->mtx);
+    s->peer_class_filter.add_rule(a, b, class_mask);
+    s->s.set_peer_class_filter(s->peer_class_filter);
+    return 0;
+    RLT_CATCH(-1)
+}
+int rlt_session_peer_class_filter_clear(rlt_session* s)
+{
+    RLT_TRY
+    std::lock_guard<std::mutex> lock(s->mtx);
+    s->peer_class_filter = lt::ip_filter();
+    s->s.set_peer_class_filter(s->peer_class_filter);
+    return 0;
+    RLT_CATCH(-1)
+}
+static lt::socket_type_t kind_to_socket(int32_t k)
+{
+    switch (k) {
+        case 1: return lt::socket_type_t::tcp_ssl;
+        case 2: return lt::socket_type_t::utp;
+        case 3: return lt::socket_type_t::utp_ssl;
+        case 4: return lt::socket_type_t::i2p;
+        case 5: return lt::socket_type_t::rtc;
+        default: return lt::socket_type_t::tcp;
+    }
+}
+int rlt_session_peer_class_type_add(rlt_session* s, int32_t kind, int32_t class_id)
+{
+    RLT_TRY
+    std::lock_guard<std::mutex> lock(s->mtx);
+    s->peer_class_type_filter.add(static_cast<lt::peer_class_type_filter::socket_type_t>(kind_to_socket(kind)), lt::peer_class_t(class_id));
+    s->s.set_peer_class_type_filter(s->peer_class_type_filter);
+    return 0;
+    RLT_CATCH(-1)
+}
+int rlt_session_peer_class_type_remove(rlt_session* s, int32_t kind, int32_t class_id)
+{
+    RLT_TRY
+    std::lock_guard<std::mutex> lock(s->mtx);
+    s->peer_class_type_filter.remove(static_cast<lt::peer_class_type_filter::socket_type_t>(kind_to_socket(kind)), lt::peer_class_t(class_id));
+    s->s.set_peer_class_type_filter(s->peer_class_type_filter);
+    return 0;
+    RLT_CATCH(-1)
 }
 
 } // extern "C"
