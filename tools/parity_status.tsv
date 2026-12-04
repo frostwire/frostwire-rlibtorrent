@@ -1,0 +1,266 @@
+TorrentHandle#addPiece	ported	rlibtorrent::TorrentHandle::add_piece
+TorrentHandle#addTracker	ported	rlibtorrent::TorrentHandle::add_tracker
+TorrentHandle#addUrlSeed	ported	rlibtorrent::TorrentHandle::add_url_seed
+TorrentHandle#filePriorities	ported	rlibtorrent::TorrentHandle::file_priorities
+TorrentHandle#fileProgress	ported	rlibtorrent::TorrentHandle::file_progress
+TorrentHandle#flags	ported	rlibtorrent::TorrentHandle::flags
+TorrentHandle#flushCache	ported	rlibtorrent::TorrentHandle::flush_cache
+TorrentHandle#forceDHTAnnounce	ported	rlibtorrent::TorrentHandle::force_dht_announce
+TorrentHandle#forceReannounce	ported	rlibtorrent::TorrentHandle::force_reannounce
+TorrentHandle#forceRecheck	ported	rlibtorrent::TorrentHandle::force_recheck
+TorrentHandle#getDownloadLimit	ported	rlibtorrent::TorrentHandle::download_limit
+TorrentHandle#getUploadLimit	ported	rlibtorrent::TorrentHandle::upload_limit
+TorrentHandle#havePiece	ported	rlibtorrent::TorrentHandle::have_piece
+TorrentHandle#infoHash	ported	rlibtorrent::TorrentHandle::info_hash
+TorrentHandle#isValid	ported	rlibtorrent::TorrentHandle::is_valid
+TorrentHandle#moveStorage	ported	rlibtorrent::TorrentHandle::move_storage
+TorrentHandle#needSaveResumeData	ported	rlibtorrent::TorrentHandle::need_save_resume_data
+TorrentHandle#pause	ported	rlibtorrent::TorrentHandle::pause
+TorrentHandle#piecePriority	ported	rlibtorrent::TorrentHandle::piece_priority
+TorrentHandle#prioritizeFiles	ported	rlibtorrent::TorrentHandle::prioritize_files
+TorrentHandle#queuePosition	ported	rlibtorrent::TorrentHandle::queue_position
+TorrentHandle#queuePositionBottom	ported	rlibtorrent::TorrentHandle::queue_position_bottom
+TorrentHandle#queuePositionDown	ported	rlibtorrent::TorrentHandle::queue_position_down
+TorrentHandle#queuePositionTop	ported	rlibtorrent::TorrentHandle::queue_position_top
+TorrentHandle#queuePositionUp	ported	rlibtorrent::TorrentHandle::queue_position_up
+TorrentHandle#readPiece	ported	rlibtorrent::TorrentHandle::read_piece
+TorrentHandle#removeUrlSeed	ported	rlibtorrent::TorrentHandle::remove_url_seed
+TorrentHandle#renameFile	ported	rlibtorrent::TorrentHandle::rename_file
+TorrentHandle#replaceTrackers	ported	rlibtorrent::TorrentHandle::replace_trackers
+TorrentHandle#resume	ported	rlibtorrent::TorrentHandle::resume
+TorrentHandle#saveResumeData	ported	rlibtorrent::TorrentHandle::save_resume_data
+TorrentHandle#scrapeTracker	ported	rlibtorrent::TorrentHandle::scrape_tracker
+TorrentHandle#setDownloadLimit	ported	rlibtorrent::TorrentHandle::set_download_limit
+TorrentHandle#setUploadLimit	ported	rlibtorrent::TorrentHandle::set_upload_limit
+TorrentHandle#setFlags	ported	rlibtorrent::TorrentHandle::set_flags
+TorrentHandle#unsetFlags	ported	rlibtorrent::TorrentHandle::unset_flags
+TorrentHandle#status	ported	rlibtorrent::TorrentHandle::status
+TorrentHandle#torrentFile	ported	rlibtorrent::TorrentHandle::torrent_info
+TorrentHandle#trackers	ported	rlibtorrent::TorrentHandle::trackers
+TorrentHandle#name	ported	rlibtorrent::TorrentHandle::status().name
+TorrentHandle#savePath	ported	TorrentHandle::status().save_path
+TorrentHandle#FLUSH_DISK_CACHE	ported	rlibtorrent::ResumeDataFlags::FLUSH_DISK_CACHE
+TorrentHandle#SAVE_INFO_DICT	ported	rlibtorrent::ResumeDataFlags::SAVE_INFO_DICT
+TorrentHandle#ONLY_IF_MODIFIED	ported	rlibtorrent::ResumeDataFlags::IF_COUNTERS_CHANGED
+TorrentHandle#QUERY_ACCURATE_DOWNLOAD_COUNTERS	ported	rlibtorrent::StatusFlags::QUERY_ACCURATE_DOWNLOAD_COUNTERS
+TorrentHandle#QUERY_DISTRIBUTED_COPIES	ported	rlibtorrent::StatusFlags::QUERY_DISTRIBUTED_COPIES
+TorrentHandle#QUERY_LAST_SEEN_COMPLETE	ported	rlibtorrent::StatusFlags::QUERY_LAST_SEEN_COMPLETE
+TorrentHandle#QUERY_NAME	ported	rlibtorrent::StatusFlags::QUERY_NAME
+TorrentHandle#QUERY_PIECES	ported	rlibtorrent::StatusFlags::QUERY_PIECES
+TorrentHandle#QUERY_SAVE_PATH	ported	rlibtorrent::StatusFlags::QUERY_SAVE_PATH
+TorrentHandle#QUERY_TORRENT_FILE	ported	rlibtorrent::StatusFlags::QUERY_TORRENT_FILE
+TorrentHandle#QUERY_VERIFIED_PIECES	ported	rlibtorrent::StatusFlags::QUERY_VERIFIED_PIECES
+TorrentHandle#OVERWRITE_EXISTING	ported	TorrentHandle::add_piece(.., overwrite: bool)
+TorrentHandle#PIECE_GRANULARITY	ported	TorrentHandle::file_progress(piece_granularity: bool)
+TorrentHandle#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+TorrentHandle#TorrentHandle	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+TorrentStatus#activeDuration	ported	rlibtorrent::TorrentStatus::active_duration
+TorrentStatus#addedTime	ported	rlibtorrent::TorrentStatus::added_time
+TorrentStatus#allTimeDownload	ported	rlibtorrent::TorrentStatus::all_time_download
+TorrentStatus#allTimeUpload	ported	rlibtorrent::TorrentStatus::all_time_upload
+TorrentStatus#blockSize	ported	rlibtorrent::TorrentStatus::block_size
+TorrentStatus#completedTime	ported	rlibtorrent::TorrentStatus::completed_time
+TorrentStatus#connectCandidates	ported	rlibtorrent::TorrentStatus::connect_candidates
+TorrentStatus#connectionsLimit	ported	rlibtorrent::TorrentStatus::connections_limit
+TorrentStatus#currentTracker	ported	rlibtorrent::TorrentStatus::current_tracker
+TorrentStatus#distributedCopies	ported	rlibtorrent::TorrentStatus::distributed_copies
+TorrentStatus#distributedFraction	ported	rlibtorrent::TorrentStatus::distributed_fraction
+TorrentStatus#distributedFullCopies	ported	rlibtorrent::TorrentStatus::distributed_full_copies
+TorrentStatus#downBandwidthQueue	ported	rlibtorrent::TorrentStatus::down_bandwidth_queue
+TorrentStatus#downloadPayloadRate	ported	rlibtorrent::TorrentStatus::download_payload_rate
+TorrentStatus#downloadRate	ported	rlibtorrent::TorrentStatus::download_rate
+TorrentStatus#errorCode	ported	rlibtorrent::TorrentStatus::error_code
+TorrentStatus#finishedDuration	ported	rlibtorrent::TorrentStatus::finished_duration
+TorrentStatus#flags	ported	rlibtorrent::TorrentStatus::flags
+TorrentStatus#hasIncoming	ported	rlibtorrent::TorrentStatus::has_incoming
+TorrentStatus#hasMetadata	ported	rlibtorrent::TorrentStatus::has_metadata
+TorrentStatus#infoHash	ported	rlibtorrent::TorrentStatus::info_hash
+TorrentStatus#infoHashV1	ported	rlibtorrent::TorrentStatus::info_hash
+TorrentStatus#infoHashV2	ported	rlibtorrent::TorrentStatus::info_hash
+TorrentStatus#isFinished	ported	rlibtorrent::TorrentStatus::is_finished
+TorrentStatus#isMovingStorage	ported	rlibtorrent::TorrentStatus::moving_storage
+TorrentStatus#isSeeding	ported	rlibtorrent::TorrentStatus::is_seeding
+TorrentStatus#lastDownload	ported	rlibtorrent::TorrentStatus::last_download
+TorrentStatus#lastSeenComplete	ported	rlibtorrent::TorrentStatus::last_seen_complete
+TorrentStatus#lastUpload	ported	rlibtorrent::TorrentStatus::last_upload
+TorrentStatus#listPeers	ported	rlibtorrent::TorrentStatus::list_peers
+TorrentStatus#listSeeds	ported	rlibtorrent::TorrentStatus::list_seeds
+TorrentStatus#name	ported	rlibtorrent::TorrentStatus::name
+TorrentStatus#nextAnnounce	ported	rlibtorrent::TorrentStatus::next_announce
+TorrentStatus#numComplete	ported	rlibtorrent::TorrentStatus::num_complete
+TorrentStatus#numConnections	ported	rlibtorrent::TorrentStatus::num_connections
+TorrentStatus#numIncomplete	ported	rlibtorrent::TorrentStatus::num_incomplete
+TorrentStatus#numPeers	ported	rlibtorrent::TorrentStatus::num_peers
+TorrentStatus#numPieces	ported	rlibtorrent::TorrentStatus::num_pieces
+TorrentStatus#numSeeds	ported	rlibtorrent::TorrentStatus::num_seeds
+TorrentStatus#numUploads	ported	rlibtorrent::TorrentStatus::num_uploads
+TorrentStatus#progress	ported	rlibtorrent::TorrentStatus::progress
+TorrentStatus#progressPpm	ported	rlibtorrent::TorrentStatus::progress_ppm
+TorrentStatus#queuePosition	ported	rlibtorrent::TorrentStatus::queue_position
+TorrentStatus#seedRank	ported	rlibtorrent::TorrentStatus::seed_rank
+TorrentStatus#seedingDuration	ported	rlibtorrent::TorrentStatus::seeding_duration
+TorrentStatus#state	ported	rlibtorrent::TorrentStatus::state
+TorrentStatus#total	ported	rlibtorrent::TorrentStatus::total
+TorrentStatus#totalDone	ported	rlibtorrent::TorrentStatus::total_done
+TorrentStatus#totalDownload	ported	rlibtorrent::TorrentStatus::total_download
+TorrentStatus#totalFailedBytes	ported	rlibtorrent::TorrentStatus::total_failed_bytes
+TorrentStatus#totalPayloadDownload	ported	rlibtorrent::TorrentStatus::total_payload_download
+TorrentStatus#totalPayloadUpload	ported	rlibtorrent::TorrentStatus::total_payload_upload
+TorrentStatus#totalRedundantBytes	ported	rlibtorrent::TorrentStatus::total_redundant_bytes
+TorrentStatus#totalUpload	ported	rlibtorrent::TorrentStatus::total_upload
+TorrentStatus#totalWanted	ported	rlibtorrent::TorrentStatus::total_wanted
+TorrentStatus#totalWantedDone	ported	rlibtorrent::TorrentStatus::total_wanted_done
+TorrentStatus#upBandwidthQueue	ported	rlibtorrent::TorrentStatus::up_bandwidth_queue
+TorrentStatus#uploadPayloadRate	ported	rlibtorrent::TorrentStatus::upload_payload_rate
+TorrentStatus#uploadRate	ported	rlibtorrent::TorrentStatus::upload_rate
+TorrentStatus#uploadsLimit	ported	rlibtorrent::TorrentStatus::uploads_limit
+TorrentStatus#needSaveResume	ported	rlibtorrent::TorrentStatus::flags (TorrentFlags::NEED_SAVE_RESUME)
+TorrentStatus#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+TorrentStatus#TorrentStatus	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+TorrentStatus	ported	rlibtorrent::TorrentStatus
+TorrentHandle	ported	rlibtorrent::TorrentHandle
+TorrentInfo#TorrentInfo	ported	rlibtorrent::TorrentInfo::from_bytes / from_file
+TorrentInfo#comment	ported	rlibtorrent::TorrentInfo::comment
+TorrentInfo#creationDate	ported	rlibtorrent::TorrentInfo::creation_date
+TorrentInfo#creator	ported	rlibtorrent::TorrentInfo::creator
+TorrentInfo#files	ported	rlibtorrent::TorrentInfo::files / file
+TorrentInfo#hashForPiece	ported	rlibtorrent::TorrentInfo::hash_for_piece
+TorrentInfo#infoHashV1	ported	rlibtorrent::TorrentInfo::info_hash
+TorrentInfo#infoHashV2	ported	rlibtorrent::TorrentInfo::info_hash
+TorrentInfo#isI2p	ported	rlibtorrent::TorrentInfo::is_i2p
+TorrentInfo#isPrivate	ported	rlibtorrent::TorrentInfo::is_private
+TorrentInfo#name	ported	rlibtorrent::TorrentInfo::name
+TorrentInfo#nodes	ported	rlibtorrent::TorrentInfo::nodes
+TorrentInfo#numFiles	ported	rlibtorrent::TorrentInfo::num_files
+TorrentInfo#numPieces	ported	rlibtorrent::TorrentInfo::num_pieces
+TorrentInfo#pieceLength	ported	rlibtorrent::TorrentInfo::piece_length
+TorrentInfo#pieceSize	ported	rlibtorrent::TorrentInfo::piece_size
+TorrentInfo#totalSize	ported	rlibtorrent::TorrentInfo::total_size
+TorrentInfo#trackers	ported	rlibtorrent::TorrentInfo::trackers
+TorrentInfo#webSeeds	ported	rlibtorrent::TorrentInfo::web_seeds
+TorrentInfo#isValid	ported	rlibtorrent::TorrentInfo::from_bytes (a TorrentInfo is always valid)
+TorrentInfo#isLoaded	ported	rlibtorrent::TorrentInfo::from_bytes (always loaded)
+TorrentInfo#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+TorrentInfo#swigParams	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+TorrentInfo	ported	rlibtorrent::TorrentInfo
+AddTorrentParams#AddTorrentParams	ported	rlibtorrent::AddTorrentParams::new
+AddTorrentParams#createInstance	ported	rlibtorrent::AddTorrentParams::new
+AddTorrentParams#parseMagnetUri	ported	rlibtorrent::AddTorrentParams::from_magnet
+AddTorrentParams#downloadLimit	ported	rlibtorrent::AddTorrentParams::set_limits
+AddTorrentParams#uploadLimit	ported	rlibtorrent::AddTorrentParams::set_limits
+AddTorrentParams#maxConnections	ported	rlibtorrent::AddTorrentParams::set_limits
+AddTorrentParams#maxUploads	ported	rlibtorrent::AddTorrentParams::set_limits
+AddTorrentParams#filePriorities	ported	rlibtorrent::AddTorrentParams::set_file_priorities
+AddTorrentParams#flags	ported	rlibtorrent::AddTorrentParams::flags / set_flags
+AddTorrentParams#getInfoHashes	ported	rlibtorrent::AddTorrentParams::info_hash
+AddTorrentParams#setInfoHashes	ported	rlibtorrent::AddTorrentParams::from_info_hash
+AddTorrentParams#name	ported	rlibtorrent::AddTorrentParams::name / set_name
+AddTorrentParams#peers	ported	rlibtorrent::AddTorrentParams::add_peer
+AddTorrentParams#savePath	ported	rlibtorrent::AddTorrentParams::save_path / set_save_path
+AddTorrentParams#torrentInfo	ported	rlibtorrent::AddTorrentParams::torrent_info / set_torrent_info
+AddTorrentParams#trackers	ported	rlibtorrent::AddTorrentParams::trackers / add_tracker
+AddTorrentParams#trackerTiers	ported	rlibtorrent::AddTorrentParams::trackers
+AddTorrentParams#urlSeeds	ported	rlibtorrent::AddTorrentParams::url_seeds / add_url_seed
+AddTorrentParams#writeResumeData	ported	rlibtorrent::AddTorrentParams::write_resume_data
+AddTorrentParams#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+AddTorrentParams	ported	rlibtorrent::AddTorrentParams
+SettingsPack#SettingsPack	ported	rlibtorrent::SettingsPack::new
+SettingsPack#getBoolean	ported	rlibtorrent::SettingsPack::get_bool
+SettingsPack#getInteger	ported	rlibtorrent::SettingsPack::get_int
+SettingsPack#getString	ported	rlibtorrent::SettingsPack::get_str
+SettingsPack#setBoolean	ported	rlibtorrent::SettingsPack::set_bool
+SettingsPack#setInteger	ported	rlibtorrent::SettingsPack::set_int
+SettingsPack#setString	ported	rlibtorrent::SettingsPack::set_str
+SettingsPack#hasValue	ported	rlibtorrent::SettingsPack::has
+SettingsPack#listenInterfaces	ported	rlibtorrent::SettingsPack::set_str(settings::strings::LISTEN_INTERFACES, ..)
+SettingsPack#downloadRateLimit	ported	rlibtorrent::SettingsPack::set_int(settings::ints::DOWNLOAD_RATE_LIMIT, ..)
+SettingsPack#uploadRateLimit	ported	rlibtorrent::SettingsPack::set_int(settings::ints::UPLOAD_RATE_LIMIT, ..)
+SettingsPack#connectionsLimit	ported	rlibtorrent::SettingsPack::set_int(settings::ints::CONNECTIONS_LIMIT, ..)
+SettingsPack#isEnableDht	ported	rlibtorrent::SettingsPack::get_bool(settings::bools::ENABLE_DHT)
+SettingsPack#setEnableDht	ported	rlibtorrent::SettingsPack::set_bool(settings::bools::ENABLE_DHT, ..)
+SettingsPack#isEnableLsd	ported	rlibtorrent::SettingsPack::get_bool(settings::bools::ENABLE_LSD)
+SettingsPack#setEnableLsd	ported	rlibtorrent::SettingsPack::set_bool(settings::bools::ENABLE_LSD, ..)
+SettingsPack#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+SettingsPack	ported	rlibtorrent::SettingsPack
+SessionManager#applySettings	ported	rlibtorrent::Session::apply_settings
+SessionManager#isDhtRunning	ported	rlibtorrent::Session::is_dht_running
+SessionManager#isPaused	ported	rlibtorrent::Session::is_paused
+SessionManager#pause	ported	rlibtorrent::Session::pause
+SessionManager#resume	ported	rlibtorrent::Session::resume
+SessionManager#postDhtStats	ported	rlibtorrent::Session::post_dht_stats
+SessionManager#postSessionStats	ported	rlibtorrent::Session::post_session_stats
+SessionManager#postTorrentUpdates	ported	rlibtorrent::Session::post_torrent_updates
+SessionManager#remove	ported	rlibtorrent::Session::remove_torrent
+SessionManager#find	ported	rlibtorrent::Session::find_torrent
+SessionManager#getTorrentHandles	ported	rlibtorrent::Session::torrents
+SessionManager#saveState	ported	rlibtorrent::Session::save_state
+SessionManager#settings	ported	rlibtorrent::Session::settings
+SessionManager#start	ported	rlibtorrent::Session::new / from_state
+SessionManager#stop	ported	rlibtorrent::Session::drop(Session)
+SessionManager#SessionManager	ported	rlibtorrent::Session::new
+SessionManager#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+SessionHandle#addTorrent	ported	rlibtorrent::Session::add_torrent
+SessionHandle#applySettings	ported	rlibtorrent::Session::apply_settings
+SessionHandle#asyncAddTorrent	ported	rlibtorrent::Session::async_add_torrent
+SessionHandle#findTorrent	ported	rlibtorrent::Session::find_torrent
+SessionHandle#getListenPort	ported	rlibtorrent::Session::listen_port
+SessionHandle#getSslListenPort	ported	rlibtorrent::Session::ssl_listen_port
+SessionHandle#isDhtRunning	ported	rlibtorrent::Session::is_dht_running
+SessionHandle#isPaused	ported	rlibtorrent::Session::is_paused
+SessionHandle#pause	ported	rlibtorrent::Session::pause
+SessionHandle#postDhtStats	ported	rlibtorrent::Session::post_dht_stats
+SessionHandle#postSessionStats	ported	rlibtorrent::Session::post_session_stats
+SessionHandle#postTorrentUpdates	ported	rlibtorrent::Session::post_torrent_updates
+SessionHandle#removeTorrent	ported	rlibtorrent::Session::remove_torrent
+SessionHandle#resume	ported	rlibtorrent::Session::resume
+SessionHandle#sessionState	ported	rlibtorrent::Session::save_state
+SessionHandle#settings	ported	rlibtorrent::Session::settings
+SessionHandle#torrents	ported	rlibtorrent::Session::torrents
+SessionHandle#isValid	ported	rlibtorrent::Session::(a Session is valid while it exists)
+SessionHandle#DELETE_FILES	ported	rlibtorrent::RemoveFlags::DELETE_FILES
+SessionHandle#DELETE_PARTFILE	ported	rlibtorrent::RemoveFlags::DELETE_PARTFILE
+SessionHandle#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+SessionHandle#SessionHandle	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+SessionManager	ported	rlibtorrent::Session
+SessionHandle	ported	rlibtorrent::Session
+TorrentFlags#APPLY_IP_FILTER	ported	rlibtorrent::TorrentFlags::APPLY_IP_FILTER
+TorrentFlags#AUTO_MANAGED	ported	rlibtorrent::TorrentFlags::AUTO_MANAGED
+TorrentFlags#DISABLE_DHT	ported	rlibtorrent::TorrentFlags::DISABLE_DHT
+TorrentFlags#DISABLE_LSD	ported	rlibtorrent::TorrentFlags::DISABLE_LSD
+TorrentFlags#DISABLE_PEX	ported	rlibtorrent::TorrentFlags::DISABLE_PEX
+TorrentFlags#DUPLICATE_IS_ERROR	ported	rlibtorrent::TorrentFlags::DUPLICATE_IS_ERROR
+TorrentFlags#NEED_SAVE_RESUME	ported	rlibtorrent::TorrentFlags::NEED_SAVE_RESUME
+TorrentFlags#PAUSED	ported	rlibtorrent::TorrentFlags::PAUSED
+TorrentFlags#SEED_MODE	ported	rlibtorrent::TorrentFlags::SEED_MODE
+TorrentFlags#SEQUENTIAL_DOWNLOAD	ported	rlibtorrent::TorrentFlags::SEQUENTIAL_DOWNLOAD
+TorrentFlags#SHARE_MODE	ported	rlibtorrent::TorrentFlags::SHARE_MODE
+TorrentFlags#STOP_WHEN_READY	ported	rlibtorrent::TorrentFlags::STOP_WHEN_READY
+TorrentFlags#SUPER_SEEDING	ported	rlibtorrent::TorrentFlags::SUPER_SEEDING
+TorrentFlags#UPDATE_SUBSCRIBE	ported	rlibtorrent::TorrentFlags::UPDATE_SUBSCRIBE
+TorrentFlags#UPLOAD_MODE	ported	rlibtorrent::TorrentFlags::UPLOAD_MODE
+TorrentFlags#ALL	ported	rlibtorrent::TorrentFlags::ALL
+TorrentFlags	ported	rlibtorrent::TorrentFlags
+InfoHash	ported	rlibtorrent::InfoHash
+InfoHash#getV1	ported	rlibtorrent::InfoHash::v1
+InfoHash#getV2	ported	rlibtorrent::InfoHash::v2
+InfoHash#hasV1	ported	rlibtorrent::InfoHash::v1().is_some()
+InfoHash#hasV2	ported	rlibtorrent::InfoHash::v2().is_some()
+InfoHash#getBest	ported	rlibtorrent::InfoHash::to_hex (best hash)
+InfoHash#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+InfoHash#InfoHash	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+TorrentBuilder	ported	rlibtorrent::CreateTorrent
+TorrentBuilder#TorrentBuilder	ported	rlibtorrent::CreateTorrent::new
+TorrentBuilder#addTracker	ported	rlibtorrent::CreateTorrent::tracker
+TorrentBuilder#addUrlSeed	ported	rlibtorrent::CreateTorrent::web_seed
+TorrentBuilder#comment	ported	rlibtorrent::CreateTorrent::comment
+TorrentBuilder#creator	ported	rlibtorrent::CreateTorrent::creator
+TorrentBuilder#pieceSize	ported	rlibtorrent::CreateTorrent::piece_size
+TorrentBuilder#setPrivate	ported	rlibtorrent::CreateTorrent::private
+TorrentBuilder#generate	ported	rlibtorrent::CreateTorrent::build
+TorrentBuilder#flags	ported	rlibtorrent::CreateTorrent::flags
+TorrentBuilder#path	ported	rlibtorrent::CreateTorrent::build(path)
+LibTorrent#version	ported	rlibtorrent::libtorrent_version
+NativeLibraryLoader	n/a	libtorrent is statically linked; there is no JNI library to load
+Pair	n/a	Rust uses tuples
+Vectors	n/a	Rust uses Vec and slices
+AlertListener	n/a	Java callback interface; Rust polls Session::pop_alerts (a listener layer is a later todo)

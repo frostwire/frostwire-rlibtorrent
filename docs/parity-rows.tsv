@@ -1,0 +1,1550 @@
+wrapper.AddTorrentParams	class	type	ported	rlibtorrent::AddTorrentParams
+wrapper.AddTorrentParams.AddTorrentParams()	class	member	ported	rlibtorrent::AddTorrentParams::new
+wrapper.AddTorrentParams.AddTorrentParams(add_torrent_params)	class	member	ported	rlibtorrent::AddTorrentParams::new
+wrapper.AddTorrentParams.bannedPeers()	class	member	todo	
+wrapper.AddTorrentParams.bannedPeers(List<TcpEndpoint>)	class	member	todo	
+wrapper.AddTorrentParams.createInstance()	class	member	ported	rlibtorrent::AddTorrentParams::new
+wrapper.AddTorrentParams.dhtNodes()	class	member	todo	
+wrapper.AddTorrentParams.dhtNodes(List<Pair<String,Integer>>)	class	member	todo	
+wrapper.AddTorrentParams.downloadLimit()	class	member	ported	rlibtorrent::AddTorrentParams::set_limits
+wrapper.AddTorrentParams.downloadLimit(int)	class	member	ported	rlibtorrent::AddTorrentParams::set_limits
+wrapper.AddTorrentParams.filePriorities(Priority[])	class	member	ported	rlibtorrent::AddTorrentParams::set_file_priorities
+wrapper.AddTorrentParams.flags()	class	member	ported	rlibtorrent::AddTorrentParams::flags / set_flags
+wrapper.AddTorrentParams.flags(torrent_flags_t)	class	member	ported	rlibtorrent::AddTorrentParams::flags / set_flags
+wrapper.AddTorrentParams.getInfoHashes()	class	member	ported	rlibtorrent::AddTorrentParams::info_hash
+wrapper.AddTorrentParams.get_verified_leaf_hashes()	class	member	todo	
+wrapper.AddTorrentParams.maxConnections()	class	member	ported	rlibtorrent::AddTorrentParams::set_limits
+wrapper.AddTorrentParams.maxConnections(int)	class	member	ported	rlibtorrent::AddTorrentParams::set_limits
+wrapper.AddTorrentParams.maxUploads()	class	member	ported	rlibtorrent::AddTorrentParams::set_limits
+wrapper.AddTorrentParams.maxUploads(int)	class	member	ported	rlibtorrent::AddTorrentParams::set_limits
+wrapper.AddTorrentParams.name()	class	member	ported	rlibtorrent::AddTorrentParams::name / set_name
+wrapper.AddTorrentParams.name(String)	class	member	ported	rlibtorrent::AddTorrentParams::name / set_name
+wrapper.AddTorrentParams.parseMagnetUri(String)	class	member	ported	rlibtorrent::AddTorrentParams::from_magnet
+wrapper.AddTorrentParams.peers()	class	member	ported	rlibtorrent::AddTorrentParams::add_peer
+wrapper.AddTorrentParams.peers(List<TcpEndpoint>)	class	member	ported	rlibtorrent::AddTorrentParams::add_peer
+wrapper.AddTorrentParams.piecePriorities(Priority[])	class	member	todo	
+wrapper.AddTorrentParams.savePath()	class	member	ported	rlibtorrent::AddTorrentParams::save_path / set_save_path
+wrapper.AddTorrentParams.savePath(String)	class	member	ported	rlibtorrent::AddTorrentParams::save_path / set_save_path
+wrapper.AddTorrentParams.setInfoHashes(InfoHash)	class	member	ported	rlibtorrent::AddTorrentParams::from_info_hash
+wrapper.AddTorrentParams.storageMode()	class	member	todo	
+wrapper.AddTorrentParams.storageMode(StorageMode)	class	member	todo	
+wrapper.AddTorrentParams.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.AddTorrentParams.torrentInfo()	class	member	ported	rlibtorrent::AddTorrentParams::torrent_info / set_torrent_info
+wrapper.AddTorrentParams.torrentInfo(TorrentInfo)	class	member	ported	rlibtorrent::AddTorrentParams::torrent_info / set_torrent_info
+wrapper.AddTorrentParams.trackerId()	class	member	todo	
+wrapper.AddTorrentParams.trackerId(String)	class	member	todo	
+wrapper.AddTorrentParams.trackerTiers()	class	member	ported	rlibtorrent::AddTorrentParams::trackers
+wrapper.AddTorrentParams.trackerTiers(List<Integer>)	class	member	ported	rlibtorrent::AddTorrentParams::trackers
+wrapper.AddTorrentParams.trackers()	class	member	ported	rlibtorrent::AddTorrentParams::trackers / add_tracker
+wrapper.AddTorrentParams.trackers(List<String>)	class	member	ported	rlibtorrent::AddTorrentParams::trackers / add_tracker
+wrapper.AddTorrentParams.uploadLimit()	class	member	ported	rlibtorrent::AddTorrentParams::set_limits
+wrapper.AddTorrentParams.uploadLimit(int)	class	member	ported	rlibtorrent::AddTorrentParams::set_limits
+wrapper.AddTorrentParams.urlSeeds()	class	member	ported	rlibtorrent::AddTorrentParams::url_seeds / add_url_seed
+wrapper.AddTorrentParams.urlSeeds(List<String>)	class	member	ported	rlibtorrent::AddTorrentParams::url_seeds / add_url_seed
+wrapper.AddTorrentParams.version()	class	member	todo	
+wrapper.AddTorrentParams.writeResumeData(AddTorrentParams)	class	member	ported	rlibtorrent::AddTorrentParams::write_resume_data
+wrapper.Address	class	type	todo	
+wrapper.Address.Address()	class	member	todo	
+wrapper.Address.Address(String)	class	member	todo	
+wrapper.Address.Address(address)	class	member	todo	
+wrapper.Address.clone()	class	member	todo	
+wrapper.Address.compareTo(Address)	class	member	todo	
+wrapper.Address.isLoopback()	class	member	todo	
+wrapper.Address.isMulticast()	class	member	todo	
+wrapper.Address.isUnspecified()	class	member	todo	
+wrapper.Address.isV4()	class	member	todo	
+wrapper.Address.isV6()	class	member	todo	
+wrapper.Address.swig()	class	member	todo	
+wrapper.Address.toString()	class	member	todo	
+wrapper.AlertListener	interface	type	n/a	Java callback interface; Rust polls Session::pop_alerts (a listener layer is a later todo)
+wrapper.AnnounceEndpoint	class	type	todo	
+wrapper.AnnounceEndpoint.AnnounceEndpoint(announce_endpoint)	class	member	todo	
+wrapper.AnnounceEndpoint.enabled()	class	member	todo	
+wrapper.AnnounceEndpoint.infohashV1()	class	member	todo	
+wrapper.AnnounceEndpoint.infohashV2()	class	member	todo	
+wrapper.AnnounceEndpoint.localEndpoint()	class	member	todo	
+wrapper.AnnounceEndpoint.swig()	class	member	todo	
+wrapper.AnnounceEntry	class	type	todo	
+wrapper.AnnounceEntry.AnnounceEntry(String)	class	member	todo	
+wrapper.AnnounceEntry.AnnounceEntry(announce_entry)	class	member	todo	
+wrapper.AnnounceEntry.endpoints()	class	member	todo	
+wrapper.AnnounceEntry.failLimit()	class	member	todo	
+wrapper.AnnounceEntry.failLimit(short)	class	member	todo	
+wrapper.AnnounceEntry.isVerified()	class	member	todo	
+wrapper.AnnounceEntry.source()	class	member	todo	
+wrapper.AnnounceEntry.swig()	class	member	todo	
+wrapper.AnnounceEntry.tier()	class	member	todo	
+wrapper.AnnounceEntry.tier(short)	class	member	todo	
+wrapper.AnnounceEntry.trackerId()	class	member	todo	
+wrapper.AnnounceEntry.trackerId(String)	class	member	todo	
+wrapper.AnnounceEntry.url()	class	member	todo	
+wrapper.AnnounceEntry.url(String)	class	member	todo	
+wrapper.AnnounceInfohash	class	type	todo	
+wrapper.AnnounceInfohash.AnnounceInfohash(announce_infohash)	class	member	todo	
+wrapper.AnnounceInfohash.fails()	class	member	todo	
+wrapper.AnnounceInfohash.isWorking()	class	member	todo	
+wrapper.AnnounceInfohash.message()	class	member	todo	
+wrapper.AnnounceInfohash.updating()	class	member	todo	
+wrapper.BDecodeNode	class	type	todo	
+wrapper.BDecodeNode.BDecodeNode(bdecode_node)	class	member	todo	
+wrapper.BDecodeNode.BDecodeNode(bdecode_node,byte_vector)	class	member	todo	
+wrapper.BDecodeNode.bdecode(byte[])	class	member	todo	
+wrapper.BDecodeNode.buffer()	class	member	todo	
+wrapper.BDecodeNode.getDict(String)	class	member	todo	
+wrapper.BDecodeNode.getInt(String)	class	member	todo	
+wrapper.BDecodeNode.getList(String)	class	member	todo	
+wrapper.BDecodeNode.getString(String)	class	member	todo	
+wrapper.BDecodeNode.hasDict(String)	class	member	todo	
+wrapper.BDecodeNode.hasInt(String)	class	member	todo	
+wrapper.BDecodeNode.hasList(String)	class	member	todo	
+wrapper.BDecodeNode.hasString(String)	class	member	todo	
+wrapper.BDecodeNode.swig()	class	member	todo	
+wrapper.BDecodeNode.toString()	class	member	todo	
+wrapper.BlockInfo	class	type	todo	
+wrapper.BlockInfo.BlockInfo(block_info)	class	member	todo	
+wrapper.BlockInfo.blockSize()	class	member	todo	
+wrapper.BlockInfo.bytesProgress()	class	member	todo	
+wrapper.BlockInfo.numPeers()	class	member	todo	
+wrapper.BlockInfo.peer()	class	member	todo	
+wrapper.BlockInfo.state()	class	member	todo	
+wrapper.BlockInfo.swig()	class	member	todo	
+wrapper.DhtLookup	class	type	todo	
+wrapper.DhtLookup.DhtLookup(dht_lookup)	class	member	todo	
+wrapper.DhtLookup.branchFactor()	class	member	todo	
+wrapper.DhtLookup.firstTimeout()	class	member	todo	
+wrapper.DhtLookup.lastSent()	class	member	todo	
+wrapper.DhtLookup.nodesLeft()	class	member	todo	
+wrapper.DhtLookup.outstandingRequests()	class	member	todo	
+wrapper.DhtLookup.responses()	class	member	todo	
+wrapper.DhtLookup.swig()	class	member	todo	
+wrapper.DhtLookup.target()	class	member	todo	
+wrapper.DhtLookup.timeouts()	class	member	todo	
+wrapper.DhtLookup.type()	class	member	todo	
+wrapper.DhtRoutingBucket	class	type	todo	
+wrapper.DhtRoutingBucket.DhtRoutingBucket(dht_routing_bucket)	class	member	todo	
+wrapper.DhtRoutingBucket.lastActive()	class	member	todo	
+wrapper.DhtRoutingBucket.numNodes()	class	member	todo	
+wrapper.DhtRoutingBucket.numReplacements()	class	member	todo	
+wrapper.DhtRoutingBucket.swig()	class	member	todo	
+wrapper.Ed25519	class	type	todo	
+wrapper.Ed25519.addScalarPublic(byte[],byte[])	class	member	todo	
+wrapper.Ed25519.addScalarSecret(byte[],byte[])	class	member	todo	
+wrapper.Ed25519.createKeypair(byte[])	class	member	todo	
+wrapper.Ed25519.createSeed()	class	member	todo	
+wrapper.Ed25519.keyExchange(byte[],byte[])	class	member	todo	
+wrapper.Ed25519.sign(byte[],byte[],byte[])	class	member	todo	
+wrapper.Ed25519.verify(byte[],byte[],byte[])	class	member	todo	
+wrapper.Entry	class	type	todo	
+wrapper.Entry.Entry(String)	class	member	todo	
+wrapper.Entry.Entry(entry)	class	member	todo	
+wrapper.Entry.Entry(long)	class	member	todo	
+wrapper.Entry.bdecode(File)	class	member	todo	
+wrapper.Entry.bdecode(byte[])	class	member	todo	
+wrapper.Entry.bencode()	class	member	todo	
+wrapper.Entry.bytes()	class	member	todo	
+wrapper.Entry.dictionary()	class	member	todo	
+wrapper.Entry.dictionaryKeys()	class	member	todo	
+wrapper.Entry.equals(Object)	class	member	todo	
+wrapper.Entry.fromList(List<?>)	class	member	todo	
+wrapper.Entry.fromMap(Map<String,?>)	class	member	todo	
+wrapper.Entry.get(byte[])	class	member	todo	
+wrapper.Entry.hashCode()	class	member	todo	
+wrapper.Entry.integer()	class	member	todo	
+wrapper.Entry.list()	class	member	todo	
+wrapper.Entry.string()	class	member	todo	
+wrapper.Entry.swig()	class	member	todo	
+wrapper.Entry.toString()	class	member	todo	
+wrapper.EnumNet	class	type	todo	
+wrapper.EnumNet.enumInterfaces(SessionManager)	class	member	todo	
+wrapper.EnumNet.enumRoutes(SessionManager)	class	member	todo	
+wrapper.EnumNet.getGateway(SessionManager,IpInterface,ip_route_vector)	class	member	todo	
+wrapper.ErrorCode	class	type	todo	
+wrapper.ErrorCode.ErrorCode(error_code)	class	member	todo	
+wrapper.ErrorCode.isError()	class	member	todo	
+wrapper.ErrorCode.message()	class	member	todo	
+wrapper.ErrorCode.value()	class	member	todo	
+wrapper.FileSlice	class	type	todo	
+wrapper.FileSlice.FileSlice(file_slice)	class	member	todo	
+wrapper.FileSlice.fileIndex()	class	member	todo	
+wrapper.FileSlice.offset()	class	member	todo	
+wrapper.FileSlice.size()	class	member	todo	
+wrapper.FileSlice.toString()	class	member	todo	
+wrapper.FileStorage	class	type	todo	
+wrapper.FileStorage.FLAG_EXECUTABLE	class	member	todo	
+wrapper.FileStorage.FLAG_HIDDEN	class	member	todo	
+wrapper.FileStorage.FLAG_PAD_FILE	class	member	todo	
+wrapper.FileStorage.FLAG_SYMLINK	class	member	todo	
+wrapper.FileStorage.FileStorage(file_storage)	class	member	todo	
+wrapper.FileStorage.addFile(String,long)	class	member	todo	
+wrapper.FileStorage.addFile(String,long,file_flags_t)	class	member	todo	
+wrapper.FileStorage.addFile(String,long,file_flags_t,int)	class	member	todo	
+wrapper.FileStorage.addFile(String,long,file_flags_t,int,String)	class	member	todo	
+wrapper.FileStorage.fileAbsolutePath(int)	class	member	todo	
+wrapper.FileStorage.fileFlags(int)	class	member	todo	
+wrapper.FileStorage.fileIndexAtOffset(long)	class	member	todo	
+wrapper.FileStorage.fileName(int)	class	member	todo	
+wrapper.FileStorage.fileOffset(int)	class	member	todo	
+wrapper.FileStorage.filePath(int)	class	member	todo	
+wrapper.FileStorage.filePath(int,String)	class	member	todo	
+wrapper.FileStorage.fileSize(int)	class	member	todo	
+wrapper.FileStorage.isValid()	class	member	todo	
+wrapper.FileStorage.mapBlock(int,long,int)	class	member	todo	
+wrapper.FileStorage.mapFile(int,long,int)	class	member	todo	
+wrapper.FileStorage.name()	class	member	todo	
+wrapper.FileStorage.name(String)	class	member	todo	
+wrapper.FileStorage.numFiles()	class	member	todo	
+wrapper.FileStorage.numPieces()	class	member	todo	
+wrapper.FileStorage.numPieces(int)	class	member	todo	
+wrapper.FileStorage.padFileAt(int)	class	member	todo	
+wrapper.FileStorage.paths()	class	member	todo	
+wrapper.FileStorage.pieceLength()	class	member	todo	
+wrapper.FileStorage.pieceLength(int)	class	member	todo	
+wrapper.FileStorage.pieceSize(int)	class	member	todo	
+wrapper.FileStorage.reserve(int)	class	member	todo	
+wrapper.FileStorage.swig()	class	member	todo	
+wrapper.FileStorage.ti()	class	member	todo	
+wrapper.FileStorage.totalSize()	class	member	todo	
+wrapper.InfoHash	class	type	ported	rlibtorrent::InfoHash
+wrapper.InfoHash.InfoHash()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.InfoHash.InfoHash(info_hash_t)	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.InfoHash.getBest()	class	member	ported	rlibtorrent::InfoHash::to_hex (best hash)
+wrapper.InfoHash.getV1()	class	member	ported	rlibtorrent::InfoHash::v1
+wrapper.InfoHash.getV2()	class	member	ported	rlibtorrent::InfoHash::v2
+wrapper.InfoHash.hasV1()	class	member	ported	rlibtorrent::InfoHash::v1().is_some()
+wrapper.InfoHash.hasV2()	class	member	ported	rlibtorrent::InfoHash::v2().is_some()
+wrapper.InfoHash.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.IntSeries	class	type	todo	
+wrapper.IntSeries.get(int)	class	member	todo	
+wrapper.IntSeries.last()	class	member	todo	
+wrapper.IntSeries.size()	class	member	todo	
+wrapper.IntSeries.toString()	class	member	todo	
+wrapper.LibTorrent	class	type	todo	
+wrapper.LibTorrent.boostVersion()	class	member	todo	
+wrapper.LibTorrent.boostVersionNum()	class	member	todo	
+wrapper.LibTorrent.findMetricIdx(String)	class	member	todo	
+wrapper.LibTorrent.hasArmNeonSupport()	class	member	todo	
+wrapper.LibTorrent.hasWebTorrentSupport()	class	member	todo	
+wrapper.LibTorrent.jlibtorrentVersion()	class	member	todo	
+wrapper.LibTorrent.opensslVersion()	class	member	todo	
+wrapper.LibTorrent.opensslVersionNum()	class	member	todo	
+wrapper.LibTorrent.revision()	class	member	todo	
+wrapper.LibTorrent.sessionStatsMetrics()	class	member	todo	
+wrapper.LibTorrent.version()	class	member	ported	rlibtorrent::libtorrent_version
+wrapper.LibTorrent.versionNum()	class	member	todo	
+wrapper.MoveFlags	enum	type	todo	
+wrapper.MoveFlags.fromSwig(move_flags_t)	enum	member	todo	
+wrapper.MoveFlags.swig()	enum	member	todo	
+wrapper.NativeLibraryLoader	class	type	n/a	libtorrent is statically linked; there is no JNI library to load
+wrapper.NativeLibraryLoader.checkNativeVersion(String,String)	class	member	n/a	libtorrent is statically linked; there is no JNI library to load
+wrapper.NativeLibraryLoader.load(String,ClassLoader)	class	member	n/a	libtorrent is statically linked; there is no JNI library to load
+wrapper.NativeLibraryLoader.loadedLibrary()	class	member	n/a	libtorrent is statically linked; there is no JNI library to load
+wrapper.Operation	enum	type	todo	
+wrapper.Operation.fromSwig(int)	enum	member	todo	
+wrapper.Operation.fromSwig(operation_t)	enum	member	todo	
+wrapper.Operation.nativeName()	enum	member	todo	
+wrapper.Operation.swig()	enum	member	todo	
+wrapper.Pair	class	type	n/a	Rust uses tuples
+wrapper.Pair.Pair(T1,T2)	class	member	n/a	Rust uses tuples
+wrapper.PartialPieceInfo	class	type	todo	
+wrapper.PartialPieceInfo.PartialPieceInfo(partial_piece_info)	class	member	todo	
+wrapper.PartialPieceInfo.blocksInPiece()	class	member	todo	
+wrapper.PartialPieceInfo.finished()	class	member	todo	
+wrapper.PartialPieceInfo.pieceIndex()	class	member	todo	
+wrapper.PartialPieceInfo.requested()	class	member	todo	
+wrapper.PartialPieceInfo.swig()	class	member	todo	
+wrapper.PartialPieceInfo.writing()	class	member	todo	
+wrapper.PeerInfo	class	type	todo	
+wrapper.PeerInfo.PeerInfo(peer_info)	class	member	todo	
+wrapper.PeerInfo.client()	class	member	todo	
+wrapper.PeerInfo.connectionType()	class	member	todo	
+wrapper.PeerInfo.downSpeed()	class	member	todo	
+wrapper.PeerInfo.flags()	class	member	todo	
+wrapper.PeerInfo.ip()	class	member	todo	
+wrapper.PeerInfo.progress()	class	member	todo	
+wrapper.PeerInfo.progressPpm()	class	member	todo	
+wrapper.PeerInfo.source()	class	member	todo	
+wrapper.PeerInfo.totalDownload()	class	member	todo	
+wrapper.PeerInfo.totalUpload()	class	member	todo	
+wrapper.PeerInfo.upSpeed()	class	member	todo	
+wrapper.PeerRequest	class	type	todo	
+wrapper.PeerRequest.PeerRequest(peer_request)	class	member	todo	
+wrapper.PeerRequest.length()	class	member	todo	
+wrapper.PeerRequest.piece()	class	member	todo	
+wrapper.PeerRequest.start()	class	member	todo	
+wrapper.PeerRequest.swig()	class	member	todo	
+wrapper.PeerRequest.toString()	class	member	todo	
+wrapper.PieceIndexBitfield	class	type	todo	
+wrapper.PieceIndexBitfield.PieceIndexBitfield(bitfield)	class	member	todo	
+wrapper.PieceIndexBitfield.clear()	class	member	todo	
+wrapper.PieceIndexBitfield.clearAll()	class	member	todo	
+wrapper.PieceIndexBitfield.clearBit(int)	class	member	todo	
+wrapper.PieceIndexBitfield.count()	class	member	todo	
+wrapper.PieceIndexBitfield.findFirstSet()	class	member	todo	
+wrapper.PieceIndexBitfield.findLastClear()	class	member	todo	
+wrapper.PieceIndexBitfield.getBit(int)	class	member	todo	
+wrapper.PieceIndexBitfield.isAllSet()	class	member	todo	
+wrapper.PieceIndexBitfield.isEmpty()	class	member	todo	
+wrapper.PieceIndexBitfield.isNoneSet()	class	member	todo	
+wrapper.PieceIndexBitfield.resize(int)	class	member	todo	
+wrapper.PieceIndexBitfield.resize(int,boolean)	class	member	todo	
+wrapper.PieceIndexBitfield.setAll()	class	member	todo	
+wrapper.PieceIndexBitfield.setBit(int)	class	member	todo	
+wrapper.PieceIndexBitfield.size()	class	member	todo	
+wrapper.PieceIndexBitfield.swig()	class	member	todo	
+wrapper.PieceIndexBitfield.ts()	class	member	todo	
+wrapper.PiecesTracker	class	type	todo	
+wrapper.PiecesTracker.PiecesTracker(TorrentInfo)	class	member	todo	
+wrapper.PiecesTracker.getSequentialDownloadedBytes(int)	class	member	todo	
+wrapper.PiecesTracker.getSequentialDownloadedPieces(int)	class	member	todo	
+wrapper.PiecesTracker.isComplete(int)	class	member	todo	
+wrapper.PiecesTracker.numFiles()	class	member	todo	
+wrapper.PiecesTracker.numPieces()	class	member	todo	
+wrapper.PiecesTracker.setComplete(int,boolean)	class	member	todo	
+wrapper.PortmapProtocol	enum	type	todo	
+wrapper.PortmapProtocol.fromSwig(int)	enum	member	todo	
+wrapper.PortmapProtocol.swig()	enum	member	todo	
+wrapper.PortmapTransport	enum	type	todo	
+wrapper.PortmapTransport.fromSwig(int)	enum	member	todo	
+wrapper.PortmapTransport.swig()	enum	member	todo	
+wrapper.Priority	enum	type	todo	
+wrapper.Priority.array(Priority,int)	enum	member	todo	
+wrapper.Priority.fromSwig(int)	enum	member	todo	
+wrapper.Priority.swig()	enum	member	todo	
+wrapper.SessionHandle	class	type	ported	rlibtorrent::Session
+wrapper.SessionHandle.DELETE_FILES	class	member	ported	rlibtorrent::RemoveFlags::DELETE_FILES
+wrapper.SessionHandle.DELETE_PARTFILE	class	member	ported	rlibtorrent::RemoveFlags::DELETE_PARTFILE
+wrapper.SessionHandle.DHT_ANNOUNCE_IMPLIED_PORT	class	member	todo	
+wrapper.SessionHandle.DHT_ANNOUNCE_SEED	class	member	todo	
+wrapper.SessionHandle.DHT_ANNOUNCE_SSL_TORRENT	class	member	todo	
+wrapper.SessionHandle.PAUSED	class	member	todo	
+wrapper.SessionHandle.REOPEN_MAP_PORTS	class	member	todo	
+wrapper.SessionHandle.SAVE_DHT_STATE	class	member	todo	
+wrapper.SessionHandle.SAVE_EXTENSION_STATE	class	member	todo	
+wrapper.SessionHandle.SAVE_IP_FILTER	class	member	todo	
+wrapper.SessionHandle.SAVE_SETTINGS	class	member	todo	
+wrapper.SessionHandle.SessionHandle(session_handle)	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.SessionHandle.TCP	class	member	todo	
+wrapper.SessionHandle.UDP	class	member	todo	
+wrapper.SessionHandle.addDhtNode(Pair<String,Integer>)	class	member	todo	
+wrapper.SessionHandle.addPortMapping(PortmapProtocol,int,int)	class	member	todo	
+wrapper.SessionHandle.addTorrent(AddTorrentParams,ErrorCode)	class	member	ported	rlibtorrent::Session::add_torrent
+wrapper.SessionHandle.applySettings(SettingsPack)	class	member	ported	rlibtorrent::Session::apply_settings
+wrapper.SessionHandle.asyncAddTorrent(AddTorrentParams)	class	member	ported	rlibtorrent::Session::async_add_torrent
+wrapper.SessionHandle.deletePortMapping(int)	class	member	todo	
+wrapper.SessionHandle.dhtAnnounce(Sha1Hash)	class	member	todo	
+wrapper.SessionHandle.dhtAnnounce(Sha1Hash,int,byte)	class	member	todo	
+wrapper.SessionHandle.dhtDirectRequest(UdpEndpoint,Entry)	class	member	todo	
+wrapper.SessionHandle.dhtDirectRequest(UdpEndpoint,Entry,long)	class	member	todo	
+wrapper.SessionHandle.dhtGetItem(Sha1Hash)	class	member	todo	
+wrapper.SessionHandle.dhtGetItem(byte[],byte[])	class	member	todo	
+wrapper.SessionHandle.dhtGetPeers(Sha1Hash)	class	member	todo	
+wrapper.SessionHandle.dhtPutItem(Entry)	class	member	todo	
+wrapper.SessionHandle.dhtPutItem(byte[],byte[],Entry,byte[])	class	member	todo	
+wrapper.SessionHandle.findTorrent(Sha1Hash)	class	member	ported	rlibtorrent::Session::find_torrent
+wrapper.SessionHandle.getListenPort()	class	member	ported	rlibtorrent::Session::listen_port
+wrapper.SessionHandle.getSslListenPort()	class	member	ported	rlibtorrent::Session::ssl_listen_port
+wrapper.SessionHandle.isDhtRunning()	class	member	ported	rlibtorrent::Session::is_dht_running
+wrapper.SessionHandle.isListening()	class	member	todo	
+wrapper.SessionHandle.isPaused()	class	member	ported	rlibtorrent::Session::is_paused
+wrapper.SessionHandle.isValid()	class	member	ported	rlibtorrent::Session::(a Session is valid while it exists)
+wrapper.SessionHandle.pause()	class	member	ported	rlibtorrent::Session::pause
+wrapper.SessionHandle.postDhtStats()	class	member	ported	rlibtorrent::Session::post_dht_stats
+wrapper.SessionHandle.postSessionStats()	class	member	ported	rlibtorrent::Session::post_session_stats
+wrapper.SessionHandle.postTorrentUpdates()	class	member	ported	rlibtorrent::Session::post_torrent_updates
+wrapper.SessionHandle.postTorrentUpdates(status_flags_t)	class	member	ported	rlibtorrent::Session::post_torrent_updates
+wrapper.SessionHandle.removeTorrent(TorrentHandle)	class	member	ported	rlibtorrent::Session::remove_torrent
+wrapper.SessionHandle.removeTorrent(TorrentHandle,remove_flags_t)	class	member	ported	rlibtorrent::Session::remove_torrent
+wrapper.SessionHandle.reopenNetworkSockets()	class	member	todo	
+wrapper.SessionHandle.reopenNetworkSockets(reopen_network_flags_t)	class	member	todo	
+wrapper.SessionHandle.resume()	class	member	ported	rlibtorrent::Session::resume
+wrapper.SessionHandle.sessionState()	class	member	ported	rlibtorrent::Session::save_state
+wrapper.SessionHandle.sessionState(save_state_flags_t)	class	member	ported	rlibtorrent::Session::save_state
+wrapper.SessionHandle.settings()	class	member	ported	rlibtorrent::Session::settings
+wrapper.SessionHandle.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.SessionHandle.torrents()	class	member	ported	rlibtorrent::Session::torrents
+wrapper.SessionManager	class	type	ported	rlibtorrent::Session
+wrapper.SessionManager.SessionManager()	class	member	ported	rlibtorrent::Session::new
+wrapper.SessionManager.SessionManager(boolean)	class	member	ported	rlibtorrent::Session::new
+wrapper.SessionManager.addListener(AlertListener)	class	member	todo	
+wrapper.SessionManager.applySettings(SettingsPack)	class	member	ported	rlibtorrent::Session::apply_settings
+wrapper.SessionManager.dhtAnnounce(Sha1Hash)	class	member	todo	
+wrapper.SessionManager.dhtAnnounce(Sha1Hash,int,int)	class	member	todo	
+wrapper.SessionManager.dhtGetItem(Sha1Hash,int)	class	member	todo	
+wrapper.SessionManager.dhtGetItem(final byte[],final byte[],int)	class	member	todo	
+wrapper.SessionManager.dhtGetPeers(Sha1Hash,int)	class	member	todo	
+wrapper.SessionManager.dhtNodes()	class	member	todo	
+wrapper.SessionManager.dhtPutItem(Entry)	class	member	todo	
+wrapper.SessionManager.dhtPutItem(byte[],byte[],Entry,byte[])	class	member	todo	
+wrapper.SessionManager.download(String,File,torrent_flags_t)	class	member	todo	
+wrapper.SessionManager.download(TorrentInfo,File)	class	member	todo	
+wrapper.SessionManager.download(TorrentInfo,File,File,Priority[],List<TcpEndpoint>,torrent_flags_t)	class	member	todo	
+wrapper.SessionManager.downloadRate()	class	member	todo	
+wrapper.SessionManager.downloadRateLimit()	class	member	todo	
+wrapper.SessionManager.downloadRateLimit(int)	class	member	todo	
+wrapper.SessionManager.externalAddress()	class	member	todo	
+wrapper.SessionManager.fetchMagnet(String,int,File)	class	member	todo	
+wrapper.SessionManager.find(Sha1Hash)	class	member	ported	rlibtorrent::Session::find_torrent
+wrapper.SessionManager.find(Sha256Hash)	class	member	ported	rlibtorrent::Session::find_torrent
+wrapper.SessionManager.find(TorrentInfo)	class	member	ported	rlibtorrent::Session::find_torrent
+wrapper.SessionManager.getTorrentHandles()	class	member	ported	rlibtorrent::Session::torrents
+wrapper.SessionManager.isDhtRunning()	class	member	ported	rlibtorrent::Session::is_dht_running
+wrapper.SessionManager.isFirewalled()	class	member	todo	
+wrapper.SessionManager.isPaused()	class	member	ported	rlibtorrent::Session::is_paused
+wrapper.SessionManager.isRunning()	class	member	todo	
+wrapper.SessionManager.lastAlertError()	class	member	todo	
+wrapper.SessionManager.listenEndpoints()	class	member	todo	
+wrapper.SessionManager.listenInterfaces()	class	member	todo	
+wrapper.SessionManager.listenInterfaces(String)	class	member	todo	
+wrapper.SessionManager.magnetPeers()	class	member	todo	
+wrapper.SessionManager.maxActiveDownloads()	class	member	todo	
+wrapper.SessionManager.maxActiveDownloads(int)	class	member	todo	
+wrapper.SessionManager.maxActiveSeeds()	class	member	todo	
+wrapper.SessionManager.maxActiveSeeds(int)	class	member	todo	
+wrapper.SessionManager.maxConnections()	class	member	todo	
+wrapper.SessionManager.maxConnections(int)	class	member	todo	
+wrapper.SessionManager.maxPeers()	class	member	todo	
+wrapper.SessionManager.maxPeers(int)	class	member	todo	
+wrapper.SessionManager.moveStorage(File)	class	member	todo	
+wrapper.SessionManager.pause()	class	member	ported	rlibtorrent::Session::pause
+wrapper.SessionManager.postDhtStats()	class	member	ported	rlibtorrent::Session::post_dht_stats
+wrapper.SessionManager.postSessionStats()	class	member	ported	rlibtorrent::Session::post_session_stats
+wrapper.SessionManager.postTorrentUpdates()	class	member	ported	rlibtorrent::Session::post_torrent_updates
+wrapper.SessionManager.remove(TorrentHandle)	class	member	ported	rlibtorrent::Session::remove_torrent
+wrapper.SessionManager.remove(TorrentHandle,remove_flags_t)	class	member	ported	rlibtorrent::Session::remove_torrent
+wrapper.SessionManager.removeListener(AlertListener)	class	member	todo	
+wrapper.SessionManager.reopenNetworkSockets()	class	member	todo	
+wrapper.SessionManager.restart()	class	member	todo	
+wrapper.SessionManager.resume()	class	member	ported	rlibtorrent::Session::resume
+wrapper.SessionManager.saveState()	class	member	ported	rlibtorrent::Session::save_state
+wrapper.SessionManager.settings()	class	member	ported	rlibtorrent::Session::settings
+wrapper.SessionManager.start()	class	member	ported	rlibtorrent::Session::new / from_state
+wrapper.SessionManager.start(SessionParams)	class	member	ported	rlibtorrent::Session::new / from_state
+wrapper.SessionManager.startDht()	class	member	todo	
+wrapper.SessionManager.stats()	class	member	todo	
+wrapper.SessionManager.stop()	class	member	ported	rlibtorrent::Session::drop(Session)
+wrapper.SessionManager.stopDht()	class	member	todo	
+wrapper.SessionManager.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.SessionManager.totalDownload()	class	member	todo	
+wrapper.SessionManager.totalUpload()	class	member	todo	
+wrapper.SessionManager.uploadRate()	class	member	todo	
+wrapper.SessionManager.uploadRateLimit()	class	member	todo	
+wrapper.SessionManager.uploadRateLimit(int)	class	member	todo	
+wrapper.SessionParams	class	type	todo	
+wrapper.SessionParams.SessionParams()	class	member	todo	
+wrapper.SessionParams.SessionParams(File)	class	member	todo	
+wrapper.SessionParams.SessionParams(SettingsPack)	class	member	todo	
+wrapper.SessionParams.SessionParams(byte[])	class	member	todo	
+wrapper.SessionParams.SessionParams(session_params)	class	member	todo	
+wrapper.SessionParams.getSettings()	class	member	todo	
+wrapper.SessionParams.setDefaultDiskIO()	class	member	todo	
+wrapper.SessionParams.setPosixDiskIO()	class	member	todo	
+wrapper.SessionParams.setPreadDiskIO()	class	member	todo	
+wrapper.SessionParams.setSettings(SettingsPack)	class	member	todo	
+wrapper.SessionParams.swig()	class	member	todo	
+wrapper.SessionStats	class	type	todo	
+wrapper.SessionStats.dhtNodes()	class	member	todo	
+wrapper.SessionStats.downloadRate()	class	member	todo	
+wrapper.SessionStats.totalDownload()	class	member	todo	
+wrapper.SessionStats.totalUpload()	class	member	todo	
+wrapper.SessionStats.uploadRate()	class	member	todo	
+wrapper.SettingsPack	class	type	ported	rlibtorrent::SettingsPack
+wrapper.SettingsPack.DEFAULT_WEBTORRENT_STUN_SERVER	class	member	todo	
+wrapper.SettingsPack.SettingsPack()	class	member	ported	rlibtorrent::SettingsPack::new
+wrapper.SettingsPack.SettingsPack(settings_pack)	class	member	ported	rlibtorrent::SettingsPack::new
+wrapper.SettingsPack.activeChecking()	class	member	todo	
+wrapper.SettingsPack.activeChecking(int)	class	member	todo	
+wrapper.SettingsPack.activeDhtLimit()	class	member	todo	
+wrapper.SettingsPack.activeDhtLimit(int)	class	member	todo	
+wrapper.SettingsPack.activeDownloads()	class	member	todo	
+wrapper.SettingsPack.activeDownloads(int)	class	member	todo	
+wrapper.SettingsPack.activeLimit()	class	member	todo	
+wrapper.SettingsPack.activeLimit(int)	class	member	todo	
+wrapper.SettingsPack.activeLsdLimit()	class	member	todo	
+wrapper.SettingsPack.activeLsdLimit(int)	class	member	todo	
+wrapper.SettingsPack.activeSeeds()	class	member	todo	
+wrapper.SettingsPack.activeSeeds(int)	class	member	todo	
+wrapper.SettingsPack.activeTrackerLimit()	class	member	todo	
+wrapper.SettingsPack.activeTrackerLimit(int)	class	member	todo	
+wrapper.SettingsPack.alertQueueSize()	class	member	todo	
+wrapper.SettingsPack.alertQueueSize(int)	class	member	todo	
+wrapper.SettingsPack.allowMultipleConnectionsPerPid()	class	member	todo	
+wrapper.SettingsPack.allowMultipleConnectionsPerPid(boolean)	class	member	todo	
+wrapper.SettingsPack.anonymousMode()	class	member	todo	
+wrapper.SettingsPack.anonymousMode(boolean)	class	member	todo	
+wrapper.SettingsPack.applyFilterToDht()	class	member	todo	
+wrapper.SettingsPack.applyFilterToDht(boolean)	class	member	todo	
+wrapper.SettingsPack.clear()	class	member	todo	
+wrapper.SettingsPack.clear(int)	class	member	todo	
+wrapper.SettingsPack.connectionsLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::CONNECTIONS_LIMIT, ..)
+wrapper.SettingsPack.connectionsLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::CONNECTIONS_LIMIT, ..)
+wrapper.SettingsPack.dhtUploadRate()	class	member	todo	
+wrapper.SettingsPack.dhtUploadRate(int)	class	member	todo	
+wrapper.SettingsPack.diskDisableCopyOnWrite()	class	member	todo	
+wrapper.SettingsPack.diskDisableCopyOnWrite(boolean)	class	member	todo	
+wrapper.SettingsPack.downloadRateLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::DOWNLOAD_RATE_LIMIT, ..)
+wrapper.SettingsPack.downloadRateLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::DOWNLOAD_RATE_LIMIT, ..)
+wrapper.SettingsPack.getBoolean(int)	class	member	ported	rlibtorrent::SettingsPack::get_bool
+wrapper.SettingsPack.getBytes(int)	class	member	todo	
+wrapper.SettingsPack.getDhtBootstrapNodes()	class	member	todo	
+wrapper.SettingsPack.getInteger(int)	class	member	ported	rlibtorrent::SettingsPack::get_int
+wrapper.SettingsPack.getMaxMetadataSize()	class	member	todo	
+wrapper.SettingsPack.getPeerFingerprint()	class	member	todo	
+wrapper.SettingsPack.getString(int)	class	member	ported	rlibtorrent::SettingsPack::get_str
+wrapper.SettingsPack.getWebtorrentStunServer()	class	member	todo	
+wrapper.SettingsPack.hasValue(int)	class	member	ported	rlibtorrent::SettingsPack::has
+wrapper.SettingsPack.inactivityTimeout()	class	member	todo	
+wrapper.SettingsPack.inactivityTimeout(int)	class	member	todo	
+wrapper.SettingsPack.isEnableDht()	class	member	ported	rlibtorrent::SettingsPack::get_bool(settings::bools::ENABLE_DHT)
+wrapper.SettingsPack.isEnableLsd()	class	member	ported	rlibtorrent::SettingsPack::get_bool(settings::bools::ENABLE_LSD)
+wrapper.SettingsPack.listenInterfaces()	class	member	ported	rlibtorrent::SettingsPack::set_str(settings::strings::LISTEN_INTERFACES, ..)
+wrapper.SettingsPack.listenInterfaces(String)	class	member	ported	rlibtorrent::SettingsPack::set_str(settings::strings::LISTEN_INTERFACES, ..)
+wrapper.SettingsPack.maxPeerlistSize()	class	member	todo	
+wrapper.SettingsPack.maxPeerlistSize(int)	class	member	todo	
+wrapper.SettingsPack.maxQueuedDiskBytes()	class	member	todo	
+wrapper.SettingsPack.maxQueuedDiskBytes(int)	class	member	todo	
+wrapper.SettingsPack.maxWebtorrentOffers()	class	member	todo	
+wrapper.SettingsPack.maxWebtorrentOffers(int)	class	member	todo	
+wrapper.SettingsPack.minWebsocketAnnounceInterval()	class	member	todo	
+wrapper.SettingsPack.minWebsocketAnnounceInterval(int)	class	member	todo	
+wrapper.SettingsPack.natpmpGateway()	class	member	todo	
+wrapper.SettingsPack.natpmpGateway(String)	class	member	todo	
+wrapper.SettingsPack.natpmpLeaseDuration()	class	member	todo	
+wrapper.SettingsPack.natpmpLeaseDuration(int)	class	member	todo	
+wrapper.SettingsPack.seedingOutgoingConnections()	class	member	todo	
+wrapper.SettingsPack.seedingOutgoingConnections(boolean)	class	member	todo	
+wrapper.SettingsPack.sendBufferWatermark()	class	member	todo	
+wrapper.SettingsPack.sendBufferWatermark(int)	class	member	todo	
+wrapper.SettingsPack.setBoolean(int,boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool
+wrapper.SettingsPack.setBytes(int,byte[])	class	member	todo	
+wrapper.SettingsPack.setDhtBootstrapNodes(String)	class	member	todo	
+wrapper.SettingsPack.setEnableDht(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool(settings::bools::ENABLE_DHT, ..)
+wrapper.SettingsPack.setEnableLsd(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool(settings::bools::ENABLE_LSD, ..)
+wrapper.SettingsPack.setInteger(int,int)	class	member	ported	rlibtorrent::SettingsPack::set_int
+wrapper.SettingsPack.setMaxMetadataSize(int)	class	member	todo	
+wrapper.SettingsPack.setPeerFingerprint(byte[])	class	member	todo	
+wrapper.SettingsPack.setString(int,String)	class	member	ported	rlibtorrent::SettingsPack::set_str
+wrapper.SettingsPack.setWebtorrentStunServer(String)	class	member	todo	
+wrapper.SettingsPack.stopTrackerTimeout()	class	member	todo	
+wrapper.SettingsPack.stopTrackerTimeout(int)	class	member	todo	
+wrapper.SettingsPack.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.SettingsPack.tickInterval()	class	member	todo	
+wrapper.SettingsPack.tickInterval(int)	class	member	todo	
+wrapper.SettingsPack.uploadRateLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::UPLOAD_RATE_LIMIT, ..)
+wrapper.SettingsPack.uploadRateLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::UPLOAD_RATE_LIMIT, ..)
+wrapper.SettingsPack.validateHttpsTrackers()	class	member	todo	
+wrapper.SettingsPack.validateHttpsTrackers(boolean)	class	member	todo	
+wrapper.SettingsPack.webtorrentConnectionTimeout()	class	member	todo	
+wrapper.SettingsPack.webtorrentConnectionTimeout(int)	class	member	todo	
+wrapper.Sha1Hash	class	type	todo	
+wrapper.Sha1Hash.Sha1Hash()	class	member	todo	
+wrapper.Sha1Hash.Sha1Hash(String)	class	member	todo	
+wrapper.Sha1Hash.Sha1Hash(byte[])	class	member	todo	
+wrapper.Sha1Hash.Sha1Hash(sha1_hash)	class	member	todo	
+wrapper.Sha1Hash.clear()	class	member	todo	
+wrapper.Sha1Hash.clone()	class	member	todo	
+wrapper.Sha1Hash.compareTo(Sha1Hash)	class	member	todo	
+wrapper.Sha1Hash.countLeadingZeroes()	class	member	todo	
+wrapper.Sha1Hash.equals(Object)	class	member	todo	
+wrapper.Sha1Hash.hashCode()	class	member	todo	
+wrapper.Sha1Hash.isAllZeros()	class	member	todo	
+wrapper.Sha1Hash.max()	class	member	todo	
+wrapper.Sha1Hash.min()	class	member	todo	
+wrapper.Sha1Hash.swig()	class	member	todo	
+wrapper.Sha1Hash.toHex()	class	member	todo	
+wrapper.Sha1Hash.toString()	class	member	todo	
+wrapper.Sha256Hash	class	type	todo	
+wrapper.Sha256Hash.Sha256Hash()	class	member	todo	
+wrapper.Sha256Hash.Sha256Hash(String)	class	member	todo	
+wrapper.Sha256Hash.Sha256Hash(byte[])	class	member	todo	
+wrapper.Sha256Hash.Sha256Hash(sha256_hash)	class	member	todo	
+wrapper.Sha256Hash.clear()	class	member	todo	
+wrapper.Sha256Hash.clone()	class	member	todo	
+wrapper.Sha256Hash.compareTo(Sha256Hash)	class	member	todo	
+wrapper.Sha256Hash.countLeadingZeroes()	class	member	todo	
+wrapper.Sha256Hash.equals(Object)	class	member	todo	
+wrapper.Sha256Hash.hashCode()	class	member	todo	
+wrapper.Sha256Hash.isAllZeros()	class	member	todo	
+wrapper.Sha256Hash.max()	class	member	todo	
+wrapper.Sha256Hash.min()	class	member	todo	
+wrapper.Sha256Hash.swig()	class	member	todo	
+wrapper.Sha256Hash.toHex()	class	member	todo	
+wrapper.Sha256Hash.toString()	class	member	todo	
+wrapper.StatsMetric	class	type	todo	
+wrapper.StatsMetric.DHT_NODES_GAUGE_INDEX	class	member	todo	
+wrapper.StatsMetric.DHT_NODES_GAUGE_NAME	class	member	todo	
+wrapper.StatsMetric.FILE_POOL_HITS_COUNTER_INDEX	class	member	todo	
+wrapper.StatsMetric.FILE_POOL_HITS_COUNTER_NAME	class	member	todo	
+wrapper.StatsMetric.FILE_POOL_MISSES_COUNTER_INDEX	class	member	todo	
+wrapper.StatsMetric.FILE_POOL_MISSES_COUNTER_NAME	class	member	todo	
+wrapper.StatsMetric.FILE_POOL_RACE_COUNTER_INDEX	class	member	todo	
+wrapper.StatsMetric.FILE_POOL_RACE_COUNTER_NAME	class	member	todo	
+wrapper.StatsMetric.FILE_POOL_SIZE_GAUGE_INDEX	class	member	todo	
+wrapper.StatsMetric.FILE_POOL_SIZE_GAUGE_NAME	class	member	todo	
+wrapper.StatsMetric.FILE_POOL_THREAD_STALL_COUNTER_INDEX	class	member	todo	
+wrapper.StatsMetric.FILE_POOL_THREAD_STALL_COUNTER_NAME	class	member	todo	
+wrapper.StatsMetric.NET_RECV_BYTES_COUNTER_INDEX	class	member	todo	
+wrapper.StatsMetric.NET_RECV_BYTES_COUNTER_NAME	class	member	todo	
+wrapper.StatsMetric.NET_RECV_IP_OVERHEAD_BYTES_COUNTER_INDEX	class	member	todo	
+wrapper.StatsMetric.NET_RECV_IP_OVERHEAD_BYTES_COUNTER_NAME	class	member	todo	
+wrapper.StatsMetric.NET_RECV_PAYLOAD_BYTES_COUNTER_INDEX	class	member	todo	
+wrapper.StatsMetric.NET_RECV_PAYLOAD_BYTES_COUNTER_NAME	class	member	todo	
+wrapper.StatsMetric.NET_SENT_BYTES_COUNTER_INDEX	class	member	todo	
+wrapper.StatsMetric.NET_SENT_BYTES_COUNTER_NAME	class	member	todo	
+wrapper.StatsMetric.NET_SENT_IP_OVERHEAD_BYTES_COUNTER_INDEX	class	member	todo	
+wrapper.StatsMetric.NET_SENT_IP_OVERHEAD_BYTES_COUNTER_NAME	class	member	todo	
+wrapper.StatsMetric.NET_SENT_PAYLOAD_BYTES_COUNTER_INDEX	class	member	todo	
+wrapper.StatsMetric.NET_SENT_PAYLOAD_BYTES_COUNTER_NAME	class	member	todo	
+wrapper.StatsMetric.TYPE_COUNTER	class	member	todo	
+wrapper.StatsMetric.TYPE_GAUGE	class	member	todo	
+wrapper.StatsMetric.toString()	class	member	todo	
+wrapper.StorageMode	enum	type	todo	
+wrapper.StorageMode.fromSwig(int)	enum	member	todo	
+wrapper.StorageMode.swig()	enum	member	todo	
+wrapper.TcpEndpoint	class	type	todo	
+wrapper.TcpEndpoint.TcpEndpoint()	class	member	todo	
+wrapper.TcpEndpoint.TcpEndpoint(Address,int)	class	member	todo	
+wrapper.TcpEndpoint.TcpEndpoint(String,int)	class	member	todo	
+wrapper.TcpEndpoint.TcpEndpoint(tcp_endpoint)	class	member	todo	
+wrapper.TcpEndpoint.address()	class	member	todo	
+wrapper.TcpEndpoint.clone()	class	member	todo	
+wrapper.TcpEndpoint.port()	class	member	todo	
+wrapper.TcpEndpoint.swig()	class	member	todo	
+wrapper.TcpEndpoint.toString()	class	member	todo	
+wrapper.TorrentBuilder	class	type	ported	rlibtorrent::CreateTorrent
+wrapper.TorrentBuilder.CANONICAL_FILES	class	member	todo	
+wrapper.TorrentBuilder.MODIFICATION_TIME	class	member	todo	
+wrapper.TorrentBuilder.SYMLINKS	class	member	todo	
+wrapper.TorrentBuilder.TorrentBuilder()	class	member	ported	rlibtorrent::CreateTorrent::new
+wrapper.TorrentBuilder.V1_ONLY	class	member	todo	
+wrapper.TorrentBuilder.V2_ONLY	class	member	todo	
+wrapper.TorrentBuilder.addCollection(String)	class	member	todo	
+wrapper.TorrentBuilder.addCollections(List<String>)	class	member	todo	
+wrapper.TorrentBuilder.addNode(Pair<String,Integer>)	class	member	todo	
+wrapper.TorrentBuilder.addNodes(List<Pair<String,Integer>>)	class	member	todo	
+wrapper.TorrentBuilder.addSimilarTorrent(Sha1Hash)	class	member	todo	
+wrapper.TorrentBuilder.addSimilarTorrents(List<Sha1Hash>)	class	member	todo	
+wrapper.TorrentBuilder.addTracker(Pair<String,Integer>)	class	member	ported	rlibtorrent::CreateTorrent::tracker
+wrapper.TorrentBuilder.addTracker(String)	class	member	ported	rlibtorrent::CreateTorrent::tracker
+wrapper.TorrentBuilder.addTracker(String,int)	class	member	ported	rlibtorrent::CreateTorrent::tracker
+wrapper.TorrentBuilder.addTrackers(List<Pair<String,Integer>>)	class	member	todo	
+wrapper.TorrentBuilder.addUrlSeed(String)	class	member	ported	rlibtorrent::CreateTorrent::web_seed
+wrapper.TorrentBuilder.addUrlSeeds(List<String>)	class	member	todo	
+wrapper.TorrentBuilder.alignment()	class	member	todo	
+wrapper.TorrentBuilder.alignment(int)	class	member	todo	
+wrapper.TorrentBuilder.collections()	class	member	todo	
+wrapper.TorrentBuilder.comment()	class	member	ported	rlibtorrent::CreateTorrent::comment
+wrapper.TorrentBuilder.comment(String)	class	member	ported	rlibtorrent::CreateTorrent::comment
+wrapper.TorrentBuilder.creationDate()	class	member	todo	
+wrapper.TorrentBuilder.creationDate(long)	class	member	todo	
+wrapper.TorrentBuilder.creator()	class	member	ported	rlibtorrent::CreateTorrent::creator
+wrapper.TorrentBuilder.creator(String)	class	member	ported	rlibtorrent::CreateTorrent::creator
+wrapper.TorrentBuilder.flags()	class	member	ported	rlibtorrent::CreateTorrent::flags
+wrapper.TorrentBuilder.flags(create_flags_t)	class	member	ported	rlibtorrent::CreateTorrent::flags
+wrapper.TorrentBuilder.generate()	class	member	ported	rlibtorrent::CreateTorrent::build
+wrapper.TorrentBuilder.isPrivate()	class	member	todo	
+wrapper.TorrentBuilder.listener()	class	member	todo	
+wrapper.TorrentBuilder.listener(Listener)	class	member	todo	
+wrapper.TorrentBuilder.nodes()	class	member	todo	
+wrapper.TorrentBuilder.path()	class	member	ported	rlibtorrent::CreateTorrent::build(path)
+wrapper.TorrentBuilder.path(File)	class	member	ported	rlibtorrent::CreateTorrent::build(path)
+wrapper.TorrentBuilder.pieceSize()	class	member	ported	rlibtorrent::CreateTorrent::piece_size
+wrapper.TorrentBuilder.pieceSize(int)	class	member	ported	rlibtorrent::CreateTorrent::piece_size
+wrapper.TorrentBuilder.setPrivate(boolean)	class	member	ported	rlibtorrent::CreateTorrent::private
+wrapper.TorrentBuilder.similarTorrents()	class	member	todo	
+wrapper.TorrentBuilder.trackers()	class	member	todo	
+wrapper.TorrentBuilder.urlSeeds()	class	member	todo	
+wrapper.TorrentFlags	class	type	ported	rlibtorrent::TorrentFlags
+wrapper.TorrentFlags.ALL	class	member	ported	rlibtorrent::TorrentFlags::ALL
+wrapper.TorrentFlags.APPLY_IP_FILTER	class	member	ported	rlibtorrent::TorrentFlags::APPLY_IP_FILTER
+wrapper.TorrentFlags.AUTO_MANAGED	class	member	ported	rlibtorrent::TorrentFlags::AUTO_MANAGED
+wrapper.TorrentFlags.DISABLE_DHT	class	member	ported	rlibtorrent::TorrentFlags::DISABLE_DHT
+wrapper.TorrentFlags.DISABLE_LSD	class	member	ported	rlibtorrent::TorrentFlags::DISABLE_LSD
+wrapper.TorrentFlags.DISABLE_PEX	class	member	ported	rlibtorrent::TorrentFlags::DISABLE_PEX
+wrapper.TorrentFlags.DUPLICATE_IS_ERROR	class	member	ported	rlibtorrent::TorrentFlags::DUPLICATE_IS_ERROR
+wrapper.TorrentFlags.NEED_SAVE_RESUME	class	member	ported	rlibtorrent::TorrentFlags::NEED_SAVE_RESUME
+wrapper.TorrentFlags.PAUSED	class	member	ported	rlibtorrent::TorrentFlags::PAUSED
+wrapper.TorrentFlags.SEED_MODE	class	member	ported	rlibtorrent::TorrentFlags::SEED_MODE
+wrapper.TorrentFlags.SEQUENTIAL_DOWNLOAD	class	member	ported	rlibtorrent::TorrentFlags::SEQUENTIAL_DOWNLOAD
+wrapper.TorrentFlags.SHARE_MODE	class	member	ported	rlibtorrent::TorrentFlags::SHARE_MODE
+wrapper.TorrentFlags.STOP_WHEN_READY	class	member	ported	rlibtorrent::TorrentFlags::STOP_WHEN_READY
+wrapper.TorrentFlags.SUPER_SEEDING	class	member	ported	rlibtorrent::TorrentFlags::SUPER_SEEDING
+wrapper.TorrentFlags.UPDATE_SUBSCRIBE	class	member	ported	rlibtorrent::TorrentFlags::UPDATE_SUBSCRIBE
+wrapper.TorrentFlags.UPLOAD_MODE	class	member	ported	rlibtorrent::TorrentFlags::UPLOAD_MODE
+wrapper.TorrentHandle	class	type	ported	rlibtorrent::TorrentHandle
+wrapper.TorrentHandle.ALERT_WHEN_AVAILABLE	class	member	todo	
+wrapper.TorrentHandle.FLUSH_DISK_CACHE	class	member	ported	rlibtorrent::ResumeDataFlags::FLUSH_DISK_CACHE
+wrapper.TorrentHandle.HIGH_PRIORITY	class	member	todo	
+wrapper.TorrentHandle.IGNORE_MIN_INTERVAL	class	member	todo	
+wrapper.TorrentHandle.ONLY_IF_MODIFIED	class	member	ported	rlibtorrent::ResumeDataFlags::IF_COUNTERS_CHANGED
+wrapper.TorrentHandle.OVERWRITE_EXISTING	class	member	ported	TorrentHandle::add_piece(.., overwrite: bool)
+wrapper.TorrentHandle.PIECE_GRANULARITY	class	member	ported	TorrentHandle::file_progress(piece_granularity: bool)
+wrapper.TorrentHandle.QUERY_ACCURATE_DOWNLOAD_COUNTERS	class	member	ported	rlibtorrent::StatusFlags::QUERY_ACCURATE_DOWNLOAD_COUNTERS
+wrapper.TorrentHandle.QUERY_DISTRIBUTED_COPIES	class	member	ported	rlibtorrent::StatusFlags::QUERY_DISTRIBUTED_COPIES
+wrapper.TorrentHandle.QUERY_LAST_SEEN_COMPLETE	class	member	ported	rlibtorrent::StatusFlags::QUERY_LAST_SEEN_COMPLETE
+wrapper.TorrentHandle.QUERY_NAME	class	member	ported	rlibtorrent::StatusFlags::QUERY_NAME
+wrapper.TorrentHandle.QUERY_PIECES	class	member	ported	rlibtorrent::StatusFlags::QUERY_PIECES
+wrapper.TorrentHandle.QUERY_SAVE_PATH	class	member	ported	rlibtorrent::StatusFlags::QUERY_SAVE_PATH
+wrapper.TorrentHandle.QUERY_TORRENT_FILE	class	member	ported	rlibtorrent::StatusFlags::QUERY_TORRENT_FILE
+wrapper.TorrentHandle.QUERY_VERIFIED_PIECES	class	member	ported	rlibtorrent::StatusFlags::QUERY_VERIFIED_PIECES
+wrapper.TorrentHandle.SAVE_INFO_DICT	class	member	ported	rlibtorrent::ResumeDataFlags::SAVE_INFO_DICT
+wrapper.TorrentHandle.TorrentHandle(torrent_handle)	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.TorrentHandle.addPiece(int,byte[])	class	member	ported	rlibtorrent::TorrentHandle::add_piece
+wrapper.TorrentHandle.addPiece(int,byte[],add_piece_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::add_piece
+wrapper.TorrentHandle.addTracker(AnnounceEntry)	class	member	ported	rlibtorrent::TorrentHandle::add_tracker
+wrapper.TorrentHandle.addUrlSeed(String)	class	member	ported	rlibtorrent::TorrentHandle::add_url_seed
+wrapper.TorrentHandle.clearPieceDeadlines()	class	member	todo	
+wrapper.TorrentHandle.filePriorities()	class	member	ported	rlibtorrent::TorrentHandle::file_priorities
+wrapper.TorrentHandle.filePriority(int)	class	member	todo	
+wrapper.TorrentHandle.filePriority(int,Priority)	class	member	todo	
+wrapper.TorrentHandle.fileProgress()	class	member	ported	rlibtorrent::TorrentHandle::file_progress
+wrapper.TorrentHandle.fileProgress(file_progress_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::file_progress
+wrapper.TorrentHandle.flags()	class	member	ported	rlibtorrent::TorrentHandle::flags
+wrapper.TorrentHandle.flushCache()	class	member	ported	rlibtorrent::TorrentHandle::flush_cache
+wrapper.TorrentHandle.forceDHTAnnounce()	class	member	ported	rlibtorrent::TorrentHandle::force_dht_announce
+wrapper.TorrentHandle.forceReannounce()	class	member	ported	rlibtorrent::TorrentHandle::force_reannounce
+wrapper.TorrentHandle.forceReannounce(int)	class	member	ported	rlibtorrent::TorrentHandle::force_reannounce
+wrapper.TorrentHandle.forceReannounce(int,int)	class	member	ported	rlibtorrent::TorrentHandle::force_reannounce
+wrapper.TorrentHandle.forceReannounce(int,int,reannounce_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::force_reannounce
+wrapper.TorrentHandle.forceRecheck()	class	member	ported	rlibtorrent::TorrentHandle::force_recheck
+wrapper.TorrentHandle.getDownloadLimit()	class	member	ported	rlibtorrent::TorrentHandle::download_limit
+wrapper.TorrentHandle.getDownloadQueue()	class	member	todo	
+wrapper.TorrentHandle.getUploadLimit()	class	member	ported	rlibtorrent::TorrentHandle::upload_limit
+wrapper.TorrentHandle.havePiece(int)	class	member	ported	rlibtorrent::TorrentHandle::have_piece
+wrapper.TorrentHandle.inSession()	class	member	todo	
+wrapper.TorrentHandle.infoHash()	class	member	ported	rlibtorrent::TorrentHandle::info_hash
+wrapper.TorrentHandle.isValid()	class	member	ported	rlibtorrent::TorrentHandle::is_valid
+wrapper.TorrentHandle.makeMagnetUri()	class	member	todo	
+wrapper.TorrentHandle.moveStorage(String)	class	member	ported	rlibtorrent::TorrentHandle::move_storage
+wrapper.TorrentHandle.moveStorage(String,MoveFlags)	class	member	ported	rlibtorrent::TorrentHandle::move_storage
+wrapper.TorrentHandle.name()	class	member	ported	rlibtorrent::TorrentHandle::status().name
+wrapper.TorrentHandle.needSaveResumeData()	class	member	ported	rlibtorrent::TorrentHandle::need_save_resume_data
+wrapper.TorrentHandle.pause()	class	member	ported	rlibtorrent::TorrentHandle::pause
+wrapper.TorrentHandle.peerInfo()	class	member	todo	
+wrapper.TorrentHandle.pieceAvailability()	class	member	todo	
+wrapper.TorrentHandle.piecePriorities()	class	member	todo	
+wrapper.TorrentHandle.piecePriority(int)	class	member	ported	rlibtorrent::TorrentHandle::piece_priority
+wrapper.TorrentHandle.piecePriority(int,Priority)	class	member	ported	rlibtorrent::TorrentHandle::piece_priority
+wrapper.TorrentHandle.postFilePriorities()	class	member	todo	
+wrapper.TorrentHandle.postFileStatus()	class	member	todo	
+wrapper.TorrentHandle.prioritizeFiles(Priority[])	class	member	ported	rlibtorrent::TorrentHandle::prioritize_files
+wrapper.TorrentHandle.prioritizePieces(Priority[])	class	member	todo	
+wrapper.TorrentHandle.queuePosition()	class	member	ported	rlibtorrent::TorrentHandle::queue_position
+wrapper.TorrentHandle.queuePositionBottom()	class	member	ported	rlibtorrent::TorrentHandle::queue_position_bottom
+wrapper.TorrentHandle.queuePositionDown()	class	member	ported	rlibtorrent::TorrentHandle::queue_position_down
+wrapper.TorrentHandle.queuePositionSet(int)	class	member	todo	
+wrapper.TorrentHandle.queuePositionTop()	class	member	ported	rlibtorrent::TorrentHandle::queue_position_top
+wrapper.TorrentHandle.queuePositionUp()	class	member	ported	rlibtorrent::TorrentHandle::queue_position_up
+wrapper.TorrentHandle.readPiece(int)	class	member	ported	rlibtorrent::TorrentHandle::read_piece
+wrapper.TorrentHandle.removeUrlSeed(String)	class	member	ported	rlibtorrent::TorrentHandle::remove_url_seed
+wrapper.TorrentHandle.renameFile(int,String)	class	member	ported	rlibtorrent::TorrentHandle::rename_file
+wrapper.TorrentHandle.replaceTrackers(List<AnnounceEntry>)	class	member	ported	rlibtorrent::TorrentHandle::replace_trackers
+wrapper.TorrentHandle.resetPieceDeadline(int)	class	member	todo	
+wrapper.TorrentHandle.resume()	class	member	ported	rlibtorrent::TorrentHandle::resume
+wrapper.TorrentHandle.savePath()	class	member	ported	TorrentHandle::status().save_path
+wrapper.TorrentHandle.saveResumeData()	class	member	ported	rlibtorrent::TorrentHandle::save_resume_data
+wrapper.TorrentHandle.saveResumeData(resume_data_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::save_resume_data
+wrapper.TorrentHandle.scrapeTracker()	class	member	ported	rlibtorrent::TorrentHandle::scrape_tracker
+wrapper.TorrentHandle.setDownloadLimit(int)	class	member	ported	rlibtorrent::TorrentHandle::set_download_limit
+wrapper.TorrentHandle.setFlags(torrent_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::set_flags
+wrapper.TorrentHandle.setFlags(torrent_flags_t,torrent_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::set_flags
+wrapper.TorrentHandle.setPieceDeadline(int,int)	class	member	todo	
+wrapper.TorrentHandle.setPieceDeadline(int,int,deadline_flags_t)	class	member	todo	
+wrapper.TorrentHandle.setSslCertificate(String,String,String)	class	member	todo	
+wrapper.TorrentHandle.setSslCertificate(String,String,String,String)	class	member	todo	
+wrapper.TorrentHandle.setUploadLimit(int)	class	member	ported	rlibtorrent::TorrentHandle::set_upload_limit
+wrapper.TorrentHandle.status()	class	member	ported	rlibtorrent::TorrentHandle::status
+wrapper.TorrentHandle.status(boolean)	class	member	ported	rlibtorrent::TorrentHandle::status
+wrapper.TorrentHandle.status(status_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::status
+wrapper.TorrentHandle.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.TorrentHandle.torrentFile()	class	member	ported	rlibtorrent::TorrentHandle::torrent_info
+wrapper.TorrentHandle.torrentFileWithHashes()	class	member	todo	
+wrapper.TorrentHandle.trackers()	class	member	ported	rlibtorrent::TorrentHandle::trackers
+wrapper.TorrentHandle.unsetFlags(torrent_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::unset_flags
+wrapper.TorrentHandle.urlSeeds()	class	member	todo	
+wrapper.TorrentInfo	class	type	ported	rlibtorrent::TorrentInfo
+wrapper.TorrentInfo.TorrentInfo(File)	class	member	ported	rlibtorrent::TorrentInfo::from_bytes / from_file
+wrapper.TorrentInfo.TorrentInfo(MappedByteBuffer)	class	member	ported	rlibtorrent::TorrentInfo::from_bytes / from_file
+wrapper.TorrentInfo.TorrentInfo(add_torrent_params)	class	member	ported	rlibtorrent::TorrentInfo::from_bytes / from_file
+wrapper.TorrentInfo.TorrentInfo(byte[])	class	member	ported	rlibtorrent::TorrentInfo::from_bytes / from_file
+wrapper.TorrentInfo.TorrentInfo(torrent_info)	class	member	ported	rlibtorrent::TorrentInfo::from_bytes / from_file
+wrapper.TorrentInfo.addNode(String,int)	class	member	todo	
+wrapper.TorrentInfo.addTracker(String)	class	member	todo	
+wrapper.TorrentInfo.addTracker(String,int)	class	member	todo	
+wrapper.TorrentInfo.addUrlSeed(String)	class	member	todo	
+wrapper.TorrentInfo.bdecode(byte[])	class	member	todo	
+wrapper.TorrentInfo.bencode()	class	member	todo	
+wrapper.TorrentInfo.clearTrackers()	class	member	todo	
+wrapper.TorrentInfo.collections()	class	member	todo	
+wrapper.TorrentInfo.comment()	class	member	ported	rlibtorrent::TorrentInfo::comment
+wrapper.TorrentInfo.creationDate()	class	member	ported	rlibtorrent::TorrentInfo::creation_date
+wrapper.TorrentInfo.creator()	class	member	ported	rlibtorrent::TorrentInfo::creator
+wrapper.TorrentInfo.files()	class	member	ported	rlibtorrent::TorrentInfo::files / file
+wrapper.TorrentInfo.hashForPiece(int)	class	member	ported	rlibtorrent::TorrentInfo::hash_for_piece
+wrapper.TorrentInfo.infoHashType()	class	member	todo	
+wrapper.TorrentInfo.infoHashV1()	class	member	ported	rlibtorrent::TorrentInfo::info_hash
+wrapper.TorrentInfo.infoHashV2()	class	member	ported	rlibtorrent::TorrentInfo::info_hash
+wrapper.TorrentInfo.isI2p()	class	member	ported	rlibtorrent::TorrentInfo::is_i2p
+wrapper.TorrentInfo.isLoaded()	class	member	ported	rlibtorrent::TorrentInfo::from_bytes (always loaded)
+wrapper.TorrentInfo.isPrivate()	class	member	ported	rlibtorrent::TorrentInfo::is_private
+wrapper.TorrentInfo.isValid()	class	member	ported	rlibtorrent::TorrentInfo::from_bytes (a TorrentInfo is always valid)
+wrapper.TorrentInfo.makeMagnetUri()	class	member	todo	
+wrapper.TorrentInfo.mapBlock(int,long,int)	class	member	todo	
+wrapper.TorrentInfo.mapFile(int,long,int)	class	member	todo	
+wrapper.TorrentInfo.name()	class	member	ported	rlibtorrent::TorrentInfo::name
+wrapper.TorrentInfo.nodes()	class	member	ported	rlibtorrent::TorrentInfo::nodes
+wrapper.TorrentInfo.numFiles()	class	member	ported	rlibtorrent::TorrentInfo::num_files
+wrapper.TorrentInfo.numPieces()	class	member	ported	rlibtorrent::TorrentInfo::num_pieces
+wrapper.TorrentInfo.origFiles()	class	member	todo	
+wrapper.TorrentInfo.pieceLength()	class	member	ported	rlibtorrent::TorrentInfo::piece_length
+wrapper.TorrentInfo.pieceSize(int)	class	member	ported	rlibtorrent::TorrentInfo::piece_size
+wrapper.TorrentInfo.pieceSizeForReq(int)	class	member	todo	
+wrapper.TorrentInfo.setWebSeeds(List<WebSeedEntry>)	class	member	todo	
+wrapper.TorrentInfo.similarTorrents()	class	member	todo	
+wrapper.TorrentInfo.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.TorrentInfo.swigParams()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.TorrentInfo.toEntry()	class	member	todo	
+wrapper.TorrentInfo.totalSize()	class	member	ported	rlibtorrent::TorrentInfo::total_size
+wrapper.TorrentInfo.trackers()	class	member	ported	rlibtorrent::TorrentInfo::trackers
+wrapper.TorrentInfo.webSeeds()	class	member	ported	rlibtorrent::TorrentInfo::web_seeds
+wrapper.TorrentStats	class	type	todo	
+wrapper.TorrentStats.TorrentStats(Sha1Hash,int)	class	member	todo	
+wrapper.TorrentStats.allTimeDownload()	class	member	todo	
+wrapper.TorrentStats.allTimeUpload()	class	member	todo	
+wrapper.TorrentStats.downloadPayloadRate()	class	member	todo	
+wrapper.TorrentStats.downloadRate()	class	member	todo	
+wrapper.TorrentStats.isFinished()	class	member	todo	
+wrapper.TorrentStats.isPaused()	class	member	todo	
+wrapper.TorrentStats.isSeeding()	class	member	todo	
+wrapper.TorrentStats.isSequentialDownload()	class	member	todo	
+wrapper.TorrentStats.last(SeriesMetric)	class	member	todo	
+wrapper.TorrentStats.listPeers()	class	member	todo	
+wrapper.TorrentStats.listSeeds()	class	member	todo	
+wrapper.TorrentStats.maxSamples()	class	member	todo	
+wrapper.TorrentStats.needSaveResume()	class	member	todo	
+wrapper.TorrentStats.numConnections()	class	member	todo	
+wrapper.TorrentStats.numPeers()	class	member	todo	
+wrapper.TorrentStats.numPieces()	class	member	todo	
+wrapper.TorrentStats.numSeeds()	class	member	todo	
+wrapper.TorrentStats.progress()	class	member	todo	
+wrapper.TorrentStats.progressPpm()	class	member	todo	
+wrapper.TorrentStats.series(SeriesMetric)	class	member	todo	
+wrapper.TorrentStats.state()	class	member	todo	
+wrapper.TorrentStats.totalDone()	class	member	todo	
+wrapper.TorrentStats.totalDownload()	class	member	todo	
+wrapper.TorrentStats.totalPayloadDownload()	class	member	todo	
+wrapper.TorrentStats.totalPayloadUpload()	class	member	todo	
+wrapper.TorrentStats.totalUpload()	class	member	todo	
+wrapper.TorrentStats.totalWanted()	class	member	todo	
+wrapper.TorrentStats.totalWantedDone()	class	member	todo	
+wrapper.TorrentStats.update(TorrentStatus)	class	member	todo	
+wrapper.TorrentStats.uploadPayloadRate()	class	member	todo	
+wrapper.TorrentStats.uploadRate()	class	member	todo	
+wrapper.TorrentStatus	class	type	ported	rlibtorrent::TorrentStatus
+wrapper.TorrentStatus.TorrentStatus(torrent_status)	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.TorrentStatus.activeDuration()	class	member	ported	rlibtorrent::TorrentStatus::active_duration
+wrapper.TorrentStatus.addedTime()	class	member	ported	rlibtorrent::TorrentStatus::added_time
+wrapper.TorrentStatus.allTimeDownload()	class	member	ported	rlibtorrent::TorrentStatus::all_time_download
+wrapper.TorrentStatus.allTimeUpload()	class	member	ported	rlibtorrent::TorrentStatus::all_time_upload
+wrapper.TorrentStatus.announcingToDht()	class	member	todo	
+wrapper.TorrentStatus.announcingToLsd()	class	member	todo	
+wrapper.TorrentStatus.announcingToTrackers()	class	member	todo	
+wrapper.TorrentStatus.blockSize()	class	member	ported	rlibtorrent::TorrentStatus::block_size
+wrapper.TorrentStatus.completedTime()	class	member	ported	rlibtorrent::TorrentStatus::completed_time
+wrapper.TorrentStatus.connectCandidates()	class	member	ported	rlibtorrent::TorrentStatus::connect_candidates
+wrapper.TorrentStatus.connectionsLimit()	class	member	ported	rlibtorrent::TorrentStatus::connections_limit
+wrapper.TorrentStatus.currentTracker()	class	member	ported	rlibtorrent::TorrentStatus::current_tracker
+wrapper.TorrentStatus.distributedCopies()	class	member	ported	rlibtorrent::TorrentStatus::distributed_copies
+wrapper.TorrentStatus.distributedFraction()	class	member	ported	rlibtorrent::TorrentStatus::distributed_fraction
+wrapper.TorrentStatus.distributedFullCopies()	class	member	ported	rlibtorrent::TorrentStatus::distributed_full_copies
+wrapper.TorrentStatus.downBandwidthQueue()	class	member	ported	rlibtorrent::TorrentStatus::down_bandwidth_queue
+wrapper.TorrentStatus.downloadPayloadRate()	class	member	ported	rlibtorrent::TorrentStatus::download_payload_rate
+wrapper.TorrentStatus.downloadRate()	class	member	ported	rlibtorrent::TorrentStatus::download_rate
+wrapper.TorrentStatus.errorCode()	class	member	ported	rlibtorrent::TorrentStatus::error_code
+wrapper.TorrentStatus.finishedDuration()	class	member	ported	rlibtorrent::TorrentStatus::finished_duration
+wrapper.TorrentStatus.flags()	class	member	ported	rlibtorrent::TorrentStatus::flags
+wrapper.TorrentStatus.hasIncoming()	class	member	ported	rlibtorrent::TorrentStatus::has_incoming
+wrapper.TorrentStatus.hasMetadata()	class	member	ported	rlibtorrent::TorrentStatus::has_metadata
+wrapper.TorrentStatus.infoHash()	class	member	ported	rlibtorrent::TorrentStatus::info_hash
+wrapper.TorrentStatus.infoHashV1()	class	member	ported	rlibtorrent::TorrentStatus::info_hash
+wrapper.TorrentStatus.infoHashV2()	class	member	ported	rlibtorrent::TorrentStatus::info_hash
+wrapper.TorrentStatus.isFinished()	class	member	ported	rlibtorrent::TorrentStatus::is_finished
+wrapper.TorrentStatus.isMovingStorage()	class	member	ported	rlibtorrent::TorrentStatus::moving_storage
+wrapper.TorrentStatus.isSeeding()	class	member	ported	rlibtorrent::TorrentStatus::is_seeding
+wrapper.TorrentStatus.lastDownload()	class	member	ported	rlibtorrent::TorrentStatus::last_download
+wrapper.TorrentStatus.lastSeenComplete()	class	member	ported	rlibtorrent::TorrentStatus::last_seen_complete
+wrapper.TorrentStatus.lastUpload()	class	member	ported	rlibtorrent::TorrentStatus::last_upload
+wrapper.TorrentStatus.listPeers()	class	member	ported	rlibtorrent::TorrentStatus::list_peers
+wrapper.TorrentStatus.listSeeds()	class	member	ported	rlibtorrent::TorrentStatus::list_seeds
+wrapper.TorrentStatus.name()	class	member	ported	rlibtorrent::TorrentStatus::name
+wrapper.TorrentStatus.needSaveResume()	class	member	ported	rlibtorrent::TorrentStatus::flags (TorrentFlags::NEED_SAVE_RESUME)
+wrapper.TorrentStatus.nextAnnounce()	class	member	ported	rlibtorrent::TorrentStatus::next_announce
+wrapper.TorrentStatus.numComplete()	class	member	ported	rlibtorrent::TorrentStatus::num_complete
+wrapper.TorrentStatus.numConnections()	class	member	ported	rlibtorrent::TorrentStatus::num_connections
+wrapper.TorrentStatus.numIncomplete()	class	member	ported	rlibtorrent::TorrentStatus::num_incomplete
+wrapper.TorrentStatus.numPeers()	class	member	ported	rlibtorrent::TorrentStatus::num_peers
+wrapper.TorrentStatus.numPieces()	class	member	ported	rlibtorrent::TorrentStatus::num_pieces
+wrapper.TorrentStatus.numSeeds()	class	member	ported	rlibtorrent::TorrentStatus::num_seeds
+wrapper.TorrentStatus.numUploads()	class	member	ported	rlibtorrent::TorrentStatus::num_uploads
+wrapper.TorrentStatus.pieces()	class	member	todo	
+wrapper.TorrentStatus.progress()	class	member	ported	rlibtorrent::TorrentStatus::progress
+wrapper.TorrentStatus.progressPpm()	class	member	ported	rlibtorrent::TorrentStatus::progress_ppm
+wrapper.TorrentStatus.queuePosition()	class	member	ported	rlibtorrent::TorrentStatus::queue_position
+wrapper.TorrentStatus.seedRank()	class	member	ported	rlibtorrent::TorrentStatus::seed_rank
+wrapper.TorrentStatus.seedingDuration()	class	member	ported	rlibtorrent::TorrentStatus::seeding_duration
+wrapper.TorrentStatus.state()	class	member	ported	rlibtorrent::TorrentStatus::state
+wrapper.TorrentStatus.storageMode()	class	member	todo	
+wrapper.TorrentStatus.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.TorrentStatus.total()	class	member	ported	rlibtorrent::TorrentStatus::total
+wrapper.TorrentStatus.totalDone()	class	member	ported	rlibtorrent::TorrentStatus::total_done
+wrapper.TorrentStatus.totalDownload()	class	member	ported	rlibtorrent::TorrentStatus::total_download
+wrapper.TorrentStatus.totalFailedBytes()	class	member	ported	rlibtorrent::TorrentStatus::total_failed_bytes
+wrapper.TorrentStatus.totalPayloadDownload()	class	member	ported	rlibtorrent::TorrentStatus::total_payload_download
+wrapper.TorrentStatus.totalPayloadUpload()	class	member	ported	rlibtorrent::TorrentStatus::total_payload_upload
+wrapper.TorrentStatus.totalRedundantBytes()	class	member	ported	rlibtorrent::TorrentStatus::total_redundant_bytes
+wrapper.TorrentStatus.totalUpload()	class	member	ported	rlibtorrent::TorrentStatus::total_upload
+wrapper.TorrentStatus.totalWanted()	class	member	ported	rlibtorrent::TorrentStatus::total_wanted
+wrapper.TorrentStatus.totalWantedDone()	class	member	ported	rlibtorrent::TorrentStatus::total_wanted_done
+wrapper.TorrentStatus.upBandwidthQueue()	class	member	ported	rlibtorrent::TorrentStatus::up_bandwidth_queue
+wrapper.TorrentStatus.uploadPayloadRate()	class	member	ported	rlibtorrent::TorrentStatus::upload_payload_rate
+wrapper.TorrentStatus.uploadRate()	class	member	ported	rlibtorrent::TorrentStatus::upload_rate
+wrapper.TorrentStatus.uploadsLimit()	class	member	ported	rlibtorrent::TorrentStatus::uploads_limit
+wrapper.TorrentStatus.verifiedPieces()	class	member	todo	
+wrapper.UdpEndpoint	class	type	todo	
+wrapper.UdpEndpoint.UdpEndpoint()	class	member	todo	
+wrapper.UdpEndpoint.UdpEndpoint(Address,int)	class	member	todo	
+wrapper.UdpEndpoint.UdpEndpoint(String,int)	class	member	todo	
+wrapper.UdpEndpoint.UdpEndpoint(udp_endpoint)	class	member	todo	
+wrapper.UdpEndpoint.address()	class	member	todo	
+wrapper.UdpEndpoint.clone()	class	member	todo	
+wrapper.UdpEndpoint.port()	class	member	todo	
+wrapper.UdpEndpoint.swig()	class	member	todo	
+wrapper.UdpEndpoint.toString()	class	member	todo	
+wrapper.Vectors	class	type	n/a	Rust uses Vec and slices
+wrapper.Vectors.ascii2byte_vector(String)	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.byte_array2bytes(byte_array_32)	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.byte_array2bytes(byte_array_64)	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.byte_span2bytes(byte_const_span)	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.byte_vector2ascii(byte_vector)	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.byte_vector2bytes(byte_vector)	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.byte_vector2bytes(byte_vector,byte[])	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.byte_vector2bytesAndDelete(byte_vector)	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.byte_vector2string(byte_vector,String)	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.byte_vector2utf8(byte_vector)	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.bytes2byte_array_32(byte[])	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.bytes2byte_array_64(byte[])	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.bytes2byte_vector(byte[])	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.bytes2byte_vector(byte[],byte_vector)	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.int64_vector2longs(int64_vector)	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.int_vector2ints(int_vector)	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.new_byte_vector(int)	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.string2byte_vector(String,String)	class	member	n/a	Rust uses Vec and slices
+wrapper.Vectors.string_vector2list(string_vector)	class	member	n/a	Rust uses Vec and slices
+wrapper.WebSeedEntry	class	type	todo	
+wrapper.WebSeedEntry.WebSeedEntry(String)	class	member	todo	
+wrapper.WebSeedEntry.auth()	class	member	todo	
+wrapper.WebSeedEntry.equals(Object)	class	member	todo	
+wrapper.WebSeedEntry.extraHeaders()	class	member	todo	
+wrapper.WebSeedEntry.hashCode()	class	member	todo	
+wrapper.WebSeedEntry.toString()	class	member	todo	
+wrapper.WebSeedEntry.type()	class	member	todo	
+wrapper.WebSeedEntry.url()	class	member	todo	
+wrapper.alerts.AbstractAlert	class	type	todo	
+wrapper.alerts.AbstractAlert.category()	class	member	todo	
+wrapper.alerts.AbstractAlert.message()	class	member	todo	
+wrapper.alerts.AbstractAlert.swig()	class	member	todo	
+wrapper.alerts.AbstractAlert.timestamp()	class	member	todo	
+wrapper.alerts.AbstractAlert.toString()	class	member	todo	
+wrapper.alerts.AbstractAlert.type()	class	member	todo	
+wrapper.alerts.AbstractAlert.what()	class	member	todo	
+wrapper.alerts.AddTorrentAlert	class	type	todo	
+wrapper.alerts.AddTorrentAlert.error()	class	member	todo	
+wrapper.alerts.AddTorrentAlert.params()	class	member	todo	
+wrapper.alerts.Alert	interface	type	todo	
+wrapper.alerts.AlertType	enum	type	todo	
+wrapper.alerts.AlertType.fromSwig(int)	enum	member	todo	
+wrapper.alerts.AlertType.swig()	enum	member	todo	
+wrapper.alerts.Alerts	class	type	todo	
+wrapper.alerts.Alerts.NUM_ALERT_TYPES	class	member	todo	
+wrapper.alerts.Alerts.cast(alert)	class	member	todo	
+wrapper.alerts.AlertsDroppedAlert	class	type	todo	
+wrapper.alerts.BlockDownloadingAlert	class	type	todo	
+wrapper.alerts.BlockDownloadingAlert.blockIndex()	class	member	todo	
+wrapper.alerts.BlockDownloadingAlert.pieceIndex()	class	member	todo	
+wrapper.alerts.BlockFinishedAlert	class	type	todo	
+wrapper.alerts.BlockFinishedAlert.blockIndex()	class	member	todo	
+wrapper.alerts.BlockFinishedAlert.pieceIndex()	class	member	todo	
+wrapper.alerts.BlockTimeoutAlert	class	type	todo	
+wrapper.alerts.BlockTimeoutAlert.blockIndex()	class	member	todo	
+wrapper.alerts.BlockTimeoutAlert.pieceIndex()	class	member	todo	
+wrapper.alerts.BlockUploadedAlert	class	type	todo	
+wrapper.alerts.BlockUploadedAlert.blockIndex()	class	member	todo	
+wrapper.alerts.BlockUploadedAlert.pieceIndex()	class	member	todo	
+wrapper.alerts.CacheFlushedAlert	class	type	todo	
+wrapper.alerts.CloseReason	enum	type	todo	
+wrapper.alerts.CloseReason.fromSwig(int)	enum	member	todo	
+wrapper.alerts.CloseReason.swig()	enum	member	todo	
+wrapper.alerts.DhtAnnounceAlert	class	type	todo	
+wrapper.alerts.DhtAnnounceAlert.infoHash()	class	member	todo	
+wrapper.alerts.DhtAnnounceAlert.ip()	class	member	todo	
+wrapper.alerts.DhtAnnounceAlert.port()	class	member	todo	
+wrapper.alerts.DhtBootstrapAlert	class	type	todo	
+wrapper.alerts.DhtDirectResponseAlert	class	type	todo	
+wrapper.alerts.DhtDirectResponseAlert.endpoint()	class	member	todo	
+wrapper.alerts.DhtDirectResponseAlert.response()	class	member	todo	
+wrapper.alerts.DhtDirectResponseAlert.userdata()	class	member	todo	
+wrapper.alerts.DhtErrorAlert	class	type	todo	
+wrapper.alerts.DhtErrorAlert.error()	class	member	todo	
+wrapper.alerts.DhtErrorAlert.operation()	class	member	todo	
+wrapper.alerts.DhtGetPeersAlert	class	type	todo	
+wrapper.alerts.DhtGetPeersAlert.infoHash()	class	member	todo	
+wrapper.alerts.DhtGetPeersReplyAlert	class	type	todo	
+wrapper.alerts.DhtGetPeersReplyAlert.infoHash()	class	member	todo	
+wrapper.alerts.DhtGetPeersReplyAlert.numPeers()	class	member	todo	
+wrapper.alerts.DhtGetPeersReplyAlert.peers()	class	member	todo	
+wrapper.alerts.DhtImmutableItemAlert	class	type	todo	
+wrapper.alerts.DhtImmutableItemAlert.item()	class	member	todo	
+wrapper.alerts.DhtImmutableItemAlert.target()	class	member	todo	
+wrapper.alerts.DhtLiveNodesAlert	class	type	todo	
+wrapper.alerts.DhtLiveNodesAlert.nodeId()	class	member	todo	
+wrapper.alerts.DhtLiveNodesAlert.nodes()	class	member	todo	
+wrapper.alerts.DhtLiveNodesAlert.numNodes()	class	member	todo	
+wrapper.alerts.DhtLogAlert	class	type	todo	
+wrapper.alerts.DhtLogAlert.logMessage()	class	member	todo	
+wrapper.alerts.DhtLogAlert.module()	class	member	todo	
+wrapper.alerts.DhtMutableItemAlert	class	type	todo	
+wrapper.alerts.DhtMutableItemAlert.item()	class	member	todo	
+wrapper.alerts.DhtMutableItemAlert.key()	class	member	todo	
+wrapper.alerts.DhtMutableItemAlert.salt()	class	member	todo	
+wrapper.alerts.DhtMutableItemAlert.seq()	class	member	todo	
+wrapper.alerts.DhtMutableItemAlert.signature()	class	member	todo	
+wrapper.alerts.DhtOutgoingGetPeersAlert	class	type	todo	
+wrapper.alerts.DhtOutgoingGetPeersAlert.endpoint()	class	member	todo	
+wrapper.alerts.DhtOutgoingGetPeersAlert.infoHash()	class	member	todo	
+wrapper.alerts.DhtOutgoingGetPeersAlert.obfuscatedInfoHash()	class	member	todo	
+wrapper.alerts.DhtPktAlert	class	type	todo	
+wrapper.alerts.DhtPktAlert.direction()	class	member	todo	
+wrapper.alerts.DhtPktAlert.node()	class	member	todo	
+wrapper.alerts.DhtPktAlert.pktBuf()	class	member	todo	
+wrapper.alerts.DhtPutAlert	class	type	todo	
+wrapper.alerts.DhtPutAlert.publicKey()	class	member	todo	
+wrapper.alerts.DhtPutAlert.salt()	class	member	todo	
+wrapper.alerts.DhtPutAlert.seq()	class	member	todo	
+wrapper.alerts.DhtPutAlert.signature()	class	member	todo	
+wrapper.alerts.DhtPutAlert.target()	class	member	todo	
+wrapper.alerts.DhtReplyAlert	class	type	todo	
+wrapper.alerts.DhtReplyAlert.numPeers()	class	member	todo	
+wrapper.alerts.DhtSampleInfohashesAlert	class	type	todo	
+wrapper.alerts.DhtSampleInfohashesAlert.endpoint()	class	member	todo	
+wrapper.alerts.DhtSampleInfohashesAlert.interval()	class	member	todo	
+wrapper.alerts.DhtSampleInfohashesAlert.nodes()	class	member	todo	
+wrapper.alerts.DhtSampleInfohashesAlert.numInfohashes()	class	member	todo	
+wrapper.alerts.DhtSampleInfohashesAlert.numNodes()	class	member	todo	
+wrapper.alerts.DhtSampleInfohashesAlert.numSamples()	class	member	todo	
+wrapper.alerts.DhtSampleInfohashesAlert.samples()	class	member	todo	
+wrapper.alerts.DhtStatsAlert	class	type	todo	
+wrapper.alerts.DhtStatsAlert.activeRequests()	class	member	todo	
+wrapper.alerts.DhtStatsAlert.routingTable()	class	member	todo	
+wrapper.alerts.ExternalIpAlert	class	type	todo	
+wrapper.alerts.ExternalIpAlert.externalAddress()	class	member	todo	
+wrapper.alerts.FastresumeRejectedAlert	class	type	todo	
+wrapper.alerts.FastresumeRejectedAlert.error()	class	member	todo	
+wrapper.alerts.FastresumeRejectedAlert.filePath()	class	member	todo	
+wrapper.alerts.FastresumeRejectedAlert.operation()	class	member	todo	
+wrapper.alerts.FileCompletedAlert	class	type	todo	
+wrapper.alerts.FileCompletedAlert.index()	class	member	todo	
+wrapper.alerts.FileErrorAlert	class	type	todo	
+wrapper.alerts.FileErrorAlert.error()	class	member	todo	
+wrapper.alerts.FileErrorAlert.filename()	class	member	todo	
+wrapper.alerts.FileErrorAlert.operation()	class	member	todo	
+wrapper.alerts.FilePrioAlert	class	type	todo	
+wrapper.alerts.FilePrioAlert.error()	class	member	todo	
+wrapper.alerts.FilePrioAlert.operation()	class	member	todo	
+wrapper.alerts.FilePrioritiesAlert	class	type	todo	
+wrapper.alerts.FilePrioritiesAlert.priorities()	class	member	todo	
+wrapper.alerts.FileProgressAlert	class	type	todo	
+wrapper.alerts.FileProgressAlert.FileProgressAlert(file_progress_alert)	class	member	todo	
+wrapper.alerts.FileProgressAlert.getFiles()	class	member	todo	
+wrapper.alerts.FileRenameFailedAlert	class	type	todo	
+wrapper.alerts.FileRenameFailedAlert.FileRenameFailedAlert(file_rename_failed_alert)	class	member	todo	
+wrapper.alerts.FileRenameFailedAlert.getError()	class	member	todo	
+wrapper.alerts.FileRenameFailedAlert.getIndex()	class	member	todo	
+wrapper.alerts.FileRenamedAlert	class	type	todo	
+wrapper.alerts.FileRenamedAlert.FileRenamedAlert(file_renamed_alert)	class	member	todo	
+wrapper.alerts.FileRenamedAlert.index()	class	member	todo	
+wrapper.alerts.FileRenamedAlert.newName()	class	member	todo	
+wrapper.alerts.FileStatusAlert	class	type	todo	
+wrapper.alerts.FileStatusAlert.openFileIndices()	class	member	todo	
+wrapper.alerts.HashFailedAlert	class	type	todo	
+wrapper.alerts.HashFailedAlert.pieceIndex()	class	member	todo	
+wrapper.alerts.I2pAlert	class	type	todo	
+wrapper.alerts.I2pAlert.I2pAlert(i2p_alert)	class	member	todo	
+wrapper.alerts.I2pAlert.getError()	class	member	todo	
+wrapper.alerts.IncomingConnectionAlert	class	type	todo	
+wrapper.alerts.IncomingConnectionAlert.endpoint()	class	member	todo	
+wrapper.alerts.IncomingConnectionAlert.socketType()	class	member	todo	
+wrapper.alerts.IncomingRequestAlert	class	type	todo	
+wrapper.alerts.IncomingRequestAlert.IncomingRequestAlert(incoming_request_alert)	class	member	todo	
+wrapper.alerts.IncomingRequestAlert.request()	class	member	todo	
+wrapper.alerts.InvalidRequestAlert	class	type	todo	
+wrapper.alerts.InvalidRequestAlert.InvalidRequestAlert(invalid_request_alert)	class	member	todo	
+wrapper.alerts.InvalidRequestAlert.getRequest()	class	member	todo	
+wrapper.alerts.IpBanAlert	class	type	todo	
+wrapper.alerts.IpBanAlert.bannedAddress()	class	member	todo	
+wrapper.alerts.ListenFailedAlert	class	type	todo	
+wrapper.alerts.ListenFailedAlert.address()	class	member	todo	
+wrapper.alerts.ListenFailedAlert.error()	class	member	todo	
+wrapper.alerts.ListenFailedAlert.listenInterface()	class	member	todo	
+wrapper.alerts.ListenFailedAlert.operation()	class	member	todo	
+wrapper.alerts.ListenFailedAlert.port()	class	member	todo	
+wrapper.alerts.ListenFailedAlert.socketType()	class	member	todo	
+wrapper.alerts.ListenSucceededAlert	class	type	todo	
+wrapper.alerts.ListenSucceededAlert.address()	class	member	todo	
+wrapper.alerts.ListenSucceededAlert.port()	class	member	todo	
+wrapper.alerts.ListenSucceededAlert.socketType()	class	member	todo	
+wrapper.alerts.LogAlert	class	type	todo	
+wrapper.alerts.LogAlert.logMessage()	class	member	todo	
+wrapper.alerts.LsdErrorAlert	class	type	todo	
+wrapper.alerts.LsdErrorAlert.error()	class	member	todo	
+wrapper.alerts.LsdPeerAlert	class	type	todo	
+wrapper.alerts.MetadataFailedAlert	class	type	todo	
+wrapper.alerts.MetadataFailedAlert.getError()	class	member	todo	
+wrapper.alerts.MetadataReceivedAlert	class	type	todo	
+wrapper.alerts.OversizedFileAlert	class	type	todo	
+wrapper.alerts.PeerAlert	class	type	todo	
+wrapper.alerts.PeerAlert.endpoint()	class	member	todo	
+wrapper.alerts.PeerAlert.peerId()	class	member	todo	
+wrapper.alerts.PeerBanAlert	class	type	todo	
+wrapper.alerts.PeerBanAlert.PeerBanAlert(peer_ban_alert)	class	member	todo	
+wrapper.alerts.PeerBlockedAlert	class	type	todo	
+wrapper.alerts.PeerBlockedAlert.reason()	class	member	todo	
+wrapper.alerts.PeerConnectAlert	class	type	todo	
+wrapper.alerts.PeerConnectAlert.socketType()	class	member	todo	
+wrapper.alerts.PeerDisconnectedAlert	class	type	todo	
+wrapper.alerts.PeerDisconnectedAlert.error()	class	member	todo	
+wrapper.alerts.PeerDisconnectedAlert.operation()	class	member	todo	
+wrapper.alerts.PeerDisconnectedAlert.reason()	class	member	todo	
+wrapper.alerts.PeerDisconnectedAlert.socketType()	class	member	todo	
+wrapper.alerts.PeerErrorAlert	class	type	todo	
+wrapper.alerts.PeerErrorAlert.error()	class	member	todo	
+wrapper.alerts.PeerErrorAlert.operation()	class	member	todo	
+wrapper.alerts.PeerInfoAlert	class	type	todo	
+wrapper.alerts.PeerInfoAlert.getPeerInfo()	class	member	todo	
+wrapper.alerts.PeerLogAlert	class	type	todo	
+wrapper.alerts.PeerLogAlert.direction()	class	member	todo	
+wrapper.alerts.PeerLogAlert.event()	class	member	todo	
+wrapper.alerts.PeerLogAlert.eventType()	class	member	todo	
+wrapper.alerts.PeerLogAlert.logMessage()	class	member	todo	
+wrapper.alerts.PeerSnubbedAlert	class	type	todo	
+wrapper.alerts.PeerSnubbedAlert.PeerSnubbedAlert(peer_snubbed_alert)	class	member	todo	
+wrapper.alerts.PeerUnsnubbedAlert	class	type	todo	
+wrapper.alerts.PeerUnsnubbedAlert.PeerUnsnubbedAlert(peer_unsnubbed_alert)	class	member	todo	
+wrapper.alerts.PerformanceAlert	class	type	todo	
+wrapper.alerts.PerformanceAlert.PerformanceAlert(performance_alert)	class	member	todo	
+wrapper.alerts.PerformanceAlert.getWarningCode()	class	member	todo	
+wrapper.alerts.PickerLogAlert	class	type	todo	
+wrapper.alerts.PickerLogAlert.BACKUP1	class	member	todo	
+wrapper.alerts.PickerLogAlert.BACKUP2	class	member	todo	
+wrapper.alerts.PickerLogAlert.END_GAME	class	member	todo	
+wrapper.alerts.PickerLogAlert.EXTENT_AFFINITY	class	member	todo	
+wrapper.alerts.PickerLogAlert.PARTIAL_RATIO	class	member	todo	
+wrapper.alerts.PickerLogAlert.PREFER_CONTIGUOUS	class	member	todo	
+wrapper.alerts.PickerLogAlert.PRIORITIZE_PARTIALS	class	member	todo	
+wrapper.alerts.PickerLogAlert.PRIO_SEQUENTIAL_PIECES	class	member	todo	
+wrapper.alerts.PickerLogAlert.RANDOM_PIECES	class	member	todo	
+wrapper.alerts.PickerLogAlert.RAREST_FIRST	class	member	todo	
+wrapper.alerts.PickerLogAlert.RAREST_FIRST_PARTIALS	class	member	todo	
+wrapper.alerts.PickerLogAlert.REVERSE_PIECES	class	member	todo	
+wrapper.alerts.PickerLogAlert.REVERSE_RAREST_FIRST	class	member	todo	
+wrapper.alerts.PickerLogAlert.REVERSE_SEQUENTIAL	class	member	todo	
+wrapper.alerts.PickerLogAlert.SEQUENTIAL_PIECES	class	member	todo	
+wrapper.alerts.PickerLogAlert.SUGGESTED_PIECES	class	member	todo	
+wrapper.alerts.PickerLogAlert.TIME_CRITICAL	class	member	todo	
+wrapper.alerts.PickerLogAlert.pickerFlags()	class	member	todo	
+wrapper.alerts.PieceAvailabilityAlert	class	type	todo	
+wrapper.alerts.PieceAvailabilityAlert.getPieceAvailability()	class	member	todo	
+wrapper.alerts.PieceFinishedAlert	class	type	todo	
+wrapper.alerts.PieceFinishedAlert.pieceIndex()	class	member	todo	
+wrapper.alerts.PieceInfoAlert	class	type	todo	
+wrapper.alerts.PieceInfoAlert.getBlockData()	class	member	todo	
+wrapper.alerts.PieceInfoAlert.getPieceInfo()	class	member	todo	
+wrapper.alerts.PortmapAlert	class	type	todo	
+wrapper.alerts.PortmapAlert.externalPort()	class	member	todo	
+wrapper.alerts.PortmapAlert.mapProtocol()	class	member	todo	
+wrapper.alerts.PortmapAlert.mapTransport()	class	member	todo	
+wrapper.alerts.PortmapAlert.mapping()	class	member	todo	
+wrapper.alerts.PortmapErrorAlert	class	type	todo	
+wrapper.alerts.PortmapErrorAlert.error()	class	member	todo	
+wrapper.alerts.PortmapErrorAlert.mapTransport()	class	member	todo	
+wrapper.alerts.PortmapErrorAlert.mapping()	class	member	todo	
+wrapper.alerts.PortmapLogAlert	class	type	todo	
+wrapper.alerts.PortmapLogAlert.logMessage()	class	member	todo	
+wrapper.alerts.PortmapLogAlert.mapType()	class	member	todo	
+wrapper.alerts.ReadPieceAlert	class	type	todo	
+wrapper.alerts.ReadPieceAlert.bufferPtr()	class	member	todo	
+wrapper.alerts.ReadPieceAlert.error()	class	member	todo	
+wrapper.alerts.ReadPieceAlert.piece()	class	member	todo	
+wrapper.alerts.ReadPieceAlert.size()	class	member	todo	
+wrapper.alerts.RequestDroppedAlert	class	type	todo	
+wrapper.alerts.RequestDroppedAlert.RequestDroppedAlert(request_dropped_alert)	class	member	todo	
+wrapper.alerts.RequestDroppedAlert.getBlockIndex()	class	member	todo	
+wrapper.alerts.RequestDroppedAlert.getPieceIndex()	class	member	todo	
+wrapper.alerts.SaveResumeDataAlert	class	type	todo	
+wrapper.alerts.SaveResumeDataAlert.params()	class	member	todo	
+wrapper.alerts.SaveResumeDataFailedAlert	class	type	todo	
+wrapper.alerts.SaveResumeDataFailedAlert.error()	class	member	todo	
+wrapper.alerts.ScrapeFailedAlert	class	type	todo	
+wrapper.alerts.ScrapeFailedAlert.ScrapeFailedAlert(scrape_failed_alert)	class	member	todo	
+wrapper.alerts.ScrapeFailedAlert.error()	class	member	todo	
+wrapper.alerts.ScrapeFailedAlert.errorMessage()	class	member	todo	
+wrapper.alerts.ScrapeReplyAlert	class	type	todo	
+wrapper.alerts.ScrapeReplyAlert.ScrapeReplyAlert(scrape_reply_alert)	class	member	todo	
+wrapper.alerts.ScrapeReplyAlert.getComplete()	class	member	todo	
+wrapper.alerts.ScrapeReplyAlert.getIncomplete()	class	member	todo	
+wrapper.alerts.SessionErrorAlert	class	type	todo	
+wrapper.alerts.SessionErrorAlert.error()	class	member	todo	
+wrapper.alerts.SessionStatsAlert	class	type	todo	
+wrapper.alerts.SessionStatsAlert.value(int)	class	member	todo	
+wrapper.alerts.SessionStatsHeaderAlert	class	type	todo	
+wrapper.alerts.SocketType	enum	type	todo	
+wrapper.alerts.SocketType.fromSwig(int)	enum	member	todo	
+wrapper.alerts.SocketType.swig()	enum	member	todo	
+wrapper.alerts.Socks5Alert	class	type	todo	
+wrapper.alerts.StateChangedAlert	class	type	todo	
+wrapper.alerts.StateChangedAlert.StateChangedAlert(state_changed_alert)	class	member	todo	
+wrapper.alerts.StateChangedAlert.getPrevState()	class	member	todo	
+wrapper.alerts.StateChangedAlert.getState()	class	member	todo	
+wrapper.alerts.StateUpdateAlert	class	type	todo	
+wrapper.alerts.StateUpdateAlert.status()	class	member	todo	
+wrapper.alerts.StorageMovedAlert	class	type	todo	
+wrapper.alerts.StorageMovedAlert.StorageMovedAlert(storage_moved_alert)	class	member	todo	
+wrapper.alerts.StorageMovedAlert.storagePath()	class	member	todo	
+wrapper.alerts.StorageMovedFailedAlert	class	type	todo	
+wrapper.alerts.StorageMovedFailedAlert.error()	class	member	todo	
+wrapper.alerts.StorageMovedFailedAlert.filePath()	class	member	todo	
+wrapper.alerts.StorageMovedFailedAlert.operation()	class	member	todo	
+wrapper.alerts.TorrentAlert	class	type	todo	
+wrapper.alerts.TorrentAlert.handle()	class	member	todo	
+wrapper.alerts.TorrentAlert.torrentName()	class	member	todo	
+wrapper.alerts.TorrentCheckedAlert	class	type	todo	
+wrapper.alerts.TorrentConflictAlert	class	type	todo	
+wrapper.alerts.TorrentConflictAlert.getConflictingTorrent()	class	member	todo	
+wrapper.alerts.TorrentConflictAlert.getMetadata()	class	member	todo	
+wrapper.alerts.TorrentDeleteFailedAlert	class	type	todo	
+wrapper.alerts.TorrentDeleteFailedAlert.TorrentDeleteFailedAlert(torrent_delete_failed_alert)	class	member	todo	
+wrapper.alerts.TorrentDeleteFailedAlert.getError()	class	member	todo	
+wrapper.alerts.TorrentDeleteFailedAlert.getInfoHash()	class	member	todo	
+wrapper.alerts.TorrentDeletedAlert	class	type	todo	
+wrapper.alerts.TorrentDeletedAlert.TorrentDeletedAlert(torrent_deleted_alert)	class	member	todo	
+wrapper.alerts.TorrentDeletedAlert.getInfoHashes()	class	member	todo	
+wrapper.alerts.TorrentErrorAlert	class	type	todo	
+wrapper.alerts.TorrentErrorAlert.error()	class	member	todo	
+wrapper.alerts.TorrentErrorAlert.filename()	class	member	todo	
+wrapper.alerts.TorrentFinishedAlert	class	type	todo	
+wrapper.alerts.TorrentFinishedAlert.TorrentFinishedAlert(torrent_finished_alert)	class	member	todo	
+wrapper.alerts.TorrentLogAlert	class	type	todo	
+wrapper.alerts.TorrentLogAlert.logMessage()	class	member	todo	
+wrapper.alerts.TorrentNeedCertAlert	class	type	todo	
+wrapper.alerts.TorrentPausedAlert	class	type	todo	
+wrapper.alerts.TorrentPausedAlert.TorrentPausedAlert(torrent_paused_alert)	class	member	todo	
+wrapper.alerts.TorrentRemovedAlert	class	type	todo	
+wrapper.alerts.TorrentRemovedAlert.infoHash()	class	member	todo	
+wrapper.alerts.TorrentResumedAlert	class	type	todo	
+wrapper.alerts.TorrentResumedAlert.TorrentResumedAlert(torrent_resumed_alert)	class	member	todo	
+wrapper.alerts.TrackerAlert	class	type	todo	
+wrapper.alerts.TrackerAlert.localEndpoint()	class	member	todo	
+wrapper.alerts.TrackerAlert.trackerUrl()	class	member	todo	
+wrapper.alerts.TrackerAnnounceAlert	class	type	todo	
+wrapper.alerts.TrackerAnnounceAlert.TrackerAnnounceAlert(tracker_announce_alert)	class	member	todo	
+wrapper.alerts.TrackerAnnounceAlert.getEvent()	class	member	todo	
+wrapper.alerts.TrackerErrorAlert	class	type	todo	
+wrapper.alerts.TrackerErrorAlert.error()	class	member	todo	
+wrapper.alerts.TrackerErrorAlert.errorMessage()	class	member	todo	
+wrapper.alerts.TrackerErrorAlert.timesInRow()	class	member	todo	
+wrapper.alerts.TrackerListAlert	class	type	todo	
+wrapper.alerts.TrackerListAlert.getTrackers()	class	member	todo	
+wrapper.alerts.TrackerReplyAlert	class	type	todo	
+wrapper.alerts.TrackerReplyAlert.TrackerReplyAlert(tracker_reply_alert)	class	member	todo	
+wrapper.alerts.TrackerReplyAlert.numPeers()	class	member	todo	
+wrapper.alerts.TrackerWarningAlert	class	type	todo	
+wrapper.alerts.TrackerWarningAlert.warningMessage()	class	member	todo	
+wrapper.alerts.TrackeridAlert	class	type	todo	
+wrapper.alerts.TrackeridAlert.trackerId()	class	member	todo	
+wrapper.alerts.UdpErrorAlert	class	type	todo	
+wrapper.alerts.UdpErrorAlert.endpoint()	class	member	todo	
+wrapper.alerts.UdpErrorAlert.error()	class	member	todo	
+wrapper.alerts.UdpErrorAlert.operation()	class	member	todo	
+wrapper.alerts.UnwantedBlockAlert	class	type	todo	
+wrapper.alerts.UnwantedBlockAlert.blockIndex()	class	member	todo	
+wrapper.alerts.UnwantedBlockAlert.pieceIndex()	class	member	todo	
+wrapper.alerts.UrlSeedAlert	class	type	todo	
+wrapper.alerts.UrlSeedAlert.error()	class	member	todo	
+wrapper.alerts.UrlSeedAlert.errorMessage()	class	member	todo	
+wrapper.alerts.UrlSeedAlert.serverUrl()	class	member	todo	
+swig.OwnedPointer	swig	type	n/a	SWIG/JNI plumbing
+swig.SWIGTYPE_p_libtorrent__file_index_t	swig	type	n/a	SWIG pointer type placeholder
+swig.SWIGTYPE_p_libtorrent__piece_index_t	swig	type	n/a	SWIG pointer type placeholder
+swig.SWIGTYPE_p_libtorrent__spanT_signed_char_const_t	swig	type	n/a	SWIG pointer type placeholder
+swig.SWIGTYPE_p_pex_flags_t	swig	type	n/a	SWIG pointer type placeholder
+swig.SWIGTYPE_p_std__mapT_file_index_t_std__string_std__lessT_file_index_t_t_t	swig	type	n/a	SWIG pointer type placeholder
+swig.SWIGTYPE_p_std__pairT_libtorrent__piece_index_t_int_t	swig	type	n/a	SWIG pointer type placeholder
+swig.SWIGTYPE_p_std__vectorT_std__pairT_piece_index_t_int_t_t	swig	type	n/a	SWIG pointer type placeholder
+swig.SWIGTYPE_p_std__weak_ptrT_libtorrent__aux__peer_connection_t	swig	type	n/a	SWIG pointer type placeholder
+swig.add_files_listener	swig	type	n/a	Java callback interface; Rust uses closures
+swig.add_piece_flags_t	swig	type	todo	
+swig.add_torrent_alert	swig	type	todo	
+swig.add_torrent_params	swig	type	todo	
+swig.address	swig	type	todo	
+swig.address_sha1_hash_pair	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
+swig.address_sha1_hash_pair_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.alert	swig	type	todo	
+swig.alert_category_t	swig	type	todo	
+swig.alert_notify_callback	swig	type	n/a	Java callback interface; Rust uses closures
+swig.alert_priority	swig	type	todo	
+swig.alert_ptr_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.alerts_dropped_alert	swig	type	todo	
+swig.announce_endpoint	swig	type	todo	
+swig.announce_endpoint_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.announce_entry	swig	type	todo	
+swig.announce_entry_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.announce_infohash	swig	type	todo	
+swig.bandwidth_state_flags_t	swig	type	todo	
+swig.bdecode_errors	swig	type	todo	
+swig.bdecode_node	swig	type	todo	
+swig.bdecode_node_bdecode_node_pair	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
+swig.bitfield	swig	type	todo	
+swig.bitfield_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.bitset_128	swig	type	n/a	C++ span/view type; Rust uses slices and arrays
+swig.bitset_96	swig	type	n/a	C++ span/view type; Rust uses slices and arrays
+swig.block_downloading_alert	swig	type	todo	
+swig.block_finished_alert	swig	type	todo	
+swig.block_info	swig	type	todo	
+swig.block_info_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.block_timeout_alert	swig	type	todo	
+swig.block_uploaded_alert	swig	type	todo	
+swig.bloom_filter_128	swig	type	todo	
+swig.bloom_filter_256	swig	type	todo	
+swig.bool_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.bool_vector_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.bt_peer_connection_handle	swig	type	todo	
+swig.byte_array_32	swig	type	n/a	C++ span/view type; Rust uses slices and arrays
+swig.byte_array_64	swig	type	n/a	C++ span/view type; Rust uses slices and arrays
+swig.byte_const_span	swig	type	n/a	C++ span/view type; Rust uses slices and arrays
+swig.byte_span	swig	type	n/a	C++ span/view type; Rust uses slices and arrays
+swig.byte_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.byte_vector_byte_vector_pair	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.byte_vector_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.cache_flushed_alert	swig	type	todo	
+swig.client_data_t	swig	type	n/a	C++ implementation detail not reachable as a Rust concept
+swig.close_reason_t	swig	type	todo	
+swig.connection_type	swig	type	todo	
+swig.connection_type_t	swig	type	todo	
+swig.counters	swig	type	todo	
+swig.create_file_entry	swig	type	todo	
+swig.create_file_entry_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.create_flags_t	swig	type	todo	
+swig.create_torrent	swig	type	todo	
+swig.deadline_flags_t	swig	type	todo	
+swig.dht_announce_alert	swig	type	todo	
+swig.dht_bootstrap_alert	swig	type	todo	
+swig.dht_direct_response_alert	swig	type	todo	
+swig.dht_error_alert	swig	type	todo	
+swig.dht_get_peers_alert	swig	type	todo	
+swig.dht_get_peers_reply_alert	swig	type	todo	
+swig.dht_immutable_item_alert	swig	type	todo	
+swig.dht_live_nodes_alert	swig	type	todo	
+swig.dht_log_alert	swig	type	todo	
+swig.dht_lookup	swig	type	todo	
+swig.dht_lookup_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.dht_mutable_item_alert	swig	type	todo	
+swig.dht_outgoing_get_peers_alert	swig	type	todo	
+swig.dht_pkt_alert	swig	type	todo	
+swig.dht_put_alert	swig	type	todo	
+swig.dht_reply_alert	swig	type	todo	
+swig.dht_routing_bucket	swig	type	todo	
+swig.dht_routing_bucket_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.dht_sample_infohashes_alert	swig	type	todo	
+swig.dht_state	swig	type	todo	
+swig.dht_stats_alert	swig	type	todo	
+swig.entry	swig	type	todo	
+swig.entry_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.error_code	swig	type	todo	
+swig.event_t	swig	type	todo	
+swig.external_ip_alert	swig	type	todo	
+swig.fastresume_rejected_alert	swig	type	todo	
+swig.file_completed_alert	swig	type	todo	
+swig.file_error_alert	swig	type	todo	
+swig.file_flags_t	swig	type	todo	
+swig.file_index_string_map	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
+swig.file_index_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.file_prio_alert	swig	type	todo	
+swig.file_priorities_alert	swig	type	todo	
+swig.file_progress_alert	swig	type	todo	
+swig.file_progress_flags_t	swig	type	todo	
+swig.file_rename_failed_alert	swig	type	todo	
+swig.file_renamed_alert	swig	type	todo	
+swig.file_slice	swig	type	todo	
+swig.file_slice_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.file_status_alert	swig	type	todo	
+swig.file_storage	swig	type	todo	
+swig.from_info_section_t	swig	type	todo	
+swig.hash_failed_alert	swig	type	todo	
+swig.http_errors	swig	type	todo	
+swig.i2p_alert	swig	type	todo	
+swig.incoming_connection_alert	swig	type	todo	
+swig.incoming_request_alert	swig	type	todo	
+swig.info_hash_t	swig	type	todo	
+swig.int64_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.int_bitfield_map	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
+swig.int_byte_pair	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
+swig.int_byte_pair_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.int_string_map	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
+swig.int_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.invalid_request_alert	swig	type	todo	
+swig.ip_ban_alert	swig	type	todo	
+swig.ip_filter	swig	type	todo	
+swig.ip_interface	swig	type	todo	
+swig.ip_interface_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.ip_route	swig	type	todo	
+swig.ip_route_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.libtorrent	swig	type	todo	
+swig.libtorrentConstants	swig	type	n/a	SWIG/JNI plumbing
+swig.libtorrent_errors	swig	type	todo	
+swig.libtorrent_jni	swig	type	n/a	SWIG/JNI plumbing
+swig.list_files_listener	swig	type	n/a	Java callback interface; Rust uses closures
+swig.listen_failed_alert	swig	type	todo	
+swig.listen_succeeded_alert	swig	type	todo	
+swig.load_torrent_limits	swig	type	todo	
+swig.log_alert	swig	type	todo	
+swig.lsd_error_alert	swig	type	todo	
+swig.lsd_peer_alert	swig	type	todo	
+swig.metadata_failed_alert	swig	type	todo	
+swig.metadata_received_alert	swig	type	todo	
+swig.metric_type_t	swig	type	todo	
+swig.move_flags_t	swig	type	todo	
+swig.operation_t	swig	type	todo	
+swig.oversized_file_alert	swig	type	todo	
+swig.partial_piece_info	swig	type	todo	
+swig.partial_piece_info_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.pause_flags_t	swig	type	todo	
+swig.peer_alert	swig	type	todo	
+swig.peer_ban_alert	swig	type	todo	
+swig.peer_blocked_alert	swig	type	todo	
+swig.peer_class_info	swig	type	todo	
+swig.peer_class_type_filter	swig	type	todo	
+swig.peer_connect_alert	swig	type	todo	
+swig.peer_connection_handle	swig	type	todo	
+swig.peer_disconnected_alert	swig	type	todo	
+swig.peer_error_alert	swig	type	todo	
+swig.peer_flags_t	swig	type	todo	
+swig.peer_info	swig	type	todo	
+swig.peer_info_alert	swig	type	todo	
+swig.peer_info_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.peer_log_alert	swig	type	todo	
+swig.peer_request	swig	type	todo	
+swig.peer_snubbed_alert	swig	type	todo	
+swig.peer_source_flags_t	swig	type	todo	
+swig.peer_unsnubbed_alert	swig	type	todo	
+swig.performance_alert	swig	type	todo	
+swig.pex_flags_t	swig	type	todo	
+swig.picker_flags_t	swig	type	todo	
+swig.picker_log_alert	swig	type	todo	
+swig.piece_availability_alert	swig	type	todo	
+swig.piece_block	swig	type	todo	
+swig.piece_block_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.piece_finished_alert	swig	type	todo	
+swig.piece_index_int_pair	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
+swig.piece_index_int_pair_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.piece_index_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.piece_info_alert	swig	type	todo	
+swig.port_filter	swig	type	todo	
+swig.portmap_alert	swig	type	todo	
+swig.portmap_error_alert	swig	type	todo	
+swig.portmap_log_alert	swig	type	todo	
+swig.portmap_protocol	swig	type	todo	
+swig.portmap_transport	swig	type	todo	
+swig.posix_stat_t	swig	type	n/a	SWIG/JNI plumbing
+swig.posix_wrapper	swig	type	n/a	SWIG/JNI plumbing
+swig.protocol_version	swig	type	todo	
+swig.read_piece_alert	swig	type	todo	
+swig.reannounce_flags_t	swig	type	todo	
+swig.remove_flags_t	swig	type	todo	
+swig.renamed_files	swig	type	todo	
+swig.reopen_network_flags_t	swig	type	todo	
+swig.request_dropped_alert	swig	type	todo	
+swig.resume_data_flags_t	swig	type	todo	
+swig.save_resume_data_alert	swig	type	todo	
+swig.save_resume_data_failed_alert	swig	type	todo	
+swig.save_state_flags_t	swig	type	todo	
+swig.scrape_failed_alert	swig	type	todo	
+swig.scrape_reply_alert	swig	type	todo	
+swig.session	swig	type	todo	
+swig.session_error_alert	swig	type	todo	
+swig.session_flags_t	swig	type	todo	
+swig.session_handle	swig	type	todo	
+swig.session_params	swig	type	todo	
+swig.session_proxy	swig	type	n/a	C++ implementation detail not reachable as a Rust concept
+swig.session_stats_alert	swig	type	todo	
+swig.session_stats_header_alert	swig	type	todo	
+swig.set_piece_hashes_listener	swig	type	n/a	Java callback interface; Rust uses closures
+swig.settings_interface	swig	type	todo	
+swig.settings_pack	swig	type	todo	
+swig.sha1_hash	swig	type	todo	
+swig.sha1_hash_udp_endpoint_pair	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
+swig.sha1_hash_udp_endpoint_pair_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.sha1_hash_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.sha256_hash	swig	type	todo	
+swig.sha256_hash_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.sha256_hash_vector_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.socket_type_t	swig	type	todo	
+swig.socks5_alert	swig	type	todo	
+swig.state_changed_alert	swig	type	todo	
+swig.state_update_alert	swig	type	todo	
+swig.stats_metric	swig	type	todo	
+swig.stats_metric_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.status_flags_t	swig	type	todo	
+swig.storage_mode_t	swig	type	todo	
+swig.storage_moved_alert	swig	type	todo	
+swig.storage_moved_failed_alert	swig	type	todo	
+swig.string_entry_map	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
+swig.string_int_pair	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
+swig.string_int_pair_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.string_long_map	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
+swig.string_string_map	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
+swig.string_string_pair	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
+swig.string_string_pair_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.string_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.string_view	swig	type	n/a	C++ span/view type; Rust uses slices and arrays
+swig.string_view_bdecode_node_pair	swig	type	n/a	SWIG std::pair/map wrapper; Rust uses tuples and maps
+swig.tcp_endpoint	swig	type	todo	
+swig.tcp_endpoint_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.torrent_alert	swig	type	todo	
+swig.torrent_checked_alert	swig	type	todo	
+swig.torrent_conflict_alert	swig	type	todo	
+swig.torrent_delete_failed_alert	swig	type	todo	
+swig.torrent_deleted_alert	swig	type	todo	
+swig.torrent_error_alert	swig	type	todo	
+swig.torrent_finished_alert	swig	type	todo	
+swig.torrent_flags_t	swig	type	todo	
+swig.torrent_handle	swig	type	todo	
+swig.torrent_handle_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.torrent_info	swig	type	todo	
+swig.torrent_log_alert	swig	type	todo	
+swig.torrent_need_cert_alert	swig	type	todo	
+swig.torrent_paused_alert	swig	type	todo	
+swig.torrent_removed_alert	swig	type	todo	
+swig.torrent_resumed_alert	swig	type	todo	
+swig.torrent_status	swig	type	todo	
+swig.torrent_status_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.tracker_alert	swig	type	todo	
+swig.tracker_announce_alert	swig	type	todo	
+swig.tracker_error_alert	swig	type	todo	
+swig.tracker_list_alert	swig	type	todo	
+swig.tracker_reply_alert	swig	type	todo	
+swig.tracker_warning_alert	swig	type	todo	
+swig.trackerid_alert	swig	type	todo	
+swig.udp_endpoint	swig	type	todo	
+swig.udp_endpoint_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
+swig.udp_error_alert	swig	type	todo	
+swig.unwanted_block_alert	swig	type	todo	
+swig.url_seed_alert	swig	type	todo	
+swig.write_torrent_flags_t	swig	type	todo	
