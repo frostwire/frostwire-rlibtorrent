@@ -8,6 +8,7 @@
 #include <cstring>
 #include <deque>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <type_traits>
 #include <vector>
@@ -17,6 +18,13 @@
 #include "libtorrent/bdecode.hpp"
 #include "libtorrent/create_torrent.hpp"
 #include "libtorrent/error_code.hpp"
+#include "libtorrent/entry.hpp"
+#include "libtorrent/ip_filter.hpp"
+#include "libtorrent/kademlia/ed25519.hpp"
+#include "libtorrent/kademlia/item.hpp"
+#include "libtorrent/kademlia/types.hpp"
+#include "libtorrent/portmap.hpp"
+#include "libtorrent/session_stats.hpp"
 #include "libtorrent/hex.hpp"
 #include "libtorrent/load_torrent.hpp"
 #include "libtorrent/magnet_uri.hpp"
@@ -44,7 +52,13 @@ struct rlt_settings { lt::settings_pack p; };
 struct rlt_tinfo { std::shared_ptr<lt::torrent_info const> ti; lt::add_torrent_params meta; };
 struct rlt_atp { lt::add_torrent_params p; };
 struct rlt_torrent { lt::torrent_handle h; };
-struct rlt_session { lt::session s; };
+struct rlt_session {
+    lt::session s;
+    std::mutex mtx; // serialises read-modify-write of the filters below
+    lt::ip_filter ip_filter;
+    lt::port_filter port_filter;
+    explicit rlt_session(lt::session&& x) : s(std::move(x)) {}
+};
 
 namespace {
 
@@ -688,7 +702,7 @@ rlt_session* rlt_session_new(const rlt_settings* s)
 {
     RLT_TRY
     lt::session_params params = s != nullptr ? lt::session_params(s->p) : lt::session_params();
-    return new rlt_session{lt::session(std::move(params))};
+    return new rlt_session(lt::session(std::move(params)));
     RLT_CATCH(nullptr)
 }
 rlt_session* rlt_session_new_from_state(const uint8_t* state, size_t len, const rlt_settings* s)
@@ -697,7 +711,7 @@ rlt_session* rlt_session_new_from_state(const uint8_t* state, size_t len, const 
     lt::session_params params = lt::read_session_params(
         lt::span<char const>(reinterpret_cast<char const*>(state), static_cast<std::ptrdiff_t>(len)));
     if (s != nullptr) params.settings = s->p;
-    return new rlt_session{lt::session(std::move(params))};
+    return new rlt_session(lt::session(std::move(params)));
     RLT_CATCH(nullptr)
 }
 void rlt_session_free(rlt_session* s) { delete s; }
@@ -1120,6 +1134,259 @@ const char* rlt_alert_type_name(int32_t type)
 #undef RLT_ALERT_NAME
         default: return "";
     }
+}
+
+} // extern "C"
+
+// ------------------------------------------------------------------------------------------------
+// DHT, IP filter, port mapping, stats, ed25519, misc
+// ------------------------------------------------------------------------------------------------
+
+namespace {
+
+lt::sha1_hash hash20(const uint8_t* p)
+{
+    lt::sha1_hash h;
+    std::memcpy(h.data(), p, 20);
+    return h;
+}
+
+lt::entry decode_entry(const uint8_t* data, size_t len)
+{
+    lt::bdecode_node node;
+    lt::error_code ec;
+    lt::bdecode(reinterpret_cast<char const*>(data), reinterpret_cast<char const*>(data) + len, node, ec);
+    if (ec) throw std::runtime_error("invalid bencoding: " + ec.message());
+    return lt::entry(node);
+}
+
+lt::udp::endpoint make_udp_endpoint(char const* host, int32_t port)
+{
+    lt::error_code ec;
+    auto addr = lt::make_address(host, ec);
+    if (ec) throw std::runtime_error("invalid IP address: " + std::string(host));
+    return lt::udp::endpoint(addr, static_cast<std::uint16_t>(port));
+}
+
+} // namespace
+
+extern "C" {
+
+int rlt_session_add_dht_node(rlt_session* s, const char* host, int32_t port)
+{
+    RLT_VOID_CALL(s->s.add_dht_node(std::make_pair(std::string(host), static_cast<int>(port))))
+}
+int rlt_session_dht_get_peers(rlt_session* s, const uint8_t* h) { RLT_VOID_CALL(s->s.dht_get_peers(hash20(h))) }
+int rlt_session_dht_announce(rlt_session* s, const uint8_t* h, int32_t port, uint8_t flags)
+{
+    RLT_VOID_CALL(s->s.dht_announce(hash20(h), port, lt::dht::announce_flags_t(flags)))
+}
+int rlt_session_dht_live_nodes(rlt_session* s, const uint8_t* h) { RLT_VOID_CALL(s->s.dht_live_nodes(hash20(h))) }
+int rlt_session_dht_sample_infohashes(rlt_session* s, const char* host, int32_t port, const uint8_t* target)
+{
+    RLT_VOID_CALL(s->s.dht_sample_infohashes(make_udp_endpoint(host, port), hash20(target)))
+}
+int rlt_session_dht_direct_request(rlt_session* s, const char* host, int32_t port, const uint8_t* data, size_t len)
+{
+    RLT_VOID_CALL(s->s.dht_direct_request(make_udp_endpoint(host, port), decode_entry(data, len)))
+}
+rlt_bytes rlt_session_dht_put_immutable(rlt_session* s, const uint8_t* data, size_t len)
+{
+    RLT_TRY
+    lt::sha1_hash const h = s->s.dht_put_item(decode_entry(data, len));
+    return make_bytes(h.data(), 20);
+    RLT_CATCH((rlt_bytes{nullptr, 0}))
+}
+int rlt_session_dht_get_immutable(rlt_session* s, const uint8_t* h) { RLT_VOID_CALL(s->s.dht_get_item(hash20(h))) }
+int rlt_session_dht_put_mutable(rlt_session* s, const uint8_t* pub, const uint8_t* secret, const uint8_t* salt,
+                                size_t salt_len, int64_t seq, const uint8_t* data, size_t len)
+{
+    RLT_TRY
+    lt::entry value = decode_entry(data, len);
+    std::array<char, 32> pk;
+    std::memcpy(pk.data(), pub, 32);
+    std::array<char, 64> sk;
+    std::memcpy(sk.data(), secret, 64);
+    std::string const salt_str(reinterpret_cast<char const*>(salt), salt_len);
+    s->s.dht_put_item(pk,
+        [value, pk, sk, seq](lt::entry& e, std::array<char, 64>& sig, std::int64_t& seq_out, std::string const& salt_cb) {
+            e = value;
+            std::vector<char> buf;
+            lt::bencode(std::back_inserter(buf), e);
+            seq_out = seq;
+            lt::dht::signature const sg = lt::dht::sign_mutable_item(
+                lt::span<char const>(buf.data(), static_cast<std::ptrdiff_t>(buf.size())), salt_cb,
+                lt::dht::sequence_number(seq), lt::dht::public_key(pk.data()), lt::dht::secret_key(sk.data()));
+            sig = sg.bytes;
+        },
+        salt_str);
+    return 0;
+    RLT_CATCH(-1)
+}
+int rlt_session_dht_get_mutable(rlt_session* s, const uint8_t* pub, const uint8_t* salt, size_t salt_len)
+{
+    RLT_TRY
+    std::array<char, 32> pk;
+    std::memcpy(pk.data(), pub, 32);
+    s->s.dht_get_item(pk, std::string(reinterpret_cast<char const*>(salt), salt_len));
+    return 0;
+    RLT_CATCH(-1)
+}
+int rlt_session_ip_filter_add(rlt_session* s, const char* first, const char* last, uint32_t flags)
+{
+    RLT_TRY
+    lt::error_code ec1, ec2;
+    auto a = lt::make_address(first, ec1);
+    auto b = lt::make_address(last, ec2);
+    if (ec1 || ec2) { set_error("invalid IP address in filter range"); return -1; }
+    std::lock_guard<std::mutex> lock(s->mtx);
+    s->ip_filter.add_rule(a, b, flags);
+    s->s.set_ip_filter(s->ip_filter);
+    return 0;
+    RLT_CATCH(-1)
+}
+int rlt_session_ip_filter_clear(rlt_session* s)
+{
+    RLT_TRY
+    std::lock_guard<std::mutex> lock(s->mtx);
+    s->ip_filter = lt::ip_filter();
+    s->s.set_ip_filter(s->ip_filter);
+    return 0;
+    RLT_CATCH(-1)
+}
+int rlt_session_ip_filter_access(const rlt_session* s, const char* addr)
+{
+    RLT_TRY
+    lt::error_code ec;
+    auto a = lt::make_address(addr, ec);
+    if (ec) { set_error("invalid IP address: " + std::string(addr)); return -1; }
+    return static_cast<int>(s->s.get_ip_filter().access(a));
+    RLT_CATCH(-1)
+}
+int rlt_session_port_filter_add(rlt_session* s, int32_t first, int32_t last, uint32_t flags)
+{
+    RLT_TRY
+    std::lock_guard<std::mutex> lock(s->mtx);
+    s->port_filter.add_rule(static_cast<std::uint16_t>(first), static_cast<std::uint16_t>(last), flags);
+    s->s.set_port_filter(s->port_filter);
+    return 0;
+    RLT_CATCH(-1)
+}
+int rlt_session_port_filter_clear(rlt_session* s)
+{
+    RLT_TRY
+    std::lock_guard<std::mutex> lock(s->mtx);
+    s->port_filter = lt::port_filter();
+    s->s.set_port_filter(s->port_filter);
+    return 0;
+    RLT_CATCH(-1)
+}
+
+int rlt_session_add_port_mapping(rlt_session* s, int32_t protocol, int32_t external_port, int32_t local_port,
+                                 int32_t* out, size_t cap)
+{
+    RLT_TRY
+    auto const handles = s->s.add_port_mapping(static_cast<lt::portmap_protocol>(protocol), external_port, local_port);
+    for (size_t i = 0; i < handles.size() && i < cap; ++i) out[i] = static_cast<int32_t>(static_cast<int>(handles[i]));
+    return static_cast<int>(handles.size());
+    RLT_CATCH(-1)
+}
+int rlt_session_delete_port_mapping(rlt_session* s, int32_t handle)
+{
+    RLT_VOID_CALL(s->s.delete_port_mapping(lt::port_mapping_t(handle)))
+}
+int rlt_session_reopen_network_sockets(rlt_session* s, uint8_t flags)
+{
+    RLT_VOID_CALL(s->s.reopen_network_sockets(lt::reopen_network_flags_t(flags)))
+}
+int rlt_session_is_listening(const rlt_session* s) { RLT_TRY return s->s.is_listening() ? 1 : 0; RLT_CATCH(-1) }
+
+static std::vector<lt::stats_metric> const& metrics()
+{
+    static std::vector<lt::stats_metric> const m = lt::session_stats_metrics();
+    return m;
+}
+int32_t rlt_stats_metric_count(void) { return static_cast<int32_t>(metrics().size()); }
+const char* rlt_stats_metric_name(int32_t i)
+{
+    return (i >= 0 && static_cast<size_t>(i) < metrics().size()) ? metrics()[static_cast<size_t>(i)].name : nullptr;
+}
+int32_t rlt_stats_metric_type(int32_t i)
+{
+    if (i < 0 || static_cast<size_t>(i) >= metrics().size()) return -1;
+    return metrics()[static_cast<size_t>(i)].type == lt::metric_type_t::counter ? 0 : 1;
+}
+int32_t rlt_stats_metric_value_index(int32_t i)
+{
+    return (i >= 0 && static_cast<size_t>(i) < metrics().size()) ? metrics()[static_cast<size_t>(i)].value_index : -1;
+}
+int32_t rlt_stats_find_idx(const char* name) { return lt::find_metric_idx(name); }
+
+void rlt_ed25519_create_seed(uint8_t* seed32)
+{
+    auto const seed = lt::dht::ed25519_create_seed();
+    std::memcpy(seed32, seed.data(), 32);
+}
+void rlt_ed25519_create_keypair(const uint8_t* seed32, uint8_t* pub32, uint8_t* secret64)
+{
+    std::array<char, 32> seed;
+    std::memcpy(seed.data(), seed32, 32);
+    auto const kp = lt::dht::ed25519_create_keypair(seed);
+    std::memcpy(pub32, std::get<0>(kp).bytes.data(), 32);
+    std::memcpy(secret64, std::get<1>(kp).bytes.data(), 64);
+}
+void rlt_ed25519_sign(const uint8_t* msg, size_t len, const uint8_t* pub32, const uint8_t* secret64, uint8_t* sig64)
+{
+    lt::dht::public_key pk(reinterpret_cast<char const*>(pub32));
+    lt::dht::secret_key sk(reinterpret_cast<char const*>(secret64));
+    auto const sig = lt::dht::ed25519_sign(
+        lt::span<char const>(reinterpret_cast<char const*>(msg), static_cast<std::ptrdiff_t>(len)), pk, sk);
+    std::memcpy(sig64, sig.bytes.data(), 64);
+}
+int rlt_ed25519_verify(const uint8_t* sig64, const uint8_t* msg, size_t len, const uint8_t* pub32)
+{
+    lt::dht::signature sig(reinterpret_cast<char const*>(sig64));
+    lt::dht::public_key pk(reinterpret_cast<char const*>(pub32));
+    return lt::dht::ed25519_verify(sig,
+        lt::span<char const>(reinterpret_cast<char const*>(msg), static_cast<std::ptrdiff_t>(len)), pk) ? 1 : 0;
+}
+
+char* rlt_torrent_make_magnet(const rlt_torrent* t)
+{
+    RLT_TRY
+    lt::add_torrent_params p;
+    p.ti = t->h.torrent_file();
+    p.info_hashes = t->h.info_hashes();
+    p.name = t->h.status(lt::status_flags_t{}).name;
+    for (auto const& tr : t->h.trackers()) {
+        p.trackers.push_back(tr.url);
+        p.tracker_tiers.push_back(tr.tier);
+    }
+    return dup_str(lt::make_magnet_uri(p));
+    RLT_CATCH(nullptr)
+}
+char* rlt_tinfo_make_magnet(const rlt_tinfo* t)
+{
+    RLT_TRY
+    lt::add_torrent_params p = t->meta;
+    p.ti = t->ti;
+    return dup_str(lt::make_magnet_uri(p));
+    RLT_CATCH(nullptr)
+}
+int rlt_torrent_set_piece_deadline(const rlt_torrent* t, int32_t piece, int32_t deadline_ms, uint8_t flags)
+{
+    RLT_VOID_CALL(t->h.set_piece_deadline(lt::piece_index_t(piece), deadline_ms, lt::deadline_flags_t(flags)))
+}
+int rlt_torrent_reset_piece_deadline(const rlt_torrent* t, int32_t piece) { RLT_VOID_CALL(t->h.reset_piece_deadline(lt::piece_index_t(piece))) }
+int rlt_torrent_clear_piece_deadlines(const rlt_torrent* t) { RLT_VOID_CALL(t->h.clear_piece_deadlines()) }
+int rlt_torrent_connect_peer_i2p(const rlt_torrent* t, const uint8_t* dest, uint8_t source)
+{
+    RLT_TRY
+    lt::sha256_hash h;
+    std::memcpy(h.data(), dest, 32);
+    t->h.connect_peer(h, lt::peer_source_flags_t(source));
+    return 0;
+    RLT_CATCH(-1)
 }
 
 } // extern "C"

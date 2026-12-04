@@ -348,6 +348,59 @@ rlt_bytes rlt_create_torrent(const char* path, int32_t piece_size, uint32_t flag
                              const char* const* web_seeds, size_t n_web_seeds,
                              const char* comment, const char* creator, int32_t is_private);
 
+/* ---- DHT, IP filter, port mapping, stats, ed25519, misc --------------------------------------- */
+
+int rlt_session_add_dht_node(rlt_session* s, const char* host, int32_t port);
+int rlt_session_dht_get_peers(rlt_session* s, const uint8_t* hash20);
+int rlt_session_dht_announce(rlt_session* s, const uint8_t* hash20, int32_t port, uint8_t flags);
+int rlt_session_dht_live_nodes(rlt_session* s, const uint8_t* node_id20);
+int rlt_session_dht_sample_infohashes(rlt_session* s, const char* host, int32_t port, const uint8_t* target20);
+/** Sends a bencoded dictionary as a DHT direct request. */
+int rlt_session_dht_direct_request(rlt_session* s, const char* host, int32_t port, const uint8_t* bencoded, size_t len);
+/** Stores a bencoded value as an immutable item; returns its 20 byte target hash (empty on failure). */
+rlt_bytes rlt_session_dht_put_immutable(rlt_session* s, const uint8_t* bencoded, size_t len);
+int rlt_session_dht_get_immutable(rlt_session* s, const uint8_t* hash20);
+/** Stores a bencoded value as a signed mutable item (BEP 44) under pub32 and salt, with sequence number seq. */
+int rlt_session_dht_put_mutable(rlt_session* s, const uint8_t* pub32, const uint8_t* secret64, const uint8_t* salt,
+                                size_t salt_len, int64_t seq, const uint8_t* bencoded, size_t len);
+int rlt_session_dht_get_mutable(rlt_session* s, const uint8_t* pub32, const uint8_t* salt, size_t salt_len);
+
+int rlt_session_ip_filter_add(rlt_session* s, const char* first, const char* last, uint32_t flags);
+int rlt_session_ip_filter_clear(rlt_session* s);
+/** Access flags (1 = blocked) the filter assigns to an address, -1 on a bad address. */
+int rlt_session_ip_filter_access(const rlt_session* s, const char* addr);
+int rlt_session_port_filter_add(rlt_session* s, int32_t first, int32_t last, uint32_t flags);
+int rlt_session_port_filter_clear(rlt_session* s);
+
+/** protocol: 0 none, 1 tcp, 2 udp. Writes up to cap mapping handles into out; returns how many exist. */
+int rlt_session_add_port_mapping(rlt_session* s, int32_t protocol, int32_t external_port, int32_t local_port,
+                                 int32_t* out, size_t cap);
+int rlt_session_delete_port_mapping(rlt_session* s, int32_t handle);
+int rlt_session_reopen_network_sockets(rlt_session* s, uint8_t flags);
+int rlt_session_is_listening(const rlt_session* s);
+
+int32_t rlt_stats_metric_count(void);
+const char* rlt_stats_metric_name(int32_t i);
+/** 0 counter, 1 gauge. */
+int32_t rlt_stats_metric_type(int32_t i);
+/** Index of the metric inside the counters array of a session_stats_alert. */
+int32_t rlt_stats_metric_value_index(int32_t i);
+int32_t rlt_stats_find_idx(const char* name);
+
+/** Fills seed(32). */
+void rlt_ed25519_create_seed(uint8_t* seed32);
+void rlt_ed25519_create_keypair(const uint8_t* seed32, uint8_t* pub32, uint8_t* secret64);
+void rlt_ed25519_sign(const uint8_t* msg, size_t len, const uint8_t* pub32, const uint8_t* secret64, uint8_t* sig64);
+int rlt_ed25519_verify(const uint8_t* sig64, const uint8_t* msg, size_t len, const uint8_t* pub32);
+
+char* rlt_torrent_make_magnet(const rlt_torrent* t);
+char* rlt_tinfo_make_magnet(const rlt_tinfo* t);
+int rlt_torrent_set_piece_deadline(const rlt_torrent* t, int32_t piece, int32_t deadline_ms, uint8_t flags);
+int rlt_torrent_reset_piece_deadline(const rlt_torrent* t, int32_t piece);
+int rlt_torrent_clear_piece_deadlines(const rlt_torrent* t);
+/** Connects to an I2P peer identified by the 32 byte SHA-256 hash of its destination. */
+int rlt_torrent_connect_peer_i2p(const rlt_torrent* t, const uint8_t* dest_hash32, uint8_t source);
+
 #ifdef __cplusplus
 }
 #endif

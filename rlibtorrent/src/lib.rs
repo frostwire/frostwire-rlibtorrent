@@ -20,6 +20,7 @@
 pub mod add_torrent_params;
 pub mod alert;
 pub mod create_torrent;
+pub mod ed25519;
 pub mod entry;
 pub mod error;
 mod ffi_util;
@@ -27,6 +28,7 @@ pub mod flags;
 pub mod info_hash;
 pub mod session;
 pub mod settings;
+pub mod stats;
 pub mod torrent_handle;
 pub mod torrent_info;
 pub mod torrent_status;
@@ -40,7 +42,7 @@ pub use flags::{
     AlertCategory, PauseFlags, RemoveFlags, ResumeDataFlags, StatusFlags, TorrentFlags,
 };
 pub use info_hash::InfoHash;
-pub use session::Session;
+pub use session::{PortmapProtocol, Session};
 pub use settings::SettingsPack;
 pub use torrent_handle::TorrentHandle;
 pub use torrent_info::{FileEntry, TorrentInfo, Tracker};
@@ -54,4 +56,13 @@ pub use torrent_status::{TorrentState, TorrentStatus};
 pub fn libtorrent_version() -> String {
     // SAFETY: rlt_libtorrent_version returns a static NUL-terminated string.
     unsafe { ffi_util::borrow_string(rlibtorrent_sys::rlt_libtorrent_version()) }
+}
+
+/// True when this build includes WebTorrent support (the `webtorrent` cargo feature).
+///
+/// ```
+/// let _ = rlibtorrent::has_webtorrent_support();
+/// ```
+pub fn has_webtorrent_support() -> bool {
+    cfg!(feature = "webtorrent")
 }

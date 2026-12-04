@@ -97,7 +97,8 @@ fn test_ported_rows_name_rust_items_that_exist() {
                             src.contains(&format!("struct {name}"))
                                 || src.contains(&format!("enum {name}"))
                                 || src.contains(&format!("fn {name}"))
-                                || src.contains(&format!("    {name}(")),
+                                || src.contains(&format!("    {name}("))
+                                || src.contains(&format!("mod {name}")),
                             "{}: no item {name}",
                             r.java
                         );
@@ -122,6 +123,8 @@ fn check_member(src: &str, java: &str, member: &str) {
     let upper = member.to_uppercase();
     assert!(
         src.contains(&format!("fn {member}"))
+            || src.contains(&format!("struct {member}"))
+            || src.contains(&format!("enum {member}"))
             || src.contains(&format!("const {upper}"))
             || src.contains(&format!("{upper} = "))
             || src.contains(&format!("pub {member}:")),

@@ -223,6 +223,12 @@ impl TorrentInfo {
         }
     }
 
+    /// A magnet link for this torrent (info hash, name and trackers).
+    pub fn make_magnet_uri(&self) -> String {
+        // SAFETY: raw is live for &self.
+        take_string(unsafe { sys::rlt_tinfo_make_magnet(self.raw) })
+    }
+
     /// The DHT bootstrap nodes (host, port) stored in the `.torrent`.
     pub fn nodes(&self) -> Vec<(String, u16)> {
         // SAFETY: raw is live for &self and the index stays below the count.

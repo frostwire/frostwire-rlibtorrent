@@ -3,14 +3,27 @@
 
 use crate::add_torrent_params::AddTorrentParams;
 use crate::alert::{self, Alert};
+use crate::ed25519::{PublicKey, SecretKey};
+use crate::entry::Entry;
 use crate::error::Result;
-use crate::ffi_util::{check, check_ptr, take_bytes};
+use crate::ffi_util::{check, check_ptr, cstring, take_bytes};
 use crate::flags::{RemoveFlags, StatusFlags};
 use crate::info_hash::InfoHash;
 use crate::settings::SettingsPack;
 use crate::torrent_handle::TorrentHandle;
 use rlibtorrent_sys as sys;
 use std::time::Duration;
+
+/// The protocol of a port mapping request.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PortmapProtocol {
+    /// No protocol (libtorrent default).
+    None = 0,
+    /// TCP.
+    Tcp = 1,
+    /// UDP.
+    Udp = 2,
+}
 
 /// A libtorrent session.
 ///
@@ -197,6 +210,196 @@ impl Session {
     pub fn post_dht_stats(&self) -> Result<()> {
         // SAFETY: raw is live.
         check(unsafe { sys::rlt_session_post_dht_stats(self.raw) })
+    }
+
+    /// Adds a DHT node (host and port) to bootstrap from.
+    pub fn add_dht_node(&self, host: &str, port: u16) -> Result<()> {
+        let h = cstring(host)?;
+        // SAFETY: raw is live; h is valid for the call.
+        check(unsafe { sys::rlt_session_add_dht_node(self.raw, h.as_ptr(), i32::from(port)) })
+    }
+
+    /// Looks up peers for an info hash in the DHT; results arrive as `DhtGetPeersReply` alerts.
+    pub fn dht_get_peers(&self, info_hash: &[u8; 20]) -> Result<()> {
+        // SAFETY: raw is live; the hash is 20 readable bytes.
+        check(unsafe { sys::rlt_session_dht_get_peers(self.raw, info_hash.as_ptr()) })
+    }
+
+    /// Announces an info hash to the DHT (`port` 0 uses the listen port). `flags` are libtorrent's
+    /// announce flags (1 seed, 2 implied port, 4 SSL torrent).
+    pub fn dht_announce(&self, info_hash: &[u8; 20], port: u16, flags: u8) -> Result<()> {
+        // SAFETY: raw is live; the hash is 20 readable bytes.
+        check(unsafe {
+            sys::rlt_session_dht_announce(self.raw, info_hash.as_ptr(), i32::from(port), flags)
+        })
+    }
+
+    /// Asks for the live DHT nodes near a node id (`DhtLiveNodes` alert).
+    pub fn dht_live_nodes(&self, node_id: &[u8; 20]) -> Result<()> {
+        // SAFETY: raw is live; the id is 20 readable bytes.
+        check(unsafe { sys::rlt_session_dht_live_nodes(self.raw, node_id.as_ptr()) })
+    }
+
+    /// Samples info hashes from a DHT node (BEP 51); the answer is a `DhtSampleInfohashes` alert.
+    pub fn dht_sample_infohashes(&self, host: &str, port: u16, target: &[u8; 20]) -> Result<()> {
+        let h = cstring(host)?;
+        // SAFETY: raw is live; h and the target are valid for the call.
+        check(unsafe {
+            sys::rlt_session_dht_sample_infohashes(
+                self.raw,
+                h.as_ptr(),
+                i32::from(port),
+                target.as_ptr(),
+            )
+        })
+    }
+
+    /// Sends a custom DHT query (a bencoded dictionary) to a node; the reply is a `DhtDirectResponse` alert.
+    pub fn dht_direct_request(&self, host: &str, port: u16, request: &Entry) -> Result<()> {
+        let h = cstring(host)?;
+        let b = request.encode();
+        // SAFETY: raw is live; h and b are valid for the call (the shim decodes and copies).
+        check(unsafe {
+            sys::rlt_session_dht_direct_request(
+                self.raw,
+                h.as_ptr(),
+                i32::from(port),
+                b.as_ptr(),
+                b.len(),
+            )
+        })
+    }
+
+    /// Stores an immutable item (BEP 44) and returns its target hash (SHA-1 of the bencoded value).
+    pub fn dht_put_immutable(&self, value: &Entry) -> Result<[u8; 20]> {
+        let b = value.encode();
+        // SAFETY: raw is live; b is valid for the call; take_bytes frees the result.
+        let v = take_bytes(unsafe {
+            sys::rlt_session_dht_put_immutable(self.raw, b.as_ptr(), b.len())
+        });
+        v.try_into().map_err(|_| crate::ffi_util::lt_error())
+    }
+
+    /// Requests an immutable item; it arrives as a `DhtImmutableItem` alert.
+    pub fn dht_get_immutable(&self, target: &[u8; 20]) -> Result<()> {
+        // SAFETY: raw is live; the target is 20 readable bytes.
+        check(unsafe { sys::rlt_session_dht_get_immutable(self.raw, target.as_ptr()) })
+    }
+
+    /// Stores a signed mutable item (BEP 44) under `public` and `salt` with sequence number `seq`
+    /// (BEP 46 torrent pointers use the same call). A `DhtPut` alert reports the outcome.
+    pub fn dht_put_mutable(
+        &self,
+        public: &PublicKey,
+        secret: &SecretKey,
+        salt: &[u8],
+        seq: i64,
+        value: &Entry,
+    ) -> Result<()> {
+        let b = value.encode();
+        // SAFETY: raw is live; every pointer is valid for the call and copied by the shim.
+        check(unsafe {
+            sys::rlt_session_dht_put_mutable(
+                self.raw,
+                public.as_ptr(),
+                secret.as_ptr(),
+                salt.as_ptr(),
+                salt.len(),
+                seq,
+                b.as_ptr(),
+                b.len(),
+            )
+        })
+    }
+
+    /// Requests a mutable item; it arrives as a `DhtMutableItem` alert.
+    pub fn dht_get_mutable(&self, public: &PublicKey, salt: &[u8]) -> Result<()> {
+        // SAFETY: raw is live; the key and salt are valid for the call.
+        check(unsafe {
+            sys::rlt_session_dht_get_mutable(self.raw, public.as_ptr(), salt.as_ptr(), salt.len())
+        })
+    }
+
+    /// Blocks the address range `first..=last` (flags: 1 blocks, 0 allows) for every torrent that applies
+    /// the IP filter.
+    pub fn ip_filter_add_rule(&self, first: &str, last: &str, flags: u32) -> Result<()> {
+        let (a, b) = (cstring(first)?, cstring(last)?);
+        // SAFETY: raw is live; a and b are valid for the call.
+        check(unsafe { sys::rlt_session_ip_filter_add(self.raw, a.as_ptr(), b.as_ptr(), flags) })
+    }
+
+    /// Removes every IP filter rule.
+    pub fn ip_filter_clear(&self) -> Result<()> {
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_session_ip_filter_clear(self.raw) })
+    }
+
+    /// The access flags the IP filter assigns to an address (1 means blocked).
+    pub fn ip_filter_access(&self, address: &str) -> Result<u32> {
+        let a = cstring(address)?;
+        // SAFETY: raw is live; a is valid for the call.
+        match unsafe { sys::rlt_session_ip_filter_access(self.raw, a.as_ptr()) } {
+            -1 => Err(crate::ffi_util::lt_error()),
+            v => Ok(v as u32),
+        }
+    }
+
+    /// Blocks connections to a port range (flags: 1 blocks).
+    pub fn port_filter_add_rule(&self, first: u16, last: u16, flags: u32) -> Result<()> {
+        // SAFETY: raw is live.
+        check(unsafe {
+            sys::rlt_session_port_filter_add(self.raw, i32::from(first), i32::from(last), flags)
+        })
+    }
+
+    /// Removes every port filter rule.
+    pub fn port_filter_clear(&self) -> Result<()> {
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_session_port_filter_clear(self.raw) })
+    }
+
+    /// Asks the router (UPnP, NAT-PMP) for a port mapping; returns the mapping handles (one per
+    /// transport). Success or failure arrives as `Portmap` / `PortmapError` alerts.
+    pub fn add_port_mapping(
+        &self,
+        protocol: PortmapProtocol,
+        external_port: u16,
+        local_port: u16,
+    ) -> Result<Vec<i32>> {
+        let mut out = [0i32; 8];
+        // SAFETY: raw is live; out has room for the 8 handles we offer.
+        let n = unsafe {
+            sys::rlt_session_add_port_mapping(
+                self.raw,
+                protocol as i32,
+                i32::from(external_port),
+                i32::from(local_port),
+                out.as_mut_ptr(),
+                out.len(),
+            )
+        };
+        if n < 0 {
+            return Err(crate::ffi_util::lt_error());
+        }
+        Ok(out[..(n as usize).min(out.len())].to_vec())
+    }
+
+    /// Removes a port mapping by handle.
+    pub fn delete_port_mapping(&self, handle: i32) -> Result<()> {
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_session_delete_port_mapping(self.raw, handle) })
+    }
+
+    /// Rebinds the listen sockets (after the network changed) and, with `map_ports`, redoes port mapping.
+    pub fn reopen_network_sockets(&self, map_ports: bool) -> Result<()> {
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_session_reopen_network_sockets(self.raw, u8::from(map_ports)) })
+    }
+
+    /// True when the session listens on at least one socket.
+    pub fn is_listening(&self) -> bool {
+        // SAFETY: raw is live.
+        unsafe { sys::rlt_session_is_listening(self.raw) > 0 }
     }
 
     /// Serialises the session state (settings, DHT nodes, ...) for [`Session::from_state`].

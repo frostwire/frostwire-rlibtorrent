@@ -212,8 +212,11 @@ def build_rows(jroot):
                     st = settings_status(mem, setting_names())
                 st = st or ("todo", "")
                 rows.append(("%s.%s" % (fq, mem), kind, "member", st[0], st[1]))
+    fields = alert_fields()
     for t in swig_rows(os.path.join(jroot, JAVA_SUBDIR, "swig")):
         st = exact.get("swig." + t)
+        if st is None and t in fields:
+            st = ("ported", "rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)")
         if st is None:
             for rx, why in SWIG_PLUMBING:
                 if rx.search(t):

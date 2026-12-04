@@ -10,3 +10,6 @@ repository.workspace = true
 links = "rlt"
 build = "build.rs"
 
+[features]
+# Build libtorrent with WebTorrent support; needs the nested submodule vendor/libtorrent/deps/libdatachannel.
+webtorrent = []

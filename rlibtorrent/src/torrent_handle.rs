@@ -461,6 +461,88 @@ impl TorrentHandle {
         check(unsafe { sys::rlt_torrent_post_peer_info(self.raw) })
     }
 
+    /// Sets the certificate files of an SSL torrent (paths of the PEM certificate, private key and
+    /// Diffie-Hellman parameters, and the key passphrase).
+    pub fn set_ssl_certificate(
+        &self,
+        certificate: &str,
+        private_key: &str,
+        dh_params: &str,
+        passphrase: &str,
+    ) -> Result<()> {
+        self.ensure_valid()?;
+        let (c, k, d, p) = (
+            cstring(certificate)?,
+            cstring(private_key)?,
+            cstring(dh_params)?,
+            cstring(passphrase)?,
+        );
+        // SAFETY: raw is live; all four C strings are valid for the call.
+        check(unsafe {
+            sys::rlt_torrent_set_ssl_certificate(
+                self.raw,
+                c.as_ptr(),
+                k.as_ptr(),
+                d.as_ptr(),
+                p.as_ptr(),
+            )
+        })
+    }
+
+    /// A magnet link for this torrent.
+    pub fn make_magnet_uri(&self) -> Result<String> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live.
+        let p = unsafe { sys::rlt_torrent_make_magnet(self.raw) };
+        if p.is_null() {
+            return Err(crate::ffi_util::lt_error());
+        }
+        Ok(take_string(p))
+    }
+
+    /// Asks libtorrent to download `piece` within `deadline_ms` milliseconds (streaming). With
+    /// `alert_when_available` a `ReadPiece` alert delivers the bytes when the piece completes.
+    pub fn set_piece_deadline(
+        &self,
+        piece: i32,
+        deadline_ms: i32,
+        alert_when_available: bool,
+    ) -> Result<()> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live.
+        check(unsafe {
+            sys::rlt_torrent_set_piece_deadline(
+                self.raw,
+                piece,
+                deadline_ms,
+                u8::from(alert_when_available),
+            )
+        })
+    }
+
+    /// Removes the deadline of one piece.
+    pub fn reset_piece_deadline(&self, piece: i32) -> Result<()> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_torrent_reset_piece_deadline(self.raw, piece) })
+    }
+
+    /// Removes every piece deadline.
+    pub fn clear_piece_deadlines(&self) -> Result<()> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_torrent_clear_piece_deadlines(self.raw) })
+    }
+
+    /// Connects to an I2P peer given the SHA-256 hash of its destination (see `Session` I2P settings).
+    pub fn connect_i2p_peer(&self, destination_hash: &[u8; 32], source: u8) -> Result<()> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live; the hash is 32 readable bytes.
+        check(unsafe {
+            sys::rlt_torrent_connect_peer_i2p(self.raw, destination_hash.as_ptr(), source)
+        })
+    }
+
     /// Bytes done per file.
     pub fn file_progress(&self, piece_granularity: bool) -> Result<Vec<i64>> {
         self.ensure_valid()?;

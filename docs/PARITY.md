@@ -6,9 +6,9 @@ Statuses come from `tools/parity_status.tsv`. Regenerate with
 
 | status | rows |
 |---|---|
-| ported | 564 |
-| n/a | 120 |
-| todo | 866 |
+| ported | 751 |
+| n/a | 130 |
+| todo | 669 |
 | total | 1550 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
@@ -102,19 +102,19 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.AnnounceInfohash.isWorking()` | class | todo |  |
 | `wrapper.AnnounceInfohash.message()` | class | todo |  |
 | `wrapper.AnnounceInfohash.updating()` | class | todo |  |
-| `wrapper.BDecodeNode` | class | todo |  |
+| `wrapper.BDecodeNode` | class | ported | rlibtorrent::Entry |
 | `wrapper.BDecodeNode.BDecodeNode(bdecode_node)` | class | todo |  |
 | `wrapper.BDecodeNode.BDecodeNode(bdecode_node,byte_vector)` | class | todo |  |
-| `wrapper.BDecodeNode.bdecode(byte[])` | class | todo |  |
+| `wrapper.BDecodeNode.bdecode(byte[])` | class | ported | rlibtorrent::Entry::decode |
 | `wrapper.BDecodeNode.buffer()` | class | todo |  |
-| `wrapper.BDecodeNode.getDict(String)` | class | todo |  |
-| `wrapper.BDecodeNode.getInt(String)` | class | todo |  |
-| `wrapper.BDecodeNode.getList(String)` | class | todo |  |
-| `wrapper.BDecodeNode.getString(String)` | class | todo |  |
-| `wrapper.BDecodeNode.hasDict(String)` | class | todo |  |
-| `wrapper.BDecodeNode.hasInt(String)` | class | todo |  |
-| `wrapper.BDecodeNode.hasList(String)` | class | todo |  |
-| `wrapper.BDecodeNode.hasString(String)` | class | todo |  |
+| `wrapper.BDecodeNode.getDict(String)` | class | ported | rlibtorrent::Entry::get |
+| `wrapper.BDecodeNode.getInt(String)` | class | ported | rlibtorrent::Entry::get |
+| `wrapper.BDecodeNode.getList(String)` | class | ported | rlibtorrent::Entry::get |
+| `wrapper.BDecodeNode.getString(String)` | class | ported | rlibtorrent::Entry::get |
+| `wrapper.BDecodeNode.hasDict(String)` | class | ported | rlibtorrent::Entry::get |
+| `wrapper.BDecodeNode.hasInt(String)` | class | ported | rlibtorrent::Entry::get |
+| `wrapper.BDecodeNode.hasList(String)` | class | ported | rlibtorrent::Entry::get |
+| `wrapper.BDecodeNode.hasString(String)` | class | ported | rlibtorrent::Entry::get |
 | `wrapper.BDecodeNode.swig()` | class | todo |  |
 | `wrapper.BDecodeNode.toString()` | class | todo |  |
 | `wrapper.BlockInfo` | class | todo |  |
@@ -143,32 +143,32 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.DhtRoutingBucket.numNodes()` | class | todo |  |
 | `wrapper.DhtRoutingBucket.numReplacements()` | class | todo |  |
 | `wrapper.DhtRoutingBucket.swig()` | class | todo |  |
-| `wrapper.Ed25519` | class | todo |  |
+| `wrapper.Ed25519` | class | ported | rlibtorrent::ed25519 |
 | `wrapper.Ed25519.addScalarPublic(byte[],byte[])` | class | todo |  |
 | `wrapper.Ed25519.addScalarSecret(byte[],byte[])` | class | todo |  |
-| `wrapper.Ed25519.createKeypair(byte[])` | class | todo |  |
-| `wrapper.Ed25519.createSeed()` | class | todo |  |
+| `wrapper.Ed25519.createKeypair(byte[])` | class | ported | rlibtorrent::ed25519::create_keypair |
+| `wrapper.Ed25519.createSeed()` | class | ported | rlibtorrent::ed25519::create_seed |
 | `wrapper.Ed25519.keyExchange(byte[],byte[])` | class | todo |  |
-| `wrapper.Ed25519.sign(byte[],byte[],byte[])` | class | todo |  |
-| `wrapper.Ed25519.verify(byte[],byte[],byte[])` | class | todo |  |
-| `wrapper.Entry` | class | todo |  |
-| `wrapper.Entry.Entry(String)` | class | todo |  |
-| `wrapper.Entry.Entry(entry)` | class | todo |  |
-| `wrapper.Entry.Entry(long)` | class | todo |  |
-| `wrapper.Entry.bdecode(File)` | class | todo |  |
-| `wrapper.Entry.bdecode(byte[])` | class | todo |  |
-| `wrapper.Entry.bencode()` | class | todo |  |
-| `wrapper.Entry.bytes()` | class | todo |  |
-| `wrapper.Entry.dictionary()` | class | todo |  |
+| `wrapper.Ed25519.sign(byte[],byte[],byte[])` | class | ported | rlibtorrent::ed25519::sign |
+| `wrapper.Ed25519.verify(byte[],byte[],byte[])` | class | ported | rlibtorrent::ed25519::verify |
+| `wrapper.Entry` | class | ported | rlibtorrent::Entry |
+| `wrapper.Entry.Entry(String)` | class | ported | rlibtorrent::Entry::string |
+| `wrapper.Entry.Entry(entry)` | class | ported | rlibtorrent::Entry::string |
+| `wrapper.Entry.Entry(long)` | class | ported | rlibtorrent::Entry::string |
+| `wrapper.Entry.bdecode(File)` | class | ported | rlibtorrent::Entry::decode |
+| `wrapper.Entry.bdecode(byte[])` | class | ported | rlibtorrent::Entry::decode |
+| `wrapper.Entry.bencode()` | class | ported | rlibtorrent::Entry::encode |
+| `wrapper.Entry.bytes()` | class | ported | rlibtorrent::Entry::as_bytes |
+| `wrapper.Entry.dictionary()` | class | ported | rlibtorrent::Entry::as_dict |
 | `wrapper.Entry.dictionaryKeys()` | class | todo |  |
-| `wrapper.Entry.equals(Object)` | class | todo |  |
+| `wrapper.Entry.equals(Object)` | class | ported | rlibtorrent::Entry |
 | `wrapper.Entry.fromList(List<?>)` | class | todo |  |
 | `wrapper.Entry.fromMap(Map<String,?>)` | class | todo |  |
-| `wrapper.Entry.get(byte[])` | class | todo |  |
-| `wrapper.Entry.hashCode()` | class | todo |  |
-| `wrapper.Entry.integer()` | class | todo |  |
-| `wrapper.Entry.list()` | class | todo |  |
-| `wrapper.Entry.string()` | class | todo |  |
+| `wrapper.Entry.get(byte[])` | class | ported | rlibtorrent::Entry::get |
+| `wrapper.Entry.hashCode()` | class | ported | rlibtorrent::Entry |
+| `wrapper.Entry.integer()` | class | ported | rlibtorrent::Entry::as_int |
+| `wrapper.Entry.list()` | class | ported | rlibtorrent::Entry::as_list |
+| `wrapper.Entry.string()` | class | ported | rlibtorrent::Entry::as_str |
 | `wrapper.Entry.swig()` | class | todo |  |
 | `wrapper.Entry.toString()` | class | todo |  |
 | `wrapper.EnumNet` | class | todo |  |
@@ -238,14 +238,14 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.LibTorrent` | class | todo |  |
 | `wrapper.LibTorrent.boostVersion()` | class | todo |  |
 | `wrapper.LibTorrent.boostVersionNum()` | class | todo |  |
-| `wrapper.LibTorrent.findMetricIdx(String)` | class | todo |  |
+| `wrapper.LibTorrent.findMetricIdx(String)` | class | ported | rlibtorrent::stats::find_idx |
 | `wrapper.LibTorrent.hasArmNeonSupport()` | class | todo |  |
-| `wrapper.LibTorrent.hasWebTorrentSupport()` | class | todo |  |
+| `wrapper.LibTorrent.hasWebTorrentSupport()` | class | ported | rlibtorrent::has_webtorrent_support |
 | `wrapper.LibTorrent.jlibtorrentVersion()` | class | todo |  |
 | `wrapper.LibTorrent.opensslVersion()` | class | todo |  |
 | `wrapper.LibTorrent.opensslVersionNum()` | class | todo |  |
 | `wrapper.LibTorrent.revision()` | class | todo |  |
-| `wrapper.LibTorrent.sessionStatsMetrics()` | class | todo |  |
+| `wrapper.LibTorrent.sessionStatsMetrics()` | class | ported | rlibtorrent::stats::metrics |
 | `wrapper.LibTorrent.version()` | class | ported | rlibtorrent::libtorrent_version |
 | `wrapper.LibTorrent.versionNum()` | class | todo |  |
 | `wrapper.MoveFlags` | enum | todo |  |
@@ -342,26 +342,26 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionHandle.SessionHandle(session_handle)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.SessionHandle.TCP` | class | todo |  |
 | `wrapper.SessionHandle.UDP` | class | todo |  |
-| `wrapper.SessionHandle.addDhtNode(Pair<String,Integer>)` | class | todo |  |
-| `wrapper.SessionHandle.addPortMapping(PortmapProtocol,int,int)` | class | todo |  |
+| `wrapper.SessionHandle.addDhtNode(Pair<String,Integer>)` | class | ported | rlibtorrent::Session::add_dht_node |
+| `wrapper.SessionHandle.addPortMapping(PortmapProtocol,int,int)` | class | ported | rlibtorrent::Session::add_port_mapping |
 | `wrapper.SessionHandle.addTorrent(AddTorrentParams,ErrorCode)` | class | ported | rlibtorrent::Session::add_torrent |
 | `wrapper.SessionHandle.applySettings(SettingsPack)` | class | ported | rlibtorrent::Session::apply_settings |
 | `wrapper.SessionHandle.asyncAddTorrent(AddTorrentParams)` | class | ported | rlibtorrent::Session::async_add_torrent |
-| `wrapper.SessionHandle.deletePortMapping(int)` | class | todo |  |
-| `wrapper.SessionHandle.dhtAnnounce(Sha1Hash)` | class | todo |  |
-| `wrapper.SessionHandle.dhtAnnounce(Sha1Hash,int,byte)` | class | todo |  |
-| `wrapper.SessionHandle.dhtDirectRequest(UdpEndpoint,Entry)` | class | todo |  |
-| `wrapper.SessionHandle.dhtDirectRequest(UdpEndpoint,Entry,long)` | class | todo |  |
-| `wrapper.SessionHandle.dhtGetItem(Sha1Hash)` | class | todo |  |
-| `wrapper.SessionHandle.dhtGetItem(byte[],byte[])` | class | todo |  |
-| `wrapper.SessionHandle.dhtGetPeers(Sha1Hash)` | class | todo |  |
-| `wrapper.SessionHandle.dhtPutItem(Entry)` | class | todo |  |
-| `wrapper.SessionHandle.dhtPutItem(byte[],byte[],Entry,byte[])` | class | todo |  |
+| `wrapper.SessionHandle.deletePortMapping(int)` | class | ported | rlibtorrent::Session::delete_port_mapping |
+| `wrapper.SessionHandle.dhtAnnounce(Sha1Hash)` | class | ported | rlibtorrent::Session::dht_announce |
+| `wrapper.SessionHandle.dhtAnnounce(Sha1Hash,int,byte)` | class | ported | rlibtorrent::Session::dht_announce |
+| `wrapper.SessionHandle.dhtDirectRequest(UdpEndpoint,Entry)` | class | ported | rlibtorrent::Session::dht_direct_request |
+| `wrapper.SessionHandle.dhtDirectRequest(UdpEndpoint,Entry,long)` | class | ported | rlibtorrent::Session::dht_direct_request |
+| `wrapper.SessionHandle.dhtGetItem(Sha1Hash)` | class | ported | rlibtorrent::Session::dht_get_immutable |
+| `wrapper.SessionHandle.dhtGetItem(byte[],byte[])` | class | ported | rlibtorrent::Session::dht_get_immutable |
+| `wrapper.SessionHandle.dhtGetPeers(Sha1Hash)` | class | ported | rlibtorrent::Session::dht_get_peers |
+| `wrapper.SessionHandle.dhtPutItem(Entry)` | class | ported | rlibtorrent::Session::dht_put_immutable |
+| `wrapper.SessionHandle.dhtPutItem(byte[],byte[],Entry,byte[])` | class | ported | rlibtorrent::Session::dht_put_immutable |
 | `wrapper.SessionHandle.findTorrent(Sha1Hash)` | class | ported | rlibtorrent::Session::find_torrent |
 | `wrapper.SessionHandle.getListenPort()` | class | ported | rlibtorrent::Session::listen_port |
 | `wrapper.SessionHandle.getSslListenPort()` | class | ported | rlibtorrent::Session::ssl_listen_port |
 | `wrapper.SessionHandle.isDhtRunning()` | class | ported | rlibtorrent::Session::is_dht_running |
-| `wrapper.SessionHandle.isListening()` | class | todo |  |
+| `wrapper.SessionHandle.isListening()` | class | ported | rlibtorrent::Session::is_listening |
 | `wrapper.SessionHandle.isPaused()` | class | ported | rlibtorrent::Session::is_paused |
 | `wrapper.SessionHandle.isValid()` | class | ported | rlibtorrent::Session::(a Session is valid while it exists) |
 | `wrapper.SessionHandle.pause()` | class | ported | rlibtorrent::Session::pause |
@@ -371,8 +371,8 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionHandle.postTorrentUpdates(status_flags_t)` | class | ported | rlibtorrent::Session::post_torrent_updates |
 | `wrapper.SessionHandle.removeTorrent(TorrentHandle)` | class | ported | rlibtorrent::Session::remove_torrent |
 | `wrapper.SessionHandle.removeTorrent(TorrentHandle,remove_flags_t)` | class | ported | rlibtorrent::Session::remove_torrent |
-| `wrapper.SessionHandle.reopenNetworkSockets()` | class | todo |  |
-| `wrapper.SessionHandle.reopenNetworkSockets(reopen_network_flags_t)` | class | todo |  |
+| `wrapper.SessionHandle.reopenNetworkSockets()` | class | ported | rlibtorrent::Session::reopen_network_sockets |
+| `wrapper.SessionHandle.reopenNetworkSockets(reopen_network_flags_t)` | class | ported | rlibtorrent::Session::reopen_network_sockets |
 | `wrapper.SessionHandle.resume()` | class | ported | rlibtorrent::Session::resume |
 | `wrapper.SessionHandle.sessionState()` | class | ported | rlibtorrent::Session::save_state |
 | `wrapper.SessionHandle.sessionState(save_state_flags_t)` | class | ported | rlibtorrent::Session::save_state |
@@ -384,14 +384,14 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionManager.SessionManager(boolean)` | class | ported | rlibtorrent::Session::new |
 | `wrapper.SessionManager.addListener(AlertListener)` | class | todo |  |
 | `wrapper.SessionManager.applySettings(SettingsPack)` | class | ported | rlibtorrent::Session::apply_settings |
-| `wrapper.SessionManager.dhtAnnounce(Sha1Hash)` | class | todo |  |
-| `wrapper.SessionManager.dhtAnnounce(Sha1Hash,int,int)` | class | todo |  |
-| `wrapper.SessionManager.dhtGetItem(Sha1Hash,int)` | class | todo |  |
-| `wrapper.SessionManager.dhtGetItem(final byte[],final byte[],int)` | class | todo |  |
-| `wrapper.SessionManager.dhtGetPeers(Sha1Hash,int)` | class | todo |  |
+| `wrapper.SessionManager.dhtAnnounce(Sha1Hash)` | class | ported | rlibtorrent::Session::dht_announce |
+| `wrapper.SessionManager.dhtAnnounce(Sha1Hash,int,int)` | class | ported | rlibtorrent::Session::dht_announce |
+| `wrapper.SessionManager.dhtGetItem(Sha1Hash,int)` | class | ported | rlibtorrent::Session::dht_get_immutable |
+| `wrapper.SessionManager.dhtGetItem(final byte[],final byte[],int)` | class | ported | rlibtorrent::Session::dht_get_immutable |
+| `wrapper.SessionManager.dhtGetPeers(Sha1Hash,int)` | class | ported | rlibtorrent::Session::dht_get_peers |
 | `wrapper.SessionManager.dhtNodes()` | class | todo |  |
-| `wrapper.SessionManager.dhtPutItem(Entry)` | class | todo |  |
-| `wrapper.SessionManager.dhtPutItem(byte[],byte[],Entry,byte[])` | class | todo |  |
+| `wrapper.SessionManager.dhtPutItem(Entry)` | class | ported | rlibtorrent::Session::dht_put_immutable |
+| `wrapper.SessionManager.dhtPutItem(byte[],byte[],Entry,byte[])` | class | ported | rlibtorrent::Session::dht_put_immutable |
 | `wrapper.SessionManager.download(String,File,torrent_flags_t)` | class | todo |  |
 | `wrapper.SessionManager.download(TorrentInfo,File)` | class | todo |  |
 | `wrapper.SessionManager.download(TorrentInfo,File,File,Priority[],List<TcpEndpoint>,torrent_flags_t)` | class | todo |  |
@@ -429,17 +429,17 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionManager.remove(TorrentHandle)` | class | ported | rlibtorrent::Session::remove_torrent |
 | `wrapper.SessionManager.remove(TorrentHandle,remove_flags_t)` | class | ported | rlibtorrent::Session::remove_torrent |
 | `wrapper.SessionManager.removeListener(AlertListener)` | class | todo |  |
-| `wrapper.SessionManager.reopenNetworkSockets()` | class | todo |  |
+| `wrapper.SessionManager.reopenNetworkSockets()` | class | ported | rlibtorrent::Session::reopen_network_sockets |
 | `wrapper.SessionManager.restart()` | class | todo |  |
 | `wrapper.SessionManager.resume()` | class | ported | rlibtorrent::Session::resume |
 | `wrapper.SessionManager.saveState()` | class | ported | rlibtorrent::Session::save_state |
 | `wrapper.SessionManager.settings()` | class | ported | rlibtorrent::Session::settings |
 | `wrapper.SessionManager.start()` | class | ported | rlibtorrent::Session::new / from_state |
 | `wrapper.SessionManager.start(SessionParams)` | class | ported | rlibtorrent::Session::new / from_state |
-| `wrapper.SessionManager.startDht()` | class | todo |  |
+| `wrapper.SessionManager.startDht()` | class | ported | rlibtorrent::SettingsPack::set_bool (setting enable_dht, then Session::apply_settings) |
 | `wrapper.SessionManager.stats()` | class | todo |  |
 | `wrapper.SessionManager.stop()` | class | ported | rlibtorrent::Session::drop(Session) |
-| `wrapper.SessionManager.stopDht()` | class | todo |  |
+| `wrapper.SessionManager.stopDht()` | class | ported | rlibtorrent::SettingsPack::set_bool (setting enable_dht, then Session::apply_settings) |
 | `wrapper.SessionManager.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.SessionManager.totalDownload()` | class | todo |  |
 | `wrapper.SessionManager.totalUpload()` | class | todo |  |
@@ -586,7 +586,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.Sha256Hash.swig()` | class | todo |  |
 | `wrapper.Sha256Hash.toHex()` | class | todo |  |
 | `wrapper.Sha256Hash.toString()` | class | todo |  |
-| `wrapper.StatsMetric` | class | todo |  |
+| `wrapper.StatsMetric` | class | ported | rlibtorrent::stats::StatsMetric |
 | `wrapper.StatsMetric.DHT_NODES_GAUGE_INDEX` | class | todo |  |
 | `wrapper.StatsMetric.DHT_NODES_GAUGE_NAME` | class | todo |  |
 | `wrapper.StatsMetric.FILE_POOL_HITS_COUNTER_INDEX` | class | todo |  |
@@ -611,8 +611,8 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.StatsMetric.NET_SENT_IP_OVERHEAD_BYTES_COUNTER_NAME` | class | todo |  |
 | `wrapper.StatsMetric.NET_SENT_PAYLOAD_BYTES_COUNTER_INDEX` | class | todo |  |
 | `wrapper.StatsMetric.NET_SENT_PAYLOAD_BYTES_COUNTER_NAME` | class | todo |  |
-| `wrapper.StatsMetric.TYPE_COUNTER` | class | todo |  |
-| `wrapper.StatsMetric.TYPE_GAUGE` | class | todo |  |
+| `wrapper.StatsMetric.TYPE_COUNTER` | class | ported | rlibtorrent::stats::MetricType |
+| `wrapper.StatsMetric.TYPE_GAUGE` | class | ported | rlibtorrent::stats::MetricType |
 | `wrapper.StatsMetric.toString()` | class | todo |  |
 | `wrapper.StorageMode` | enum | todo |  |
 | `wrapper.StorageMode.fromSwig(int)` | enum | todo |  |
@@ -688,7 +688,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentFlags.UPDATE_SUBSCRIBE` | class | ported | rlibtorrent::TorrentFlags::UPDATE_SUBSCRIBE |
 | `wrapper.TorrentFlags.UPLOAD_MODE` | class | ported | rlibtorrent::TorrentFlags::UPLOAD_MODE |
 | `wrapper.TorrentHandle` | class | ported | rlibtorrent::TorrentHandle |
-| `wrapper.TorrentHandle.ALERT_WHEN_AVAILABLE` | class | todo |  |
+| `wrapper.TorrentHandle.ALERT_WHEN_AVAILABLE` | class | ported | rlibtorrent::TorrentHandle::set_piece_deadline |
 | `wrapper.TorrentHandle.FLUSH_DISK_CACHE` | class | ported | rlibtorrent::ResumeDataFlags::FLUSH_DISK_CACHE |
 | `wrapper.TorrentHandle.HIGH_PRIORITY` | class | todo |  |
 | `wrapper.TorrentHandle.IGNORE_MIN_INTERVAL` | class | todo |  |
@@ -709,7 +709,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentHandle.addPiece(int,byte[],add_piece_flags_t)` | class | ported | rlibtorrent::TorrentHandle::add_piece |
 | `wrapper.TorrentHandle.addTracker(AnnounceEntry)` | class | ported | rlibtorrent::TorrentHandle::add_tracker |
 | `wrapper.TorrentHandle.addUrlSeed(String)` | class | ported | rlibtorrent::TorrentHandle::add_url_seed |
-| `wrapper.TorrentHandle.clearPieceDeadlines()` | class | todo |  |
+| `wrapper.TorrentHandle.clearPieceDeadlines()` | class | ported | rlibtorrent::TorrentHandle::clear_piece_deadlines |
 | `wrapper.TorrentHandle.filePriorities()` | class | ported | rlibtorrent::TorrentHandle::file_priorities |
 | `wrapper.TorrentHandle.filePriority(int)` | class | todo |  |
 | `wrapper.TorrentHandle.filePriority(int,Priority)` | class | todo |  |
@@ -730,19 +730,19 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentHandle.inSession()` | class | todo |  |
 | `wrapper.TorrentHandle.infoHash()` | class | ported | rlibtorrent::TorrentHandle::info_hash |
 | `wrapper.TorrentHandle.isValid()` | class | ported | rlibtorrent::TorrentHandle::is_valid |
-| `wrapper.TorrentHandle.makeMagnetUri()` | class | todo |  |
+| `wrapper.TorrentHandle.makeMagnetUri()` | class | ported | rlibtorrent::TorrentHandle::make_magnet_uri |
 | `wrapper.TorrentHandle.moveStorage(String)` | class | ported | rlibtorrent::TorrentHandle::move_storage |
 | `wrapper.TorrentHandle.moveStorage(String,MoveFlags)` | class | ported | rlibtorrent::TorrentHandle::move_storage |
 | `wrapper.TorrentHandle.name()` | class | ported | rlibtorrent::TorrentHandle::status().name |
 | `wrapper.TorrentHandle.needSaveResumeData()` | class | ported | rlibtorrent::TorrentHandle::need_save_resume_data |
 | `wrapper.TorrentHandle.pause()` | class | ported | rlibtorrent::TorrentHandle::pause |
-| `wrapper.TorrentHandle.peerInfo()` | class | todo |  |
+| `wrapper.TorrentHandle.peerInfo()` | class | ported | rlibtorrent::TorrentHandle::post_peer_info |
 | `wrapper.TorrentHandle.pieceAvailability()` | class | todo |  |
 | `wrapper.TorrentHandle.piecePriorities()` | class | todo |  |
 | `wrapper.TorrentHandle.piecePriority(int)` | class | ported | rlibtorrent::TorrentHandle::piece_priority |
 | `wrapper.TorrentHandle.piecePriority(int,Priority)` | class | ported | rlibtorrent::TorrentHandle::piece_priority |
 | `wrapper.TorrentHandle.postFilePriorities()` | class | todo |  |
-| `wrapper.TorrentHandle.postFileStatus()` | class | todo |  |
+| `wrapper.TorrentHandle.postFileStatus()` | class | ported | rlibtorrent::TorrentHandle::post_status |
 | `wrapper.TorrentHandle.prioritizeFiles(Priority[])` | class | ported | rlibtorrent::TorrentHandle::prioritize_files |
 | `wrapper.TorrentHandle.prioritizePieces(Priority[])` | class | todo |  |
 | `wrapper.TorrentHandle.queuePosition()` | class | ported | rlibtorrent::TorrentHandle::queue_position |
@@ -755,7 +755,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentHandle.removeUrlSeed(String)` | class | ported | rlibtorrent::TorrentHandle::remove_url_seed |
 | `wrapper.TorrentHandle.renameFile(int,String)` | class | ported | rlibtorrent::TorrentHandle::rename_file |
 | `wrapper.TorrentHandle.replaceTrackers(List<AnnounceEntry>)` | class | ported | rlibtorrent::TorrentHandle::replace_trackers |
-| `wrapper.TorrentHandle.resetPieceDeadline(int)` | class | todo |  |
+| `wrapper.TorrentHandle.resetPieceDeadline(int)` | class | ported | rlibtorrent::TorrentHandle::reset_piece_deadline |
 | `wrapper.TorrentHandle.resume()` | class | ported | rlibtorrent::TorrentHandle::resume |
 | `wrapper.TorrentHandle.savePath()` | class | ported | TorrentHandle::status().save_path |
 | `wrapper.TorrentHandle.saveResumeData()` | class | ported | rlibtorrent::TorrentHandle::save_resume_data |
@@ -764,10 +764,10 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentHandle.setDownloadLimit(int)` | class | ported | rlibtorrent::TorrentHandle::set_download_limit |
 | `wrapper.TorrentHandle.setFlags(torrent_flags_t)` | class | ported | rlibtorrent::TorrentHandle::set_flags |
 | `wrapper.TorrentHandle.setFlags(torrent_flags_t,torrent_flags_t)` | class | ported | rlibtorrent::TorrentHandle::set_flags |
-| `wrapper.TorrentHandle.setPieceDeadline(int,int)` | class | todo |  |
-| `wrapper.TorrentHandle.setPieceDeadline(int,int,deadline_flags_t)` | class | todo |  |
-| `wrapper.TorrentHandle.setSslCertificate(String,String,String)` | class | todo |  |
-| `wrapper.TorrentHandle.setSslCertificate(String,String,String,String)` | class | todo |  |
+| `wrapper.TorrentHandle.setPieceDeadline(int,int)` | class | ported | rlibtorrent::TorrentHandle::set_piece_deadline |
+| `wrapper.TorrentHandle.setPieceDeadline(int,int,deadline_flags_t)` | class | ported | rlibtorrent::TorrentHandle::set_piece_deadline |
+| `wrapper.TorrentHandle.setSslCertificate(String,String,String)` | class | ported | rlibtorrent::TorrentHandle::set_ssl_certificate |
+| `wrapper.TorrentHandle.setSslCertificate(String,String,String,String)` | class | ported | rlibtorrent::TorrentHandle::set_ssl_certificate |
 | `wrapper.TorrentHandle.setUploadLimit(int)` | class | ported | rlibtorrent::TorrentHandle::set_upload_limit |
 | `wrapper.TorrentHandle.status()` | class | ported | rlibtorrent::TorrentHandle::status |
 | `wrapper.TorrentHandle.status(boolean)` | class | ported | rlibtorrent::TorrentHandle::status |
@@ -804,7 +804,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentInfo.isLoaded()` | class | ported | rlibtorrent::TorrentInfo::from_bytes (always loaded) |
 | `wrapper.TorrentInfo.isPrivate()` | class | ported | rlibtorrent::TorrentInfo::is_private |
 | `wrapper.TorrentInfo.isValid()` | class | ported | rlibtorrent::TorrentInfo::from_bytes (a TorrentInfo is always valid) |
-| `wrapper.TorrentInfo.makeMagnetUri()` | class | todo |  |
+| `wrapper.TorrentInfo.makeMagnetUri()` | class | ported | rlibtorrent::TorrentInfo::make_magnet_uri |
 | `wrapper.TorrentInfo.mapBlock(int,long,int)` | class | todo |  |
 | `wrapper.TorrentInfo.mapFile(int,long,int)` | class | todo |  |
 | `wrapper.TorrentInfo.name()` | class | ported | rlibtorrent::TorrentInfo::name |
@@ -1307,37 +1307,37 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.SWIGTYPE_p_std__vectorT_std__pairT_piece_index_t_int_t_t` | swig | n/a | SWIG pointer type placeholder |
 | `swig.SWIGTYPE_p_std__weak_ptrT_libtorrent__aux__peer_connection_t` | swig | n/a | SWIG pointer type placeholder |
 | `swig.add_files_listener` | swig | n/a | Java callback interface; Rust uses closures |
-| `swig.add_piece_flags_t` | swig | todo |  |
-| `swig.add_torrent_alert` | swig | todo |  |
-| `swig.add_torrent_params` | swig | todo |  |
+| `swig.add_piece_flags_t` | swig | n/a | Rust passes these as bool or integer parameters of the typed method that takes them |
+| `swig.add_torrent_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.add_torrent_params` | swig | ported | rlibtorrent::AddTorrentParams |
 | `swig.address` | swig | todo |  |
 | `swig.address_sha1_hash_pair` | swig | n/a | SWIG std::pair/map wrapper; Rust uses tuples and maps |
 | `swig.address_sha1_hash_pair_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.alert` | swig | todo |  |
-| `swig.alert_category_t` | swig | todo |  |
+| `swig.alert` | swig | ported | rlibtorrent::Alert |
+| `swig.alert_category_t` | swig | ported | rlibtorrent::AlertCategory |
 | `swig.alert_notify_callback` | swig | n/a | Java callback interface; Rust uses closures |
 | `swig.alert_priority` | swig | todo |  |
 | `swig.alert_ptr_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.alerts_dropped_alert` | swig | todo |  |
+| `swig.alerts_dropped_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.announce_endpoint` | swig | todo |  |
 | `swig.announce_endpoint_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.announce_entry` | swig | todo |  |
 | `swig.announce_entry_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.announce_infohash` | swig | todo |  |
-| `swig.bandwidth_state_flags_t` | swig | todo |  |
+| `swig.bandwidth_state_flags_t` | swig | n/a | Rust passes these as bool or integer parameters of the typed method that takes them |
 | `swig.bdecode_errors` | swig | todo |  |
-| `swig.bdecode_node` | swig | todo |  |
+| `swig.bdecode_node` | swig | ported | rlibtorrent::Entry |
 | `swig.bdecode_node_bdecode_node_pair` | swig | n/a | SWIG std::pair/map wrapper; Rust uses tuples and maps |
 | `swig.bitfield` | swig | todo |  |
 | `swig.bitfield_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.bitset_128` | swig | n/a | C++ span/view type; Rust uses slices and arrays |
 | `swig.bitset_96` | swig | n/a | C++ span/view type; Rust uses slices and arrays |
-| `swig.block_downloading_alert` | swig | todo |  |
-| `swig.block_finished_alert` | swig | todo |  |
+| `swig.block_downloading_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.block_finished_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.block_info` | swig | todo |  |
 | `swig.block_info_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.block_timeout_alert` | swig | todo |  |
-| `swig.block_uploaded_alert` | swig | todo |  |
+| `swig.block_timeout_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.block_uploaded_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.bloom_filter_128` | swig | todo |  |
 | `swig.bloom_filter_256` | swig | todo |  |
 | `swig.bool_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
@@ -1359,66 +1359,66 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.create_file_entry` | swig | todo |  |
 | `swig.create_file_entry_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.create_flags_t` | swig | todo |  |
-| `swig.create_torrent` | swig | todo |  |
-| `swig.deadline_flags_t` | swig | todo |  |
-| `swig.dht_announce_alert` | swig | todo |  |
+| `swig.create_torrent` | swig | ported | rlibtorrent::CreateTorrent |
+| `swig.deadline_flags_t` | swig | n/a | Rust passes these as bool or integer parameters of the typed method that takes them |
+| `swig.dht_announce_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.dht_bootstrap_alert` | swig | todo |  |
-| `swig.dht_direct_response_alert` | swig | todo |  |
-| `swig.dht_error_alert` | swig | todo |  |
-| `swig.dht_get_peers_alert` | swig | todo |  |
-| `swig.dht_get_peers_reply_alert` | swig | todo |  |
-| `swig.dht_immutable_item_alert` | swig | todo |  |
-| `swig.dht_live_nodes_alert` | swig | todo |  |
-| `swig.dht_log_alert` | swig | todo |  |
+| `swig.dht_direct_response_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.dht_error_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.dht_get_peers_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.dht_get_peers_reply_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.dht_immutable_item_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.dht_live_nodes_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.dht_log_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.dht_lookup` | swig | todo |  |
 | `swig.dht_lookup_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.dht_mutable_item_alert` | swig | todo |  |
-| `swig.dht_outgoing_get_peers_alert` | swig | todo |  |
-| `swig.dht_pkt_alert` | swig | todo |  |
-| `swig.dht_put_alert` | swig | todo |  |
-| `swig.dht_reply_alert` | swig | todo |  |
+| `swig.dht_mutable_item_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.dht_outgoing_get_peers_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.dht_pkt_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.dht_put_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.dht_reply_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.dht_routing_bucket` | swig | todo |  |
 | `swig.dht_routing_bucket_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.dht_sample_infohashes_alert` | swig | todo |  |
+| `swig.dht_sample_infohashes_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.dht_state` | swig | todo |  |
-| `swig.dht_stats_alert` | swig | todo |  |
-| `swig.entry` | swig | todo |  |
+| `swig.dht_stats_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.entry` | swig | ported | rlibtorrent::Entry |
 | `swig.entry_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.error_code` | swig | todo |  |
+| `swig.error_code` | swig | ported | rlibtorrent::Error |
 | `swig.event_t` | swig | todo |  |
-| `swig.external_ip_alert` | swig | todo |  |
-| `swig.fastresume_rejected_alert` | swig | todo |  |
-| `swig.file_completed_alert` | swig | todo |  |
-| `swig.file_error_alert` | swig | todo |  |
+| `swig.external_ip_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.fastresume_rejected_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.file_completed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.file_error_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.file_flags_t` | swig | todo |  |
 | `swig.file_index_string_map` | swig | n/a | SWIG std::pair/map wrapper; Rust uses tuples and maps |
 | `swig.file_index_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.file_prio_alert` | swig | todo |  |
-| `swig.file_priorities_alert` | swig | todo |  |
-| `swig.file_progress_alert` | swig | todo |  |
-| `swig.file_progress_flags_t` | swig | todo |  |
-| `swig.file_rename_failed_alert` | swig | todo |  |
-| `swig.file_renamed_alert` | swig | todo |  |
+| `swig.file_prio_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.file_priorities_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.file_progress_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.file_progress_flags_t` | swig | n/a | Rust passes these as bool or integer parameters of the typed method that takes them |
+| `swig.file_rename_failed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.file_renamed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.file_slice` | swig | todo |  |
 | `swig.file_slice_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.file_status_alert` | swig | todo |  |
+| `swig.file_status_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.file_storage` | swig | todo |  |
-| `swig.from_info_section_t` | swig | todo |  |
-| `swig.hash_failed_alert` | swig | todo |  |
+| `swig.from_info_section_t` | swig | n/a | Rust passes these as bool or integer parameters of the typed method that takes them |
+| `swig.hash_failed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.http_errors` | swig | todo |  |
-| `swig.i2p_alert` | swig | todo |  |
-| `swig.incoming_connection_alert` | swig | todo |  |
-| `swig.incoming_request_alert` | swig | todo |  |
-| `swig.info_hash_t` | swig | todo |  |
+| `swig.i2p_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.incoming_connection_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.incoming_request_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.info_hash_t` | swig | ported | rlibtorrent::InfoHash |
 | `swig.int64_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.int_bitfield_map` | swig | n/a | SWIG std::pair/map wrapper; Rust uses tuples and maps |
 | `swig.int_byte_pair` | swig | n/a | SWIG std::pair/map wrapper; Rust uses tuples and maps |
 | `swig.int_byte_pair_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.int_string_map` | swig | n/a | SWIG std::pair/map wrapper; Rust uses tuples and maps |
 | `swig.int_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.invalid_request_alert` | swig | todo |  |
-| `swig.ip_ban_alert` | swig | todo |  |
-| `swig.ip_filter` | swig | todo |  |
+| `swig.invalid_request_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.ip_ban_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.ip_filter` | swig | ported | rlibtorrent::Session::ip_filter_add_rule |
 | `swig.ip_interface` | swig | todo |  |
 | `swig.ip_interface_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.ip_route` | swig | todo |  |
@@ -1428,100 +1428,100 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.libtorrent_errors` | swig | todo |  |
 | `swig.libtorrent_jni` | swig | n/a | SWIG/JNI plumbing |
 | `swig.list_files_listener` | swig | n/a | Java callback interface; Rust uses closures |
-| `swig.listen_failed_alert` | swig | todo |  |
-| `swig.listen_succeeded_alert` | swig | todo |  |
+| `swig.listen_failed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.listen_succeeded_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.load_torrent_limits` | swig | todo |  |
-| `swig.log_alert` | swig | todo |  |
-| `swig.lsd_error_alert` | swig | todo |  |
-| `swig.lsd_peer_alert` | swig | todo |  |
-| `swig.metadata_failed_alert` | swig | todo |  |
+| `swig.log_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.lsd_error_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.lsd_peer_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.metadata_failed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.metadata_received_alert` | swig | todo |  |
 | `swig.metric_type_t` | swig | todo |  |
 | `swig.move_flags_t` | swig | todo |  |
 | `swig.operation_t` | swig | todo |  |
-| `swig.oversized_file_alert` | swig | todo |  |
+| `swig.oversized_file_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.partial_piece_info` | swig | todo |  |
 | `swig.partial_piece_info_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.pause_flags_t` | swig | todo |  |
+| `swig.pause_flags_t` | swig | ported | rlibtorrent::PauseFlags |
 | `swig.peer_alert` | swig | todo |  |
-| `swig.peer_ban_alert` | swig | todo |  |
-| `swig.peer_blocked_alert` | swig | todo |  |
+| `swig.peer_ban_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.peer_blocked_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.peer_class_info` | swig | todo |  |
 | `swig.peer_class_type_filter` | swig | todo |  |
-| `swig.peer_connect_alert` | swig | todo |  |
+| `swig.peer_connect_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.peer_connection_handle` | swig | todo |  |
-| `swig.peer_disconnected_alert` | swig | todo |  |
-| `swig.peer_error_alert` | swig | todo |  |
+| `swig.peer_disconnected_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.peer_error_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.peer_flags_t` | swig | todo |  |
-| `swig.peer_info` | swig | todo |  |
-| `swig.peer_info_alert` | swig | todo |  |
+| `swig.peer_info` | swig | ported | rlibtorrent::PeerInfo |
+| `swig.peer_info_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.peer_info_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.peer_log_alert` | swig | todo |  |
+| `swig.peer_log_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.peer_request` | swig | todo |  |
-| `swig.peer_snubbed_alert` | swig | todo |  |
+| `swig.peer_snubbed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.peer_source_flags_t` | swig | todo |  |
-| `swig.peer_unsnubbed_alert` | swig | todo |  |
-| `swig.performance_alert` | swig | todo |  |
+| `swig.peer_unsnubbed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.performance_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.pex_flags_t` | swig | todo |  |
 | `swig.picker_flags_t` | swig | todo |  |
-| `swig.picker_log_alert` | swig | todo |  |
-| `swig.piece_availability_alert` | swig | todo |  |
+| `swig.picker_log_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.piece_availability_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.piece_block` | swig | todo |  |
 | `swig.piece_block_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.piece_finished_alert` | swig | todo |  |
+| `swig.piece_finished_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.piece_index_int_pair` | swig | n/a | SWIG std::pair/map wrapper; Rust uses tuples and maps |
 | `swig.piece_index_int_pair_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.piece_index_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.piece_info_alert` | swig | todo |  |
-| `swig.port_filter` | swig | todo |  |
-| `swig.portmap_alert` | swig | todo |  |
-| `swig.portmap_error_alert` | swig | todo |  |
-| `swig.portmap_log_alert` | swig | todo |  |
-| `swig.portmap_protocol` | swig | todo |  |
+| `swig.piece_info_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.port_filter` | swig | ported | rlibtorrent::Session::port_filter_add_rule |
+| `swig.portmap_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.portmap_error_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.portmap_log_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.portmap_protocol` | swig | ported | rlibtorrent::PortmapProtocol |
 | `swig.portmap_transport` | swig | todo |  |
 | `swig.posix_stat_t` | swig | n/a | SWIG/JNI plumbing |
 | `swig.posix_wrapper` | swig | n/a | SWIG/JNI plumbing |
 | `swig.protocol_version` | swig | todo |  |
-| `swig.read_piece_alert` | swig | todo |  |
-| `swig.reannounce_flags_t` | swig | todo |  |
-| `swig.remove_flags_t` | swig | todo |  |
+| `swig.read_piece_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.reannounce_flags_t` | swig | n/a | Rust passes these as bool or integer parameters of the typed method that takes them |
+| `swig.remove_flags_t` | swig | ported | rlibtorrent::RemoveFlags |
 | `swig.renamed_files` | swig | todo |  |
-| `swig.reopen_network_flags_t` | swig | todo |  |
-| `swig.request_dropped_alert` | swig | todo |  |
-| `swig.resume_data_flags_t` | swig | todo |  |
-| `swig.save_resume_data_alert` | swig | todo |  |
-| `swig.save_resume_data_failed_alert` | swig | todo |  |
-| `swig.save_state_flags_t` | swig | todo |  |
-| `swig.scrape_failed_alert` | swig | todo |  |
-| `swig.scrape_reply_alert` | swig | todo |  |
-| `swig.session` | swig | todo |  |
-| `swig.session_error_alert` | swig | todo |  |
-| `swig.session_flags_t` | swig | todo |  |
-| `swig.session_handle` | swig | todo |  |
+| `swig.reopen_network_flags_t` | swig | n/a | Rust passes these as bool or integer parameters of the typed method that takes them |
+| `swig.request_dropped_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.resume_data_flags_t` | swig | ported | rlibtorrent::ResumeDataFlags |
+| `swig.save_resume_data_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.save_resume_data_failed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.save_state_flags_t` | swig | n/a | Rust passes these as bool or integer parameters of the typed method that takes them |
+| `swig.scrape_failed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.scrape_reply_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.session` | swig | ported | rlibtorrent::Session |
+| `swig.session_error_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.session_flags_t` | swig | n/a | Rust passes these as bool or integer parameters of the typed method that takes them |
+| `swig.session_handle` | swig | ported | rlibtorrent::Session |
 | `swig.session_params` | swig | todo |  |
 | `swig.session_proxy` | swig | n/a | C++ implementation detail not reachable as a Rust concept |
 | `swig.session_stats_alert` | swig | todo |  |
 | `swig.session_stats_header_alert` | swig | todo |  |
 | `swig.set_piece_hashes_listener` | swig | n/a | Java callback interface; Rust uses closures |
 | `swig.settings_interface` | swig | todo |  |
-| `swig.settings_pack` | swig | todo |  |
-| `swig.sha1_hash` | swig | todo |  |
+| `swig.settings_pack` | swig | ported | rlibtorrent::SettingsPack |
+| `swig.sha1_hash` | swig | ported | rlibtorrent::InfoHash |
 | `swig.sha1_hash_udp_endpoint_pair` | swig | n/a | SWIG std::pair/map wrapper; Rust uses tuples and maps |
 | `swig.sha1_hash_udp_endpoint_pair_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.sha1_hash_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.sha256_hash` | swig | todo |  |
+| `swig.sha256_hash` | swig | ported | rlibtorrent::InfoHash |
 | `swig.sha256_hash_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.sha256_hash_vector_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.socket_type_t` | swig | todo |  |
-| `swig.socks5_alert` | swig | todo |  |
-| `swig.state_changed_alert` | swig | todo |  |
-| `swig.state_update_alert` | swig | todo |  |
-| `swig.stats_metric` | swig | todo |  |
+| `swig.socks5_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.state_changed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.state_update_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.stats_metric` | swig | ported | rlibtorrent::stats::StatsMetric |
 | `swig.stats_metric_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.status_flags_t` | swig | todo |  |
+| `swig.status_flags_t` | swig | ported | rlibtorrent::StatusFlags |
 | `swig.storage_mode_t` | swig | todo |  |
-| `swig.storage_moved_alert` | swig | todo |  |
-| `swig.storage_moved_failed_alert` | swig | todo |  |
+| `swig.storage_moved_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.storage_moved_failed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.string_entry_map` | swig | n/a | SWIG std::pair/map wrapper; Rust uses tuples and maps |
 | `swig.string_int_pair` | swig | n/a | SWIG std::pair/map wrapper; Rust uses tuples and maps |
 | `swig.string_int_pair_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
@@ -1534,34 +1534,34 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.string_view_bdecode_node_pair` | swig | n/a | SWIG std::pair/map wrapper; Rust uses tuples and maps |
 | `swig.tcp_endpoint` | swig | todo |  |
 | `swig.tcp_endpoint_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.torrent_alert` | swig | todo |  |
+| `swig.torrent_alert` | swig | ported | rlibtorrent::Alert |
 | `swig.torrent_checked_alert` | swig | todo |  |
-| `swig.torrent_conflict_alert` | swig | todo |  |
-| `swig.torrent_delete_failed_alert` | swig | todo |  |
-| `swig.torrent_deleted_alert` | swig | todo |  |
-| `swig.torrent_error_alert` | swig | todo |  |
+| `swig.torrent_conflict_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.torrent_delete_failed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.torrent_deleted_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.torrent_error_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.torrent_finished_alert` | swig | todo |  |
-| `swig.torrent_flags_t` | swig | todo |  |
-| `swig.torrent_handle` | swig | todo |  |
+| `swig.torrent_flags_t` | swig | ported | rlibtorrent::TorrentFlags |
+| `swig.torrent_handle` | swig | ported | rlibtorrent::TorrentHandle |
 | `swig.torrent_handle_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.torrent_info` | swig | todo |  |
-| `swig.torrent_log_alert` | swig | todo |  |
+| `swig.torrent_info` | swig | ported | rlibtorrent::TorrentInfo |
+| `swig.torrent_log_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.torrent_need_cert_alert` | swig | todo |  |
 | `swig.torrent_paused_alert` | swig | todo |  |
-| `swig.torrent_removed_alert` | swig | todo |  |
+| `swig.torrent_removed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.torrent_resumed_alert` | swig | todo |  |
-| `swig.torrent_status` | swig | todo |  |
+| `swig.torrent_status` | swig | ported | rlibtorrent::TorrentStatus |
 | `swig.torrent_status_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.tracker_alert` | swig | todo |  |
-| `swig.tracker_announce_alert` | swig | todo |  |
-| `swig.tracker_error_alert` | swig | todo |  |
-| `swig.tracker_list_alert` | swig | todo |  |
-| `swig.tracker_reply_alert` | swig | todo |  |
-| `swig.tracker_warning_alert` | swig | todo |  |
-| `swig.trackerid_alert` | swig | todo |  |
+| `swig.tracker_announce_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.tracker_error_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.tracker_list_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.tracker_reply_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.tracker_warning_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.trackerid_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.udp_endpoint` | swig | todo |  |
 | `swig.udp_endpoint_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.udp_error_alert` | swig | todo |  |
-| `swig.unwanted_block_alert` | swig | todo |  |
-| `swig.url_seed_alert` | swig | todo |  |
-| `swig.write_torrent_flags_t` | swig | todo |  |
+| `swig.udp_error_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.unwanted_block_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.url_seed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `swig.write_torrent_flags_t` | swig | n/a | Rust passes these as bool or integer parameters of the typed method that takes them |

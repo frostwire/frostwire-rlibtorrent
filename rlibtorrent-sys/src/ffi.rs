@@ -249,4 +249,109 @@ extern "C" {
         creator: *const c_char,
         is_private: i32,
     ) -> rlt_bytes;
+    pub fn rlt_session_add_dht_node(s: *mut rlt_session, host: *const c_char, port: i32) -> c_int;
+    pub fn rlt_session_dht_get_peers(s: *mut rlt_session, hash20: *const u8) -> c_int;
+    pub fn rlt_session_dht_announce(
+        s: *mut rlt_session,
+        hash20: *const u8,
+        port: i32,
+        flags: u8,
+    ) -> c_int;
+    pub fn rlt_session_dht_live_nodes(s: *mut rlt_session, node_id20: *const u8) -> c_int;
+    pub fn rlt_session_dht_sample_infohashes(
+        s: *mut rlt_session,
+        host: *const c_char,
+        port: i32,
+        target20: *const u8,
+    ) -> c_int;
+    pub fn rlt_session_dht_direct_request(
+        s: *mut rlt_session,
+        host: *const c_char,
+        port: i32,
+        bencoded: *const u8,
+        len: usize,
+    ) -> c_int;
+    pub fn rlt_session_dht_put_immutable(
+        s: *mut rlt_session,
+        bencoded: *const u8,
+        len: usize,
+    ) -> rlt_bytes;
+    pub fn rlt_session_dht_get_immutable(s: *mut rlt_session, hash20: *const u8) -> c_int;
+    pub fn rlt_session_dht_put_mutable(
+        s: *mut rlt_session,
+        pub32: *const u8,
+        secret64: *const u8,
+        salt: *const u8,
+        salt_len: usize,
+        seq: i64,
+        bencoded: *const u8,
+        len: usize,
+    ) -> c_int;
+    pub fn rlt_session_dht_get_mutable(
+        s: *mut rlt_session,
+        pub32: *const u8,
+        salt: *const u8,
+        salt_len: usize,
+    ) -> c_int;
+    pub fn rlt_session_ip_filter_add(
+        s: *mut rlt_session,
+        first: *const c_char,
+        last: *const c_char,
+        flags: u32,
+    ) -> c_int;
+    pub fn rlt_session_ip_filter_clear(s: *mut rlt_session) -> c_int;
+    pub fn rlt_session_ip_filter_access(s: *const rlt_session, addr: *const c_char) -> c_int;
+    pub fn rlt_session_port_filter_add(
+        s: *mut rlt_session,
+        first: i32,
+        last: i32,
+        flags: u32,
+    ) -> c_int;
+    pub fn rlt_session_port_filter_clear(s: *mut rlt_session) -> c_int;
+    pub fn rlt_session_add_port_mapping(
+        s: *mut rlt_session,
+        protocol: i32,
+        external_port: i32,
+        local_port: i32,
+        out: *mut i32,
+        cap: usize,
+    ) -> c_int;
+    pub fn rlt_session_delete_port_mapping(s: *mut rlt_session, handle: i32) -> c_int;
+    pub fn rlt_session_reopen_network_sockets(s: *mut rlt_session, flags: u8) -> c_int;
+    pub fn rlt_session_is_listening(s: *const rlt_session) -> c_int;
+    pub fn rlt_stats_metric_count() -> i32;
+    pub fn rlt_stats_metric_name(i: i32) -> *const c_char;
+    pub fn rlt_stats_metric_type(i: i32) -> i32;
+    pub fn rlt_stats_metric_value_index(i: i32) -> i32;
+    pub fn rlt_stats_find_idx(name: *const c_char) -> i32;
+    pub fn rlt_ed25519_create_seed(seed32: *mut u8);
+    pub fn rlt_ed25519_create_keypair(seed32: *const u8, pub32: *mut u8, secret64: *mut u8);
+    pub fn rlt_ed25519_sign(
+        msg: *const u8,
+        len: usize,
+        pub32: *const u8,
+        secret64: *const u8,
+        sig64: *mut u8,
+    );
+    pub fn rlt_ed25519_verify(
+        sig64: *const u8,
+        msg: *const u8,
+        len: usize,
+        pub32: *const u8,
+    ) -> c_int;
+    pub fn rlt_torrent_make_magnet(t: *const rlt_torrent) -> *mut c_char;
+    pub fn rlt_tinfo_make_magnet(t: *const rlt_tinfo) -> *mut c_char;
+    pub fn rlt_torrent_set_piece_deadline(
+        t: *const rlt_torrent,
+        piece: i32,
+        deadline_ms: i32,
+        flags: u8,
+    ) -> c_int;
+    pub fn rlt_torrent_reset_piece_deadline(t: *const rlt_torrent, piece: i32) -> c_int;
+    pub fn rlt_torrent_clear_piece_deadlines(t: *const rlt_torrent) -> c_int;
+    pub fn rlt_torrent_connect_peer_i2p(
+        t: *const rlt_torrent,
+        dest_hash32: *const u8,
+        source: u8,
+    ) -> c_int;
 }

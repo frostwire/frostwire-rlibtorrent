@@ -264,3 +264,104 @@ NativeLibraryLoader	n/a	libtorrent is statically linked; there is no JNI library
 Pair	n/a	Rust uses tuples
 Vectors	n/a	Rust uses Vec and slices
 AlertListener	n/a	Java callback interface; Rust polls Session::pop_alerts (a listener layer is a later todo)
+Ed25519#createSeed	ported	rlibtorrent::ed25519::create_seed
+Ed25519#createKeypair	ported	rlibtorrent::ed25519::create_keypair
+Ed25519#sign	ported	rlibtorrent::ed25519::sign
+Ed25519#verify	ported	rlibtorrent::ed25519::verify
+Ed25519	ported	rlibtorrent::ed25519
+LibTorrent#sessionStatsMetrics	ported	rlibtorrent::stats::metrics
+LibTorrent#findMetricIdx	ported	rlibtorrent::stats::find_idx
+LibTorrent#hasWebTorrentSupport	ported	rlibtorrent::has_webtorrent_support
+StatsMetric	ported	rlibtorrent::stats::StatsMetric
+StatsMetric#TYPE_COUNTER	ported	rlibtorrent::stats::MetricType
+StatsMetric#TYPE_GAUGE	ported	rlibtorrent::stats::MetricType
+TorrentHandle#makeMagnetUri	ported	rlibtorrent::TorrentHandle::make_magnet_uri
+TorrentHandle#setPieceDeadline	ported	rlibtorrent::TorrentHandle::set_piece_deadline
+TorrentHandle#resetPieceDeadline	ported	rlibtorrent::TorrentHandle::reset_piece_deadline
+TorrentHandle#clearPieceDeadlines	ported	rlibtorrent::TorrentHandle::clear_piece_deadlines
+TorrentHandle#setSslCertificate	ported	rlibtorrent::TorrentHandle::set_ssl_certificate
+TorrentHandle#postFileStatus	ported	rlibtorrent::TorrentHandle::post_status
+TorrentHandle#peerInfo	ported	rlibtorrent::TorrentHandle::post_peer_info
+TorrentHandle#ALERT_WHEN_AVAILABLE	ported	rlibtorrent::TorrentHandle::set_piece_deadline
+TorrentInfo#makeMagnetUri	ported	rlibtorrent::TorrentInfo::make_magnet_uri
+Entry	ported	rlibtorrent::Entry
+Entry#bdecode	ported	rlibtorrent::Entry::decode
+Entry#bencode	ported	rlibtorrent::Entry::encode
+Entry#bytes	ported	rlibtorrent::Entry::as_bytes
+Entry#dictionary	ported	rlibtorrent::Entry::as_dict
+Entry#integer	ported	rlibtorrent::Entry::as_int
+Entry#list	ported	rlibtorrent::Entry::as_list
+Entry#string	ported	rlibtorrent::Entry::as_str
+Entry#get	ported	rlibtorrent::Entry::get
+Entry#Entry	ported	rlibtorrent::Entry::string
+Entry#equals	ported	rlibtorrent::Entry
+Entry#hashCode	ported	rlibtorrent::Entry
+BDecodeNode	ported	rlibtorrent::Entry
+BDecodeNode#bdecode	ported	rlibtorrent::Entry::decode
+BDecodeNode#getDict	ported	rlibtorrent::Entry::get
+BDecodeNode#getInt	ported	rlibtorrent::Entry::get
+BDecodeNode#getList	ported	rlibtorrent::Entry::get
+BDecodeNode#getString	ported	rlibtorrent::Entry::get
+BDecodeNode#hasDict	ported	rlibtorrent::Entry::get
+BDecodeNode#hasInt	ported	rlibtorrent::Entry::get
+BDecodeNode#hasList	ported	rlibtorrent::Entry::get
+BDecodeNode#hasString	ported	rlibtorrent::Entry::get
+swig.alert_category_t	ported	rlibtorrent::AlertCategory
+swig.torrent_flags_t	ported	rlibtorrent::TorrentFlags
+swig.pause_flags_t	ported	rlibtorrent::PauseFlags
+swig.remove_flags_t	ported	rlibtorrent::RemoveFlags
+swig.resume_data_flags_t	ported	rlibtorrent::ResumeDataFlags
+swig.status_flags_t	ported	rlibtorrent::StatusFlags
+swig.torrent_info	ported	rlibtorrent::TorrentInfo
+swig.torrent_handle	ported	rlibtorrent::TorrentHandle
+swig.torrent_status	ported	rlibtorrent::TorrentStatus
+swig.add_torrent_params	ported	rlibtorrent::AddTorrentParams
+swig.settings_pack	ported	rlibtorrent::SettingsPack
+swig.session	ported	rlibtorrent::Session
+swig.session_handle	ported	rlibtorrent::Session
+swig.info_hash_t	ported	rlibtorrent::InfoHash
+swig.create_torrent	ported	rlibtorrent::CreateTorrent
+swig.entry	ported	rlibtorrent::Entry
+swig.bdecode_node	ported	rlibtorrent::Entry
+swig.error_code	ported	rlibtorrent::Error
+swig.stats_metric	ported	rlibtorrent::stats::StatsMetric
+swig.peer_info	ported	rlibtorrent::PeerInfo
+swig.torrent_alert	ported	rlibtorrent::Alert
+swig.alert	ported	rlibtorrent::Alert
+swig.sha1_hash	ported	rlibtorrent::InfoHash
+swig.sha256_hash	ported	rlibtorrent::InfoHash
+swig.ip_filter	ported	rlibtorrent::Session::ip_filter_add_rule
+swig.port_filter	ported	rlibtorrent::Session::port_filter_add_rule
+swig.portmap_protocol	ported	rlibtorrent::PortmapProtocol
+SessionManager#dhtGetPeers	ported	rlibtorrent::Session::dht_get_peers
+SessionHandle#dhtGetPeers	ported	rlibtorrent::Session::dht_get_peers
+SessionManager#dhtAnnounce	ported	rlibtorrent::Session::dht_announce
+SessionHandle#dhtAnnounce	ported	rlibtorrent::Session::dht_announce
+SessionManager#dhtGetItem	ported	rlibtorrent::Session::dht_get_immutable
+SessionHandle#dhtGetItem	ported	rlibtorrent::Session::dht_get_immutable
+SessionManager#dhtPutItem	ported	rlibtorrent::Session::dht_put_immutable
+SessionHandle#dhtPutItem	ported	rlibtorrent::Session::dht_put_immutable
+SessionManager#dhtDirectRequest	ported	rlibtorrent::Session::dht_direct_request
+SessionHandle#dhtDirectRequest	ported	rlibtorrent::Session::dht_direct_request
+SessionManager#reopenNetworkSockets	ported	rlibtorrent::Session::reopen_network_sockets
+SessionHandle#reopenNetworkSockets	ported	rlibtorrent::Session::reopen_network_sockets
+SessionManager#isListening	ported	rlibtorrent::Session::is_listening
+SessionHandle#isListening	ported	rlibtorrent::Session::is_listening
+SessionManager#addPortMapping	ported	rlibtorrent::Session::add_port_mapping
+SessionHandle#addPortMapping	ported	rlibtorrent::Session::add_port_mapping
+SessionManager#deletePortMapping	ported	rlibtorrent::Session::delete_port_mapping
+SessionHandle#deletePortMapping	ported	rlibtorrent::Session::delete_port_mapping
+SessionManager#addDhtNode	ported	rlibtorrent::Session::add_dht_node
+SessionHandle#addDhtNode	ported	rlibtorrent::Session::add_dht_node
+SessionManager#startDht	ported	rlibtorrent::SettingsPack::set_bool (setting enable_dht, then Session::apply_settings)
+SessionManager#stopDht	ported	rlibtorrent::SettingsPack::set_bool (setting enable_dht, then Session::apply_settings)
+swig.session_flags_t	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
+swig.save_state_flags_t	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
+swig.reopen_network_flags_t	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
+swig.reannounce_flags_t	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
+swig.file_progress_flags_t	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
+swig.deadline_flags_t	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
+swig.add_piece_flags_t	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
+swig.write_torrent_flags_t	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
+swig.from_info_section_t	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
+swig.bandwidth_state_flags_t	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
