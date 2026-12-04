@@ -297,3 +297,102 @@ impl PieceBitfield {
         self.bits.iter().rposition(|b| !*b)
     }
 }
+
+/// Tracks which pieces are complete and how many bytes of each file are available *in order* from its
+/// start, which is what streaming a file while it downloads needs (jlibtorrent `PiecesTracker`).
+///
+/// ```
+/// use rlibtorrent::files::PiecesTracker;
+/// use rlibtorrent::{CreateFlags, CreateTorrent, TorrentInfo};
+///
+/// let dir = std::env::temp_dir().join("rlibtorrent-doc-tracker");
+/// std::fs::create_dir_all(&dir)?;
+/// std::fs::write(dir.join("v.bin"), vec![1u8; 40_000])?;
+/// let t = CreateTorrent::new().flags(CreateFlags::V1_ONLY).piece_size(16 * 1024).build(&dir)?;
+/// let mut tracker = PiecesTracker::new(&TorrentInfo::from_bytes(&t)?)?;
+/// tracker.set_complete(0, true);
+/// tracker.set_complete(1, true);
+/// assert_eq!(tracker.sequential_downloaded_pieces(0), 2);
+/// assert_eq!(tracker.sequential_downloaded_bytes(0), 32 * 1024);
+/// # Ok::<(), rlibtorrent::Error>(())
+/// ```
+#[derive(Debug, Clone)]
+pub struct PiecesTracker {
+    /// Per file: (piece index, bytes of the file inside that piece).
+    files: Vec<Vec<(i32, i64)>>,
+    complete: Vec<bool>,
+}
+
+impl PiecesTracker {
+    /// Builds the per-file piece map of a torrent.
+    pub fn new(info: &TorrentInfo) -> Result<Self> {
+        let num_pieces = usize::try_from(info.num_pieces()).unwrap_or(0);
+        let mut files = Vec::new();
+        for file in 0..info.num_files() {
+            let size = info.file(file)?.size;
+            if size == 0 {
+                files.push(Vec::new());
+                continue;
+            }
+            let first = info.map_file(file, 0, 1)?.0;
+            let last = info.map_file(file, size - 1, 1)?.0;
+            let mut pieces = Vec::new();
+            for piece in first..=last {
+                let bytes = info
+                    .map_block(piece, 0, info.piece_size(piece))
+                    .into_iter()
+                    .filter(|(f, _, _)| *f == file)
+                    .map(|(_, _, n)| i64::from(n))
+                    .sum();
+                pieces.push((piece, bytes));
+            }
+            files.push(pieces);
+        }
+        Ok(PiecesTracker {
+            files,
+            complete: vec![false; num_pieces],
+        })
+    }
+
+    /// Number of files.
+    pub fn num_files(&self) -> usize {
+        self.files.len()
+    }
+
+    /// Number of pieces.
+    pub fn num_pieces(&self) -> usize {
+        self.complete.len()
+    }
+
+    /// True when the piece is marked complete.
+    pub fn is_complete(&self, piece: usize) -> bool {
+        self.complete.get(piece).copied().unwrap_or(false)
+    }
+
+    /// Marks a piece (ignored out of range).
+    pub fn set_complete(&mut self, piece: usize, complete: bool) {
+        if let Some(c) = self.complete.get_mut(piece) {
+            *c = complete;
+        }
+    }
+
+    fn run(&self, file: usize) -> impl Iterator<Item = &(i32, i64)> {
+        self.files
+            .get(file)
+            .into_iter()
+            .flatten()
+            .take_while(|(piece, _)| {
+                self.is_complete(usize::try_from(*piece).unwrap_or(usize::MAX))
+            })
+    }
+
+    /// Bytes available from the start of the file without a gap.
+    pub fn sequential_downloaded_bytes(&self, file: usize) -> i64 {
+        self.run(file).map(|(_, bytes)| *bytes).sum()
+    }
+
+    /// Pieces available from the start of the file without a gap.
+    pub fn sequential_downloaded_pieces(&self, file: usize) -> usize {
+        self.run(file).count()
+    }
+}

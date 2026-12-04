@@ -298,3 +298,43 @@ impl SaveStateFlags {
     /// Everything.
     pub const ALL: SaveStateFlags = SaveStateFlags(0xffff_ffff);
 }
+
+flag_type! {
+    /// Piece picker decisions reported by `picker_log` alerts (`lt::picker_flags_t`).
+    PickerFlags(u32) {
+        /// Prefer partial pieces by ratio.
+        PARTIAL_RATIO = 0,
+        /// Prioritize partial pieces.
+        PRIORITIZE_PARTIALS = 1,
+        /// Rarest first among partial pieces.
+        RAREST_FIRST_PARTIALS = 2,
+        /// Rarest first.
+        RAREST_FIRST = 3,
+        /// Reverse rarest first.
+        REVERSE_RAREST_FIRST = 4,
+        /// Suggested pieces.
+        SUGGESTED_PIECES = 5,
+        /// Prioritized sequential pieces.
+        PRIO_SEQUENTIAL_PIECES = 6,
+        /// Sequential pieces.
+        SEQUENTIAL_PIECES = 7,
+        /// Reverse pieces.
+        REVERSE_PIECES = 8,
+        /// Time critical pieces.
+        TIME_CRITICAL = 9,
+        /// Random pieces.
+        RANDOM_PIECES = 10,
+        /// Prefer contiguous blocks.
+        PREFER_CONTIGUOUS = 11,
+        /// Reverse sequential.
+        REVERSE_SEQUENTIAL = 12,
+        /// First backup picker.
+        BACKUP1 = 13,
+        /// Second backup picker.
+        BACKUP2 = 14,
+        /// End game mode.
+        END_GAME = 15,
+        /// Extent affinity.
+        EXTENT_AFFINITY = 16,
+    }
+}

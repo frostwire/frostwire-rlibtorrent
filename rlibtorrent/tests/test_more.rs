@@ -199,7 +199,9 @@ fn test_dht_stats_alert_is_decoded_into_lookups_and_buckets() {
     match &alerts.last().unwrap().kind {
         AlertKind::DhtStats { lookups, buckets } => {
             // A node that has not heard from anyone may report no buckets yet (seen on a slow CI runner).
-            assert!(buckets.iter().all(|b| b.num_nodes >= 0 && b.num_replacements >= 0 && b.last_active >= 0));
+            assert!(buckets
+                .iter()
+                .all(|b| b.num_nodes >= 0 && b.num_replacements >= 0 && b.last_active >= 0));
             assert!(lookups
                 .iter()
                 .all(|l| l.target.len() == 40 || l.target.is_empty()));
@@ -298,4 +300,95 @@ fn test_dht_list_alerts_over_a_two_node_network() {
     if let AlertKind::DhtLiveNodes { nodes } = &alerts.last().unwrap().kind {
         assert!(nodes.iter().all(|n| n.id.len() == 40 && n.port > 0));
     }
+}
+
+#[test]
+fn test_download_queue_alert_lists_pieces_and_blocks() {
+    // A leecher with a seeder that is throttled so some pieces are in flight when the queue is posted.
+    let d = TempDir::new("queue");
+    let root = d.path().join("seed").join("payload");
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("f.bin"), bytes(400_000, 3)).unwrap();
+    let t = CreateTorrent::new()
+        .flags(CreateFlags::V1_ONLY)
+        .piece_size(16 * 1024)
+        .build(&root)
+        .unwrap();
+    let seeder = loopback_session();
+    let mut p = AddTorrentParams::from_bytes(&t).unwrap();
+    p.set_save_path(d.path().join("seed").to_str().unwrap())
+        .unwrap();
+    let sh = seeder.add_torrent(&p).unwrap();
+    sh.set_upload_limit(20_000).unwrap();
+    let (ok, _) = wait_for_alert(&seeder, Duration::from_secs(20), |a| {
+        matches!(a.kind, AlertKind::TorrentChecked)
+    });
+    assert!(ok);
+    let leech = loopback_session();
+    let mut lp = AddTorrentParams::from_bytes(&t).unwrap();
+    lp.set_save_path(d.path().join("dl").to_str().unwrap())
+        .unwrap();
+    let h = leech.add_torrent(&lp).unwrap();
+    h.connect_peer("127.0.0.1", seeder.listen_port(), 0, 0)
+        .unwrap();
+    let mut found = false;
+    for _ in 0..30 {
+        std::thread::sleep(Duration::from_millis(300));
+        h.post_download_queue().unwrap();
+        let (got, alerts) = wait_for_alert(&leech, Duration::from_secs(5), |a| {
+            matches!(a.kind, AlertKind::PieceInfo { .. })
+        });
+        if !got {
+            continue;
+        }
+        if let AlertKind::PieceInfo { pieces } = &alerts.last().unwrap().kind {
+            if let Some(piece) = pieces.first() {
+                assert_eq!(piece.blocks.len() as i32, piece.blocks_in_piece);
+                assert!(piece
+                    .blocks
+                    .iter()
+                    .all(|b| b.state <= 3 && b.block_size > 0));
+                found = true;
+                break;
+            }
+        }
+    }
+    assert!(found, "never saw a piece in progress");
+}
+
+#[test]
+fn test_pieces_tracker_follows_completion_per_file() {
+    use rlibtorrent::files::PiecesTracker;
+    let d = TempDir::new("tracker");
+    let root = d.path().join("data");
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("a.bin"), bytes(40_000, 1)).unwrap();
+    std::fs::write(root.join("b.bin"), bytes(20_000, 2)).unwrap();
+    let t = CreateTorrent::new()
+        .flags(CreateFlags::V1_ONLY)
+        .piece_size(16 * 1024)
+        .build(&root)
+        .unwrap();
+    let info = TorrentInfo::from_bytes(&t).unwrap();
+    let mut tr = PiecesTracker::new(&info).unwrap();
+    assert_eq!((tr.num_files(), tr.num_pieces()), (2, 4));
+    assert_eq!(tr.sequential_downloaded_bytes(0), 0);
+    tr.set_complete(0, true);
+    tr.set_complete(2, true);
+    assert_eq!((tr.is_complete(0), tr.is_complete(1)), (true, false));
+    assert_eq!(
+        tr.sequential_downloaded_pieces(0),
+        1,
+        "piece 1 is missing so the run stops"
+    );
+    assert_eq!(tr.sequential_downloaded_bytes(0), 16 * 1024);
+    tr.set_complete(1, true);
+    // Pieces 0..=2 are complete, which covers the whole first file whichever one libtorrent lists first.
+    assert_eq!(
+        tr.sequential_downloaded_bytes(0),
+        info.file(0).unwrap().size
+    );
+    tr.set_complete(99, true);
+    assert!(!tr.is_complete(99));
+    assert_eq!(tr.sequential_downloaded_pieces(7), 0);
 }

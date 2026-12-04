@@ -1063,6 +1063,67 @@ void extra_fields(rlt_alerts& b, std::vector<rlt_field>& fv, lt::alert const* a)
             b.add_int(fv, b.keep("state." + std::to_string(i) + ".file_index"), static_cast<int>(x->state[i].file_index));
         return;
     }
+    // Entries are passed as the hex of their bencoding (a field string cannot hold NUL bytes).
+    auto entry_hex = [&](char const* name, lt::entry const& e) {
+        std::vector<char> buf;
+        lt::bencode(std::back_inserter(buf), e);
+        b.add_str(fv, name, hex_of(buf.data(), buf.size()));
+    };
+    auto request_fields = [&](std::string const& base, lt::peer_request const& r) {
+        b.add_int(fv, b.keep(base + ".piece"), static_cast<int>(r.piece));
+        b.add_int(fv, b.keep(base + ".start"), r.start);
+        b.add_int(fv, b.keep(base + ".length"), r.length);
+    };
+    if (a->type() == lt::dht_immutable_item_alert::alert_type) {
+        entry_hex("item_hex", static_cast<lt::dht_immutable_item_alert const*>(a)->item);
+        return;
+    }
+    if (a->type() == lt::dht_mutable_item_alert::alert_type) {
+        entry_hex("item_hex", static_cast<lt::dht_mutable_item_alert const*>(a)->item);
+        return;
+    }
+    if (a->type() == lt::dht_direct_response_alert::alert_type) {
+        auto const node = static_cast<lt::dht_direct_response_alert const*>(a)->response();
+        if (node.type() != lt::bdecode_node::none_t) {
+            auto const d = node.data_section();
+            b.add_str(fv, "response_hex", hex_of(d.data(), static_cast<size_t>(d.size())));
+        }
+        return;
+    }
+    if (a->type() == lt::incoming_request_alert::alert_type) {
+        request_fields("request", static_cast<lt::incoming_request_alert const*>(a)->req);
+        return;
+    }
+    if (a->type() == lt::invalid_request_alert::alert_type) {
+        request_fields("request", static_cast<lt::invalid_request_alert const*>(a)->request);
+        return;
+    }
+    if (a->type() == lt::piece_info_alert::alert_type) {
+        auto const* x = static_cast<lt::piece_info_alert const*>(a);
+        b.add_int(fv, "pieces_count", static_cast<std::int64_t>(x->piece_info.size()));
+        for (size_t i = 0; i < x->piece_info.size(); ++i) {
+            auto const& p = x->piece_info[i];
+            std::string const base = "pieces." + std::to_string(i) + ".";
+            b.add_int(fv, b.keep(base + "piece_index"), static_cast<int>(p.piece_index));
+            b.add_int(fv, b.keep(base + "blocks_in_piece"), p.blocks_in_piece);
+            b.add_int(fv, b.keep(base + "finished"), p.finished);
+            b.add_int(fv, b.keep(base + "writing"), p.writing);
+            b.add_int(fv, b.keep(base + "requested"), p.requested);
+        }
+        b.add_int(fv, "blocks_count", static_cast<std::int64_t>(x->block_data.size()));
+        for (size_t i = 0; i < x->block_data.size(); ++i) {
+            auto const& bl = x->block_data[i];
+            std::string const base = "blocks." + std::to_string(i) + ".";
+            auto const ep = bl.peer();
+            b.add_str(fv, b.keep(base + "peer_ip"), ep.address().to_string());
+            b.add_int(fv, b.keep(base + "peer_port"), ep.port());
+            b.add_int(fv, b.keep(base + "state"), static_cast<int>(bl.state));
+            b.add_int(fv, b.keep(base + "num_peers"), bl.num_peers);
+            b.add_int(fv, b.keep(base + "bytes_progress"), bl.bytes_progress);
+            b.add_int(fv, b.keep(base + "block_size"), bl.block_size);
+        }
+        return;
+    }
     if (a->type() != lt::dht_stats_alert::alert_type) return;
     auto const* x = static_cast<lt::dht_stats_alert const*>(a);
     b.add_int(fv, "active_requests_count", static_cast<std::int64_t>(x->active_requests.size()));

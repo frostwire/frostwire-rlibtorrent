@@ -92,6 +92,30 @@ fn test_mutable_item_round_trip_through_the_dht() {
     let al = alerts.last().unwrap();
     assert_eq!(al.field_int("seq"), Some(1));
     assert_eq!(al.field_str("salt"), Some("salt"));
+    match &al.kind {
+        AlertKind::DhtMutableItem {
+            key,
+            seq,
+            salt,
+            item,
+            authoritative,
+            signature,
+        } => {
+            assert_eq!(
+                key,
+                &public
+                    .iter()
+                    .map(|b| format!("{b:02x}"))
+                    .collect::<String>()
+            );
+            // The first answer may be a partial (non-authoritative) result; the value is the same.
+            let _ = authoritative;
+            assert_eq!((*seq, salt.as_str()), (1, "salt"));
+            assert_eq!(signature.len(), 128);
+            assert_eq!(item.as_ref().and_then(Entry::as_str), Some("v1"));
+        }
+        other => panic!("{other:?}"),
+    }
 }
 
 #[test]
@@ -230,4 +254,22 @@ fn test_ed25519_key_blinding_and_key_exchange() {
 fn test_numeric_versions() {
     assert!(rlibtorrent::boost_version_num() > 100_000);
     assert!(rlibtorrent::openssl_version_num() > 0);
+}
+
+#[test]
+fn test_direct_request_ends_with_a_response_or_timeout_alert() {
+    let (a, b) = connected_pair();
+    a.dht_direct_request(
+        "127.0.0.1",
+        b.listen_port(),
+        &Entry::dict().with("q", Entry::string("ping")),
+    )
+    .unwrap();
+    let (got, alerts) = wait_for_alert(&a, Duration::from_secs(30), |al| {
+        matches!(al.kind, AlertKind::DhtDirectResponse { .. })
+    });
+    assert!(got, "neither a response nor a timeout alert arrived");
+    if let AlertKind::DhtDirectResponse { endpoint, .. } = &alerts.last().unwrap().kind {
+        assert!(endpoint.starts_with("127.0.0.1:"));
+    }
 }

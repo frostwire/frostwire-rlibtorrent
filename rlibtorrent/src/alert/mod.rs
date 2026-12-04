@@ -26,6 +26,7 @@ mod type_ids;
 pub use type_ids::ALERT_TYPES;
 
 use crate::add_torrent_params::AddTorrentParams;
+use crate::entry::Entry;
 use crate::ffi_util::{borrow_bytes, borrow_string};
 use crate::flags::AlertCategory;
 use crate::info_hash::InfoHash;
@@ -340,6 +341,40 @@ pub enum AlertKind {
         /// One priority per file.
         priorities: Vec<u8>,
     },
+    /// `dht_immutable_item_alert`: an immutable item (BEP 44) was fetched.
+    DhtImmutableItem {
+        /// The item's target hash (hex).
+        target: String,
+        /// The stored value.
+        item: Option<Entry>,
+    },
+    /// `dht_mutable_item_alert`: a mutable item (BEP 44) was fetched.
+    DhtMutableItem {
+        /// The publisher's public key (hex).
+        key: String,
+        /// The signature (hex).
+        signature: String,
+        /// The sequence number.
+        seq: i64,
+        /// The salt.
+        salt: String,
+        /// The stored value.
+        item: Option<Entry>,
+        /// True when the item came from the nodes closest to the target.
+        authoritative: bool,
+    },
+    /// `dht_direct_response_alert`: the answer (or timeout) of `dht_direct_request`.
+    DhtDirectResponse {
+        /// The node that answered.
+        endpoint: String,
+        /// The bencoded response, `None` on timeout.
+        response: Option<Entry>,
+    },
+    /// `piece_info_alert`: pieces being downloaded, with their blocks (from `post_download_queue`).
+    PieceInfo {
+        /// The pieces in progress.
+        pieces: Vec<PartialPieceInfo>,
+    },
     /// `piece_availability_alert`: how many peers have each piece.
     PieceAvailability {
         /// One count per piece.
@@ -378,6 +413,40 @@ pub struct AlertField {
     pub name: String,
     /// Its value.
     pub value: FieldValue,
+}
+
+/// One block of a piece being downloaded (jlibtorrent `BlockInfo`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BlockInfo {
+    /// The peer the block was requested from (empty when none).
+    pub peer: String,
+    /// Its port.
+    pub peer_port: u16,
+    /// 0 none, 1 requested, 2 writing, 3 finished.
+    pub state: u8,
+    /// Peers the block was requested from.
+    pub num_peers: u16,
+    /// Bytes received so far.
+    pub bytes_progress: u32,
+    /// Size of the block.
+    pub block_size: u32,
+}
+
+/// A piece in progress (jlibtorrent `PartialPieceInfo`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PartialPieceInfo {
+    /// The piece index.
+    pub piece_index: i32,
+    /// Blocks in the piece.
+    pub blocks_in_piece: i32,
+    /// Blocks downloaded and hashed.
+    pub finished: i32,
+    /// Blocks being written to disk.
+    pub writing: i32,
+    /// Blocks requested.
+    pub requested: i32,
+    /// The blocks, in order.
+    pub blocks: Vec<BlockInfo>,
 }
 
 /// A DHT node as reported in alerts.
@@ -708,6 +777,16 @@ pub(crate) unsafe fn decode(a: &sys::rlt_alert) -> Alert {
             AlertKind::SessionStats { counters }
         }
         "external_ip" => AlertKind::ExternalIp { address: s0 },
+        "dht_immutable_item" | "dht_mutable_item" | "dht_direct_response" => {
+            // SAFETY: fields/n_fields describe an array of the batch.
+            let fields = unsafe { decode_fields(a) };
+            item_alert(&what, &fields)
+        }
+        "piece_info" => {
+            // SAFETY: fields/n_fields describe an array of the batch.
+            let fields = unsafe { decode_fields(a) };
+            piece_info(&fields)
+        }
         "dht_get_peers_reply"
         | "dht_live_nodes"
         | "dht_sample_infohashes"
@@ -894,6 +973,83 @@ fn list_alert(what: &str, fields: &[AlertField]) -> AlertKind {
             priorities: (0..field_i(fields, "priorities_count"))
                 .map(|i| field_i(fields, &format!("priorities.{i}")) as u8)
                 .collect(),
+        },
+    }
+}
+
+fn piece_info(fields: &[AlertField]) -> AlertKind {
+    let blocks: Vec<BlockInfo> = (0..field_i(fields, "blocks_count"))
+        .map(|i| BlockInfo {
+            peer: field_s(fields, &format!("blocks.{i}.peer_ip")),
+            peer_port: field_i(fields, &format!("blocks.{i}.peer_port")) as u16,
+            state: field_i(fields, &format!("blocks.{i}.state")) as u8,
+            num_peers: field_i(fields, &format!("blocks.{i}.num_peers")) as u16,
+            bytes_progress: field_i(fields, &format!("blocks.{i}.bytes_progress")) as u32,
+            block_size: field_i(fields, &format!("blocks.{i}.block_size")) as u32,
+        })
+        .collect();
+    let mut next = 0usize;
+    let pieces = (0..field_i(fields, "pieces_count"))
+        .map(|i| {
+            let k = |f: &str| format!("pieces.{i}.{f}");
+            let n = field_i(fields, &k("blocks_in_piece")).max(0) as usize;
+            let slice = blocks
+                .get(next..(next + n).min(blocks.len()))
+                .unwrap_or(&[])
+                .to_vec();
+            next += n;
+            PartialPieceInfo {
+                piece_index: field_i(fields, &k("piece_index")) as i32,
+                blocks_in_piece: n as i32,
+                finished: field_i(fields, &k("finished")) as i32,
+                writing: field_i(fields, &k("writing")) as i32,
+                requested: field_i(fields, &k("requested")) as i32,
+                blocks: slice,
+            }
+        })
+        .collect();
+    AlertKind::PieceInfo { pieces }
+}
+
+fn unhex(s: &str) -> Option<Vec<u8>> {
+    if s.len() % 2 != 0 {
+        return None;
+    }
+    s.as_bytes()
+        .chunks_exact(2)
+        .map(|p| {
+            let d = |c: u8| (c as char).to_digit(16).map(|v| v as u8);
+            Some((d(p[0])? << 4) | d(p[1])?)
+        })
+        .collect()
+}
+
+fn entry_field(fields: &[AlertField], name: &str) -> Option<Entry> {
+    unhex(&field_s(fields, name)).and_then(|b| Entry::decode(&b).ok())
+}
+
+/// DHT alerts that carry a bencoded value (passed through the shim as hex).
+fn item_alert(what: &str, fields: &[AlertField]) -> AlertKind {
+    match what {
+        "dht_immutable_item" => AlertKind::DhtImmutableItem {
+            target: field_s(fields, "target"),
+            item: entry_field(fields, "item_hex"),
+        },
+        "dht_mutable_item" => AlertKind::DhtMutableItem {
+            key: field_s(fields, "key"),
+            signature: field_s(fields, "signature"),
+            seq: field_i(fields, "seq"),
+            salt: field_s(fields, "salt"),
+            item: entry_field(fields, "item_hex"),
+            authoritative: field_i(fields, "authoritative") != 0,
+        },
+        _ => AlertKind::DhtDirectResponse {
+            endpoint: format!(
+                "{}:{}",
+                field_s(fields, "endpoint"),
+                field_i(fields, "endpoint_port")
+            ),
+            response: entry_field(fields, "response_hex"),
         },
     }
 }

@@ -805,3 +805,70 @@ BDecodeNode#BDecodeNode	n/a	SWIG wrapper plumbing: Entry::decode parses straight
 BDecodeNode#swig	n/a	SWIG wrapper plumbing: Entry::decode parses straight into Rust values
 BDecodeNode#buffer	ported	rlibtorrent::Entry::encode
 BDecodeNode#toString	ported	rlibtorrent::Entry
+BlockInfo	ported	rlibtorrent::BlockInfo
+BlockInfo#blockSize	ported	rlibtorrent::BlockInfo::block_size
+BlockInfo#bytesProgress	ported	rlibtorrent::BlockInfo::bytes_progress
+BlockInfo#numPeers	ported	rlibtorrent::BlockInfo::num_peers
+BlockInfo#peer	ported	rlibtorrent::BlockInfo::peer
+BlockInfo#state	ported	rlibtorrent::BlockInfo::state
+BlockInfo#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+BlockInfo#BlockInfo	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+PartialPieceInfo	ported	rlibtorrent::PartialPieceInfo
+PartialPieceInfo#blocksInPiece	ported	rlibtorrent::PartialPieceInfo::blocks_in_piece
+PartialPieceInfo#finished	ported	rlibtorrent::PartialPieceInfo::finished
+PartialPieceInfo#pieceIndex	ported	rlibtorrent::PartialPieceInfo::piece_index
+PartialPieceInfo#requested	ported	rlibtorrent::PartialPieceInfo::requested
+PartialPieceInfo#writing	ported	rlibtorrent::PartialPieceInfo::writing
+PartialPieceInfo#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+PartialPieceInfo#PartialPieceInfo	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+PiecesTracker	ported	rlibtorrent::files::PiecesTracker
+PiecesTracker#PiecesTracker	ported	rlibtorrent::files::PiecesTracker::new
+PiecesTracker#getSequentialDownloadedBytes	ported	rlibtorrent::files::PiecesTracker::sequential_downloaded_bytes
+PiecesTracker#getSequentialDownloadedPieces	ported	rlibtorrent::files::PiecesTracker::sequential_downloaded_pieces
+PiecesTracker#isComplete	ported	rlibtorrent::files::PiecesTracker::is_complete
+PiecesTracker#numFiles	ported	rlibtorrent::files::PiecesTracker::num_files
+PiecesTracker#numPieces	ported	rlibtorrent::files::PiecesTracker::num_pieces
+PiecesTracker#setComplete	ported	rlibtorrent::files::PiecesTracker::set_complete
+PieceInfoAlert#getBlockData	ported	rlibtorrent::AlertKind::PieceInfo
+PieceInfoAlert#getPieceInfo	ported	rlibtorrent::AlertKind::PieceInfo
+AbstractAlert#category	ported	rlibtorrent::Alert::category
+AbstractAlert#message	ported	rlibtorrent::Alert::message
+AbstractAlert#timestamp	ported	rlibtorrent::Alert::timestamp_ms
+AbstractAlert#type	ported	rlibtorrent::Alert::type_id
+AbstractAlert#what	ported	rlibtorrent::Alert::type_name
+AbstractAlert#toString	ported	rlibtorrent::Alert::message
+PickerLogAlert#BACKUP1	ported	rlibtorrent::PickerFlags::BACKUP1
+PickerLogAlert#BACKUP2	ported	rlibtorrent::PickerFlags::BACKUP2
+PickerLogAlert#END_GAME	ported	rlibtorrent::PickerFlags::END_GAME
+PickerLogAlert#EXTENT_AFFINITY	ported	rlibtorrent::PickerFlags::EXTENT_AFFINITY
+PickerLogAlert#PARTIAL_RATIO	ported	rlibtorrent::PickerFlags::PARTIAL_RATIO
+PickerLogAlert#PREFER_CONTIGUOUS	ported	rlibtorrent::PickerFlags::PREFER_CONTIGUOUS
+PickerLogAlert#PRIORITIZE_PARTIALS	ported	rlibtorrent::PickerFlags::PRIORITIZE_PARTIALS
+PickerLogAlert#PRIO_SEQUENTIAL_PIECES	ported	rlibtorrent::PickerFlags::PRIO_SEQUENTIAL_PIECES
+PickerLogAlert#RANDOM_PIECES	ported	rlibtorrent::PickerFlags::RANDOM_PIECES
+PickerLogAlert#RAREST_FIRST	ported	rlibtorrent::PickerFlags::RAREST_FIRST
+PickerLogAlert#RAREST_FIRST_PARTIALS	ported	rlibtorrent::PickerFlags::RAREST_FIRST_PARTIALS
+PickerLogAlert#REVERSE_PIECES	ported	rlibtorrent::PickerFlags::REVERSE_PIECES
+PickerLogAlert#REVERSE_RAREST_FIRST	ported	rlibtorrent::PickerFlags::REVERSE_RAREST_FIRST
+PickerLogAlert#REVERSE_SEQUENTIAL	ported	rlibtorrent::PickerFlags::REVERSE_SEQUENTIAL
+PickerLogAlert#SEQUENTIAL_PIECES	ported	rlibtorrent::PickerFlags::SEQUENTIAL_PIECES
+PickerLogAlert#SUGGESTED_PIECES	ported	rlibtorrent::PickerFlags::SUGGESTED_PIECES
+PickerLogAlert#TIME_CRITICAL	ported	rlibtorrent::PickerFlags::TIME_CRITICAL
+DhtImmutableItemAlert#item	ported	rlibtorrent::AlertKind::DhtImmutableItem
+DhtMutableItemAlert#item	ported	rlibtorrent::AlertKind::DhtMutableItem
+DhtDirectResponseAlert#response	ported	rlibtorrent::AlertKind::DhtDirectResponse
+DhtDirectResponseAlert#userdata	n/a	client data pointers are a C++ detail; Rust correlates responses by endpoint
+IncomingRequestAlert#request	ported	rlibtorrent::files::PeerRequest
+InvalidRequestAlert#getRequest	ported	rlibtorrent::files::PeerRequest
+TrackerListAlert#getTrackers	n/a	TorrentHandle::announce_entries returns the same data synchronously
+PortmapLogAlert#mapType	ported	rlibtorrent::enums::PortmapTransport
+LibTorrent	ported	rlibtorrent::libtorrent_version
+swig.bdecode_errors	n/a	libtorrent error enums: a failure is an rlibtorrent::Error::Libtorrent with libtorrent's message
+swig.http_errors	n/a	libtorrent error enums: a failure is an rlibtorrent::Error::Libtorrent with libtorrent's message
+swig.libtorrent_errors	n/a	libtorrent error enums: a failure is an rlibtorrent::Error::Libtorrent with libtorrent's message
+swig.block_info	ported	rlibtorrent::BlockInfo
+swig.partial_piece_info	ported	rlibtorrent::PartialPieceInfo
+swig.picker_flags_t	ported	rlibtorrent::PickerFlags
+swig.peer_alert	ported	rlibtorrent::Alert
+swig.tracker_alert	ported	rlibtorrent::Alert
+swig.piece_block	n/a	internal piece picker pair, only visible inside picker log alerts

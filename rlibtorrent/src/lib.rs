@@ -49,8 +49,8 @@ pub use create_torrent::CreateTorrent;
 pub use entry::Entry;
 pub use error::{Error, Result};
 pub use flags::{
-    AlertCategory, CreateFlags, PauseFlags, RemoveFlags, ResumeDataFlags, SaveStateFlags,
-    StatusFlags, TorrentFlags,
+    AlertCategory, CreateFlags, PauseFlags, PickerFlags, RemoveFlags, ResumeDataFlags,
+    SaveStateFlags, StatusFlags, TorrentFlags,
 };
 pub use hash::{Sha1Hash, Sha256Hash};
 pub use info_hash::InfoHash;

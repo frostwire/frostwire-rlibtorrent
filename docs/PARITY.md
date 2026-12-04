@@ -6,9 +6,9 @@ Statuses come from `tools/parity_status.tsv`. Regenerate with
 
 | status | rows |
 |---|---|
-| ported | 1188 |
-| n/a | 264 |
-| todo | 98 |
+| ported | 1245 |
+| n/a | 274 |
+| todo | 31 |
 | total | 1550 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
@@ -117,14 +117,14 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.BDecodeNode.hasString(String)` | class | ported | rlibtorrent::Entry::get |
 | `wrapper.BDecodeNode.swig()` | class | n/a | SWIG wrapper plumbing: Entry::decode parses straight into Rust values |
 | `wrapper.BDecodeNode.toString()` | class | ported | rlibtorrent::Entry |
-| `wrapper.BlockInfo` | class | todo |  |
-| `wrapper.BlockInfo.BlockInfo(block_info)` | class | todo |  |
-| `wrapper.BlockInfo.blockSize()` | class | todo |  |
-| `wrapper.BlockInfo.bytesProgress()` | class | todo |  |
-| `wrapper.BlockInfo.numPeers()` | class | todo |  |
-| `wrapper.BlockInfo.peer()` | class | todo |  |
-| `wrapper.BlockInfo.state()` | class | todo |  |
-| `wrapper.BlockInfo.swig()` | class | todo |  |
+| `wrapper.BlockInfo` | class | ported | rlibtorrent::BlockInfo |
+| `wrapper.BlockInfo.BlockInfo(block_info)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.BlockInfo.blockSize()` | class | ported | rlibtorrent::BlockInfo::block_size |
+| `wrapper.BlockInfo.bytesProgress()` | class | ported | rlibtorrent::BlockInfo::bytes_progress |
+| `wrapper.BlockInfo.numPeers()` | class | ported | rlibtorrent::BlockInfo::num_peers |
+| `wrapper.BlockInfo.peer()` | class | ported | rlibtorrent::BlockInfo::peer |
+| `wrapper.BlockInfo.state()` | class | ported | rlibtorrent::BlockInfo::state |
+| `wrapper.BlockInfo.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.DhtLookup` | class | ported | rlibtorrent::DhtLookup |
 | `wrapper.DhtLookup.DhtLookup(dht_lookup)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.DhtLookup.branchFactor()` | class | ported | rlibtorrent::DhtLookup::branch_factor |
@@ -235,7 +235,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.IntSeries.last()` | class | ported | rlibtorrent::series::IntSeries::last |
 | `wrapper.IntSeries.size()` | class | ported | rlibtorrent::series::IntSeries::size |
 | `wrapper.IntSeries.toString()` | class | ported | rlibtorrent::series::IntSeries::to_vec |
-| `wrapper.LibTorrent` | class | todo |  |
+| `wrapper.LibTorrent` | class | ported | rlibtorrent::libtorrent_version |
 | `wrapper.LibTorrent.boostVersion()` | class | ported | rlibtorrent::boost_version |
 | `wrapper.LibTorrent.boostVersionNum()` | class | ported | rlibtorrent::boost_version_num |
 | `wrapper.LibTorrent.findMetricIdx(String)` | class | ported | rlibtorrent::stats::find_idx |
@@ -262,14 +262,14 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.Operation.swig()` | enum | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.Pair` | class | n/a | Rust uses tuples |
 | `wrapper.Pair.Pair(T1,T2)` | class | n/a | Rust uses tuples |
-| `wrapper.PartialPieceInfo` | class | todo |  |
-| `wrapper.PartialPieceInfo.PartialPieceInfo(partial_piece_info)` | class | todo |  |
-| `wrapper.PartialPieceInfo.blocksInPiece()` | class | todo |  |
-| `wrapper.PartialPieceInfo.finished()` | class | todo |  |
-| `wrapper.PartialPieceInfo.pieceIndex()` | class | todo |  |
-| `wrapper.PartialPieceInfo.requested()` | class | todo |  |
-| `wrapper.PartialPieceInfo.swig()` | class | todo |  |
-| `wrapper.PartialPieceInfo.writing()` | class | todo |  |
+| `wrapper.PartialPieceInfo` | class | ported | rlibtorrent::PartialPieceInfo |
+| `wrapper.PartialPieceInfo.PartialPieceInfo(partial_piece_info)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.PartialPieceInfo.blocksInPiece()` | class | ported | rlibtorrent::PartialPieceInfo::blocks_in_piece |
+| `wrapper.PartialPieceInfo.finished()` | class | ported | rlibtorrent::PartialPieceInfo::finished |
+| `wrapper.PartialPieceInfo.pieceIndex()` | class | ported | rlibtorrent::PartialPieceInfo::piece_index |
+| `wrapper.PartialPieceInfo.requested()` | class | ported | rlibtorrent::PartialPieceInfo::requested |
+| `wrapper.PartialPieceInfo.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.PartialPieceInfo.writing()` | class | ported | rlibtorrent::PartialPieceInfo::writing |
 | `wrapper.PeerInfo` | class | ported | rlibtorrent::PeerInfo |
 | `wrapper.PeerInfo.PeerInfo(peer_info)` | class | n/a | SWIG wrapper plumbing: Rust peers are built by the shim |
 | `wrapper.PeerInfo.client()` | class | ported | rlibtorrent::PeerInfo::client |
@@ -309,14 +309,14 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.PieceIndexBitfield.size()` | class | ported | rlibtorrent::files::PieceBitfield::size |
 | `wrapper.PieceIndexBitfield.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.PieceIndexBitfield.ts()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
-| `wrapper.PiecesTracker` | class | todo |  |
-| `wrapper.PiecesTracker.PiecesTracker(TorrentInfo)` | class | todo |  |
-| `wrapper.PiecesTracker.getSequentialDownloadedBytes(int)` | class | todo |  |
-| `wrapper.PiecesTracker.getSequentialDownloadedPieces(int)` | class | todo |  |
-| `wrapper.PiecesTracker.isComplete(int)` | class | todo |  |
-| `wrapper.PiecesTracker.numFiles()` | class | todo |  |
-| `wrapper.PiecesTracker.numPieces()` | class | todo |  |
-| `wrapper.PiecesTracker.setComplete(int,boolean)` | class | todo |  |
+| `wrapper.PiecesTracker` | class | ported | rlibtorrent::files::PiecesTracker |
+| `wrapper.PiecesTracker.PiecesTracker(TorrentInfo)` | class | ported | rlibtorrent::files::PiecesTracker::new |
+| `wrapper.PiecesTracker.getSequentialDownloadedBytes(int)` | class | ported | rlibtorrent::files::PiecesTracker::sequential_downloaded_bytes |
+| `wrapper.PiecesTracker.getSequentialDownloadedPieces(int)` | class | ported | rlibtorrent::files::PiecesTracker::sequential_downloaded_pieces |
+| `wrapper.PiecesTracker.isComplete(int)` | class | ported | rlibtorrent::files::PiecesTracker::is_complete |
+| `wrapper.PiecesTracker.numFiles()` | class | ported | rlibtorrent::files::PiecesTracker::num_files |
+| `wrapper.PiecesTracker.numPieces()` | class | ported | rlibtorrent::files::PiecesTracker::num_pieces |
+| `wrapper.PiecesTracker.setComplete(int,boolean)` | class | ported | rlibtorrent::files::PiecesTracker::set_complete |
 | `wrapper.PortmapProtocol` | enum | ported | rlibtorrent::PortmapProtocol |
 | `wrapper.PortmapProtocol.fromSwig(int)` | enum | ported | rlibtorrent::PortmapProtocol |
 | `wrapper.PortmapProtocol.swig()` | enum | ported | rlibtorrent::PortmapProtocol |
@@ -966,13 +966,13 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.WebSeedEntry.type()` | class | n/a | libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API |
 | `wrapper.WebSeedEntry.url()` | class | n/a | libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API |
 | `wrapper.alerts.AbstractAlert` | class | ported | rlibtorrent::Alert |
-| `wrapper.alerts.AbstractAlert.category()` | class | todo |  |
-| `wrapper.alerts.AbstractAlert.message()` | class | todo |  |
+| `wrapper.alerts.AbstractAlert.category()` | class | ported | rlibtorrent::Alert::category |
+| `wrapper.alerts.AbstractAlert.message()` | class | ported | rlibtorrent::Alert::message |
 | `wrapper.alerts.AbstractAlert.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
-| `wrapper.alerts.AbstractAlert.timestamp()` | class | todo |  |
-| `wrapper.alerts.AbstractAlert.toString()` | class | todo |  |
-| `wrapper.alerts.AbstractAlert.type()` | class | todo |  |
-| `wrapper.alerts.AbstractAlert.what()` | class | todo |  |
+| `wrapper.alerts.AbstractAlert.timestamp()` | class | ported | rlibtorrent::Alert::timestamp_ms |
+| `wrapper.alerts.AbstractAlert.toString()` | class | ported | rlibtorrent::Alert::message |
+| `wrapper.alerts.AbstractAlert.type()` | class | ported | rlibtorrent::Alert::type_id |
+| `wrapper.alerts.AbstractAlert.what()` | class | ported | rlibtorrent::Alert::type_name |
 | `wrapper.alerts.AddTorrentAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.AddTorrentAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
 | `wrapper.alerts.AddTorrentAlert.params()` | class | ported | rlibtorrent::AlertKind::AddTorrent |
@@ -1007,8 +1007,8 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.DhtBootstrapAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.DhtDirectResponseAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.DhtDirectResponseAlert.endpoint()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "endpoint") |
-| `wrapper.alerts.DhtDirectResponseAlert.response()` | class | todo |  |
-| `wrapper.alerts.DhtDirectResponseAlert.userdata()` | class | todo |  |
+| `wrapper.alerts.DhtDirectResponseAlert.response()` | class | ported | rlibtorrent::AlertKind::DhtDirectResponse |
+| `wrapper.alerts.DhtDirectResponseAlert.userdata()` | class | n/a | client data pointers are a C++ detail; Rust correlates responses by endpoint |
 | `wrapper.alerts.DhtErrorAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.DhtErrorAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
 | `wrapper.alerts.DhtErrorAlert.operation()` | class | ported | rlibtorrent::Alert::field_int (member "op", mapped with enums::Operation::from_raw) |
@@ -1019,7 +1019,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.DhtGetPeersReplyAlert.numPeers()` | class | ported | rlibtorrent::AlertKind::DhtGetPeersReply |
 | `wrapper.alerts.DhtGetPeersReplyAlert.peers()` | class | ported | rlibtorrent::AlertKind::DhtGetPeersReply |
 | `wrapper.alerts.DhtImmutableItemAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
-| `wrapper.alerts.DhtImmutableItemAlert.item()` | class | todo |  |
+| `wrapper.alerts.DhtImmutableItemAlert.item()` | class | ported | rlibtorrent::AlertKind::DhtImmutableItem |
 | `wrapper.alerts.DhtImmutableItemAlert.target()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "target") |
 | `wrapper.alerts.DhtLiveNodesAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.DhtLiveNodesAlert.nodeId()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "node_id") |
@@ -1029,7 +1029,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.DhtLogAlert.logMessage()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "log_message") |
 | `wrapper.alerts.DhtLogAlert.module()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "module") |
 | `wrapper.alerts.DhtMutableItemAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
-| `wrapper.alerts.DhtMutableItemAlert.item()` | class | todo |  |
+| `wrapper.alerts.DhtMutableItemAlert.item()` | class | ported | rlibtorrent::AlertKind::DhtMutableItem |
 | `wrapper.alerts.DhtMutableItemAlert.key()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "key") |
 | `wrapper.alerts.DhtMutableItemAlert.salt()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "salt") |
 | `wrapper.alerts.DhtMutableItemAlert.seq()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "seq") |
@@ -1101,10 +1101,10 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.IncomingConnectionAlert.socketType()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "socket_type") |
 | `wrapper.alerts.IncomingRequestAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.IncomingRequestAlert.IncomingRequestAlert(incoming_request_alert)` | class | n/a | SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert |
-| `wrapper.alerts.IncomingRequestAlert.request()` | class | todo |  |
+| `wrapper.alerts.IncomingRequestAlert.request()` | class | ported | rlibtorrent::files::PeerRequest |
 | `wrapper.alerts.InvalidRequestAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.InvalidRequestAlert.InvalidRequestAlert(invalid_request_alert)` | class | n/a | SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert |
-| `wrapper.alerts.InvalidRequestAlert.getRequest()` | class | todo |  |
+| `wrapper.alerts.InvalidRequestAlert.getRequest()` | class | ported | rlibtorrent::files::PeerRequest |
 | `wrapper.alerts.IpBanAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.IpBanAlert.bannedAddress()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "banned_address") |
 | `wrapper.alerts.ListenFailedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
@@ -1159,31 +1159,31 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.PerformanceAlert.PerformanceAlert(performance_alert)` | class | n/a | SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert |
 | `wrapper.alerts.PerformanceAlert.getWarningCode()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "warning_code") |
 | `wrapper.alerts.PickerLogAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
-| `wrapper.alerts.PickerLogAlert.BACKUP1` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.BACKUP2` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.END_GAME` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.EXTENT_AFFINITY` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.PARTIAL_RATIO` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.PREFER_CONTIGUOUS` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.PRIORITIZE_PARTIALS` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.PRIO_SEQUENTIAL_PIECES` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.RANDOM_PIECES` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.RAREST_FIRST` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.RAREST_FIRST_PARTIALS` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.REVERSE_PIECES` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.REVERSE_RAREST_FIRST` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.REVERSE_SEQUENTIAL` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.SEQUENTIAL_PIECES` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.SUGGESTED_PIECES` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.TIME_CRITICAL` | class | todo |  |
+| `wrapper.alerts.PickerLogAlert.BACKUP1` | class | ported | rlibtorrent::PickerFlags::BACKUP1 |
+| `wrapper.alerts.PickerLogAlert.BACKUP2` | class | ported | rlibtorrent::PickerFlags::BACKUP2 |
+| `wrapper.alerts.PickerLogAlert.END_GAME` | class | ported | rlibtorrent::PickerFlags::END_GAME |
+| `wrapper.alerts.PickerLogAlert.EXTENT_AFFINITY` | class | ported | rlibtorrent::PickerFlags::EXTENT_AFFINITY |
+| `wrapper.alerts.PickerLogAlert.PARTIAL_RATIO` | class | ported | rlibtorrent::PickerFlags::PARTIAL_RATIO |
+| `wrapper.alerts.PickerLogAlert.PREFER_CONTIGUOUS` | class | ported | rlibtorrent::PickerFlags::PREFER_CONTIGUOUS |
+| `wrapper.alerts.PickerLogAlert.PRIORITIZE_PARTIALS` | class | ported | rlibtorrent::PickerFlags::PRIORITIZE_PARTIALS |
+| `wrapper.alerts.PickerLogAlert.PRIO_SEQUENTIAL_PIECES` | class | ported | rlibtorrent::PickerFlags::PRIO_SEQUENTIAL_PIECES |
+| `wrapper.alerts.PickerLogAlert.RANDOM_PIECES` | class | ported | rlibtorrent::PickerFlags::RANDOM_PIECES |
+| `wrapper.alerts.PickerLogAlert.RAREST_FIRST` | class | ported | rlibtorrent::PickerFlags::RAREST_FIRST |
+| `wrapper.alerts.PickerLogAlert.RAREST_FIRST_PARTIALS` | class | ported | rlibtorrent::PickerFlags::RAREST_FIRST_PARTIALS |
+| `wrapper.alerts.PickerLogAlert.REVERSE_PIECES` | class | ported | rlibtorrent::PickerFlags::REVERSE_PIECES |
+| `wrapper.alerts.PickerLogAlert.REVERSE_RAREST_FIRST` | class | ported | rlibtorrent::PickerFlags::REVERSE_RAREST_FIRST |
+| `wrapper.alerts.PickerLogAlert.REVERSE_SEQUENTIAL` | class | ported | rlibtorrent::PickerFlags::REVERSE_SEQUENTIAL |
+| `wrapper.alerts.PickerLogAlert.SEQUENTIAL_PIECES` | class | ported | rlibtorrent::PickerFlags::SEQUENTIAL_PIECES |
+| `wrapper.alerts.PickerLogAlert.SUGGESTED_PIECES` | class | ported | rlibtorrent::PickerFlags::SUGGESTED_PIECES |
+| `wrapper.alerts.PickerLogAlert.TIME_CRITICAL` | class | ported | rlibtorrent::PickerFlags::TIME_CRITICAL |
 | `wrapper.alerts.PickerLogAlert.pickerFlags()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "picker_flags") |
 | `wrapper.alerts.PieceAvailabilityAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.PieceAvailabilityAlert.getPieceAvailability()` | class | ported | rlibtorrent::AlertKind::PieceAvailability |
 | `wrapper.alerts.PieceFinishedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.PieceFinishedAlert.pieceIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "piece_index") |
 | `wrapper.alerts.PieceInfoAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
-| `wrapper.alerts.PieceInfoAlert.getBlockData()` | class | todo |  |
-| `wrapper.alerts.PieceInfoAlert.getPieceInfo()` | class | todo |  |
+| `wrapper.alerts.PieceInfoAlert.getBlockData()` | class | ported | rlibtorrent::AlertKind::PieceInfo |
+| `wrapper.alerts.PieceInfoAlert.getPieceInfo()` | class | ported | rlibtorrent::AlertKind::PieceInfo |
 | `wrapper.alerts.PortmapAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.PortmapAlert.externalPort()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "external_port") |
 | `wrapper.alerts.PortmapAlert.mapProtocol()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "map_protocol") |
@@ -1195,7 +1195,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.PortmapErrorAlert.mapping()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "mapping") |
 | `wrapper.alerts.PortmapLogAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.PortmapLogAlert.logMessage()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "log_message") |
-| `wrapper.alerts.PortmapLogAlert.mapType()` | class | todo |  |
+| `wrapper.alerts.PortmapLogAlert.mapType()` | class | ported | rlibtorrent::enums::PortmapTransport |
 | `wrapper.alerts.ReadPieceAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.ReadPieceAlert.bufferPtr()` | class | ported | rlibtorrent::AlertKind::ReadPiece |
 | `wrapper.alerts.ReadPieceAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
@@ -1278,7 +1278,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.TrackerErrorAlert.errorMessage()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error_message") |
 | `wrapper.alerts.TrackerErrorAlert.timesInRow()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "times_in_row") |
 | `wrapper.alerts.TrackerListAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
-| `wrapper.alerts.TrackerListAlert.getTrackers()` | class | todo |  |
+| `wrapper.alerts.TrackerListAlert.getTrackers()` | class | n/a | TorrentHandle::announce_entries returns the same data synchronously |
 | `wrapper.alerts.TrackerReplyAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.TrackerReplyAlert.TrackerReplyAlert(tracker_reply_alert)` | class | n/a | SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert |
 | `wrapper.alerts.TrackerReplyAlert.numPeers()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "num_peers") |
@@ -1325,7 +1325,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.announce_entry_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.announce_infohash` | swig | ported | rlibtorrent::AnnounceInfohash |
 | `swig.bandwidth_state_flags_t` | swig | n/a | Rust passes these as bool or integer parameters of the typed method that takes them |
-| `swig.bdecode_errors` | swig | todo |  |
+| `swig.bdecode_errors` | swig | n/a | libtorrent error enums: a failure is an rlibtorrent::Error::Libtorrent with libtorrent's message |
 | `swig.bdecode_node` | swig | ported | rlibtorrent::Entry |
 | `swig.bdecode_node_bdecode_node_pair` | swig | n/a | SWIG std::pair/map wrapper; Rust uses tuples and maps |
 | `swig.bitfield` | swig | ported | rlibtorrent::files::PieceBitfield |
@@ -1334,7 +1334,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.bitset_96` | swig | n/a | C++ span/view type; Rust uses slices and arrays |
 | `swig.block_downloading_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.block_finished_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
-| `swig.block_info` | swig | todo |  |
+| `swig.block_info` | swig | ported | rlibtorrent::BlockInfo |
 | `swig.block_info_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.block_timeout_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.block_uploaded_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
@@ -1405,7 +1405,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.file_storage` | swig | ported | rlibtorrent::files::FileStorage |
 | `swig.from_info_section_t` | swig | n/a | Rust passes these as bool or integer parameters of the typed method that takes them |
 | `swig.hash_failed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
-| `swig.http_errors` | swig | todo |  |
+| `swig.http_errors` | swig | n/a | libtorrent error enums: a failure is an rlibtorrent::Error::Libtorrent with libtorrent's message |
 | `swig.i2p_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.incoming_connection_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.incoming_request_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
@@ -1425,7 +1425,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.ip_route_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.libtorrent` | swig | n/a | SWIG class listing the library constants: see rlibtorrent::libtorrent_version and friends |
 | `swig.libtorrentConstants` | swig | n/a | SWIG/JNI plumbing |
-| `swig.libtorrent_errors` | swig | todo |  |
+| `swig.libtorrent_errors` | swig | n/a | libtorrent error enums: a failure is an rlibtorrent::Error::Libtorrent with libtorrent's message |
 | `swig.libtorrent_jni` | swig | n/a | SWIG/JNI plumbing |
 | `swig.list_files_listener` | swig | n/a | Java callback interface; Rust uses closures |
 | `swig.listen_failed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
@@ -1440,10 +1440,10 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.move_flags_t` | swig | ported | rlibtorrent::enums::MoveFlags |
 | `swig.operation_t` | swig | ported | rlibtorrent::enums::Operation |
 | `swig.oversized_file_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
-| `swig.partial_piece_info` | swig | todo |  |
+| `swig.partial_piece_info` | swig | ported | rlibtorrent::PartialPieceInfo |
 | `swig.partial_piece_info_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.pause_flags_t` | swig | ported | rlibtorrent::PauseFlags |
-| `swig.peer_alert` | swig | todo |  |
+| `swig.peer_alert` | swig | ported | rlibtorrent::Alert |
 | `swig.peer_ban_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.peer_blocked_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.peer_class_info` | swig | todo |  |
@@ -1463,10 +1463,10 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.peer_unsnubbed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.performance_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.pex_flags_t` | swig | n/a | the flags argument of TorrentHandle::connect_peer |
-| `swig.picker_flags_t` | swig | todo |  |
+| `swig.picker_flags_t` | swig | ported | rlibtorrent::PickerFlags |
 | `swig.picker_log_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.piece_availability_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
-| `swig.piece_block` | swig | todo |  |
+| `swig.piece_block` | swig | n/a | internal piece picker pair, only visible inside picker log alerts |
 | `swig.piece_block_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.piece_finished_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.piece_index_int_pair` | swig | n/a | SWIG std::pair/map wrapper; Rust uses tuples and maps |
@@ -1552,7 +1552,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.torrent_resumed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.torrent_status` | swig | ported | rlibtorrent::TorrentStatus |
 | `swig.torrent_status_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
-| `swig.tracker_alert` | swig | todo |  |
+| `swig.tracker_alert` | swig | ported | rlibtorrent::Alert |
 | `swig.tracker_announce_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.tracker_error_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.tracker_list_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
