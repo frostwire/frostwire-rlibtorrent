@@ -108,11 +108,9 @@ fn test_dht_queries_do_not_fail_on_an_isolated_node() {
     )
     .unwrap();
     a.post_dht_stats().unwrap();
-    let (got, _) = wait_for_alert(
-        &a,
-        Duration::from_secs(10),
-        |al| matches!(al.kind, AlertKind::Other { ref name, .. } if name == "dht_stats"),
-    );
+    let (got, _) = wait_for_alert(&a, Duration::from_secs(10), |al| {
+        matches!(al.kind, AlertKind::DhtStats { .. })
+    });
     assert!(got);
     assert!(a.add_dht_node("not an ip \0", 1).is_err());
 }

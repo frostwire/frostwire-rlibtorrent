@@ -1,0 +1,299 @@
+//! File layout views (jlibtorrent `FileStorage`, `FileSlice`, `PeerRequest`) and a piece bitfield
+//! (`PieceIndexBitfield`).
+
+use crate::error::{Error, Result};
+use crate::torrent_info::{FileEntry, TorrentInfo};
+
+/// File flag: the file is a pad file inserted for piece alignment.
+pub const FLAG_PAD_FILE: u8 = 1;
+/// File flag: the file is hidden.
+pub const FLAG_HIDDEN: u8 = 2;
+/// File flag: the file is executable.
+pub const FLAG_EXECUTABLE: u8 = 4;
+/// File flag: the file is a symlink.
+pub const FLAG_SYMLINK: u8 = 8;
+
+/// The part of a file covered by a byte range (result of mapping a piece range to files).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FileSlice {
+    /// Index of the file.
+    pub file_index: i32,
+    /// Offset inside the file.
+    pub offset: i64,
+    /// Number of bytes.
+    pub size: i32,
+}
+
+/// A byte range inside a piece (result of mapping a file range to pieces).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PeerRequest {
+    /// Piece index.
+    pub piece: i32,
+    /// Start offset inside the piece.
+    pub start: i32,
+    /// Length in bytes.
+    pub length: i32,
+}
+
+/// A read-only view of a torrent's file layout.
+///
+/// Building new layouts is [`CreateTorrent`](crate::CreateTorrent)'s job (it walks a directory); this view
+/// only reads what a parsed torrent already has.
+///
+/// ```
+/// use rlibtorrent::{CreateTorrent, TorrentInfo};
+/// use rlibtorrent::files::FileStorage;
+///
+/// let dir = std::env::temp_dir().join("rlibtorrent-doc-files");
+/// std::fs::create_dir_all(&dir)?;
+/// std::fs::write(dir.join("x.bin"), vec![1u8; 20_000])?;
+/// let info = TorrentInfo::from_bytes(&CreateTorrent::new().build(&dir)?)?;
+/// let fs = FileStorage::new(&info);
+/// assert_eq!(fs.name(), "rlibtorrent-doc-files");
+/// assert!(fs.num_files() >= 1);
+/// assert_eq!(fs.file_index_at_offset(0), Some(0));
+/// # Ok::<(), rlibtorrent::Error>(())
+/// ```
+#[derive(Debug, Clone)]
+pub struct FileStorage {
+    info: TorrentInfo,
+    files: Vec<FileEntry>,
+}
+
+impl FileStorage {
+    /// The layout of a torrent.
+    pub fn new(info: &TorrentInfo) -> Self {
+        FileStorage {
+            info: info.clone(),
+            files: info.files(),
+        }
+    }
+
+    /// The torrent this view reads.
+    pub fn torrent_info(&self) -> &TorrentInfo {
+        &self.info
+    }
+
+    /// Always true: a view exists only for a parsed torrent.
+    pub fn is_valid(&self) -> bool {
+        true
+    }
+
+    /// Torrent name (root directory for multi-file torrents).
+    pub fn name(&self) -> String {
+        self.info.name()
+    }
+
+    /// Number of files, pad files included.
+    pub fn num_files(&self) -> i32 {
+        self.info.num_files()
+    }
+
+    /// Total size of all files.
+    pub fn total_size(&self) -> i64 {
+        self.info.total_size()
+    }
+
+    /// Piece length.
+    pub fn piece_length(&self) -> i32 {
+        self.info.piece_length()
+    }
+
+    /// Number of pieces.
+    pub fn num_pieces(&self) -> i32 {
+        self.info.num_pieces()
+    }
+
+    /// Size of a piece.
+    pub fn piece_size(&self, piece: i32) -> i32 {
+        self.info.piece_size(piece)
+    }
+
+    fn entry(&self, file: i32) -> Result<&FileEntry> {
+        usize::try_from(file)
+            .ok()
+            .and_then(|i| self.files.get(i))
+            .ok_or_else(|| Error::InvalidArgument(format!("file {file} out of range")))
+    }
+
+    /// Path of a file relative to the save path.
+    pub fn file_path(&self, file: i32) -> Result<&str> {
+        self.entry(file).map(|e| e.path.as_str())
+    }
+
+    /// Path of a file below `save_path`.
+    pub fn file_absolute_path(&self, file: i32, save_path: &str) -> Result<String> {
+        self.entry(file)
+            .map(|e| format!("{}/{}", save_path.trim_end_matches('/'), e.path))
+    }
+
+    /// File name without directories.
+    pub fn file_name(&self, file: i32) -> Result<&str> {
+        self.entry(file).map(|e| e.name.as_str())
+    }
+
+    /// File size.
+    pub fn file_size(&self, file: i32) -> Result<i64> {
+        self.entry(file).map(|e| e.size)
+    }
+
+    /// Offset of the file in the torrent's byte space.
+    pub fn file_offset(&self, file: i32) -> Result<i64> {
+        self.entry(file).map(|e| e.offset)
+    }
+
+    /// The file flags ([`FLAG_PAD_FILE`], ...).
+    pub fn file_flags(&self, file: i32) -> Result<u8> {
+        self.entry(file).map(|e| e.flags)
+    }
+
+    /// True when the file is a pad file.
+    pub fn pad_file_at(&self, file: i32) -> Result<bool> {
+        self.file_flags(file).map(|f| f & FLAG_PAD_FILE != 0)
+    }
+
+    /// The file that contains a byte offset of the torrent.
+    pub fn file_index_at_offset(&self, offset: i64) -> Option<i32> {
+        if offset < 0 {
+            return None;
+        }
+        self.files
+            .iter()
+            .position(|f| offset >= f.offset && offset < f.offset + f.size)
+            .and_then(|i| i32::try_from(i).ok())
+    }
+
+    /// The files covered by `size` bytes at `offset` of a piece.
+    pub fn map_block(&self, piece: i32, offset: i64, size: i32) -> Vec<FileSlice> {
+        self.info
+            .map_block(piece, offset, size)
+            .into_iter()
+            .map(|(file_index, offset, size)| FileSlice {
+                file_index,
+                offset,
+                size,
+            })
+            .collect()
+    }
+
+    /// The piece range covering `size` bytes at `offset` of a file.
+    pub fn map_file(&self, file: i32, offset: i64, size: i32) -> Result<PeerRequest> {
+        self.info
+            .map_file(file, offset, size)
+            .map(|(piece, start, length)| PeerRequest {
+                piece,
+                start,
+                length,
+            })
+    }
+
+    /// Every file in order.
+    pub fn files(&self) -> &[FileEntry] {
+        &self.files
+    }
+}
+
+/// A growable bit set indexed by piece (jlibtorrent `PieceIndexBitfield`).
+///
+/// ```
+/// use rlibtorrent::files::PieceBitfield;
+///
+/// let mut b = PieceBitfield::new(10);
+/// b.set_bit(3);
+/// b.set_bit(7);
+/// assert_eq!(b.count(), 2);
+/// assert_eq!(b.find_first_set(), Some(3));
+/// assert_eq!(b.find_last_clear(), Some(9));
+/// ```
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PieceBitfield {
+    bits: Vec<bool>,
+}
+
+impl PieceBitfield {
+    /// A bitfield of `size` cleared bits.
+    pub fn new(size: usize) -> Self {
+        PieceBitfield {
+            bits: vec![false; size],
+        }
+    }
+
+    /// From a status' bool vector.
+    pub fn from_bools(bits: Vec<bool>) -> Self {
+        PieceBitfield { bits }
+    }
+
+    /// Number of bits.
+    pub fn size(&self) -> usize {
+        self.bits.len()
+    }
+
+    /// True when it has no bits at all.
+    pub fn is_empty(&self) -> bool {
+        self.bits.is_empty()
+    }
+
+    /// Resizes, filling new bits with `value`.
+    pub fn resize(&mut self, size: usize, value: bool) {
+        self.bits.resize(size, value);
+    }
+
+    /// The bit at `index` (false out of range).
+    pub fn get_bit(&self, index: usize) -> bool {
+        self.bits.get(index).copied().unwrap_or(false)
+    }
+
+    /// Sets a bit (ignored out of range).
+    pub fn set_bit(&mut self, index: usize) {
+        if let Some(b) = self.bits.get_mut(index) {
+            *b = true;
+        }
+    }
+
+    /// Clears a bit (ignored out of range).
+    pub fn clear_bit(&mut self, index: usize) {
+        if let Some(b) = self.bits.get_mut(index) {
+            *b = false;
+        }
+    }
+
+    /// Sets every bit.
+    pub fn set_all(&mut self) {
+        self.bits.iter_mut().for_each(|b| *b = true);
+    }
+
+    /// Clears every bit.
+    pub fn clear_all(&mut self) {
+        self.bits.iter_mut().for_each(|b| *b = false);
+    }
+
+    /// Removes every bit (size becomes 0).
+    pub fn clear(&mut self) {
+        self.bits.clear();
+    }
+
+    /// Number of set bits.
+    pub fn count(&self) -> usize {
+        self.bits.iter().filter(|b| **b).count()
+    }
+
+    /// True when every bit is set (an empty field counts as all set).
+    pub fn is_all_set(&self) -> bool {
+        self.bits.iter().all(|b| *b)
+    }
+
+    /// True when no bit is set.
+    pub fn is_none_set(&self) -> bool {
+        !self.bits.iter().any(|b| *b)
+    }
+
+    /// Index of the first set bit.
+    pub fn find_first_set(&self) -> Option<usize> {
+        self.bits.iter().position(|b| *b)
+    }
+
+    /// Index of the last clear bit.
+    pub fn find_last_clear(&self) -> Option<usize> {
+        self.bits.iter().rposition(|b| !*b)
+    }
+}

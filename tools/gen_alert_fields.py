@@ -141,7 +141,7 @@ def main():
         cpp.append("if (auto const* x = dynamic_cast<lt::%s const*>(a)) {" % name)
         cpp.append("    auto& fv = b.new_fields(o);")
         cpp.extend("    " + l for l in lines)
-        cpp.append("    b.finish_fields(o, fv);")
+        cpp.append("    b.finish_fields(o, fv, a);")
         cpp.append("    return;")
         cpp.append("}")
     open(INC, "w", encoding="utf-8").write("\n".join(cpp) + "\n")

@@ -395,4 +395,15 @@ extern "C" {
         dest_hash32: *const u8,
         source: u8,
     ) -> c_int;
+    pub fn rlt_torrent_tracker_info(
+        t: *const rlt_torrent,
+        i: i32,
+        out: *mut rlt_tracker_info,
+    ) -> c_int;
+    pub fn rlt_tracker_info_clear(t: *mut rlt_tracker_info);
+    pub fn rlt_session_new_ex(s: *const rlt_settings, disk_io: i32) -> *mut rlt_session;
+    pub fn rlt_libtorrent_version_num() -> i32;
+    pub fn rlt_libtorrent_revision() -> *const c_char;
+    pub fn rlt_boost_version() -> *const c_char;
+    pub fn rlt_openssl_version() -> *const c_char;
 }

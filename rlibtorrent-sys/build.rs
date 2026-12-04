@@ -53,6 +53,20 @@ fn openssl_root() -> Option<String> {
         .map(str::to_string)
 }
 
+/// The git revision of the libtorrent sources, "unknown" when git or the repository is unavailable.
+fn libtorrent_revision(dir: &Path) -> String {
+    Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args(["rev-parse", "HEAD"])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .filter(|s| s.len() == 40)
+        .unwrap_or_else(|| "unknown".to_string())
+}
+
 /// Reads `KEY:TYPE=value` out of CMakeCache.txt.
 fn cache_value(cache: &str, key: &str) -> Option<String> {
     cache.lines().find_map(|l| {
@@ -122,6 +136,10 @@ fn main() {
             if let Some(root) = openssl_root() {
                 conf.arg(format!("-DOPENSSL_ROOT_DIR={root}"));
             }
+            conf.arg(format!(
+                "-DRLT_LT_REVISION={}",
+                libtorrent_revision(&lt_dir)
+            ));
             let prefixes = prefix_path();
             if !prefixes.is_empty() {
                 conf.arg(format!("-DCMAKE_PREFIX_PATH={prefixes}"));

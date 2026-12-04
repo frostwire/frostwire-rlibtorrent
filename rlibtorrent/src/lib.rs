@@ -19,11 +19,13 @@
 
 pub mod add_torrent_params;
 pub mod alert;
+pub mod announce;
 pub mod create_torrent;
 pub mod ed25519;
 pub mod entry;
 pub mod error;
 mod ffi_util;
+pub mod files;
 pub mod flags;
 pub mod hash;
 pub mod info_hash;
@@ -36,7 +38,10 @@ pub mod torrent_info;
 pub mod torrent_status;
 
 pub use add_torrent_params::AddTorrentParams;
-pub use alert::{Alert, AlertField, AlertKind, FieldValue, PeerEndpoint, PeerInfo};
+pub use alert::{
+    Alert, AlertField, AlertKind, DhtLookup, DhtRoutingBucket, FieldValue, PeerEndpoint, PeerInfo,
+};
+pub use announce::{AnnounceEndpoint, AnnounceEntry, AnnounceInfohash};
 pub use create_torrent::CreateTorrent;
 pub use entry::Entry;
 pub use error::{Error, Result};
@@ -48,7 +53,7 @@ pub use hash::{Sha1Hash, Sha256Hash};
 pub use info_hash::InfoHash;
 pub use manager::{AlertListener, SessionManager, SessionStats};
 pub use session::{
-    PortmapProtocol, Session, DHT_ANNOUNCE_IMPLIED_PORT, DHT_ANNOUNCE_SEED,
+    DiskIo, PortmapProtocol, Session, DHT_ANNOUNCE_IMPLIED_PORT, DHT_ANNOUNCE_SEED,
     DHT_ANNOUNCE_SSL_TORRENT,
 };
 pub use settings::SettingsPack;
@@ -73,4 +78,44 @@ pub fn libtorrent_version() -> String {
 /// ```
 pub fn has_webtorrent_support() -> bool {
     cfg!(feature = "webtorrent")
+}
+
+/// libtorrent's numeric version (`LIBTORRENT_VERSION_NUM`).
+///
+/// ```
+/// assert!(rlibtorrent::libtorrent_version_num() >= 20100);
+/// ```
+pub fn libtorrent_version_num() -> i32 {
+    // SAFETY: plain integer query.
+    unsafe { rlibtorrent_sys::rlt_libtorrent_version_num() }
+}
+
+/// The git revision of the libtorrent sources this build was made from.
+///
+/// ```
+/// assert_eq!(rlibtorrent::libtorrent_revision().len(), 40);
+/// ```
+pub fn libtorrent_revision() -> String {
+    // SAFETY: returns a static NUL-terminated string.
+    unsafe { ffi_util::borrow_string(rlibtorrent_sys::rlt_libtorrent_revision()) }
+}
+
+/// The Boost version libtorrent was compiled against, e.g. `"1_92"`.
+///
+/// ```
+/// assert!(!rlibtorrent::boost_version().is_empty());
+/// ```
+pub fn boost_version() -> String {
+    // SAFETY: returns a static NUL-terminated string.
+    unsafe { ffi_util::borrow_string(rlibtorrent_sys::rlt_boost_version()) }
+}
+
+/// The OpenSSL version libtorrent was compiled against.
+///
+/// ```
+/// assert!(rlibtorrent::openssl_version().contains("SSL") || rlibtorrent::openssl_version() == "unknown");
+/// ```
+pub fn openssl_version() -> String {
+    // SAFETY: returns a static NUL-terminated string.
+    unsafe { ffi_util::borrow_string(rlibtorrent_sys::rlt_openssl_version()) }
 }

@@ -55,3 +55,25 @@ pub fn find_idx(name: &str) -> Option<usize> {
     let i = unsafe { sys::rlt_stats_find_idx(c.as_ptr()) };
     usize::try_from(i).ok()
 }
+
+macro_rules! metric_names {
+    ($($c:ident = $n:expr),* $(,)?) => { $(
+        /// Name of a session statistics metric.
+        pub const $c: &str = $n;
+    )* };
+}
+
+metric_names! {
+    DHT_NODES_GAUGE_NAME = "dht.dht_nodes",
+    FILE_POOL_HITS_COUNTER_NAME = "disk.file_pool_hits",
+    FILE_POOL_MISSES_COUNTER_NAME = "disk.file_pool_misses",
+    FILE_POOL_RACE_COUNTER_NAME = "disk.file_pool_race",
+    FILE_POOL_SIZE_GAUGE_NAME = "disk.file_pool_size",
+    FILE_POOL_THREAD_STALL_COUNTER_NAME = "disk.file_pool_thread_stall",
+    NET_RECV_BYTES_COUNTER_NAME = "net.recv_bytes",
+    NET_RECV_IP_OVERHEAD_BYTES_COUNTER_NAME = "net.recv_ip_overhead_bytes",
+    NET_RECV_PAYLOAD_BYTES_COUNTER_NAME = "net.recv_payload_bytes",
+    NET_SENT_BYTES_COUNTER_NAME = "net.sent_bytes",
+    NET_SENT_IP_OVERHEAD_BYTES_COUNTER_NAME = "net.sent_ip_overhead_bytes",
+    NET_SENT_PAYLOAD_BYTES_COUNTER_NAME = "net.sent_payload_bytes",
+}

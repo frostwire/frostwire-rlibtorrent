@@ -292,6 +292,24 @@ impl TorrentHandle {
         }
     }
 
+    /// The trackers with their full announce state (endpoints, failures, scrape data).
+    pub fn announce_entries(&self) -> Result<Vec<crate::announce::AnnounceEntry>> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live; each info is cleared after its copy; indices stay below the count.
+        unsafe {
+            let n = sys::rlt_torrent_num_trackers(self.raw);
+            let mut out = Vec::new();
+            for i in 0..n.max(0) {
+                let mut info: sys::rlt_tracker_info = std::mem::zeroed();
+                if sys::rlt_torrent_tracker_info(self.raw, i, &mut info) == 0 {
+                    out.push(crate::announce::AnnounceEntry::from_raw(&info));
+                    sys::rlt_tracker_info_clear(&mut info);
+                }
+            }
+            Ok(out)
+        }
+    }
+
     /// Adds a web seed.
     pub fn add_url_seed(&self, url: &str) -> Result<()> {
         self.ensure_valid()?;

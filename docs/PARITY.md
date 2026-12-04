@@ -6,9 +6,9 @@ Statuses come from `tools/parity_status.tsv`. Regenerate with
 
 | status | rows |
 |---|---|
-| ported | 888 |
-| n/a | 165 |
-| todo | 497 |
+| ported | 1020 |
+| n/a | 189 |
+| todo | 341 |
 | total | 1550 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
@@ -74,34 +74,34 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.Address.swig()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
 | `wrapper.Address.toString()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
 | `wrapper.AlertListener` | interface | n/a | Java callback interface; Rust polls Session::pop_alerts (a listener layer is a later todo) |
-| `wrapper.AnnounceEndpoint` | class | todo |  |
-| `wrapper.AnnounceEndpoint.AnnounceEndpoint(announce_endpoint)` | class | todo |  |
-| `wrapper.AnnounceEndpoint.enabled()` | class | todo |  |
-| `wrapper.AnnounceEndpoint.infohashV1()` | class | todo |  |
-| `wrapper.AnnounceEndpoint.infohashV2()` | class | todo |  |
-| `wrapper.AnnounceEndpoint.localEndpoint()` | class | todo |  |
-| `wrapper.AnnounceEndpoint.swig()` | class | todo |  |
-| `wrapper.AnnounceEntry` | class | todo |  |
-| `wrapper.AnnounceEntry.AnnounceEntry(String)` | class | todo |  |
-| `wrapper.AnnounceEntry.AnnounceEntry(announce_entry)` | class | todo |  |
-| `wrapper.AnnounceEntry.endpoints()` | class | todo |  |
-| `wrapper.AnnounceEntry.failLimit()` | class | todo |  |
-| `wrapper.AnnounceEntry.failLimit(short)` | class | todo |  |
-| `wrapper.AnnounceEntry.isVerified()` | class | todo |  |
-| `wrapper.AnnounceEntry.source()` | class | todo |  |
-| `wrapper.AnnounceEntry.swig()` | class | todo |  |
-| `wrapper.AnnounceEntry.tier()` | class | todo |  |
-| `wrapper.AnnounceEntry.tier(short)` | class | todo |  |
-| `wrapper.AnnounceEntry.trackerId()` | class | todo |  |
-| `wrapper.AnnounceEntry.trackerId(String)` | class | todo |  |
-| `wrapper.AnnounceEntry.url()` | class | todo |  |
-| `wrapper.AnnounceEntry.url(String)` | class | todo |  |
-| `wrapper.AnnounceInfohash` | class | todo |  |
-| `wrapper.AnnounceInfohash.AnnounceInfohash(announce_infohash)` | class | todo |  |
-| `wrapper.AnnounceInfohash.fails()` | class | todo |  |
-| `wrapper.AnnounceInfohash.isWorking()` | class | todo |  |
-| `wrapper.AnnounceInfohash.message()` | class | todo |  |
-| `wrapper.AnnounceInfohash.updating()` | class | todo |  |
+| `wrapper.AnnounceEndpoint` | class | ported | rlibtorrent::AnnounceEndpoint |
+| `wrapper.AnnounceEndpoint.AnnounceEndpoint(announce_endpoint)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.AnnounceEndpoint.enabled()` | class | ported | rlibtorrent::AnnounceEndpoint::enabled |
+| `wrapper.AnnounceEndpoint.infohashV1()` | class | ported | rlibtorrent::AnnounceEndpoint::v1 |
+| `wrapper.AnnounceEndpoint.infohashV2()` | class | ported | rlibtorrent::AnnounceEndpoint::v2 |
+| `wrapper.AnnounceEndpoint.localEndpoint()` | class | ported | rlibtorrent::AnnounceEndpoint::local_ip |
+| `wrapper.AnnounceEndpoint.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.AnnounceEntry` | class | ported | rlibtorrent::AnnounceEntry |
+| `wrapper.AnnounceEntry.AnnounceEntry(String)` | class | n/a | Rust builds trackers as rlibtorrent::Tracker values (url, tier); the full entry is read-only state from TorrentHandle::announce_entries |
+| `wrapper.AnnounceEntry.AnnounceEntry(announce_entry)` | class | n/a | Rust builds trackers as rlibtorrent::Tracker values (url, tier); the full entry is read-only state from TorrentHandle::announce_entries |
+| `wrapper.AnnounceEntry.endpoints()` | class | ported | rlibtorrent::AnnounceEntry::endpoints |
+| `wrapper.AnnounceEntry.failLimit()` | class | ported | rlibtorrent::AnnounceEntry::fail_limit |
+| `wrapper.AnnounceEntry.failLimit(short)` | class | ported | rlibtorrent::AnnounceEntry::fail_limit |
+| `wrapper.AnnounceEntry.isVerified()` | class | ported | rlibtorrent::AnnounceEntry::verified |
+| `wrapper.AnnounceEntry.source()` | class | ported | rlibtorrent::AnnounceEntry::source |
+| `wrapper.AnnounceEntry.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.AnnounceEntry.tier()` | class | ported | rlibtorrent::AnnounceEntry::tier |
+| `wrapper.AnnounceEntry.tier(short)` | class | ported | rlibtorrent::AnnounceEntry::tier |
+| `wrapper.AnnounceEntry.trackerId()` | class | ported | rlibtorrent::AnnounceEntry::tracker_id |
+| `wrapper.AnnounceEntry.trackerId(String)` | class | ported | rlibtorrent::AnnounceEntry::tracker_id |
+| `wrapper.AnnounceEntry.url()` | class | ported | rlibtorrent::AnnounceEntry::url |
+| `wrapper.AnnounceEntry.url(String)` | class | ported | rlibtorrent::AnnounceEntry::url |
+| `wrapper.AnnounceInfohash` | class | ported | rlibtorrent::AnnounceInfohash |
+| `wrapper.AnnounceInfohash.AnnounceInfohash(announce_infohash)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.AnnounceInfohash.fails()` | class | ported | rlibtorrent::AnnounceInfohash::fails |
+| `wrapper.AnnounceInfohash.isWorking()` | class | ported | rlibtorrent::AnnounceInfohash::is_working |
+| `wrapper.AnnounceInfohash.message()` | class | ported | rlibtorrent::AnnounceInfohash::message |
+| `wrapper.AnnounceInfohash.updating()` | class | ported | rlibtorrent::AnnounceInfohash::updating |
 | `wrapper.BDecodeNode` | class | ported | rlibtorrent::Entry |
 | `wrapper.BDecodeNode.BDecodeNode(bdecode_node)` | class | todo |  |
 | `wrapper.BDecodeNode.BDecodeNode(bdecode_node,byte_vector)` | class | todo |  |
@@ -125,24 +125,24 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.BlockInfo.peer()` | class | todo |  |
 | `wrapper.BlockInfo.state()` | class | todo |  |
 | `wrapper.BlockInfo.swig()` | class | todo |  |
-| `wrapper.DhtLookup` | class | todo |  |
-| `wrapper.DhtLookup.DhtLookup(dht_lookup)` | class | todo |  |
-| `wrapper.DhtLookup.branchFactor()` | class | todo |  |
-| `wrapper.DhtLookup.firstTimeout()` | class | todo |  |
-| `wrapper.DhtLookup.lastSent()` | class | todo |  |
-| `wrapper.DhtLookup.nodesLeft()` | class | todo |  |
-| `wrapper.DhtLookup.outstandingRequests()` | class | todo |  |
-| `wrapper.DhtLookup.responses()` | class | todo |  |
-| `wrapper.DhtLookup.swig()` | class | todo |  |
-| `wrapper.DhtLookup.target()` | class | todo |  |
-| `wrapper.DhtLookup.timeouts()` | class | todo |  |
-| `wrapper.DhtLookup.type()` | class | todo |  |
-| `wrapper.DhtRoutingBucket` | class | todo |  |
-| `wrapper.DhtRoutingBucket.DhtRoutingBucket(dht_routing_bucket)` | class | todo |  |
-| `wrapper.DhtRoutingBucket.lastActive()` | class | todo |  |
-| `wrapper.DhtRoutingBucket.numNodes()` | class | todo |  |
-| `wrapper.DhtRoutingBucket.numReplacements()` | class | todo |  |
-| `wrapper.DhtRoutingBucket.swig()` | class | todo |  |
+| `wrapper.DhtLookup` | class | ported | rlibtorrent::DhtLookup |
+| `wrapper.DhtLookup.DhtLookup(dht_lookup)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.DhtLookup.branchFactor()` | class | ported | rlibtorrent::DhtLookup::branch_factor |
+| `wrapper.DhtLookup.firstTimeout()` | class | ported | rlibtorrent::DhtLookup::first_timeout |
+| `wrapper.DhtLookup.lastSent()` | class | ported | rlibtorrent::DhtLookup::last_sent |
+| `wrapper.DhtLookup.nodesLeft()` | class | ported | rlibtorrent::DhtLookup::nodes_left |
+| `wrapper.DhtLookup.outstandingRequests()` | class | ported | rlibtorrent::DhtLookup::outstanding_requests |
+| `wrapper.DhtLookup.responses()` | class | ported | rlibtorrent::DhtLookup::responses |
+| `wrapper.DhtLookup.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.DhtLookup.target()` | class | ported | rlibtorrent::DhtLookup::target |
+| `wrapper.DhtLookup.timeouts()` | class | ported | rlibtorrent::DhtLookup::timeouts |
+| `wrapper.DhtLookup.type()` | class | ported | rlibtorrent::DhtLookup::kind |
+| `wrapper.DhtRoutingBucket` | class | ported | rlibtorrent::DhtRoutingBucket |
+| `wrapper.DhtRoutingBucket.DhtRoutingBucket(dht_routing_bucket)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.DhtRoutingBucket.lastActive()` | class | ported | rlibtorrent::DhtRoutingBucket::last_active |
+| `wrapper.DhtRoutingBucket.numNodes()` | class | ported | rlibtorrent::DhtRoutingBucket::num_nodes |
+| `wrapper.DhtRoutingBucket.numReplacements()` | class | ported | rlibtorrent::DhtRoutingBucket::num_replacements |
+| `wrapper.DhtRoutingBucket.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.Ed25519` | class | ported | rlibtorrent::ed25519 |
 | `wrapper.Ed25519.addScalarPublic(byte[],byte[])` | class | todo |  |
 | `wrapper.Ed25519.addScalarSecret(byte[],byte[])` | class | todo |  |
@@ -180,47 +180,47 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.ErrorCode.isError()` | class | todo |  |
 | `wrapper.ErrorCode.message()` | class | todo |  |
 | `wrapper.ErrorCode.value()` | class | todo |  |
-| `wrapper.FileSlice` | class | todo |  |
-| `wrapper.FileSlice.FileSlice(file_slice)` | class | todo |  |
-| `wrapper.FileSlice.fileIndex()` | class | todo |  |
-| `wrapper.FileSlice.offset()` | class | todo |  |
-| `wrapper.FileSlice.size()` | class | todo |  |
-| `wrapper.FileSlice.toString()` | class | todo |  |
-| `wrapper.FileStorage` | class | todo |  |
-| `wrapper.FileStorage.FLAG_EXECUTABLE` | class | todo |  |
-| `wrapper.FileStorage.FLAG_HIDDEN` | class | todo |  |
-| `wrapper.FileStorage.FLAG_PAD_FILE` | class | todo |  |
-| `wrapper.FileStorage.FLAG_SYMLINK` | class | todo |  |
-| `wrapper.FileStorage.FileStorage(file_storage)` | class | todo |  |
-| `wrapper.FileStorage.addFile(String,long)` | class | todo |  |
-| `wrapper.FileStorage.addFile(String,long,file_flags_t)` | class | todo |  |
-| `wrapper.FileStorage.addFile(String,long,file_flags_t,int)` | class | todo |  |
-| `wrapper.FileStorage.addFile(String,long,file_flags_t,int,String)` | class | todo |  |
-| `wrapper.FileStorage.fileAbsolutePath(int)` | class | todo |  |
-| `wrapper.FileStorage.fileFlags(int)` | class | todo |  |
-| `wrapper.FileStorage.fileIndexAtOffset(long)` | class | todo |  |
-| `wrapper.FileStorage.fileName(int)` | class | todo |  |
-| `wrapper.FileStorage.fileOffset(int)` | class | todo |  |
-| `wrapper.FileStorage.filePath(int)` | class | todo |  |
-| `wrapper.FileStorage.filePath(int,String)` | class | todo |  |
-| `wrapper.FileStorage.fileSize(int)` | class | todo |  |
-| `wrapper.FileStorage.isValid()` | class | todo |  |
-| `wrapper.FileStorage.mapBlock(int,long,int)` | class | todo |  |
-| `wrapper.FileStorage.mapFile(int,long,int)` | class | todo |  |
-| `wrapper.FileStorage.name()` | class | todo |  |
-| `wrapper.FileStorage.name(String)` | class | todo |  |
-| `wrapper.FileStorage.numFiles()` | class | todo |  |
-| `wrapper.FileStorage.numPieces()` | class | todo |  |
-| `wrapper.FileStorage.numPieces(int)` | class | todo |  |
-| `wrapper.FileStorage.padFileAt(int)` | class | todo |  |
-| `wrapper.FileStorage.paths()` | class | todo |  |
-| `wrapper.FileStorage.pieceLength()` | class | todo |  |
-| `wrapper.FileStorage.pieceLength(int)` | class | todo |  |
-| `wrapper.FileStorage.pieceSize(int)` | class | todo |  |
-| `wrapper.FileStorage.reserve(int)` | class | todo |  |
-| `wrapper.FileStorage.swig()` | class | todo |  |
-| `wrapper.FileStorage.ti()` | class | todo |  |
-| `wrapper.FileStorage.totalSize()` | class | todo |  |
+| `wrapper.FileSlice` | class | ported | rlibtorrent::files::FileSlice |
+| `wrapper.FileSlice.FileSlice(file_slice)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.FileSlice.fileIndex()` | class | ported | rlibtorrent::files::FileSlice::file_index |
+| `wrapper.FileSlice.offset()` | class | ported | rlibtorrent::files::FileSlice::offset |
+| `wrapper.FileSlice.size()` | class | ported | rlibtorrent::files::FileSlice::size |
+| `wrapper.FileSlice.toString()` | class | ported | rlibtorrent::files::FileSlice |
+| `wrapper.FileStorage` | class | ported | rlibtorrent::files::FileStorage |
+| `wrapper.FileStorage.FLAG_EXECUTABLE` | class | ported | rlibtorrent::files::FLAG_EXECUTABLE |
+| `wrapper.FileStorage.FLAG_HIDDEN` | class | ported | rlibtorrent::files::FLAG_HIDDEN |
+| `wrapper.FileStorage.FLAG_PAD_FILE` | class | ported | rlibtorrent::files::FLAG_PAD_FILE |
+| `wrapper.FileStorage.FLAG_SYMLINK` | class | ported | rlibtorrent::files::FLAG_SYMLINK |
+| `wrapper.FileStorage.FileStorage(file_storage)` | class | ported | rlibtorrent::files::FileStorage::new |
+| `wrapper.FileStorage.addFile(String,long)` | class | n/a | Rust builds torrent layouts with CreateTorrent, which walks a directory; a FileStorage view is read-only |
+| `wrapper.FileStorage.addFile(String,long,file_flags_t)` | class | n/a | Rust builds torrent layouts with CreateTorrent, which walks a directory; a FileStorage view is read-only |
+| `wrapper.FileStorage.addFile(String,long,file_flags_t,int)` | class | n/a | Rust builds torrent layouts with CreateTorrent, which walks a directory; a FileStorage view is read-only |
+| `wrapper.FileStorage.addFile(String,long,file_flags_t,int,String)` | class | n/a | Rust builds torrent layouts with CreateTorrent, which walks a directory; a FileStorage view is read-only |
+| `wrapper.FileStorage.fileAbsolutePath(int)` | class | ported | rlibtorrent::files::FileStorage::file_absolute_path |
+| `wrapper.FileStorage.fileFlags(int)` | class | ported | rlibtorrent::files::FileStorage::file_flags |
+| `wrapper.FileStorage.fileIndexAtOffset(long)` | class | ported | rlibtorrent::files::FileStorage::file_index_at_offset |
+| `wrapper.FileStorage.fileName(int)` | class | ported | rlibtorrent::files::FileStorage::file_name |
+| `wrapper.FileStorage.fileOffset(int)` | class | ported | rlibtorrent::files::FileStorage::file_offset |
+| `wrapper.FileStorage.filePath(int)` | class | ported | rlibtorrent::files::FileStorage::file_path |
+| `wrapper.FileStorage.filePath(int,String)` | class | ported | rlibtorrent::files::FileStorage::file_path |
+| `wrapper.FileStorage.fileSize(int)` | class | ported | rlibtorrent::files::FileStorage::file_size |
+| `wrapper.FileStorage.isValid()` | class | ported | rlibtorrent::files::FileStorage::is_valid |
+| `wrapper.FileStorage.mapBlock(int,long,int)` | class | ported | rlibtorrent::files::FileStorage::map_block |
+| `wrapper.FileStorage.mapFile(int,long,int)` | class | ported | rlibtorrent::files::FileStorage::map_file |
+| `wrapper.FileStorage.name()` | class | ported | rlibtorrent::files::FileStorage::name |
+| `wrapper.FileStorage.name(String)` | class | ported | rlibtorrent::files::FileStorage::name |
+| `wrapper.FileStorage.numFiles()` | class | ported | rlibtorrent::files::FileStorage::num_files |
+| `wrapper.FileStorage.numPieces()` | class | ported | rlibtorrent::files::FileStorage::num_pieces |
+| `wrapper.FileStorage.numPieces(int)` | class | ported | rlibtorrent::files::FileStorage::num_pieces |
+| `wrapper.FileStorage.padFileAt(int)` | class | ported | rlibtorrent::files::FileStorage::pad_file_at |
+| `wrapper.FileStorage.paths()` | class | ported | rlibtorrent::files::FileStorage::files |
+| `wrapper.FileStorage.pieceLength()` | class | ported | rlibtorrent::files::FileStorage::piece_length |
+| `wrapper.FileStorage.pieceLength(int)` | class | ported | rlibtorrent::files::FileStorage::piece_length |
+| `wrapper.FileStorage.pieceSize(int)` | class | ported | rlibtorrent::files::FileStorage::piece_size |
+| `wrapper.FileStorage.reserve(int)` | class | n/a | Rust builds torrent layouts with CreateTorrent, which walks a directory; a FileStorage view is read-only |
+| `wrapper.FileStorage.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.FileStorage.ti()` | class | ported | rlibtorrent::files::FileStorage::torrent_info |
+| `wrapper.FileStorage.totalSize()` | class | ported | rlibtorrent::files::FileStorage::total_size |
 | `wrapper.InfoHash` | class | ported | rlibtorrent::InfoHash |
 | `wrapper.InfoHash.InfoHash()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.InfoHash.InfoHash(info_hash_t)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
@@ -236,18 +236,18 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.IntSeries.size()` | class | todo |  |
 | `wrapper.IntSeries.toString()` | class | todo |  |
 | `wrapper.LibTorrent` | class | todo |  |
-| `wrapper.LibTorrent.boostVersion()` | class | todo |  |
+| `wrapper.LibTorrent.boostVersion()` | class | ported | rlibtorrent::boost_version |
 | `wrapper.LibTorrent.boostVersionNum()` | class | todo |  |
 | `wrapper.LibTorrent.findMetricIdx(String)` | class | ported | rlibtorrent::stats::find_idx |
-| `wrapper.LibTorrent.hasArmNeonSupport()` | class | todo |  |
+| `wrapper.LibTorrent.hasArmNeonSupport()` | class | n/a | libtorrent selects CPU features at compile time; there is no runtime query to expose |
 | `wrapper.LibTorrent.hasWebTorrentSupport()` | class | ported | rlibtorrent::has_webtorrent_support |
-| `wrapper.LibTorrent.jlibtorrentVersion()` | class | todo |  |
-| `wrapper.LibTorrent.opensslVersion()` | class | todo |  |
+| `wrapper.LibTorrent.jlibtorrentVersion()` | class | n/a | this is the Rust port; its version is the crate version (env!("CARGO_PKG_VERSION")) |
+| `wrapper.LibTorrent.opensslVersion()` | class | ported | rlibtorrent::openssl_version |
 | `wrapper.LibTorrent.opensslVersionNum()` | class | todo |  |
-| `wrapper.LibTorrent.revision()` | class | todo |  |
+| `wrapper.LibTorrent.revision()` | class | ported | rlibtorrent::libtorrent_revision |
 | `wrapper.LibTorrent.sessionStatsMetrics()` | class | ported | rlibtorrent::stats::metrics |
 | `wrapper.LibTorrent.version()` | class | ported | rlibtorrent::libtorrent_version |
-| `wrapper.LibTorrent.versionNum()` | class | todo |  |
+| `wrapper.LibTorrent.versionNum()` | class | ported | rlibtorrent::libtorrent_version_num |
 | `wrapper.MoveFlags` | enum | todo |  |
 | `wrapper.MoveFlags.fromSwig(move_flags_t)` | enum | todo |  |
 | `wrapper.MoveFlags.swig()` | enum | todo |  |
@@ -283,32 +283,32 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.PeerInfo.totalDownload()` | class | ported | rlibtorrent::PeerInfo::total_download |
 | `wrapper.PeerInfo.totalUpload()` | class | ported | rlibtorrent::PeerInfo::total_upload |
 | `wrapper.PeerInfo.upSpeed()` | class | ported | rlibtorrent::PeerInfo::up_speed |
-| `wrapper.PeerRequest` | class | todo |  |
-| `wrapper.PeerRequest.PeerRequest(peer_request)` | class | todo |  |
-| `wrapper.PeerRequest.length()` | class | todo |  |
-| `wrapper.PeerRequest.piece()` | class | todo |  |
-| `wrapper.PeerRequest.start()` | class | todo |  |
-| `wrapper.PeerRequest.swig()` | class | todo |  |
-| `wrapper.PeerRequest.toString()` | class | todo |  |
-| `wrapper.PieceIndexBitfield` | class | todo |  |
-| `wrapper.PieceIndexBitfield.PieceIndexBitfield(bitfield)` | class | todo |  |
-| `wrapper.PieceIndexBitfield.clear()` | class | todo |  |
-| `wrapper.PieceIndexBitfield.clearAll()` | class | todo |  |
-| `wrapper.PieceIndexBitfield.clearBit(int)` | class | todo |  |
-| `wrapper.PieceIndexBitfield.count()` | class | todo |  |
-| `wrapper.PieceIndexBitfield.findFirstSet()` | class | todo |  |
-| `wrapper.PieceIndexBitfield.findLastClear()` | class | todo |  |
-| `wrapper.PieceIndexBitfield.getBit(int)` | class | todo |  |
-| `wrapper.PieceIndexBitfield.isAllSet()` | class | todo |  |
-| `wrapper.PieceIndexBitfield.isEmpty()` | class | todo |  |
-| `wrapper.PieceIndexBitfield.isNoneSet()` | class | todo |  |
-| `wrapper.PieceIndexBitfield.resize(int)` | class | todo |  |
-| `wrapper.PieceIndexBitfield.resize(int,boolean)` | class | todo |  |
-| `wrapper.PieceIndexBitfield.setAll()` | class | todo |  |
-| `wrapper.PieceIndexBitfield.setBit(int)` | class | todo |  |
-| `wrapper.PieceIndexBitfield.size()` | class | todo |  |
-| `wrapper.PieceIndexBitfield.swig()` | class | todo |  |
-| `wrapper.PieceIndexBitfield.ts()` | class | todo |  |
+| `wrapper.PeerRequest` | class | ported | rlibtorrent::files::PeerRequest |
+| `wrapper.PeerRequest.PeerRequest(peer_request)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.PeerRequest.length()` | class | ported | rlibtorrent::files::PeerRequest::length |
+| `wrapper.PeerRequest.piece()` | class | ported | rlibtorrent::files::PeerRequest::piece |
+| `wrapper.PeerRequest.start()` | class | ported | rlibtorrent::files::PeerRequest::start |
+| `wrapper.PeerRequest.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.PeerRequest.toString()` | class | ported | rlibtorrent::files::PeerRequest |
+| `wrapper.PieceIndexBitfield` | class | ported | rlibtorrent::files::PieceBitfield |
+| `wrapper.PieceIndexBitfield.PieceIndexBitfield(bitfield)` | class | ported | rlibtorrent::files::PieceBitfield::new |
+| `wrapper.PieceIndexBitfield.clear()` | class | ported | rlibtorrent::files::PieceBitfield::clear |
+| `wrapper.PieceIndexBitfield.clearAll()` | class | ported | rlibtorrent::files::PieceBitfield::clear_all |
+| `wrapper.PieceIndexBitfield.clearBit(int)` | class | ported | rlibtorrent::files::PieceBitfield::clear_bit |
+| `wrapper.PieceIndexBitfield.count()` | class | ported | rlibtorrent::files::PieceBitfield::count |
+| `wrapper.PieceIndexBitfield.findFirstSet()` | class | ported | rlibtorrent::files::PieceBitfield::find_first_set |
+| `wrapper.PieceIndexBitfield.findLastClear()` | class | ported | rlibtorrent::files::PieceBitfield::find_last_clear |
+| `wrapper.PieceIndexBitfield.getBit(int)` | class | ported | rlibtorrent::files::PieceBitfield::get_bit |
+| `wrapper.PieceIndexBitfield.isAllSet()` | class | ported | rlibtorrent::files::PieceBitfield::is_all_set |
+| `wrapper.PieceIndexBitfield.isEmpty()` | class | ported | rlibtorrent::files::PieceBitfield::is_empty |
+| `wrapper.PieceIndexBitfield.isNoneSet()` | class | ported | rlibtorrent::files::PieceBitfield::is_none_set |
+| `wrapper.PieceIndexBitfield.resize(int)` | class | ported | rlibtorrent::files::PieceBitfield::resize |
+| `wrapper.PieceIndexBitfield.resize(int,boolean)` | class | ported | rlibtorrent::files::PieceBitfield::resize |
+| `wrapper.PieceIndexBitfield.setAll()` | class | ported | rlibtorrent::files::PieceBitfield::set_all |
+| `wrapper.PieceIndexBitfield.setBit(int)` | class | ported | rlibtorrent::files::PieceBitfield::set_bit |
+| `wrapper.PieceIndexBitfield.size()` | class | ported | rlibtorrent::files::PieceBitfield::size |
+| `wrapper.PieceIndexBitfield.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
+| `wrapper.PieceIndexBitfield.ts()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.PiecesTracker` | class | todo |  |
 | `wrapper.PiecesTracker.PiecesTracker(TorrentInfo)` | class | todo |  |
 | `wrapper.PiecesTracker.getSequentialDownloadedBytes(int)` | class | todo |  |
@@ -446,18 +446,18 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionManager.uploadRate()` | class | ported | rlibtorrent::SessionStats::upload_rate |
 | `wrapper.SessionManager.uploadRateLimit()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::UPLOAD_RATE_LIMIT |
 | `wrapper.SessionManager.uploadRateLimit(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::UPLOAD_RATE_LIMIT |
-| `wrapper.SessionParams` | class | todo |  |
-| `wrapper.SessionParams.SessionParams()` | class | todo |  |
-| `wrapper.SessionParams.SessionParams(File)` | class | todo |  |
-| `wrapper.SessionParams.SessionParams(SettingsPack)` | class | todo |  |
-| `wrapper.SessionParams.SessionParams(byte[])` | class | todo |  |
-| `wrapper.SessionParams.SessionParams(session_params)` | class | todo |  |
-| `wrapper.SessionParams.getSettings()` | class | todo |  |
-| `wrapper.SessionParams.setDefaultDiskIO()` | class | todo |  |
-| `wrapper.SessionParams.setPosixDiskIO()` | class | todo |  |
-| `wrapper.SessionParams.setPreadDiskIO()` | class | todo |  |
-| `wrapper.SessionParams.setSettings(SettingsPack)` | class | todo |  |
-| `wrapper.SessionParams.swig()` | class | todo |  |
+| `wrapper.SessionParams` | class | ported | rlibtorrent::Session |
+| `wrapper.SessionParams.SessionParams()` | class | ported | rlibtorrent::Session::new / from_state |
+| `wrapper.SessionParams.SessionParams(File)` | class | ported | rlibtorrent::Session::new / from_state |
+| `wrapper.SessionParams.SessionParams(SettingsPack)` | class | ported | rlibtorrent::Session::new / from_state |
+| `wrapper.SessionParams.SessionParams(byte[])` | class | ported | rlibtorrent::Session::new / from_state |
+| `wrapper.SessionParams.SessionParams(session_params)` | class | ported | rlibtorrent::Session::new / from_state |
+| `wrapper.SessionParams.getSettings()` | class | ported | rlibtorrent::Session::settings |
+| `wrapper.SessionParams.setDefaultDiskIO()` | class | ported | rlibtorrent::DiskIo |
+| `wrapper.SessionParams.setPosixDiskIO()` | class | ported | rlibtorrent::DiskIo |
+| `wrapper.SessionParams.setPreadDiskIO()` | class | ported | rlibtorrent::DiskIo |
+| `wrapper.SessionParams.setSettings(SettingsPack)` | class | ported | rlibtorrent::Session::apply_settings |
+| `wrapper.SessionParams.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.SessionStats` | class | ported | rlibtorrent::SessionStats |
 | `wrapper.SessionStats.dhtNodes()` | class | ported | rlibtorrent::SessionStats::dht_nodes |
 | `wrapper.SessionStats.downloadRate()` | class | ported | rlibtorrent::SessionStats::download_rate |
@@ -587,33 +587,33 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.Sha256Hash.toHex()` | class | ported | rlibtorrent::hash::Sha256Hash::to_hex |
 | `wrapper.Sha256Hash.toString()` | class | ported | rlibtorrent::hash::Sha256Hash::to_hex |
 | `wrapper.StatsMetric` | class | ported | rlibtorrent::stats::StatsMetric |
-| `wrapper.StatsMetric.DHT_NODES_GAUGE_INDEX` | class | todo |  |
-| `wrapper.StatsMetric.DHT_NODES_GAUGE_NAME` | class | todo |  |
-| `wrapper.StatsMetric.FILE_POOL_HITS_COUNTER_INDEX` | class | todo |  |
-| `wrapper.StatsMetric.FILE_POOL_HITS_COUNTER_NAME` | class | todo |  |
-| `wrapper.StatsMetric.FILE_POOL_MISSES_COUNTER_INDEX` | class | todo |  |
-| `wrapper.StatsMetric.FILE_POOL_MISSES_COUNTER_NAME` | class | todo |  |
-| `wrapper.StatsMetric.FILE_POOL_RACE_COUNTER_INDEX` | class | todo |  |
-| `wrapper.StatsMetric.FILE_POOL_RACE_COUNTER_NAME` | class | todo |  |
-| `wrapper.StatsMetric.FILE_POOL_SIZE_GAUGE_INDEX` | class | todo |  |
-| `wrapper.StatsMetric.FILE_POOL_SIZE_GAUGE_NAME` | class | todo |  |
-| `wrapper.StatsMetric.FILE_POOL_THREAD_STALL_COUNTER_INDEX` | class | todo |  |
-| `wrapper.StatsMetric.FILE_POOL_THREAD_STALL_COUNTER_NAME` | class | todo |  |
-| `wrapper.StatsMetric.NET_RECV_BYTES_COUNTER_INDEX` | class | todo |  |
-| `wrapper.StatsMetric.NET_RECV_BYTES_COUNTER_NAME` | class | todo |  |
-| `wrapper.StatsMetric.NET_RECV_IP_OVERHEAD_BYTES_COUNTER_INDEX` | class | todo |  |
-| `wrapper.StatsMetric.NET_RECV_IP_OVERHEAD_BYTES_COUNTER_NAME` | class | todo |  |
-| `wrapper.StatsMetric.NET_RECV_PAYLOAD_BYTES_COUNTER_INDEX` | class | todo |  |
-| `wrapper.StatsMetric.NET_RECV_PAYLOAD_BYTES_COUNTER_NAME` | class | todo |  |
-| `wrapper.StatsMetric.NET_SENT_BYTES_COUNTER_INDEX` | class | todo |  |
-| `wrapper.StatsMetric.NET_SENT_BYTES_COUNTER_NAME` | class | todo |  |
-| `wrapper.StatsMetric.NET_SENT_IP_OVERHEAD_BYTES_COUNTER_INDEX` | class | todo |  |
-| `wrapper.StatsMetric.NET_SENT_IP_OVERHEAD_BYTES_COUNTER_NAME` | class | todo |  |
-| `wrapper.StatsMetric.NET_SENT_PAYLOAD_BYTES_COUNTER_INDEX` | class | todo |  |
-| `wrapper.StatsMetric.NET_SENT_PAYLOAD_BYTES_COUNTER_NAME` | class | todo |  |
+| `wrapper.StatsMetric.DHT_NODES_GAUGE_INDEX` | class | ported | rlibtorrent::stats::find_idx |
+| `wrapper.StatsMetric.DHT_NODES_GAUGE_NAME` | class | ported | rlibtorrent::stats::DHT_NODES_GAUGE_NAME |
+| `wrapper.StatsMetric.FILE_POOL_HITS_COUNTER_INDEX` | class | ported | rlibtorrent::stats::find_idx |
+| `wrapper.StatsMetric.FILE_POOL_HITS_COUNTER_NAME` | class | ported | rlibtorrent::stats::FILE_POOL_HITS_COUNTER_NAME |
+| `wrapper.StatsMetric.FILE_POOL_MISSES_COUNTER_INDEX` | class | ported | rlibtorrent::stats::find_idx |
+| `wrapper.StatsMetric.FILE_POOL_MISSES_COUNTER_NAME` | class | ported | rlibtorrent::stats::FILE_POOL_MISSES_COUNTER_NAME |
+| `wrapper.StatsMetric.FILE_POOL_RACE_COUNTER_INDEX` | class | ported | rlibtorrent::stats::find_idx |
+| `wrapper.StatsMetric.FILE_POOL_RACE_COUNTER_NAME` | class | ported | rlibtorrent::stats::FILE_POOL_RACE_COUNTER_NAME |
+| `wrapper.StatsMetric.FILE_POOL_SIZE_GAUGE_INDEX` | class | ported | rlibtorrent::stats::find_idx |
+| `wrapper.StatsMetric.FILE_POOL_SIZE_GAUGE_NAME` | class | ported | rlibtorrent::stats::FILE_POOL_SIZE_GAUGE_NAME |
+| `wrapper.StatsMetric.FILE_POOL_THREAD_STALL_COUNTER_INDEX` | class | ported | rlibtorrent::stats::find_idx |
+| `wrapper.StatsMetric.FILE_POOL_THREAD_STALL_COUNTER_NAME` | class | ported | rlibtorrent::stats::FILE_POOL_THREAD_STALL_COUNTER_NAME |
+| `wrapper.StatsMetric.NET_RECV_BYTES_COUNTER_INDEX` | class | ported | rlibtorrent::stats::find_idx |
+| `wrapper.StatsMetric.NET_RECV_BYTES_COUNTER_NAME` | class | ported | rlibtorrent::stats::NET_RECV_BYTES_COUNTER_NAME |
+| `wrapper.StatsMetric.NET_RECV_IP_OVERHEAD_BYTES_COUNTER_INDEX` | class | ported | rlibtorrent::stats::find_idx |
+| `wrapper.StatsMetric.NET_RECV_IP_OVERHEAD_BYTES_COUNTER_NAME` | class | ported | rlibtorrent::stats::NET_RECV_IP_OVERHEAD_BYTES_COUNTER_NAME |
+| `wrapper.StatsMetric.NET_RECV_PAYLOAD_BYTES_COUNTER_INDEX` | class | ported | rlibtorrent::stats::find_idx |
+| `wrapper.StatsMetric.NET_RECV_PAYLOAD_BYTES_COUNTER_NAME` | class | ported | rlibtorrent::stats::NET_RECV_PAYLOAD_BYTES_COUNTER_NAME |
+| `wrapper.StatsMetric.NET_SENT_BYTES_COUNTER_INDEX` | class | ported | rlibtorrent::stats::find_idx |
+| `wrapper.StatsMetric.NET_SENT_BYTES_COUNTER_NAME` | class | ported | rlibtorrent::stats::NET_SENT_BYTES_COUNTER_NAME |
+| `wrapper.StatsMetric.NET_SENT_IP_OVERHEAD_BYTES_COUNTER_INDEX` | class | ported | rlibtorrent::stats::find_idx |
+| `wrapper.StatsMetric.NET_SENT_IP_OVERHEAD_BYTES_COUNTER_NAME` | class | ported | rlibtorrent::stats::NET_SENT_IP_OVERHEAD_BYTES_COUNTER_NAME |
+| `wrapper.StatsMetric.NET_SENT_PAYLOAD_BYTES_COUNTER_INDEX` | class | ported | rlibtorrent::stats::find_idx |
+| `wrapper.StatsMetric.NET_SENT_PAYLOAD_BYTES_COUNTER_NAME` | class | ported | rlibtorrent::stats::NET_SENT_PAYLOAD_BYTES_COUNTER_NAME |
 | `wrapper.StatsMetric.TYPE_COUNTER` | class | ported | rlibtorrent::stats::MetricType |
 | `wrapper.StatsMetric.TYPE_GAUGE` | class | ported | rlibtorrent::stats::MetricType |
-| `wrapper.StatsMetric.toString()` | class | todo |  |
+| `wrapper.StatsMetric.toString()` | class | ported | rlibtorrent::stats::StatsMetric |
 | `wrapper.StorageMode` | enum | todo |  |
 | `wrapper.StorageMode.fromSwig(int)` | enum | todo |  |
 | `wrapper.StorageMode.swig()` | enum | todo |  |

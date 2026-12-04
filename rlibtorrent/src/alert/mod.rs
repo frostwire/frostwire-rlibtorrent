@@ -299,6 +299,13 @@ pub enum AlertKind {
         /// Counter values.
         counters: Vec<i64>,
     },
+    /// `dht_stats_alert`: active lookups and routing table buckets.
+    DhtStats {
+        /// Lookups in flight.
+        lookups: Vec<DhtLookup>,
+        /// Routing table buckets.
+        buckets: Vec<DhtRoutingBucket>,
+    },
     /// `piece_availability_alert`: how many peers have each piece.
     PieceAvailability {
         /// One count per piece.
@@ -337,6 +344,40 @@ pub struct AlertField {
     pub name: String,
     /// Its value.
     pub value: FieldValue,
+}
+
+/// An active DHT lookup (jlibtorrent `DhtLookup`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DhtLookup {
+    /// The kind of lookup, e.g. `get_peers`.
+    pub kind: String,
+    /// Requests in flight.
+    pub outstanding_requests: i32,
+    /// Requests that timed out.
+    pub timeouts: i32,
+    /// Responses received.
+    pub responses: i32,
+    /// Branch factor.
+    pub branch_factor: i32,
+    /// Nodes left to query.
+    pub nodes_left: i32,
+    /// Seconds since the last request was sent.
+    pub last_sent: i32,
+    /// Seconds since the first timeout.
+    pub first_timeout: i32,
+    /// The lookup target (hex).
+    pub target: String,
+}
+
+/// A DHT routing table bucket (jlibtorrent `DhtRoutingBucket`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DhtRoutingBucket {
+    /// Nodes in the bucket.
+    pub num_nodes: i32,
+    /// Replacement nodes.
+    pub num_replacements: i32,
+    /// Seconds since the bucket was last active.
+    pub last_active: i32,
 }
 
 /// One libtorrent alert.
@@ -622,6 +663,11 @@ pub(crate) unsafe fn decode(a: &sys::rlt_alert) -> Alert {
             AlertKind::SessionStats { counters }
         }
         "external_ip" => AlertKind::ExternalIp { address: s0 },
+        "dht_stats" => {
+            // SAFETY: fields/n_fields describe an array of the batch.
+            let fields = unsafe { decode_fields(a) };
+            dht_stats(&fields)
+        }
         "piece_availability" => {
             // SAFETY: bytes/bytes_len describe a buffer of the batch holding native-endian i32 counts.
             let b = unsafe { borrow_bytes(a.bytes, a.bytes_len) };
@@ -679,4 +725,54 @@ unsafe fn clone_params(p: *const sys::rlt_atp) -> AddTorrentParams {
     }
     // SAFETY: the caller guarantees p is live.
     AddTorrentParams::from_raw(unsafe { sys::rlt_atp_clone(p) }).unwrap_or_default()
+}
+
+fn dht_stats(fields: &[AlertField]) -> AlertKind {
+    let int = |name: &str| {
+        fields
+            .iter()
+            .find(|f| f.name == name)
+            .and_then(|f| match f.value {
+                FieldValue::Int(v) => Some(v),
+                FieldValue::Str(_) => None,
+            })
+    };
+    let text = |name: &str| {
+        fields
+            .iter()
+            .find(|f| f.name == name)
+            .and_then(|f| match &f.value {
+                FieldValue::Str(v) => Some(v.clone()),
+                FieldValue::Int(_) => None,
+            })
+            .unwrap_or_default()
+    };
+    let n = |name: &str| i32::try_from(int(name).unwrap_or(0)).unwrap_or(0);
+    let lookups = (0..int("active_requests_count").unwrap_or(0))
+        .map(|i| {
+            let k = |f: &str| format!("active_request.{i}.{f}");
+            DhtLookup {
+                kind: text(&k("type")),
+                outstanding_requests: n(&k("outstanding_requests")),
+                timeouts: n(&k("timeouts")),
+                responses: n(&k("responses")),
+                branch_factor: n(&k("branch_factor")),
+                nodes_left: n(&k("nodes_left")),
+                last_sent: n(&k("last_sent")),
+                first_timeout: n(&k("first_timeout")),
+                target: text(&k("target")),
+            }
+        })
+        .collect();
+    let buckets = (0..int("routing_table_count").unwrap_or(0))
+        .map(|i| {
+            let k = |f: &str| format!("routing_table.{i}.{f}");
+            DhtRoutingBucket {
+                num_nodes: n(&k("num_nodes")),
+                num_replacements: n(&k("num_replacements")),
+                last_active: n(&k("last_active")),
+            }
+        })
+        .collect();
+    AlertKind::DhtStats { lookups, buckets }
 }

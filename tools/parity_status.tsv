@@ -489,3 +489,142 @@ PeerInfo#source	ported	rlibtorrent::PeerInfo::source
 PeerInfo#totalDownload	ported	rlibtorrent::PeerInfo::total_download
 PeerInfo#totalUpload	ported	rlibtorrent::PeerInfo::total_upload
 PeerInfo#upSpeed	ported	rlibtorrent::PeerInfo::up_speed
+AnnounceEntry	ported	rlibtorrent::AnnounceEntry
+AnnounceEntry#endpoints	ported	rlibtorrent::AnnounceEntry::endpoints
+AnnounceEntry#failLimit	ported	rlibtorrent::AnnounceEntry::fail_limit
+AnnounceEntry#isVerified	ported	rlibtorrent::AnnounceEntry::verified
+AnnounceEntry#source	ported	rlibtorrent::AnnounceEntry::source
+AnnounceEntry#tier	ported	rlibtorrent::AnnounceEntry::tier
+AnnounceEntry#trackerId	ported	rlibtorrent::AnnounceEntry::tracker_id
+AnnounceEntry#url	ported	rlibtorrent::AnnounceEntry::url
+AnnounceEntry#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+AnnounceEntry#AnnounceEntry	n/a	Rust builds trackers as rlibtorrent::Tracker values (url, tier); the full entry is read-only state from TorrentHandle::announce_entries
+AnnounceEndpoint	ported	rlibtorrent::AnnounceEndpoint
+AnnounceEndpoint#enabled	ported	rlibtorrent::AnnounceEndpoint::enabled
+AnnounceEndpoint#infohashV1	ported	rlibtorrent::AnnounceEndpoint::v1
+AnnounceEndpoint#infohashV2	ported	rlibtorrent::AnnounceEndpoint::v2
+AnnounceEndpoint#localEndpoint	ported	rlibtorrent::AnnounceEndpoint::local_ip
+AnnounceEndpoint#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+AnnounceEndpoint#AnnounceEndpoint	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+AnnounceInfohash	ported	rlibtorrent::AnnounceInfohash
+AnnounceInfohash#fails	ported	rlibtorrent::AnnounceInfohash::fails
+AnnounceInfohash#isWorking	ported	rlibtorrent::AnnounceInfohash::is_working
+AnnounceInfohash#message	ported	rlibtorrent::AnnounceInfohash::message
+AnnounceInfohash#updating	ported	rlibtorrent::AnnounceInfohash::updating
+AnnounceInfohash#AnnounceInfohash	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+DhtLookup	ported	rlibtorrent::DhtLookup
+DhtLookup#branchFactor	ported	rlibtorrent::DhtLookup::branch_factor
+DhtLookup#firstTimeout	ported	rlibtorrent::DhtLookup::first_timeout
+DhtLookup#lastSent	ported	rlibtorrent::DhtLookup::last_sent
+DhtLookup#nodesLeft	ported	rlibtorrent::DhtLookup::nodes_left
+DhtLookup#outstandingRequests	ported	rlibtorrent::DhtLookup::outstanding_requests
+DhtLookup#responses	ported	rlibtorrent::DhtLookup::responses
+DhtLookup#target	ported	rlibtorrent::DhtLookup::target
+DhtLookup#timeouts	ported	rlibtorrent::DhtLookup::timeouts
+DhtLookup#type	ported	rlibtorrent::DhtLookup::kind
+DhtLookup#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+DhtLookup#DhtLookup	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+DhtRoutingBucket	ported	rlibtorrent::DhtRoutingBucket
+DhtRoutingBucket#lastActive	ported	rlibtorrent::DhtRoutingBucket::last_active
+DhtRoutingBucket#numNodes	ported	rlibtorrent::DhtRoutingBucket::num_nodes
+DhtRoutingBucket#numReplacements	ported	rlibtorrent::DhtRoutingBucket::num_replacements
+DhtRoutingBucket#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+DhtRoutingBucket#DhtRoutingBucket	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+FileSlice	ported	rlibtorrent::files::FileSlice
+FileSlice#fileIndex	ported	rlibtorrent::files::FileSlice::file_index
+FileSlice#offset	ported	rlibtorrent::files::FileSlice::offset
+FileSlice#size	ported	rlibtorrent::files::FileSlice::size
+FileSlice#toString	ported	rlibtorrent::files::FileSlice
+FileSlice#FileSlice	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+PeerRequest	ported	rlibtorrent::files::PeerRequest
+PeerRequest#length	ported	rlibtorrent::files::PeerRequest::length
+PeerRequest#piece	ported	rlibtorrent::files::PeerRequest::piece
+PeerRequest#start	ported	rlibtorrent::files::PeerRequest::start
+PeerRequest#toString	ported	rlibtorrent::files::PeerRequest
+PeerRequest#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+PeerRequest#PeerRequest	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+FileStorage	ported	rlibtorrent::files::FileStorage
+FileStorage#fileAbsolutePath	ported	rlibtorrent::files::FileStorage::file_absolute_path
+FileStorage#fileFlags	ported	rlibtorrent::files::FileStorage::file_flags
+FileStorage#fileIndexAtOffset	ported	rlibtorrent::files::FileStorage::file_index_at_offset
+FileStorage#fileName	ported	rlibtorrent::files::FileStorage::file_name
+FileStorage#fileOffset	ported	rlibtorrent::files::FileStorage::file_offset
+FileStorage#filePath	ported	rlibtorrent::files::FileStorage::file_path
+FileStorage#fileSize	ported	rlibtorrent::files::FileStorage::file_size
+FileStorage#isValid	ported	rlibtorrent::files::FileStorage::is_valid
+FileStorage#mapBlock	ported	rlibtorrent::files::FileStorage::map_block
+FileStorage#mapFile	ported	rlibtorrent::files::FileStorage::map_file
+FileStorage#name	ported	rlibtorrent::files::FileStorage::name
+FileStorage#numFiles	ported	rlibtorrent::files::FileStorage::num_files
+FileStorage#numPieces	ported	rlibtorrent::files::FileStorage::num_pieces
+FileStorage#padFileAt	ported	rlibtorrent::files::FileStorage::pad_file_at
+FileStorage#paths	ported	rlibtorrent::files::FileStorage::files
+FileStorage#pieceLength	ported	rlibtorrent::files::FileStorage::piece_length
+FileStorage#pieceSize	ported	rlibtorrent::files::FileStorage::piece_size
+FileStorage#ti	ported	rlibtorrent::files::FileStorage::torrent_info
+FileStorage#totalSize	ported	rlibtorrent::files::FileStorage::total_size
+FileStorage#FileStorage	ported	rlibtorrent::files::FileStorage::new
+FileStorage#FLAG_PAD_FILE	ported	rlibtorrent::files::FLAG_PAD_FILE
+FileStorage#FLAG_HIDDEN	ported	rlibtorrent::files::FLAG_HIDDEN
+FileStorage#FLAG_EXECUTABLE	ported	rlibtorrent::files::FLAG_EXECUTABLE
+FileStorage#FLAG_SYMLINK	ported	rlibtorrent::files::FLAG_SYMLINK
+FileStorage#addFile	n/a	Rust builds torrent layouts with CreateTorrent, which walks a directory; a FileStorage view is read-only
+FileStorage#reserve	n/a	Rust builds torrent layouts with CreateTorrent, which walks a directory; a FileStorage view is read-only
+FileStorage#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+PieceIndexBitfield	ported	rlibtorrent::files::PieceBitfield
+PieceIndexBitfield#clear	ported	rlibtorrent::files::PieceBitfield::clear
+PieceIndexBitfield#clearAll	ported	rlibtorrent::files::PieceBitfield::clear_all
+PieceIndexBitfield#clearBit	ported	rlibtorrent::files::PieceBitfield::clear_bit
+PieceIndexBitfield#count	ported	rlibtorrent::files::PieceBitfield::count
+PieceIndexBitfield#findFirstSet	ported	rlibtorrent::files::PieceBitfield::find_first_set
+PieceIndexBitfield#findLastClear	ported	rlibtorrent::files::PieceBitfield::find_last_clear
+PieceIndexBitfield#getBit	ported	rlibtorrent::files::PieceBitfield::get_bit
+PieceIndexBitfield#isAllSet	ported	rlibtorrent::files::PieceBitfield::is_all_set
+PieceIndexBitfield#isEmpty	ported	rlibtorrent::files::PieceBitfield::is_empty
+PieceIndexBitfield#isNoneSet	ported	rlibtorrent::files::PieceBitfield::is_none_set
+PieceIndexBitfield#resize	ported	rlibtorrent::files::PieceBitfield::resize
+PieceIndexBitfield#setAll	ported	rlibtorrent::files::PieceBitfield::set_all
+PieceIndexBitfield#setBit	ported	rlibtorrent::files::PieceBitfield::set_bit
+PieceIndexBitfield#size	ported	rlibtorrent::files::PieceBitfield::size
+PieceIndexBitfield#PieceIndexBitfield	ported	rlibtorrent::files::PieceBitfield::new
+PieceIndexBitfield#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+PieceIndexBitfield#ts	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+StatsMetric#DHT_NODES_GAUGE_NAME	ported	rlibtorrent::stats::DHT_NODES_GAUGE_NAME
+StatsMetric#DHT_NODES_GAUGE_INDEX	ported	rlibtorrent::stats::find_idx
+StatsMetric#FILE_POOL_HITS_COUNTER_NAME	ported	rlibtorrent::stats::FILE_POOL_HITS_COUNTER_NAME
+StatsMetric#FILE_POOL_HITS_COUNTER_INDEX	ported	rlibtorrent::stats::find_idx
+StatsMetric#FILE_POOL_MISSES_COUNTER_NAME	ported	rlibtorrent::stats::FILE_POOL_MISSES_COUNTER_NAME
+StatsMetric#FILE_POOL_MISSES_COUNTER_INDEX	ported	rlibtorrent::stats::find_idx
+StatsMetric#FILE_POOL_RACE_COUNTER_NAME	ported	rlibtorrent::stats::FILE_POOL_RACE_COUNTER_NAME
+StatsMetric#FILE_POOL_RACE_COUNTER_INDEX	ported	rlibtorrent::stats::find_idx
+StatsMetric#FILE_POOL_SIZE_GAUGE_NAME	ported	rlibtorrent::stats::FILE_POOL_SIZE_GAUGE_NAME
+StatsMetric#FILE_POOL_SIZE_GAUGE_INDEX	ported	rlibtorrent::stats::find_idx
+StatsMetric#FILE_POOL_THREAD_STALL_COUNTER_NAME	ported	rlibtorrent::stats::FILE_POOL_THREAD_STALL_COUNTER_NAME
+StatsMetric#FILE_POOL_THREAD_STALL_COUNTER_INDEX	ported	rlibtorrent::stats::find_idx
+StatsMetric#NET_RECV_BYTES_COUNTER_NAME	ported	rlibtorrent::stats::NET_RECV_BYTES_COUNTER_NAME
+StatsMetric#NET_RECV_BYTES_COUNTER_INDEX	ported	rlibtorrent::stats::find_idx
+StatsMetric#NET_RECV_IP_OVERHEAD_BYTES_COUNTER_NAME	ported	rlibtorrent::stats::NET_RECV_IP_OVERHEAD_BYTES_COUNTER_NAME
+StatsMetric#NET_RECV_IP_OVERHEAD_BYTES_COUNTER_INDEX	ported	rlibtorrent::stats::find_idx
+StatsMetric#NET_RECV_PAYLOAD_BYTES_COUNTER_NAME	ported	rlibtorrent::stats::NET_RECV_PAYLOAD_BYTES_COUNTER_NAME
+StatsMetric#NET_RECV_PAYLOAD_BYTES_COUNTER_INDEX	ported	rlibtorrent::stats::find_idx
+StatsMetric#NET_SENT_BYTES_COUNTER_NAME	ported	rlibtorrent::stats::NET_SENT_BYTES_COUNTER_NAME
+StatsMetric#NET_SENT_BYTES_COUNTER_INDEX	ported	rlibtorrent::stats::find_idx
+StatsMetric#NET_SENT_IP_OVERHEAD_BYTES_COUNTER_NAME	ported	rlibtorrent::stats::NET_SENT_IP_OVERHEAD_BYTES_COUNTER_NAME
+StatsMetric#NET_SENT_IP_OVERHEAD_BYTES_COUNTER_INDEX	ported	rlibtorrent::stats::find_idx
+StatsMetric#NET_SENT_PAYLOAD_BYTES_COUNTER_NAME	ported	rlibtorrent::stats::NET_SENT_PAYLOAD_BYTES_COUNTER_NAME
+StatsMetric#NET_SENT_PAYLOAD_BYTES_COUNTER_INDEX	ported	rlibtorrent::stats::find_idx
+StatsMetric#toString	ported	rlibtorrent::stats::StatsMetric
+LibTorrent#versionNum	ported	rlibtorrent::libtorrent_version_num
+LibTorrent#revision	ported	rlibtorrent::libtorrent_revision
+LibTorrent#boostVersion	ported	rlibtorrent::boost_version
+LibTorrent#opensslVersion	ported	rlibtorrent::openssl_version
+LibTorrent#jlibtorrentVersion	n/a	this is the Rust port; its version is the crate version (env!("CARGO_PKG_VERSION"))
+LibTorrent#hasArmNeonSupport	n/a	libtorrent selects CPU features at compile time; there is no runtime query to expose
+SessionParams#setDefaultDiskIO	ported	rlibtorrent::DiskIo
+SessionParams#setPosixDiskIO	ported	rlibtorrent::DiskIo
+SessionParams#setPreadDiskIO	ported	rlibtorrent::DiskIo
+SessionParams#SessionParams	ported	rlibtorrent::Session::new / from_state
+SessionParams#getSettings	ported	rlibtorrent::Session::settings
+SessionParams#setSettings	ported	rlibtorrent::Session::apply_settings
+SessionParams#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+SessionParams	ported	rlibtorrent::Session

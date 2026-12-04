@@ -440,6 +440,43 @@ int rlt_torrent_clear_piece_deadlines(const rlt_torrent* t);
 /** Connects to an I2P peer identified by the 32 byte SHA-256 hash of its destination. */
 int rlt_torrent_connect_peer_i2p(const rlt_torrent* t, const uint8_t* dest_hash32, uint8_t source);
 
+/* ---- tracker details, disk io, build info ----------------------------------------------------- */
+
+typedef struct rlt_tracker_ih {
+    int32_t fails, updating, is_working;
+    char* message;
+    int32_t last_error;
+    int32_t scrape_complete, scrape_incomplete, scrape_downloaded;
+    int64_t next_announce, min_announce; /* seconds from now, negative when unset */
+} rlt_tracker_ih;
+
+typedef struct rlt_tracker_endpoint {
+    char* local_ip;
+    int32_t local_port;
+    int32_t enabled;
+    rlt_tracker_ih ih[2]; /* [0] v1, [1] v2 */
+} rlt_tracker_endpoint;
+
+typedef struct rlt_tracker_info {
+    char* url;
+    char* tracker_id;
+    int32_t tier, fail_limit, source, verified;
+    rlt_tracker_endpoint* endpoints;
+    size_t n_endpoints;
+} rlt_tracker_info;
+
+/** Full announce_entry of tracker i; release with rlt_tracker_info_clear. */
+int rlt_torrent_tracker_info(const rlt_torrent* t, int32_t i, rlt_tracker_info* out);
+void rlt_tracker_info_clear(rlt_tracker_info* t);
+
+/** disk_io: 0 default, 1 posix, 2 pread, 3 mmap, 4 disabled. */
+rlt_session* rlt_session_new_ex(const rlt_settings* s, int32_t disk_io);
+
+int32_t rlt_libtorrent_version_num(void);
+const char* rlt_libtorrent_revision(void);
+const char* rlt_boost_version(void);
+const char* rlt_openssl_version(void);
+
 #ifdef __cplusplus
 }
 #endif

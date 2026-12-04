@@ -14,6 +14,21 @@ use crate::torrent_handle::TorrentHandle;
 use rlibtorrent_sys as sys;
 use std::time::Duration;
 
+/// The disk I/O backend of a session (jlibtorrent `SessionParams.setDefaultDiskIO` and friends).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DiskIo {
+    /// libtorrent's default for the platform.
+    Default = 0,
+    /// Plain POSIX read/write calls.
+    Posix = 1,
+    /// `pread`/`pwrite` with a thread pool.
+    Pread = 2,
+    /// Memory-mapped files.
+    Mmap = 3,
+    /// Discards writes and reads zeros (for benchmarks).
+    Disabled = 4,
+}
+
 /// `dht_announce` flag: announce as a seed.
 pub const DHT_ANNOUNCE_SEED: u8 = 1;
 /// `dht_announce` flag: use the implied port (the port the announce came from).
@@ -61,6 +76,13 @@ impl Session {
     pub fn new(settings: &SettingsPack) -> Result<Self> {
         // SAFETY: settings is live for the call; the shim copies it.
         check_ptr(unsafe { sys::rlt_session_new(settings.as_ptr()) }).map(|raw| Session { raw })
+    }
+
+    /// Starts a session with a specific disk I/O backend.
+    pub fn with_disk_io(settings: &SettingsPack, disk_io: DiskIo) -> Result<Self> {
+        // SAFETY: settings is live for the call; the shim copies it.
+        check_ptr(unsafe { sys::rlt_session_new_ex(settings.as_ptr(), disk_io as i32) })
+            .map(|raw| Session { raw })
     }
 
     /// Restores a session from bytes produced by [`Session::save_state`]. `overrides`, when given, replaces

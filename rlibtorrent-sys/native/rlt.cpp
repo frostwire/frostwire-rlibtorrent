@@ -3,6 +3,8 @@
 
 #include "rlt.h"
 
+#include <boost/version.hpp>
+#include <openssl/opensslv.h>
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
@@ -17,6 +19,11 @@
 #include "libtorrent/alert_types.hpp"
 #include "libtorrent/bdecode.hpp"
 #include "libtorrent/create_torrent.hpp"
+#include "libtorrent/disabled_disk_io.hpp"
+#include "libtorrent/mmap_disk_io.hpp"
+#include "libtorrent/posix_disk_io.hpp"
+#include "libtorrent/pread_disk_io.hpp"
+#include "libtorrent/announce_entry.hpp"
 #include "libtorrent/error_code.hpp"
 #include "libtorrent/entry.hpp"
 #include "libtorrent/ip_filter.hpp"
@@ -858,6 +865,9 @@ rlt_bytes rlt_ct_generate(rlt_ct* c, rlt_progress_fn progress, void* user)
 // alerts
 // ------------------------------------------------------------------------------------------------
 
+struct rlt_alerts;
+namespace { void extra_fields(rlt_alerts& b, std::vector<rlt_field>& fv, lt::alert const* a); }
+
 struct rlt_alerts {
     std::vector<rlt_alert> items;
     std::deque<std::string> strings;
@@ -881,8 +891,9 @@ struct rlt_alerts {
     {
         v.push_back(rlt_field{name, 1, 0, keep(std::move(value))});
     }
-    void finish_fields(rlt_alert& o, std::vector<rlt_field> const& v)
+    void finish_fields(rlt_alert& o, std::vector<rlt_field>& v, lt::alert const* a)
     {
+        extra_fields(*this, v, a);
         o.fields = v.data();
         o.n_fields = v.size();
     }
@@ -990,6 +1001,36 @@ std::string hash_hex(lt::info_hash_t const& h)
     return std::string();
 }
 
+// Fields that are vectors in libtorrent: flattened into indexed names (`active_request.0.type`).
+void extra_fields(rlt_alerts& b, std::vector<rlt_field>& fv, lt::alert const* a)
+{
+    if (a == nullptr || a->type() != lt::dht_stats_alert::alert_type) return;
+    auto const* x = static_cast<lt::dht_stats_alert const*>(a);
+    b.add_int(fv, "active_requests_count", static_cast<std::int64_t>(x->active_requests.size()));
+    for (size_t i = 0; i < x->active_requests.size(); ++i) {
+        auto const& r = x->active_requests[i];
+        std::string const base = "active_request." + std::to_string(i) + ".";
+        auto n = [&](char const* f) { return b.keep(base + f); };
+        b.add_str(fv, n("type"), r.type != nullptr ? r.type : "");
+        b.add_int(fv, n("outstanding_requests"), r.outstanding_requests);
+        b.add_int(fv, n("timeouts"), r.timeouts);
+        b.add_int(fv, n("responses"), r.responses);
+        b.add_int(fv, n("branch_factor"), r.branch_factor);
+        b.add_int(fv, n("nodes_left"), r.nodes_left);
+        b.add_int(fv, n("last_sent"), r.last_sent);
+        b.add_int(fv, n("first_timeout"), r.first_timeout);
+        b.add_str(fv, n("target"), hex_of(r.target.data(), 20));
+    }
+    b.add_int(fv, "routing_table_count", static_cast<std::int64_t>(x->routing_table.size()));
+    for (size_t i = 0; i < x->routing_table.size(); ++i) {
+        auto const& r = x->routing_table[i];
+        std::string const base = "routing_table." + std::to_string(i) + ".";
+        auto n = [&](char const* f) { return b.keep(base + f); };
+        b.add_int(fv, n("num_nodes"), r.num_nodes);
+        b.add_int(fv, n("num_replacements"), r.num_replacements);
+        b.add_int(fv, n("last_active"), r.last_active);
+    }
+}
 // Generic fields: every public member of each alert class, generated from alert_types.hpp.
 void fill_fields(rlt_alerts& b, rlt_alert& o, lt::alert const* a)
 {
@@ -1512,6 +1553,112 @@ int rlt_settings_clear_name(rlt_settings* s, const char* name)
     s->p.clear(i);
     return 0;
     RLT_CATCH(-1)
+}
+
+} // extern "C"
+
+// ------------------------------------------------------------------------------------------------
+// Tracker details, disk io, build info
+// ------------------------------------------------------------------------------------------------
+
+namespace {
+
+int64_t secs_from_now(lt::time_point32 t)
+{
+    if (t == (lt::time_point32::min)()) return -1;
+    return std::chrono::duration_cast<std::chrono::seconds>(t - lt::clock_type::now()).count();
+}
+
+} // namespace
+
+extern "C" {
+
+int rlt_torrent_tracker_info(const rlt_torrent* t, int32_t i, rlt_tracker_info* out)
+{
+    RLT_TRY
+    auto const trackers = t->h.trackers();
+    if (i < 0 || static_cast<size_t>(i) >= trackers.size()) { set_error("tracker index out of range"); return -1; }
+    auto const& e = trackers[static_cast<size_t>(i)];
+    std::memset(out, 0, sizeof(*out));
+    out->url = dup_str(e.url);
+    out->tracker_id = dup_str(e.trackerid);
+    out->tier = e.tier;
+    out->fail_limit = e.fail_limit;
+    out->source = e.source;
+    out->verified = e.verified;
+    out->n_endpoints = e.endpoints.size();
+    if (!e.endpoints.empty()) {
+        out->endpoints = static_cast<rlt_tracker_endpoint*>(std::calloc(e.endpoints.size(), sizeof(rlt_tracker_endpoint)));
+        if (out->endpoints == nullptr) { out->n_endpoints = 0; return 0; }
+        for (size_t k = 0; k < e.endpoints.size(); ++k) {
+            auto const& ep = e.endpoints[k];
+            auto& o = out->endpoints[k];
+            o.local_ip = dup_str(ep.local_endpoint.address().to_string());
+            o.local_port = ep.local_endpoint.port();
+            o.enabled = ep.enabled;
+            for (int v = 0; v < 2; ++v) {
+                auto const& ih = ep.info_hashes[static_cast<lt::protocol_version>(v)];
+                o.ih[v].fails = ih.fails;
+                o.ih[v].updating = ih.updating;
+                o.ih[v].is_working = ih.fails == 0;
+                o.ih[v].message = dup_str(ih.message);
+                o.ih[v].last_error = ih.last_error.value();
+                o.ih[v].scrape_complete = ih.scrape_complete;
+                o.ih[v].scrape_incomplete = ih.scrape_incomplete;
+                o.ih[v].scrape_downloaded = ih.scrape_downloaded;
+                o.ih[v].next_announce = secs_from_now(ih.next_announce);
+                o.ih[v].min_announce = secs_from_now(ih.min_announce);
+            }
+        }
+    }
+    return 0;
+    RLT_CATCH(-1)
+}
+void rlt_tracker_info_clear(rlt_tracker_info* t)
+{
+    std::free(t->url);
+    std::free(t->tracker_id);
+    for (size_t k = 0; k < t->n_endpoints; ++k) {
+        std::free(t->endpoints[k].local_ip);
+        std::free(t->endpoints[k].ih[0].message);
+        std::free(t->endpoints[k].ih[1].message);
+    }
+    std::free(t->endpoints);
+    std::memset(t, 0, sizeof(*t));
+}
+
+rlt_session* rlt_session_new_ex(const rlt_settings* s, int32_t disk_io)
+{
+    RLT_TRY
+    lt::session_params params = s != nullptr ? lt::session_params(s->p) : lt::session_params();
+    switch (disk_io) {
+        case 1: params.disk_io_constructor = lt::posix_disk_io_constructor; break;
+        case 2: params.disk_io_constructor = lt::pread_disk_io_constructor; break;
+        case 3: params.disk_io_constructor = lt::mmap_disk_io_constructor; break;
+        case 4: params.disk_io_constructor = lt::disabled_disk_io_constructor; break;
+        default: break;
+    }
+    return new rlt_session(lt::session(std::move(params)));
+    RLT_CATCH(nullptr)
+}
+
+int32_t rlt_libtorrent_version_num(void) { return LIBTORRENT_VERSION_NUM; }
+const char* rlt_libtorrent_revision(void)
+{
+#ifdef RLT_LT_REVISION
+    return RLT_LT_REVISION;
+#else
+    return "unknown";
+#endif
+}
+const char* rlt_boost_version(void) { return BOOST_LIB_VERSION; }
+const char* rlt_openssl_version(void)
+{
+#ifdef OPENSSL_VERSION_TEXT
+    return OPENSSL_VERSION_TEXT;
+#else
+    return "unknown";
+#endif
 }
 
 } // extern "C"

@@ -210,3 +210,43 @@ pub const RLT_SETTING_STRING: i32 = 0;
 pub const RLT_SETTING_INT: i32 = 1;
 /// `RLT_SETTING_BOOL`.
 pub const RLT_SETTING_BOOL: i32 = 2;
+
+/// Per-infohash announce state of one tracker endpoint.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct rlt_tracker_ih {
+    pub fails: i32,
+    pub updating: i32,
+    pub is_working: i32,
+    pub message: *mut core::ffi::c_char,
+    pub last_error: i32,
+    pub scrape_complete: i32,
+    pub scrape_incomplete: i32,
+    pub scrape_downloaded: i32,
+    pub next_announce: i64,
+    pub min_announce: i64,
+}
+
+/// One local endpoint a tracker is announced from.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct rlt_tracker_endpoint {
+    pub local_ip: *mut core::ffi::c_char,
+    pub local_port: i32,
+    pub enabled: i32,
+    pub ih: [rlt_tracker_ih; 2],
+}
+
+/// An announce entry with its endpoints; release with [`rlt_tracker_info_clear`].
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct rlt_tracker_info {
+    pub url: *mut core::ffi::c_char,
+    pub tracker_id: *mut core::ffi::c_char,
+    pub tier: i32,
+    pub fail_limit: i32,
+    pub source: i32,
+    pub verified: i32,
+    pub endpoints: *mut rlt_tracker_endpoint,
+    pub n_endpoints: usize,
+}
