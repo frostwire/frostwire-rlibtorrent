@@ -1,3 +1,5 @@
+<p align="center"><img src="logo/rlibtorrent_logo_color.svg" alt="rlibtorrent logo" width="200" height="200"></p>
+
 # rlibtorrent
 
 A Rust port of [jlibtorrent](https://github.com/frostwire/frostwire-jlibtorrent): the same
