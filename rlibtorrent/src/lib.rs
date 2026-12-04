@@ -31,7 +31,7 @@ pub mod torrent_info;
 pub mod torrent_status;
 
 pub use add_torrent_params::AddTorrentParams;
-pub use alert::{Alert, AlertKind, PeerEndpoint, PeerInfo};
+pub use alert::{Alert, AlertField, AlertKind, FieldValue, PeerEndpoint, PeerInfo};
 pub use create_torrent::CreateTorrent;
 pub use error::{Error, Result};
 pub use flags::{

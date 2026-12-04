@@ -198,6 +198,14 @@ typedef struct rlt_peer_info {
     uint8_t pid[20];
 } rlt_peer_info;
 
+/** A named value of an alert: kind 0 = integer (`i`), kind 1 = string (`s`). */
+typedef struct rlt_field {
+    const char* name;
+    int32_t kind;
+    int64_t i;
+    const char* s;
+} rlt_field;
+
 /**
  * One alert. `type` is libtorrent's alert type id (alert::type()). Payload slots (s0..s2, i0..i4, bytes,
  * statuses, params, peers) are filled per alert kind by fill_alert() in rlt.cpp.
@@ -220,6 +228,8 @@ typedef struct rlt_alert {
     const struct rlt_atp* params; /* save_resume_data, add_torrent: borrowed, clone to keep */
     const rlt_peer_info* peers;
     size_t n_peers;
+    const rlt_field* fields; /* every public member of the alert class, see tools/gen_alert_fields.py */
+    size_t n_fields;
 } rlt_alert;
 
 typedef struct rlt_alerts rlt_alerts;

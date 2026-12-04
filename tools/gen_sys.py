@@ -17,7 +17,7 @@ BASE = {
     "void": "()", "int": "c_int", "int32_t": "i32", "int64_t": "i64", "uint8_t": "u8", "uint32_t": "u32",
     "uint64_t": "u64", "size_t": "usize", "float": "f32",
 }
-STRUCTS = {"rlt_bytes", "rlt_info_hash", "rlt_torrent_status", "rlt_peer_info", "rlt_alert"}
+STRUCTS = {"rlt_bytes", "rlt_info_hash", "rlt_torrent_status", "rlt_peer_info", "rlt_alert", "rlt_field"}
 OPAQUE = {"rlt_settings", "rlt_tinfo", "rlt_atp", "rlt_torrent", "rlt_alerts", "rlt_session"}
 
 

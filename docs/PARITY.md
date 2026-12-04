@@ -6,9 +6,9 @@ Statuses come from `tools/parity_status.tsv`. Regenerate with
 
 | status | rows |
 |---|---|
-| ported | 297 |
+| ported | 564 |
 | n/a | 120 |
-| todo | 1133 |
+| todo | 866 |
 | total | 1550 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
@@ -468,90 +468,90 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SettingsPack.DEFAULT_WEBTORRENT_STUN_SERVER` | class | todo |  |
 | `wrapper.SettingsPack.SettingsPack()` | class | ported | rlibtorrent::SettingsPack::new |
 | `wrapper.SettingsPack.SettingsPack(settings_pack)` | class | ported | rlibtorrent::SettingsPack::new |
-| `wrapper.SettingsPack.activeChecking()` | class | todo |  |
-| `wrapper.SettingsPack.activeChecking(int)` | class | todo |  |
-| `wrapper.SettingsPack.activeDhtLimit()` | class | todo |  |
-| `wrapper.SettingsPack.activeDhtLimit(int)` | class | todo |  |
-| `wrapper.SettingsPack.activeDownloads()` | class | todo |  |
-| `wrapper.SettingsPack.activeDownloads(int)` | class | todo |  |
-| `wrapper.SettingsPack.activeLimit()` | class | todo |  |
-| `wrapper.SettingsPack.activeLimit(int)` | class | todo |  |
-| `wrapper.SettingsPack.activeLsdLimit()` | class | todo |  |
-| `wrapper.SettingsPack.activeLsdLimit(int)` | class | todo |  |
-| `wrapper.SettingsPack.activeSeeds()` | class | todo |  |
-| `wrapper.SettingsPack.activeSeeds(int)` | class | todo |  |
-| `wrapper.SettingsPack.activeTrackerLimit()` | class | todo |  |
-| `wrapper.SettingsPack.activeTrackerLimit(int)` | class | todo |  |
-| `wrapper.SettingsPack.alertQueueSize()` | class | todo |  |
-| `wrapper.SettingsPack.alertQueueSize(int)` | class | todo |  |
-| `wrapper.SettingsPack.allowMultipleConnectionsPerPid()` | class | todo |  |
-| `wrapper.SettingsPack.allowMultipleConnectionsPerPid(boolean)` | class | todo |  |
-| `wrapper.SettingsPack.anonymousMode()` | class | todo |  |
-| `wrapper.SettingsPack.anonymousMode(boolean)` | class | todo |  |
-| `wrapper.SettingsPack.applyFilterToDht()` | class | todo |  |
-| `wrapper.SettingsPack.applyFilterToDht(boolean)` | class | todo |  |
+| `wrapper.SettingsPack.activeChecking()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_CHECKING |
+| `wrapper.SettingsPack.activeChecking(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_CHECKING |
+| `wrapper.SettingsPack.activeDhtLimit()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DHT_LIMIT |
+| `wrapper.SettingsPack.activeDhtLimit(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DHT_LIMIT |
+| `wrapper.SettingsPack.activeDownloads()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS |
+| `wrapper.SettingsPack.activeDownloads(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS |
+| `wrapper.SettingsPack.activeLimit()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_LIMIT |
+| `wrapper.SettingsPack.activeLimit(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_LIMIT |
+| `wrapper.SettingsPack.activeLsdLimit()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_LSD_LIMIT |
+| `wrapper.SettingsPack.activeLsdLimit(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_LSD_LIMIT |
+| `wrapper.SettingsPack.activeSeeds()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_SEEDS |
+| `wrapper.SettingsPack.activeSeeds(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_SEEDS |
+| `wrapper.SettingsPack.activeTrackerLimit()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_TRACKER_LIMIT |
+| `wrapper.SettingsPack.activeTrackerLimit(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_TRACKER_LIMIT |
+| `wrapper.SettingsPack.alertQueueSize()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ALERT_QUEUE_SIZE |
+| `wrapper.SettingsPack.alertQueueSize(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ALERT_QUEUE_SIZE |
+| `wrapper.SettingsPack.allowMultipleConnectionsPerPid()` | class | ported | rlibtorrent::SettingsPack::set_bool with settings::bools::ALLOW_MULTIPLE_CONNECTIONS_PER_PID |
+| `wrapper.SettingsPack.allowMultipleConnectionsPerPid(boolean)` | class | ported | rlibtorrent::SettingsPack::set_bool with settings::bools::ALLOW_MULTIPLE_CONNECTIONS_PER_PID |
+| `wrapper.SettingsPack.anonymousMode()` | class | ported | rlibtorrent::SettingsPack::set_bool with settings::bools::ANONYMOUS_MODE |
+| `wrapper.SettingsPack.anonymousMode(boolean)` | class | ported | rlibtorrent::SettingsPack::set_bool with settings::bools::ANONYMOUS_MODE |
+| `wrapper.SettingsPack.applyFilterToDht()` | class | ported | rlibtorrent::SettingsPack::set_bool with settings::bools::APPLY_FILTER_TO_DHT |
+| `wrapper.SettingsPack.applyFilterToDht(boolean)` | class | ported | rlibtorrent::SettingsPack::set_bool with settings::bools::APPLY_FILTER_TO_DHT |
 | `wrapper.SettingsPack.clear()` | class | todo |  |
 | `wrapper.SettingsPack.clear(int)` | class | todo |  |
 | `wrapper.SettingsPack.connectionsLimit()` | class | ported | rlibtorrent::SettingsPack::set_int(settings::ints::CONNECTIONS_LIMIT, ..) |
 | `wrapper.SettingsPack.connectionsLimit(int)` | class | ported | rlibtorrent::SettingsPack::set_int(settings::ints::CONNECTIONS_LIMIT, ..) |
 | `wrapper.SettingsPack.dhtUploadRate()` | class | todo |  |
 | `wrapper.SettingsPack.dhtUploadRate(int)` | class | todo |  |
-| `wrapper.SettingsPack.diskDisableCopyOnWrite()` | class | todo |  |
-| `wrapper.SettingsPack.diskDisableCopyOnWrite(boolean)` | class | todo |  |
+| `wrapper.SettingsPack.diskDisableCopyOnWrite()` | class | ported | rlibtorrent::SettingsPack::set_bool with settings::bools::DISK_DISABLE_COPY_ON_WRITE |
+| `wrapper.SettingsPack.diskDisableCopyOnWrite(boolean)` | class | ported | rlibtorrent::SettingsPack::set_bool with settings::bools::DISK_DISABLE_COPY_ON_WRITE |
 | `wrapper.SettingsPack.downloadRateLimit()` | class | ported | rlibtorrent::SettingsPack::set_int(settings::ints::DOWNLOAD_RATE_LIMIT, ..) |
 | `wrapper.SettingsPack.downloadRateLimit(int)` | class | ported | rlibtorrent::SettingsPack::set_int(settings::ints::DOWNLOAD_RATE_LIMIT, ..) |
 | `wrapper.SettingsPack.getBoolean(int)` | class | ported | rlibtorrent::SettingsPack::get_bool |
 | `wrapper.SettingsPack.getBytes(int)` | class | todo |  |
-| `wrapper.SettingsPack.getDhtBootstrapNodes()` | class | todo |  |
+| `wrapper.SettingsPack.getDhtBootstrapNodes()` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::DHT_BOOTSTRAP_NODES |
 | `wrapper.SettingsPack.getInteger(int)` | class | ported | rlibtorrent::SettingsPack::get_int |
-| `wrapper.SettingsPack.getMaxMetadataSize()` | class | todo |  |
-| `wrapper.SettingsPack.getPeerFingerprint()` | class | todo |  |
+| `wrapper.SettingsPack.getMaxMetadataSize()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::MAX_METADATA_SIZE |
+| `wrapper.SettingsPack.getPeerFingerprint()` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::PEER_FINGERPRINT |
 | `wrapper.SettingsPack.getString(int)` | class | ported | rlibtorrent::SettingsPack::get_str |
-| `wrapper.SettingsPack.getWebtorrentStunServer()` | class | todo |  |
+| `wrapper.SettingsPack.getWebtorrentStunServer()` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::WEBTORRENT_STUN_SERVER |
 | `wrapper.SettingsPack.hasValue(int)` | class | ported | rlibtorrent::SettingsPack::has |
-| `wrapper.SettingsPack.inactivityTimeout()` | class | todo |  |
-| `wrapper.SettingsPack.inactivityTimeout(int)` | class | todo |  |
+| `wrapper.SettingsPack.inactivityTimeout()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::INACTIVITY_TIMEOUT |
+| `wrapper.SettingsPack.inactivityTimeout(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::INACTIVITY_TIMEOUT |
 | `wrapper.SettingsPack.isEnableDht()` | class | ported | rlibtorrent::SettingsPack::get_bool(settings::bools::ENABLE_DHT) |
 | `wrapper.SettingsPack.isEnableLsd()` | class | ported | rlibtorrent::SettingsPack::get_bool(settings::bools::ENABLE_LSD) |
 | `wrapper.SettingsPack.listenInterfaces()` | class | ported | rlibtorrent::SettingsPack::set_str(settings::strings::LISTEN_INTERFACES, ..) |
 | `wrapper.SettingsPack.listenInterfaces(String)` | class | ported | rlibtorrent::SettingsPack::set_str(settings::strings::LISTEN_INTERFACES, ..) |
-| `wrapper.SettingsPack.maxPeerlistSize()` | class | todo |  |
-| `wrapper.SettingsPack.maxPeerlistSize(int)` | class | todo |  |
-| `wrapper.SettingsPack.maxQueuedDiskBytes()` | class | todo |  |
-| `wrapper.SettingsPack.maxQueuedDiskBytes(int)` | class | todo |  |
-| `wrapper.SettingsPack.maxWebtorrentOffers()` | class | todo |  |
-| `wrapper.SettingsPack.maxWebtorrentOffers(int)` | class | todo |  |
-| `wrapper.SettingsPack.minWebsocketAnnounceInterval()` | class | todo |  |
-| `wrapper.SettingsPack.minWebsocketAnnounceInterval(int)` | class | todo |  |
-| `wrapper.SettingsPack.natpmpGateway()` | class | todo |  |
-| `wrapper.SettingsPack.natpmpGateway(String)` | class | todo |  |
-| `wrapper.SettingsPack.natpmpLeaseDuration()` | class | todo |  |
-| `wrapper.SettingsPack.natpmpLeaseDuration(int)` | class | todo |  |
-| `wrapper.SettingsPack.seedingOutgoingConnections()` | class | todo |  |
-| `wrapper.SettingsPack.seedingOutgoingConnections(boolean)` | class | todo |  |
-| `wrapper.SettingsPack.sendBufferWatermark()` | class | todo |  |
-| `wrapper.SettingsPack.sendBufferWatermark(int)` | class | todo |  |
+| `wrapper.SettingsPack.maxPeerlistSize()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::MAX_PEERLIST_SIZE |
+| `wrapper.SettingsPack.maxPeerlistSize(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::MAX_PEERLIST_SIZE |
+| `wrapper.SettingsPack.maxQueuedDiskBytes()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::MAX_QUEUED_DISK_BYTES |
+| `wrapper.SettingsPack.maxQueuedDiskBytes(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::MAX_QUEUED_DISK_BYTES |
+| `wrapper.SettingsPack.maxWebtorrentOffers()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::MAX_WEBTORRENT_OFFERS |
+| `wrapper.SettingsPack.maxWebtorrentOffers(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::MAX_WEBTORRENT_OFFERS |
+| `wrapper.SettingsPack.minWebsocketAnnounceInterval()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::MIN_WEBSOCKET_ANNOUNCE_INTERVAL |
+| `wrapper.SettingsPack.minWebsocketAnnounceInterval(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::MIN_WEBSOCKET_ANNOUNCE_INTERVAL |
+| `wrapper.SettingsPack.natpmpGateway()` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::NATPMP_GATEWAY |
+| `wrapper.SettingsPack.natpmpGateway(String)` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::NATPMP_GATEWAY |
+| `wrapper.SettingsPack.natpmpLeaseDuration()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::NATPMP_LEASE_DURATION |
+| `wrapper.SettingsPack.natpmpLeaseDuration(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::NATPMP_LEASE_DURATION |
+| `wrapper.SettingsPack.seedingOutgoingConnections()` | class | ported | rlibtorrent::SettingsPack::set_bool with settings::bools::SEEDING_OUTGOING_CONNECTIONS |
+| `wrapper.SettingsPack.seedingOutgoingConnections(boolean)` | class | ported | rlibtorrent::SettingsPack::set_bool with settings::bools::SEEDING_OUTGOING_CONNECTIONS |
+| `wrapper.SettingsPack.sendBufferWatermark()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::SEND_BUFFER_WATERMARK |
+| `wrapper.SettingsPack.sendBufferWatermark(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::SEND_BUFFER_WATERMARK |
 | `wrapper.SettingsPack.setBoolean(int,boolean)` | class | ported | rlibtorrent::SettingsPack::set_bool |
 | `wrapper.SettingsPack.setBytes(int,byte[])` | class | todo |  |
-| `wrapper.SettingsPack.setDhtBootstrapNodes(String)` | class | todo |  |
+| `wrapper.SettingsPack.setDhtBootstrapNodes(String)` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::DHT_BOOTSTRAP_NODES |
 | `wrapper.SettingsPack.setEnableDht(boolean)` | class | ported | rlibtorrent::SettingsPack::set_bool(settings::bools::ENABLE_DHT, ..) |
 | `wrapper.SettingsPack.setEnableLsd(boolean)` | class | ported | rlibtorrent::SettingsPack::set_bool(settings::bools::ENABLE_LSD, ..) |
 | `wrapper.SettingsPack.setInteger(int,int)` | class | ported | rlibtorrent::SettingsPack::set_int |
-| `wrapper.SettingsPack.setMaxMetadataSize(int)` | class | todo |  |
-| `wrapper.SettingsPack.setPeerFingerprint(byte[])` | class | todo |  |
+| `wrapper.SettingsPack.setMaxMetadataSize(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::MAX_METADATA_SIZE |
+| `wrapper.SettingsPack.setPeerFingerprint(byte[])` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::PEER_FINGERPRINT |
 | `wrapper.SettingsPack.setString(int,String)` | class | ported | rlibtorrent::SettingsPack::set_str |
-| `wrapper.SettingsPack.setWebtorrentStunServer(String)` | class | todo |  |
-| `wrapper.SettingsPack.stopTrackerTimeout()` | class | todo |  |
-| `wrapper.SettingsPack.stopTrackerTimeout(int)` | class | todo |  |
+| `wrapper.SettingsPack.setWebtorrentStunServer(String)` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::WEBTORRENT_STUN_SERVER |
+| `wrapper.SettingsPack.stopTrackerTimeout()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::STOP_TRACKER_TIMEOUT |
+| `wrapper.SettingsPack.stopTrackerTimeout(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::STOP_TRACKER_TIMEOUT |
 | `wrapper.SettingsPack.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
-| `wrapper.SettingsPack.tickInterval()` | class | todo |  |
-| `wrapper.SettingsPack.tickInterval(int)` | class | todo |  |
+| `wrapper.SettingsPack.tickInterval()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::TICK_INTERVAL |
+| `wrapper.SettingsPack.tickInterval(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::TICK_INTERVAL |
 | `wrapper.SettingsPack.uploadRateLimit()` | class | ported | rlibtorrent::SettingsPack::set_int(settings::ints::UPLOAD_RATE_LIMIT, ..) |
 | `wrapper.SettingsPack.uploadRateLimit(int)` | class | ported | rlibtorrent::SettingsPack::set_int(settings::ints::UPLOAD_RATE_LIMIT, ..) |
-| `wrapper.SettingsPack.validateHttpsTrackers()` | class | todo |  |
-| `wrapper.SettingsPack.validateHttpsTrackers(boolean)` | class | todo |  |
-| `wrapper.SettingsPack.webtorrentConnectionTimeout()` | class | todo |  |
-| `wrapper.SettingsPack.webtorrentConnectionTimeout(int)` | class | todo |  |
+| `wrapper.SettingsPack.validateHttpsTrackers()` | class | ported | rlibtorrent::SettingsPack::set_bool with settings::bools::VALIDATE_HTTPS_TRACKERS |
+| `wrapper.SettingsPack.validateHttpsTrackers(boolean)` | class | ported | rlibtorrent::SettingsPack::set_bool with settings::bools::VALIDATE_HTTPS_TRACKERS |
+| `wrapper.SettingsPack.webtorrentConnectionTimeout()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::WEBTORRENT_CONNECTION_TIMEOUT |
+| `wrapper.SettingsPack.webtorrentConnectionTimeout(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::WEBTORRENT_CONNECTION_TIMEOUT |
 | `wrapper.Sha1Hash` | class | todo |  |
 | `wrapper.Sha1Hash.Sha1Hash()` | class | todo |  |
 | `wrapper.Sha1Hash.Sha1Hash(String)` | class | todo |  |
@@ -973,8 +973,8 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.AbstractAlert.toString()` | class | todo |  |
 | `wrapper.alerts.AbstractAlert.type()` | class | todo |  |
 | `wrapper.alerts.AbstractAlert.what()` | class | todo |  |
-| `wrapper.alerts.AddTorrentAlert` | class | todo |  |
-| `wrapper.alerts.AddTorrentAlert.error()` | class | todo |  |
+| `wrapper.alerts.AddTorrentAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.AddTorrentAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
 | `wrapper.alerts.AddTorrentAlert.params()` | class | todo |  |
 | `wrapper.alerts.Alert` | interface | todo |  |
 | `wrapper.alerts.AlertType` | enum | todo |  |
@@ -983,182 +983,182 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.Alerts` | class | todo |  |
 | `wrapper.alerts.Alerts.NUM_ALERT_TYPES` | class | todo |  |
 | `wrapper.alerts.Alerts.cast(alert)` | class | todo |  |
-| `wrapper.alerts.AlertsDroppedAlert` | class | todo |  |
-| `wrapper.alerts.BlockDownloadingAlert` | class | todo |  |
-| `wrapper.alerts.BlockDownloadingAlert.blockIndex()` | class | todo |  |
-| `wrapper.alerts.BlockDownloadingAlert.pieceIndex()` | class | todo |  |
-| `wrapper.alerts.BlockFinishedAlert` | class | todo |  |
-| `wrapper.alerts.BlockFinishedAlert.blockIndex()` | class | todo |  |
-| `wrapper.alerts.BlockFinishedAlert.pieceIndex()` | class | todo |  |
-| `wrapper.alerts.BlockTimeoutAlert` | class | todo |  |
-| `wrapper.alerts.BlockTimeoutAlert.blockIndex()` | class | todo |  |
-| `wrapper.alerts.BlockTimeoutAlert.pieceIndex()` | class | todo |  |
-| `wrapper.alerts.BlockUploadedAlert` | class | todo |  |
-| `wrapper.alerts.BlockUploadedAlert.blockIndex()` | class | todo |  |
-| `wrapper.alerts.BlockUploadedAlert.pieceIndex()` | class | todo |  |
+| `wrapper.alerts.AlertsDroppedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.BlockDownloadingAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.BlockDownloadingAlert.blockIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "block_index") |
+| `wrapper.alerts.BlockDownloadingAlert.pieceIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "piece_index") |
+| `wrapper.alerts.BlockFinishedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.BlockFinishedAlert.blockIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "block_index") |
+| `wrapper.alerts.BlockFinishedAlert.pieceIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "piece_index") |
+| `wrapper.alerts.BlockTimeoutAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.BlockTimeoutAlert.blockIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "block_index") |
+| `wrapper.alerts.BlockTimeoutAlert.pieceIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "piece_index") |
+| `wrapper.alerts.BlockUploadedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.BlockUploadedAlert.blockIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "block_index") |
+| `wrapper.alerts.BlockUploadedAlert.pieceIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "piece_index") |
 | `wrapper.alerts.CacheFlushedAlert` | class | todo |  |
 | `wrapper.alerts.CloseReason` | enum | todo |  |
 | `wrapper.alerts.CloseReason.fromSwig(int)` | enum | todo |  |
 | `wrapper.alerts.CloseReason.swig()` | enum | todo |  |
-| `wrapper.alerts.DhtAnnounceAlert` | class | todo |  |
-| `wrapper.alerts.DhtAnnounceAlert.infoHash()` | class | todo |  |
-| `wrapper.alerts.DhtAnnounceAlert.ip()` | class | todo |  |
-| `wrapper.alerts.DhtAnnounceAlert.port()` | class | todo |  |
+| `wrapper.alerts.DhtAnnounceAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.DhtAnnounceAlert.infoHash()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "info_hash") |
+| `wrapper.alerts.DhtAnnounceAlert.ip()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "ip") |
+| `wrapper.alerts.DhtAnnounceAlert.port()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "port") |
 | `wrapper.alerts.DhtBootstrapAlert` | class | todo |  |
-| `wrapper.alerts.DhtDirectResponseAlert` | class | todo |  |
-| `wrapper.alerts.DhtDirectResponseAlert.endpoint()` | class | todo |  |
+| `wrapper.alerts.DhtDirectResponseAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.DhtDirectResponseAlert.endpoint()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "endpoint") |
 | `wrapper.alerts.DhtDirectResponseAlert.response()` | class | todo |  |
 | `wrapper.alerts.DhtDirectResponseAlert.userdata()` | class | todo |  |
-| `wrapper.alerts.DhtErrorAlert` | class | todo |  |
-| `wrapper.alerts.DhtErrorAlert.error()` | class | todo |  |
+| `wrapper.alerts.DhtErrorAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.DhtErrorAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
 | `wrapper.alerts.DhtErrorAlert.operation()` | class | todo |  |
-| `wrapper.alerts.DhtGetPeersAlert` | class | todo |  |
-| `wrapper.alerts.DhtGetPeersAlert.infoHash()` | class | todo |  |
-| `wrapper.alerts.DhtGetPeersReplyAlert` | class | todo |  |
-| `wrapper.alerts.DhtGetPeersReplyAlert.infoHash()` | class | todo |  |
+| `wrapper.alerts.DhtGetPeersAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.DhtGetPeersAlert.infoHash()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "info_hash") |
+| `wrapper.alerts.DhtGetPeersReplyAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.DhtGetPeersReplyAlert.infoHash()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "info_hash") |
 | `wrapper.alerts.DhtGetPeersReplyAlert.numPeers()` | class | todo |  |
 | `wrapper.alerts.DhtGetPeersReplyAlert.peers()` | class | todo |  |
-| `wrapper.alerts.DhtImmutableItemAlert` | class | todo |  |
+| `wrapper.alerts.DhtImmutableItemAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.DhtImmutableItemAlert.item()` | class | todo |  |
-| `wrapper.alerts.DhtImmutableItemAlert.target()` | class | todo |  |
-| `wrapper.alerts.DhtLiveNodesAlert` | class | todo |  |
-| `wrapper.alerts.DhtLiveNodesAlert.nodeId()` | class | todo |  |
+| `wrapper.alerts.DhtImmutableItemAlert.target()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "target") |
+| `wrapper.alerts.DhtLiveNodesAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.DhtLiveNodesAlert.nodeId()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "node_id") |
 | `wrapper.alerts.DhtLiveNodesAlert.nodes()` | class | todo |  |
 | `wrapper.alerts.DhtLiveNodesAlert.numNodes()` | class | todo |  |
-| `wrapper.alerts.DhtLogAlert` | class | todo |  |
-| `wrapper.alerts.DhtLogAlert.logMessage()` | class | todo |  |
-| `wrapper.alerts.DhtLogAlert.module()` | class | todo |  |
-| `wrapper.alerts.DhtMutableItemAlert` | class | todo |  |
+| `wrapper.alerts.DhtLogAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.DhtLogAlert.logMessage()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "log_message") |
+| `wrapper.alerts.DhtLogAlert.module()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "module") |
+| `wrapper.alerts.DhtMutableItemAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.DhtMutableItemAlert.item()` | class | todo |  |
-| `wrapper.alerts.DhtMutableItemAlert.key()` | class | todo |  |
-| `wrapper.alerts.DhtMutableItemAlert.salt()` | class | todo |  |
-| `wrapper.alerts.DhtMutableItemAlert.seq()` | class | todo |  |
-| `wrapper.alerts.DhtMutableItemAlert.signature()` | class | todo |  |
-| `wrapper.alerts.DhtOutgoingGetPeersAlert` | class | todo |  |
-| `wrapper.alerts.DhtOutgoingGetPeersAlert.endpoint()` | class | todo |  |
-| `wrapper.alerts.DhtOutgoingGetPeersAlert.infoHash()` | class | todo |  |
-| `wrapper.alerts.DhtOutgoingGetPeersAlert.obfuscatedInfoHash()` | class | todo |  |
-| `wrapper.alerts.DhtPktAlert` | class | todo |  |
-| `wrapper.alerts.DhtPktAlert.direction()` | class | todo |  |
-| `wrapper.alerts.DhtPktAlert.node()` | class | todo |  |
+| `wrapper.alerts.DhtMutableItemAlert.key()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "key") |
+| `wrapper.alerts.DhtMutableItemAlert.salt()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "salt") |
+| `wrapper.alerts.DhtMutableItemAlert.seq()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "seq") |
+| `wrapper.alerts.DhtMutableItemAlert.signature()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "signature") |
+| `wrapper.alerts.DhtOutgoingGetPeersAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.DhtOutgoingGetPeersAlert.endpoint()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "endpoint") |
+| `wrapper.alerts.DhtOutgoingGetPeersAlert.infoHash()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "info_hash") |
+| `wrapper.alerts.DhtOutgoingGetPeersAlert.obfuscatedInfoHash()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "obfuscated_info_hash") |
+| `wrapper.alerts.DhtPktAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.DhtPktAlert.direction()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "direction") |
+| `wrapper.alerts.DhtPktAlert.node()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "node") |
 | `wrapper.alerts.DhtPktAlert.pktBuf()` | class | todo |  |
-| `wrapper.alerts.DhtPutAlert` | class | todo |  |
-| `wrapper.alerts.DhtPutAlert.publicKey()` | class | todo |  |
-| `wrapper.alerts.DhtPutAlert.salt()` | class | todo |  |
-| `wrapper.alerts.DhtPutAlert.seq()` | class | todo |  |
-| `wrapper.alerts.DhtPutAlert.signature()` | class | todo |  |
-| `wrapper.alerts.DhtPutAlert.target()` | class | todo |  |
-| `wrapper.alerts.DhtReplyAlert` | class | todo |  |
-| `wrapper.alerts.DhtReplyAlert.numPeers()` | class | todo |  |
-| `wrapper.alerts.DhtSampleInfohashesAlert` | class | todo |  |
-| `wrapper.alerts.DhtSampleInfohashesAlert.endpoint()` | class | todo |  |
-| `wrapper.alerts.DhtSampleInfohashesAlert.interval()` | class | todo |  |
+| `wrapper.alerts.DhtPutAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.DhtPutAlert.publicKey()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "public_key") |
+| `wrapper.alerts.DhtPutAlert.salt()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "salt") |
+| `wrapper.alerts.DhtPutAlert.seq()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "seq") |
+| `wrapper.alerts.DhtPutAlert.signature()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "signature") |
+| `wrapper.alerts.DhtPutAlert.target()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "target") |
+| `wrapper.alerts.DhtReplyAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.DhtReplyAlert.numPeers()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "num_peers") |
+| `wrapper.alerts.DhtSampleInfohashesAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.DhtSampleInfohashesAlert.endpoint()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "endpoint") |
+| `wrapper.alerts.DhtSampleInfohashesAlert.interval()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "interval") |
 | `wrapper.alerts.DhtSampleInfohashesAlert.nodes()` | class | todo |  |
-| `wrapper.alerts.DhtSampleInfohashesAlert.numInfohashes()` | class | todo |  |
+| `wrapper.alerts.DhtSampleInfohashesAlert.numInfohashes()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "num_infohashes") |
 | `wrapper.alerts.DhtSampleInfohashesAlert.numNodes()` | class | todo |  |
 | `wrapper.alerts.DhtSampleInfohashesAlert.numSamples()` | class | todo |  |
 | `wrapper.alerts.DhtSampleInfohashesAlert.samples()` | class | todo |  |
-| `wrapper.alerts.DhtStatsAlert` | class | todo |  |
+| `wrapper.alerts.DhtStatsAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.DhtStatsAlert.activeRequests()` | class | todo |  |
 | `wrapper.alerts.DhtStatsAlert.routingTable()` | class | todo |  |
-| `wrapper.alerts.ExternalIpAlert` | class | todo |  |
-| `wrapper.alerts.ExternalIpAlert.externalAddress()` | class | todo |  |
-| `wrapper.alerts.FastresumeRejectedAlert` | class | todo |  |
-| `wrapper.alerts.FastresumeRejectedAlert.error()` | class | todo |  |
-| `wrapper.alerts.FastresumeRejectedAlert.filePath()` | class | todo |  |
+| `wrapper.alerts.ExternalIpAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.ExternalIpAlert.externalAddress()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "external_address") |
+| `wrapper.alerts.FastresumeRejectedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.FastresumeRejectedAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.FastresumeRejectedAlert.filePath()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "file_path") |
 | `wrapper.alerts.FastresumeRejectedAlert.operation()` | class | todo |  |
-| `wrapper.alerts.FileCompletedAlert` | class | todo |  |
-| `wrapper.alerts.FileCompletedAlert.index()` | class | todo |  |
-| `wrapper.alerts.FileErrorAlert` | class | todo |  |
-| `wrapper.alerts.FileErrorAlert.error()` | class | todo |  |
-| `wrapper.alerts.FileErrorAlert.filename()` | class | todo |  |
+| `wrapper.alerts.FileCompletedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.FileCompletedAlert.index()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "index") |
+| `wrapper.alerts.FileErrorAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.FileErrorAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.FileErrorAlert.filename()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "filename") |
 | `wrapper.alerts.FileErrorAlert.operation()` | class | todo |  |
-| `wrapper.alerts.FilePrioAlert` | class | todo |  |
-| `wrapper.alerts.FilePrioAlert.error()` | class | todo |  |
+| `wrapper.alerts.FilePrioAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.FilePrioAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
 | `wrapper.alerts.FilePrioAlert.operation()` | class | todo |  |
-| `wrapper.alerts.FilePrioritiesAlert` | class | todo |  |
+| `wrapper.alerts.FilePrioritiesAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.FilePrioritiesAlert.priorities()` | class | todo |  |
-| `wrapper.alerts.FileProgressAlert` | class | todo |  |
+| `wrapper.alerts.FileProgressAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.FileProgressAlert.FileProgressAlert(file_progress_alert)` | class | todo |  |
 | `wrapper.alerts.FileProgressAlert.getFiles()` | class | todo |  |
-| `wrapper.alerts.FileRenameFailedAlert` | class | todo |  |
+| `wrapper.alerts.FileRenameFailedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.FileRenameFailedAlert.FileRenameFailedAlert(file_rename_failed_alert)` | class | todo |  |
-| `wrapper.alerts.FileRenameFailedAlert.getError()` | class | todo |  |
-| `wrapper.alerts.FileRenameFailedAlert.getIndex()` | class | todo |  |
-| `wrapper.alerts.FileRenamedAlert` | class | todo |  |
+| `wrapper.alerts.FileRenameFailedAlert.getError()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.FileRenameFailedAlert.getIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "index") |
+| `wrapper.alerts.FileRenamedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.FileRenamedAlert.FileRenamedAlert(file_renamed_alert)` | class | todo |  |
-| `wrapper.alerts.FileRenamedAlert.index()` | class | todo |  |
-| `wrapper.alerts.FileRenamedAlert.newName()` | class | todo |  |
-| `wrapper.alerts.FileStatusAlert` | class | todo |  |
+| `wrapper.alerts.FileRenamedAlert.index()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "index") |
+| `wrapper.alerts.FileRenamedAlert.newName()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "new_name") |
+| `wrapper.alerts.FileStatusAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.FileStatusAlert.openFileIndices()` | class | todo |  |
-| `wrapper.alerts.HashFailedAlert` | class | todo |  |
-| `wrapper.alerts.HashFailedAlert.pieceIndex()` | class | todo |  |
-| `wrapper.alerts.I2pAlert` | class | todo |  |
+| `wrapper.alerts.HashFailedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.HashFailedAlert.pieceIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "piece_index") |
+| `wrapper.alerts.I2pAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.I2pAlert.I2pAlert(i2p_alert)` | class | todo |  |
-| `wrapper.alerts.I2pAlert.getError()` | class | todo |  |
-| `wrapper.alerts.IncomingConnectionAlert` | class | todo |  |
-| `wrapper.alerts.IncomingConnectionAlert.endpoint()` | class | todo |  |
-| `wrapper.alerts.IncomingConnectionAlert.socketType()` | class | todo |  |
-| `wrapper.alerts.IncomingRequestAlert` | class | todo |  |
+| `wrapper.alerts.I2pAlert.getError()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.IncomingConnectionAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.IncomingConnectionAlert.endpoint()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "endpoint") |
+| `wrapper.alerts.IncomingConnectionAlert.socketType()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "socket_type") |
+| `wrapper.alerts.IncomingRequestAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.IncomingRequestAlert.IncomingRequestAlert(incoming_request_alert)` | class | todo |  |
 | `wrapper.alerts.IncomingRequestAlert.request()` | class | todo |  |
-| `wrapper.alerts.InvalidRequestAlert` | class | todo |  |
+| `wrapper.alerts.InvalidRequestAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.InvalidRequestAlert.InvalidRequestAlert(invalid_request_alert)` | class | todo |  |
 | `wrapper.alerts.InvalidRequestAlert.getRequest()` | class | todo |  |
-| `wrapper.alerts.IpBanAlert` | class | todo |  |
-| `wrapper.alerts.IpBanAlert.bannedAddress()` | class | todo |  |
-| `wrapper.alerts.ListenFailedAlert` | class | todo |  |
-| `wrapper.alerts.ListenFailedAlert.address()` | class | todo |  |
-| `wrapper.alerts.ListenFailedAlert.error()` | class | todo |  |
-| `wrapper.alerts.ListenFailedAlert.listenInterface()` | class | todo |  |
+| `wrapper.alerts.IpBanAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.IpBanAlert.bannedAddress()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "banned_address") |
+| `wrapper.alerts.ListenFailedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.ListenFailedAlert.address()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "address") |
+| `wrapper.alerts.ListenFailedAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.ListenFailedAlert.listenInterface()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "listen_interface") |
 | `wrapper.alerts.ListenFailedAlert.operation()` | class | todo |  |
-| `wrapper.alerts.ListenFailedAlert.port()` | class | todo |  |
-| `wrapper.alerts.ListenFailedAlert.socketType()` | class | todo |  |
-| `wrapper.alerts.ListenSucceededAlert` | class | todo |  |
-| `wrapper.alerts.ListenSucceededAlert.address()` | class | todo |  |
-| `wrapper.alerts.ListenSucceededAlert.port()` | class | todo |  |
-| `wrapper.alerts.ListenSucceededAlert.socketType()` | class | todo |  |
-| `wrapper.alerts.LogAlert` | class | todo |  |
-| `wrapper.alerts.LogAlert.logMessage()` | class | todo |  |
-| `wrapper.alerts.LsdErrorAlert` | class | todo |  |
-| `wrapper.alerts.LsdErrorAlert.error()` | class | todo |  |
-| `wrapper.alerts.LsdPeerAlert` | class | todo |  |
-| `wrapper.alerts.MetadataFailedAlert` | class | todo |  |
-| `wrapper.alerts.MetadataFailedAlert.getError()` | class | todo |  |
+| `wrapper.alerts.ListenFailedAlert.port()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "port") |
+| `wrapper.alerts.ListenFailedAlert.socketType()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "socket_type") |
+| `wrapper.alerts.ListenSucceededAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.ListenSucceededAlert.address()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "address") |
+| `wrapper.alerts.ListenSucceededAlert.port()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "port") |
+| `wrapper.alerts.ListenSucceededAlert.socketType()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "socket_type") |
+| `wrapper.alerts.LogAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.LogAlert.logMessage()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "log_message") |
+| `wrapper.alerts.LsdErrorAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.LsdErrorAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.LsdPeerAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.MetadataFailedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.MetadataFailedAlert.getError()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
 | `wrapper.alerts.MetadataReceivedAlert` | class | todo |  |
-| `wrapper.alerts.OversizedFileAlert` | class | todo |  |
+| `wrapper.alerts.OversizedFileAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.PeerAlert` | class | todo |  |
 | `wrapper.alerts.PeerAlert.endpoint()` | class | todo |  |
 | `wrapper.alerts.PeerAlert.peerId()` | class | todo |  |
-| `wrapper.alerts.PeerBanAlert` | class | todo |  |
+| `wrapper.alerts.PeerBanAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.PeerBanAlert.PeerBanAlert(peer_ban_alert)` | class | todo |  |
-| `wrapper.alerts.PeerBlockedAlert` | class | todo |  |
-| `wrapper.alerts.PeerBlockedAlert.reason()` | class | todo |  |
-| `wrapper.alerts.PeerConnectAlert` | class | todo |  |
-| `wrapper.alerts.PeerConnectAlert.socketType()` | class | todo |  |
-| `wrapper.alerts.PeerDisconnectedAlert` | class | todo |  |
-| `wrapper.alerts.PeerDisconnectedAlert.error()` | class | todo |  |
+| `wrapper.alerts.PeerBlockedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.PeerBlockedAlert.reason()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "reason") |
+| `wrapper.alerts.PeerConnectAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.PeerConnectAlert.socketType()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "socket_type") |
+| `wrapper.alerts.PeerDisconnectedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.PeerDisconnectedAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
 | `wrapper.alerts.PeerDisconnectedAlert.operation()` | class | todo |  |
-| `wrapper.alerts.PeerDisconnectedAlert.reason()` | class | todo |  |
-| `wrapper.alerts.PeerDisconnectedAlert.socketType()` | class | todo |  |
-| `wrapper.alerts.PeerErrorAlert` | class | todo |  |
-| `wrapper.alerts.PeerErrorAlert.error()` | class | todo |  |
+| `wrapper.alerts.PeerDisconnectedAlert.reason()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "reason") |
+| `wrapper.alerts.PeerDisconnectedAlert.socketType()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "socket_type") |
+| `wrapper.alerts.PeerErrorAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.PeerErrorAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
 | `wrapper.alerts.PeerErrorAlert.operation()` | class | todo |  |
-| `wrapper.alerts.PeerInfoAlert` | class | todo |  |
+| `wrapper.alerts.PeerInfoAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.PeerInfoAlert.getPeerInfo()` | class | todo |  |
-| `wrapper.alerts.PeerLogAlert` | class | todo |  |
-| `wrapper.alerts.PeerLogAlert.direction()` | class | todo |  |
+| `wrapper.alerts.PeerLogAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.PeerLogAlert.direction()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "direction") |
 | `wrapper.alerts.PeerLogAlert.event()` | class | todo |  |
-| `wrapper.alerts.PeerLogAlert.eventType()` | class | todo |  |
-| `wrapper.alerts.PeerLogAlert.logMessage()` | class | todo |  |
-| `wrapper.alerts.PeerSnubbedAlert` | class | todo |  |
+| `wrapper.alerts.PeerLogAlert.eventType()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "event_type") |
+| `wrapper.alerts.PeerLogAlert.logMessage()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "log_message") |
+| `wrapper.alerts.PeerSnubbedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.PeerSnubbedAlert.PeerSnubbedAlert(peer_snubbed_alert)` | class | todo |  |
-| `wrapper.alerts.PeerUnsnubbedAlert` | class | todo |  |
+| `wrapper.alerts.PeerUnsnubbedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.PeerUnsnubbedAlert.PeerUnsnubbedAlert(peer_unsnubbed_alert)` | class | todo |  |
-| `wrapper.alerts.PerformanceAlert` | class | todo |  |
+| `wrapper.alerts.PerformanceAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.PerformanceAlert.PerformanceAlert(performance_alert)` | class | todo |  |
-| `wrapper.alerts.PerformanceAlert.getWarningCode()` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert` | class | todo |  |
+| `wrapper.alerts.PerformanceAlert.getWarningCode()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "warning_code") |
+| `wrapper.alerts.PickerLogAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.PickerLogAlert.BACKUP1` | class | todo |  |
 | `wrapper.alerts.PickerLogAlert.BACKUP2` | class | todo |  |
 | `wrapper.alerts.PickerLogAlert.END_GAME` | class | todo |  |
@@ -1176,127 +1176,127 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.PickerLogAlert.SEQUENTIAL_PIECES` | class | todo |  |
 | `wrapper.alerts.PickerLogAlert.SUGGESTED_PIECES` | class | todo |  |
 | `wrapper.alerts.PickerLogAlert.TIME_CRITICAL` | class | todo |  |
-| `wrapper.alerts.PickerLogAlert.pickerFlags()` | class | todo |  |
-| `wrapper.alerts.PieceAvailabilityAlert` | class | todo |  |
+| `wrapper.alerts.PickerLogAlert.pickerFlags()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "picker_flags") |
+| `wrapper.alerts.PieceAvailabilityAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.PieceAvailabilityAlert.getPieceAvailability()` | class | todo |  |
-| `wrapper.alerts.PieceFinishedAlert` | class | todo |  |
-| `wrapper.alerts.PieceFinishedAlert.pieceIndex()` | class | todo |  |
-| `wrapper.alerts.PieceInfoAlert` | class | todo |  |
+| `wrapper.alerts.PieceFinishedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.PieceFinishedAlert.pieceIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "piece_index") |
+| `wrapper.alerts.PieceInfoAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.PieceInfoAlert.getBlockData()` | class | todo |  |
 | `wrapper.alerts.PieceInfoAlert.getPieceInfo()` | class | todo |  |
-| `wrapper.alerts.PortmapAlert` | class | todo |  |
-| `wrapper.alerts.PortmapAlert.externalPort()` | class | todo |  |
-| `wrapper.alerts.PortmapAlert.mapProtocol()` | class | todo |  |
-| `wrapper.alerts.PortmapAlert.mapTransport()` | class | todo |  |
-| `wrapper.alerts.PortmapAlert.mapping()` | class | todo |  |
-| `wrapper.alerts.PortmapErrorAlert` | class | todo |  |
-| `wrapper.alerts.PortmapErrorAlert.error()` | class | todo |  |
-| `wrapper.alerts.PortmapErrorAlert.mapTransport()` | class | todo |  |
-| `wrapper.alerts.PortmapErrorAlert.mapping()` | class | todo |  |
-| `wrapper.alerts.PortmapLogAlert` | class | todo |  |
-| `wrapper.alerts.PortmapLogAlert.logMessage()` | class | todo |  |
+| `wrapper.alerts.PortmapAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.PortmapAlert.externalPort()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "external_port") |
+| `wrapper.alerts.PortmapAlert.mapProtocol()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "map_protocol") |
+| `wrapper.alerts.PortmapAlert.mapTransport()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "map_transport") |
+| `wrapper.alerts.PortmapAlert.mapping()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "mapping") |
+| `wrapper.alerts.PortmapErrorAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.PortmapErrorAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.PortmapErrorAlert.mapTransport()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "map_transport") |
+| `wrapper.alerts.PortmapErrorAlert.mapping()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "mapping") |
+| `wrapper.alerts.PortmapLogAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.PortmapLogAlert.logMessage()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "log_message") |
 | `wrapper.alerts.PortmapLogAlert.mapType()` | class | todo |  |
-| `wrapper.alerts.ReadPieceAlert` | class | todo |  |
+| `wrapper.alerts.ReadPieceAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.ReadPieceAlert.bufferPtr()` | class | todo |  |
-| `wrapper.alerts.ReadPieceAlert.error()` | class | todo |  |
-| `wrapper.alerts.ReadPieceAlert.piece()` | class | todo |  |
-| `wrapper.alerts.ReadPieceAlert.size()` | class | todo |  |
-| `wrapper.alerts.RequestDroppedAlert` | class | todo |  |
+| `wrapper.alerts.ReadPieceAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.ReadPieceAlert.piece()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "piece") |
+| `wrapper.alerts.ReadPieceAlert.size()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "size") |
+| `wrapper.alerts.RequestDroppedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.RequestDroppedAlert.RequestDroppedAlert(request_dropped_alert)` | class | todo |  |
-| `wrapper.alerts.RequestDroppedAlert.getBlockIndex()` | class | todo |  |
-| `wrapper.alerts.RequestDroppedAlert.getPieceIndex()` | class | todo |  |
-| `wrapper.alerts.SaveResumeDataAlert` | class | todo |  |
+| `wrapper.alerts.RequestDroppedAlert.getBlockIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "block_index") |
+| `wrapper.alerts.RequestDroppedAlert.getPieceIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "piece_index") |
+| `wrapper.alerts.SaveResumeDataAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.SaveResumeDataAlert.params()` | class | todo |  |
-| `wrapper.alerts.SaveResumeDataFailedAlert` | class | todo |  |
-| `wrapper.alerts.SaveResumeDataFailedAlert.error()` | class | todo |  |
-| `wrapper.alerts.ScrapeFailedAlert` | class | todo |  |
+| `wrapper.alerts.SaveResumeDataFailedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.SaveResumeDataFailedAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.ScrapeFailedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.ScrapeFailedAlert.ScrapeFailedAlert(scrape_failed_alert)` | class | todo |  |
-| `wrapper.alerts.ScrapeFailedAlert.error()` | class | todo |  |
-| `wrapper.alerts.ScrapeFailedAlert.errorMessage()` | class | todo |  |
-| `wrapper.alerts.ScrapeReplyAlert` | class | todo |  |
+| `wrapper.alerts.ScrapeFailedAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.ScrapeFailedAlert.errorMessage()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error_message") |
+| `wrapper.alerts.ScrapeReplyAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.ScrapeReplyAlert.ScrapeReplyAlert(scrape_reply_alert)` | class | todo |  |
-| `wrapper.alerts.ScrapeReplyAlert.getComplete()` | class | todo |  |
-| `wrapper.alerts.ScrapeReplyAlert.getIncomplete()` | class | todo |  |
-| `wrapper.alerts.SessionErrorAlert` | class | todo |  |
-| `wrapper.alerts.SessionErrorAlert.error()` | class | todo |  |
+| `wrapper.alerts.ScrapeReplyAlert.getComplete()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "complete") |
+| `wrapper.alerts.ScrapeReplyAlert.getIncomplete()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "incomplete") |
+| `wrapper.alerts.SessionErrorAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.SessionErrorAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
 | `wrapper.alerts.SessionStatsAlert` | class | todo |  |
 | `wrapper.alerts.SessionStatsAlert.value(int)` | class | todo |  |
 | `wrapper.alerts.SessionStatsHeaderAlert` | class | todo |  |
 | `wrapper.alerts.SocketType` | enum | todo |  |
 | `wrapper.alerts.SocketType.fromSwig(int)` | enum | todo |  |
 | `wrapper.alerts.SocketType.swig()` | enum | todo |  |
-| `wrapper.alerts.Socks5Alert` | class | todo |  |
-| `wrapper.alerts.StateChangedAlert` | class | todo |  |
+| `wrapper.alerts.Socks5Alert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.StateChangedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.StateChangedAlert.StateChangedAlert(state_changed_alert)` | class | todo |  |
-| `wrapper.alerts.StateChangedAlert.getPrevState()` | class | todo |  |
-| `wrapper.alerts.StateChangedAlert.getState()` | class | todo |  |
-| `wrapper.alerts.StateUpdateAlert` | class | todo |  |
+| `wrapper.alerts.StateChangedAlert.getPrevState()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "prev_state") |
+| `wrapper.alerts.StateChangedAlert.getState()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "state") |
+| `wrapper.alerts.StateUpdateAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.StateUpdateAlert.status()` | class | todo |  |
-| `wrapper.alerts.StorageMovedAlert` | class | todo |  |
+| `wrapper.alerts.StorageMovedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.StorageMovedAlert.StorageMovedAlert(storage_moved_alert)` | class | todo |  |
-| `wrapper.alerts.StorageMovedAlert.storagePath()` | class | todo |  |
-| `wrapper.alerts.StorageMovedFailedAlert` | class | todo |  |
-| `wrapper.alerts.StorageMovedFailedAlert.error()` | class | todo |  |
-| `wrapper.alerts.StorageMovedFailedAlert.filePath()` | class | todo |  |
+| `wrapper.alerts.StorageMovedAlert.storagePath()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "storage_path") |
+| `wrapper.alerts.StorageMovedFailedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.StorageMovedFailedAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.StorageMovedFailedAlert.filePath()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "file_path") |
 | `wrapper.alerts.StorageMovedFailedAlert.operation()` | class | todo |  |
 | `wrapper.alerts.TorrentAlert` | class | todo |  |
 | `wrapper.alerts.TorrentAlert.handle()` | class | todo |  |
 | `wrapper.alerts.TorrentAlert.torrentName()` | class | todo |  |
 | `wrapper.alerts.TorrentCheckedAlert` | class | todo |  |
-| `wrapper.alerts.TorrentConflictAlert` | class | todo |  |
+| `wrapper.alerts.TorrentConflictAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.TorrentConflictAlert.getConflictingTorrent()` | class | todo |  |
 | `wrapper.alerts.TorrentConflictAlert.getMetadata()` | class | todo |  |
-| `wrapper.alerts.TorrentDeleteFailedAlert` | class | todo |  |
+| `wrapper.alerts.TorrentDeleteFailedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.TorrentDeleteFailedAlert.TorrentDeleteFailedAlert(torrent_delete_failed_alert)` | class | todo |  |
-| `wrapper.alerts.TorrentDeleteFailedAlert.getError()` | class | todo |  |
+| `wrapper.alerts.TorrentDeleteFailedAlert.getError()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
 | `wrapper.alerts.TorrentDeleteFailedAlert.getInfoHash()` | class | todo |  |
-| `wrapper.alerts.TorrentDeletedAlert` | class | todo |  |
+| `wrapper.alerts.TorrentDeletedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.TorrentDeletedAlert.TorrentDeletedAlert(torrent_deleted_alert)` | class | todo |  |
-| `wrapper.alerts.TorrentDeletedAlert.getInfoHashes()` | class | todo |  |
-| `wrapper.alerts.TorrentErrorAlert` | class | todo |  |
-| `wrapper.alerts.TorrentErrorAlert.error()` | class | todo |  |
-| `wrapper.alerts.TorrentErrorAlert.filename()` | class | todo |  |
+| `wrapper.alerts.TorrentDeletedAlert.getInfoHashes()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "info_hashes") |
+| `wrapper.alerts.TorrentErrorAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.TorrentErrorAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.TorrentErrorAlert.filename()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "filename") |
 | `wrapper.alerts.TorrentFinishedAlert` | class | todo |  |
 | `wrapper.alerts.TorrentFinishedAlert.TorrentFinishedAlert(torrent_finished_alert)` | class | todo |  |
-| `wrapper.alerts.TorrentLogAlert` | class | todo |  |
-| `wrapper.alerts.TorrentLogAlert.logMessage()` | class | todo |  |
+| `wrapper.alerts.TorrentLogAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.TorrentLogAlert.logMessage()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "log_message") |
 | `wrapper.alerts.TorrentNeedCertAlert` | class | todo |  |
 | `wrapper.alerts.TorrentPausedAlert` | class | todo |  |
 | `wrapper.alerts.TorrentPausedAlert.TorrentPausedAlert(torrent_paused_alert)` | class | todo |  |
-| `wrapper.alerts.TorrentRemovedAlert` | class | todo |  |
+| `wrapper.alerts.TorrentRemovedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.TorrentRemovedAlert.infoHash()` | class | todo |  |
 | `wrapper.alerts.TorrentResumedAlert` | class | todo |  |
 | `wrapper.alerts.TorrentResumedAlert.TorrentResumedAlert(torrent_resumed_alert)` | class | todo |  |
 | `wrapper.alerts.TrackerAlert` | class | todo |  |
 | `wrapper.alerts.TrackerAlert.localEndpoint()` | class | todo |  |
 | `wrapper.alerts.TrackerAlert.trackerUrl()` | class | todo |  |
-| `wrapper.alerts.TrackerAnnounceAlert` | class | todo |  |
+| `wrapper.alerts.TrackerAnnounceAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.TrackerAnnounceAlert.TrackerAnnounceAlert(tracker_announce_alert)` | class | todo |  |
-| `wrapper.alerts.TrackerAnnounceAlert.getEvent()` | class | todo |  |
-| `wrapper.alerts.TrackerErrorAlert` | class | todo |  |
-| `wrapper.alerts.TrackerErrorAlert.error()` | class | todo |  |
-| `wrapper.alerts.TrackerErrorAlert.errorMessage()` | class | todo |  |
-| `wrapper.alerts.TrackerErrorAlert.timesInRow()` | class | todo |  |
-| `wrapper.alerts.TrackerListAlert` | class | todo |  |
+| `wrapper.alerts.TrackerAnnounceAlert.getEvent()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "event") |
+| `wrapper.alerts.TrackerErrorAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.TrackerErrorAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.TrackerErrorAlert.errorMessage()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error_message") |
+| `wrapper.alerts.TrackerErrorAlert.timesInRow()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "times_in_row") |
+| `wrapper.alerts.TrackerListAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.TrackerListAlert.getTrackers()` | class | todo |  |
-| `wrapper.alerts.TrackerReplyAlert` | class | todo |  |
+| `wrapper.alerts.TrackerReplyAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.TrackerReplyAlert.TrackerReplyAlert(tracker_reply_alert)` | class | todo |  |
-| `wrapper.alerts.TrackerReplyAlert.numPeers()` | class | todo |  |
-| `wrapper.alerts.TrackerWarningAlert` | class | todo |  |
-| `wrapper.alerts.TrackerWarningAlert.warningMessage()` | class | todo |  |
-| `wrapper.alerts.TrackeridAlert` | class | todo |  |
-| `wrapper.alerts.TrackeridAlert.trackerId()` | class | todo |  |
-| `wrapper.alerts.UdpErrorAlert` | class | todo |  |
-| `wrapper.alerts.UdpErrorAlert.endpoint()` | class | todo |  |
-| `wrapper.alerts.UdpErrorAlert.error()` | class | todo |  |
-| `wrapper.alerts.UdpErrorAlert.operation()` | class | todo |  |
-| `wrapper.alerts.UnwantedBlockAlert` | class | todo |  |
-| `wrapper.alerts.UnwantedBlockAlert.blockIndex()` | class | todo |  |
-| `wrapper.alerts.UnwantedBlockAlert.pieceIndex()` | class | todo |  |
-| `wrapper.alerts.UrlSeedAlert` | class | todo |  |
-| `wrapper.alerts.UrlSeedAlert.error()` | class | todo |  |
-| `wrapper.alerts.UrlSeedAlert.errorMessage()` | class | todo |  |
-| `wrapper.alerts.UrlSeedAlert.serverUrl()` | class | todo |  |
+| `wrapper.alerts.TrackerReplyAlert.numPeers()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "num_peers") |
+| `wrapper.alerts.TrackerWarningAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.TrackerWarningAlert.warningMessage()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "warning_message") |
+| `wrapper.alerts.TrackeridAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.TrackeridAlert.trackerId()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "tracker_id") |
+| `wrapper.alerts.UdpErrorAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.UdpErrorAlert.endpoint()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "endpoint") |
+| `wrapper.alerts.UdpErrorAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.UdpErrorAlert.operation()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "operation") |
+| `wrapper.alerts.UnwantedBlockAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.UnwantedBlockAlert.blockIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "block_index") |
+| `wrapper.alerts.UnwantedBlockAlert.pieceIndex()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "piece_index") |
+| `wrapper.alerts.UrlSeedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
+| `wrapper.alerts.UrlSeedAlert.error()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |
+| `wrapper.alerts.UrlSeedAlert.errorMessage()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error_message") |
+| `wrapper.alerts.UrlSeedAlert.serverUrl()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "server_url") |
 | `swig.OwnedPointer` | swig | n/a | SWIG/JNI plumbing |
 | `swig.SWIGTYPE_p_libtorrent__file_index_t` | swig | n/a | SWIG pointer type placeholder |
 | `swig.SWIGTYPE_p_libtorrent__piece_index_t` | swig | n/a | SWIG pointer type placeholder |

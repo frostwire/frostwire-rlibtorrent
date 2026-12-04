@@ -313,6 +313,27 @@ pub enum AlertKind {
     },
 }
 
+/// The value of a generic alert field.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FieldValue {
+    /// An integer, enum, flag set or strong typedef.
+    Int(i64),
+    /// A string, hash (lower-case hex), address or error message.
+    Str(String),
+}
+
+/// A named member of an alert, e.g. `tracker_url` of a tracker alert. Every public member of every
+/// libtorrent alert class that is a scalar, string, hash, address or error code is available this way
+/// (the list per alert is in `docs/alert-fields.tsv`); error codes appear as `<name>` (the value) and
+/// `<name>_message`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AlertField {
+    /// libtorrent's member name.
+    pub name: String,
+    /// Its value.
+    pub value: FieldValue,
+}
+
 /// One libtorrent alert.
 #[derive(Debug, Clone)]
 pub struct Alert {
@@ -328,9 +349,41 @@ pub struct Alert {
     pub torrent: Option<TorrentHandle>,
     /// The typed payload.
     pub kind: AlertKind,
+    /// Every public member of the alert class as named fields.
+    pub fields: Vec<AlertField>,
 }
 
 impl Alert {
+    /// An integer field by libtorrent member name.
+    ///
+    /// ```no_run
+    /// # fn demo(alert: &rlibtorrent::Alert) {
+    /// if let Some(piece) = alert.field_int("piece_index") {
+    ///     println!("piece {piece}");
+    /// }
+    /// # }
+    /// ```
+    pub fn field_int(&self, name: &str) -> Option<i64> {
+        self.fields
+            .iter()
+            .find(|f| f.name == name)
+            .and_then(|f| match f.value {
+                FieldValue::Int(v) => Some(v),
+                FieldValue::Str(_) => None,
+            })
+    }
+
+    /// A string field by libtorrent member name.
+    pub fn field_str(&self, name: &str) -> Option<&str> {
+        self.fields
+            .iter()
+            .find(|f| f.name == name)
+            .and_then(|f| match &f.value {
+                FieldValue::Str(s) => Some(s.as_str()),
+                FieldValue::Int(_) => None,
+            })
+    }
+
     /// The libtorrent class name of the alert, e.g. `"torrent_finished_alert"`, from the type id.
     ///
     /// ```
@@ -576,7 +629,30 @@ pub(crate) unsafe fn decode(a: &sys::rlt_alert) -> Alert {
         message,
         torrent,
         kind,
+        // SAFETY: fields/n_fields describe an array of the batch; names and strings are valid for the call.
+        fields: unsafe { decode_fields(a) },
     }
+}
+
+/// # Safety
+/// `a.fields` must be null or point to `a.n_fields` valid entries.
+unsafe fn decode_fields(a: &sys::rlt_alert) -> Vec<AlertField> {
+    if a.fields.is_null() {
+        return Vec::new();
+    }
+    // SAFETY: the caller guarantees the array.
+    unsafe { std::slice::from_raw_parts(a.fields, a.n_fields) }
+        .iter()
+        .map(|f| AlertField {
+            // SAFETY: names are static C strings; string values are owned by the batch.
+            name: unsafe { borrow_string(f.name) },
+            value: if f.kind == 0 {
+                FieldValue::Int(f.i)
+            } else {
+                FieldValue::Str(unsafe { borrow_string(f.s) })
+            },
+        })
+        .collect()
 }
 
 /// Clones a borrowed native `add_torrent_params` (null gives empty params).

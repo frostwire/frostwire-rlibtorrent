@@ -80,7 +80,13 @@ fn main() {
     let lt_dir = fs::canonicalize(&lt_dir)
         .unwrap_or_else(|_| panic!("libtorrent sources not found at {lt_dir:?}: run `git submodule update --init vendor/libtorrent`"));
 
-    for f in ["rlt.h", "rlt.cpp", "rlt_alert_names.inc", "CMakeLists.txt"] {
+    for f in [
+        "rlt.h",
+        "rlt.cpp",
+        "rlt_alert_names.inc",
+        "rlt_alert_fields.inc",
+        "CMakeLists.txt",
+    ] {
         println!("cargo:rerun-if-changed=native/{f}");
     }
     for v in [

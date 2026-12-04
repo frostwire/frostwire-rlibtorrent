@@ -153,6 +153,16 @@ pub struct rlt_peer_info {
     pub pid: [u8; 20],
 }
 
+/// A named alert member: `kind` 0 is an integer in `i`, 1 is a string in `s`.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct rlt_field {
+    pub name: *const core::ffi::c_char,
+    pub kind: i32,
+    pub i: i64,
+    pub s: *const core::ffi::c_char,
+}
+
 /// One alert; see `native/rlt.h` for the slot conventions.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
@@ -178,6 +188,8 @@ pub struct rlt_alert {
     pub params: *const rlt_atp,
     pub peers: *const rlt_peer_info,
     pub n_peers: usize,
+    pub fields: *const rlt_field,
+    pub n_fields: usize,
 }
 
 /// `RLT_SETTING_STRING`.

@@ -118,12 +118,87 @@ def lookup(key, typ, exact, wild):
     return None
 
 
+ALERT_FIELDS = os.path.join(ROOT, "docs", "alert-fields.tsv")
+ALERT_COMMON = {
+    "message": "rlibtorrent::Alert::message",
+    "timestamp": "rlibtorrent::Alert::timestamp_ms",
+    "category": "rlibtorrent::Alert::category",
+    "type": "rlibtorrent::Alert::type_id",
+    "torrentHandle": "rlibtorrent::Alert::torrent",
+    "what": "rlibtorrent::Alert::type_name",
+}
+
+
+def snake(name):
+    return re.sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", name).lower()
+
+
+def alert_fields():
+    """alert class -> {field: kind}, from docs/alert-fields.tsv (written by gen_alert_fields.py)."""
+    out = {}
+    if os.path.exists(ALERT_FIELDS):
+        for line in open(ALERT_FIELDS, encoding="utf-8"):
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) == 3:
+                out.setdefault(parts[0], {})[parts[1]] = parts[2]
+    return out
+
+
+SETTING_NAMES = os.path.join(ROOT, "rlibtorrent", "src", "settings", "names.rs")
+
+
+def setting_names():
+    """setting name -> group (strings/ints/bools), from the generated names.rs."""
+    out, group = {}, None
+    if os.path.exists(SETTING_NAMES):
+        for line in open(SETTING_NAMES, encoding="utf-8"):
+            m = re.match(r"pub mod (\w+) \{", line)
+            if m:
+                group = m.group(1)
+            m = re.match(r'\s+pub const (\w+): &str = "(\w+)";', line)
+            if m and group:
+                out[m.group(2)] = group
+    return out
+
+
+def settings_status(member, names):
+    """Java SettingsPack getters/setters named after a libtorrent setting map to the typed constants."""
+    base = member.split("(")[0]
+    stem = re.sub(r"^(get|set|is)(?=[A-Z])", "", base)
+    for cand in (snake(stem), snake(stem[0].lower() + stem[1:])):
+        if cand in names:
+            g = names[cand]
+            acc = {"strings": "set_str / get_str", "ints": "set_int / get_int", "bools": "set_bool / get_bool"}[g]
+            return ("ported", "rlibtorrent::SettingsPack::%s with settings::%s::%s" % (acc.split(" / ")[0], g, cand.upper()))
+    return None
+
+
+def alert_status(tname, member, fields):
+    """Status of a Java alert getter derived from the generic alert fields, or None."""
+    cls = snake(tname)
+    if cls not in fields:
+        return None
+    base = member.split("(")[0]
+    if base in ALERT_COMMON:
+        return ("ported", ALERT_COMMON[base])
+    cand = snake(base[3:] if base.startswith("get") and len(base) > 3 else base)
+    for c in (cand, cand + "_message"):
+        kind = fields[cls].get(c)
+        if kind and kind != "unsupported":
+            return ("ported", 'rlibtorrent::Alert::field_int / field_str (member "%s")' % c)
+    return None
+
+
 def build_rows(jroot):
     exact, wild = load_status()
+    fields = alert_fields()
     rows = []
     for jdir, pkg in ((os.path.join(jroot, JAVA_SUBDIR), "wrapper"), (os.path.join(jroot, JAVA_SUBDIR, "alerts"), "wrapper.alerts")):
         for fq, kind, tname, members in java_rows(jdir, pkg):
-            st = lookup(tname, tname, exact, wild) or ("todo", "")
+            st = lookup(tname, tname, exact, wild)
+            if st is None and pkg == "wrapper.alerts" and snake(tname) in fields:
+                st = ("ported", "rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)")
+            st = st or ("todo", "")
             rows.append((fq, kind, "type", st[0], st[1]))
             for mem in members:
                 key = "%s#%s" % (tname, mem)
@@ -131,6 +206,10 @@ def build_rows(jroot):
                 st = lookup(key, tname, exact, wild) or lookup(name_only, tname, exact, wild)
                 if st is None and wild.get(tname) is None and exact.get(tname, ("", ""))[0] == "n/a":
                     st = ("n/a", exact[tname][1])
+                if st is None and pkg == "wrapper.alerts":
+                    st = alert_status(tname, mem, fields)
+                if st is None and tname == "SettingsPack":
+                    st = settings_status(mem, setting_names())
                 st = st or ("todo", "")
                 rows.append(("%s.%s" % (fq, mem), kind, "member", st[0], st[1]))
     for t in swig_rows(os.path.join(jroot, JAVA_SUBDIR, "swig")):

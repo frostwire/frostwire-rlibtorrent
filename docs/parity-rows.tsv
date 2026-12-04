@@ -451,90 +451,90 @@ wrapper.SettingsPack	class	type	ported	rlibtorrent::SettingsPack
 wrapper.SettingsPack.DEFAULT_WEBTORRENT_STUN_SERVER	class	member	todo	
 wrapper.SettingsPack.SettingsPack()	class	member	ported	rlibtorrent::SettingsPack::new
 wrapper.SettingsPack.SettingsPack(settings_pack)	class	member	ported	rlibtorrent::SettingsPack::new
-wrapper.SettingsPack.activeChecking()	class	member	todo	
-wrapper.SettingsPack.activeChecking(int)	class	member	todo	
-wrapper.SettingsPack.activeDhtLimit()	class	member	todo	
-wrapper.SettingsPack.activeDhtLimit(int)	class	member	todo	
-wrapper.SettingsPack.activeDownloads()	class	member	todo	
-wrapper.SettingsPack.activeDownloads(int)	class	member	todo	
-wrapper.SettingsPack.activeLimit()	class	member	todo	
-wrapper.SettingsPack.activeLimit(int)	class	member	todo	
-wrapper.SettingsPack.activeLsdLimit()	class	member	todo	
-wrapper.SettingsPack.activeLsdLimit(int)	class	member	todo	
-wrapper.SettingsPack.activeSeeds()	class	member	todo	
-wrapper.SettingsPack.activeSeeds(int)	class	member	todo	
-wrapper.SettingsPack.activeTrackerLimit()	class	member	todo	
-wrapper.SettingsPack.activeTrackerLimit(int)	class	member	todo	
-wrapper.SettingsPack.alertQueueSize()	class	member	todo	
-wrapper.SettingsPack.alertQueueSize(int)	class	member	todo	
-wrapper.SettingsPack.allowMultipleConnectionsPerPid()	class	member	todo	
-wrapper.SettingsPack.allowMultipleConnectionsPerPid(boolean)	class	member	todo	
-wrapper.SettingsPack.anonymousMode()	class	member	todo	
-wrapper.SettingsPack.anonymousMode(boolean)	class	member	todo	
-wrapper.SettingsPack.applyFilterToDht()	class	member	todo	
-wrapper.SettingsPack.applyFilterToDht(boolean)	class	member	todo	
+wrapper.SettingsPack.activeChecking()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_CHECKING
+wrapper.SettingsPack.activeChecking(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_CHECKING
+wrapper.SettingsPack.activeDhtLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DHT_LIMIT
+wrapper.SettingsPack.activeDhtLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DHT_LIMIT
+wrapper.SettingsPack.activeDownloads()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS
+wrapper.SettingsPack.activeDownloads(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS
+wrapper.SettingsPack.activeLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_LIMIT
+wrapper.SettingsPack.activeLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_LIMIT
+wrapper.SettingsPack.activeLsdLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_LSD_LIMIT
+wrapper.SettingsPack.activeLsdLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_LSD_LIMIT
+wrapper.SettingsPack.activeSeeds()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_SEEDS
+wrapper.SettingsPack.activeSeeds(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_SEEDS
+wrapper.SettingsPack.activeTrackerLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_TRACKER_LIMIT
+wrapper.SettingsPack.activeTrackerLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_TRACKER_LIMIT
+wrapper.SettingsPack.alertQueueSize()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ALERT_QUEUE_SIZE
+wrapper.SettingsPack.alertQueueSize(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ALERT_QUEUE_SIZE
+wrapper.SettingsPack.allowMultipleConnectionsPerPid()	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::ALLOW_MULTIPLE_CONNECTIONS_PER_PID
+wrapper.SettingsPack.allowMultipleConnectionsPerPid(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::ALLOW_MULTIPLE_CONNECTIONS_PER_PID
+wrapper.SettingsPack.anonymousMode()	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::ANONYMOUS_MODE
+wrapper.SettingsPack.anonymousMode(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::ANONYMOUS_MODE
+wrapper.SettingsPack.applyFilterToDht()	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::APPLY_FILTER_TO_DHT
+wrapper.SettingsPack.applyFilterToDht(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::APPLY_FILTER_TO_DHT
 wrapper.SettingsPack.clear()	class	member	todo	
 wrapper.SettingsPack.clear(int)	class	member	todo	
 wrapper.SettingsPack.connectionsLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::CONNECTIONS_LIMIT, ..)
 wrapper.SettingsPack.connectionsLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::CONNECTIONS_LIMIT, ..)
 wrapper.SettingsPack.dhtUploadRate()	class	member	todo	
 wrapper.SettingsPack.dhtUploadRate(int)	class	member	todo	
-wrapper.SettingsPack.diskDisableCopyOnWrite()	class	member	todo	
-wrapper.SettingsPack.diskDisableCopyOnWrite(boolean)	class	member	todo	
+wrapper.SettingsPack.diskDisableCopyOnWrite()	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::DISK_DISABLE_COPY_ON_WRITE
+wrapper.SettingsPack.diskDisableCopyOnWrite(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::DISK_DISABLE_COPY_ON_WRITE
 wrapper.SettingsPack.downloadRateLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::DOWNLOAD_RATE_LIMIT, ..)
 wrapper.SettingsPack.downloadRateLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::DOWNLOAD_RATE_LIMIT, ..)
 wrapper.SettingsPack.getBoolean(int)	class	member	ported	rlibtorrent::SettingsPack::get_bool
 wrapper.SettingsPack.getBytes(int)	class	member	todo	
-wrapper.SettingsPack.getDhtBootstrapNodes()	class	member	todo	
+wrapper.SettingsPack.getDhtBootstrapNodes()	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::DHT_BOOTSTRAP_NODES
 wrapper.SettingsPack.getInteger(int)	class	member	ported	rlibtorrent::SettingsPack::get_int
-wrapper.SettingsPack.getMaxMetadataSize()	class	member	todo	
-wrapper.SettingsPack.getPeerFingerprint()	class	member	todo	
+wrapper.SettingsPack.getMaxMetadataSize()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::MAX_METADATA_SIZE
+wrapper.SettingsPack.getPeerFingerprint()	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::PEER_FINGERPRINT
 wrapper.SettingsPack.getString(int)	class	member	ported	rlibtorrent::SettingsPack::get_str
-wrapper.SettingsPack.getWebtorrentStunServer()	class	member	todo	
+wrapper.SettingsPack.getWebtorrentStunServer()	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::WEBTORRENT_STUN_SERVER
 wrapper.SettingsPack.hasValue(int)	class	member	ported	rlibtorrent::SettingsPack::has
-wrapper.SettingsPack.inactivityTimeout()	class	member	todo	
-wrapper.SettingsPack.inactivityTimeout(int)	class	member	todo	
+wrapper.SettingsPack.inactivityTimeout()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::INACTIVITY_TIMEOUT
+wrapper.SettingsPack.inactivityTimeout(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::INACTIVITY_TIMEOUT
 wrapper.SettingsPack.isEnableDht()	class	member	ported	rlibtorrent::SettingsPack::get_bool(settings::bools::ENABLE_DHT)
 wrapper.SettingsPack.isEnableLsd()	class	member	ported	rlibtorrent::SettingsPack::get_bool(settings::bools::ENABLE_LSD)
 wrapper.SettingsPack.listenInterfaces()	class	member	ported	rlibtorrent::SettingsPack::set_str(settings::strings::LISTEN_INTERFACES, ..)
 wrapper.SettingsPack.listenInterfaces(String)	class	member	ported	rlibtorrent::SettingsPack::set_str(settings::strings::LISTEN_INTERFACES, ..)
-wrapper.SettingsPack.maxPeerlistSize()	class	member	todo	
-wrapper.SettingsPack.maxPeerlistSize(int)	class	member	todo	
-wrapper.SettingsPack.maxQueuedDiskBytes()	class	member	todo	
-wrapper.SettingsPack.maxQueuedDiskBytes(int)	class	member	todo	
-wrapper.SettingsPack.maxWebtorrentOffers()	class	member	todo	
-wrapper.SettingsPack.maxWebtorrentOffers(int)	class	member	todo	
-wrapper.SettingsPack.minWebsocketAnnounceInterval()	class	member	todo	
-wrapper.SettingsPack.minWebsocketAnnounceInterval(int)	class	member	todo	
-wrapper.SettingsPack.natpmpGateway()	class	member	todo	
-wrapper.SettingsPack.natpmpGateway(String)	class	member	todo	
-wrapper.SettingsPack.natpmpLeaseDuration()	class	member	todo	
-wrapper.SettingsPack.natpmpLeaseDuration(int)	class	member	todo	
-wrapper.SettingsPack.seedingOutgoingConnections()	class	member	todo	
-wrapper.SettingsPack.seedingOutgoingConnections(boolean)	class	member	todo	
-wrapper.SettingsPack.sendBufferWatermark()	class	member	todo	
-wrapper.SettingsPack.sendBufferWatermark(int)	class	member	todo	
+wrapper.SettingsPack.maxPeerlistSize()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::MAX_PEERLIST_SIZE
+wrapper.SettingsPack.maxPeerlistSize(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::MAX_PEERLIST_SIZE
+wrapper.SettingsPack.maxQueuedDiskBytes()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::MAX_QUEUED_DISK_BYTES
+wrapper.SettingsPack.maxQueuedDiskBytes(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::MAX_QUEUED_DISK_BYTES
+wrapper.SettingsPack.maxWebtorrentOffers()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::MAX_WEBTORRENT_OFFERS
+wrapper.SettingsPack.maxWebtorrentOffers(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::MAX_WEBTORRENT_OFFERS
+wrapper.SettingsPack.minWebsocketAnnounceInterval()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::MIN_WEBSOCKET_ANNOUNCE_INTERVAL
+wrapper.SettingsPack.minWebsocketAnnounceInterval(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::MIN_WEBSOCKET_ANNOUNCE_INTERVAL
+wrapper.SettingsPack.natpmpGateway()	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::NATPMP_GATEWAY
+wrapper.SettingsPack.natpmpGateway(String)	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::NATPMP_GATEWAY
+wrapper.SettingsPack.natpmpLeaseDuration()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::NATPMP_LEASE_DURATION
+wrapper.SettingsPack.natpmpLeaseDuration(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::NATPMP_LEASE_DURATION
+wrapper.SettingsPack.seedingOutgoingConnections()	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::SEEDING_OUTGOING_CONNECTIONS
+wrapper.SettingsPack.seedingOutgoingConnections(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::SEEDING_OUTGOING_CONNECTIONS
+wrapper.SettingsPack.sendBufferWatermark()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::SEND_BUFFER_WATERMARK
+wrapper.SettingsPack.sendBufferWatermark(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::SEND_BUFFER_WATERMARK
 wrapper.SettingsPack.setBoolean(int,boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool
 wrapper.SettingsPack.setBytes(int,byte[])	class	member	todo	
-wrapper.SettingsPack.setDhtBootstrapNodes(String)	class	member	todo	
+wrapper.SettingsPack.setDhtBootstrapNodes(String)	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::DHT_BOOTSTRAP_NODES
 wrapper.SettingsPack.setEnableDht(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool(settings::bools::ENABLE_DHT, ..)
 wrapper.SettingsPack.setEnableLsd(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool(settings::bools::ENABLE_LSD, ..)
 wrapper.SettingsPack.setInteger(int,int)	class	member	ported	rlibtorrent::SettingsPack::set_int
-wrapper.SettingsPack.setMaxMetadataSize(int)	class	member	todo	
-wrapper.SettingsPack.setPeerFingerprint(byte[])	class	member	todo	
+wrapper.SettingsPack.setMaxMetadataSize(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::MAX_METADATA_SIZE
+wrapper.SettingsPack.setPeerFingerprint(byte[])	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::PEER_FINGERPRINT
 wrapper.SettingsPack.setString(int,String)	class	member	ported	rlibtorrent::SettingsPack::set_str
-wrapper.SettingsPack.setWebtorrentStunServer(String)	class	member	todo	
-wrapper.SettingsPack.stopTrackerTimeout()	class	member	todo	
-wrapper.SettingsPack.stopTrackerTimeout(int)	class	member	todo	
+wrapper.SettingsPack.setWebtorrentStunServer(String)	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::WEBTORRENT_STUN_SERVER
+wrapper.SettingsPack.stopTrackerTimeout()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::STOP_TRACKER_TIMEOUT
+wrapper.SettingsPack.stopTrackerTimeout(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::STOP_TRACKER_TIMEOUT
 wrapper.SettingsPack.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
-wrapper.SettingsPack.tickInterval()	class	member	todo	
-wrapper.SettingsPack.tickInterval(int)	class	member	todo	
+wrapper.SettingsPack.tickInterval()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::TICK_INTERVAL
+wrapper.SettingsPack.tickInterval(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::TICK_INTERVAL
 wrapper.SettingsPack.uploadRateLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::UPLOAD_RATE_LIMIT, ..)
 wrapper.SettingsPack.uploadRateLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::UPLOAD_RATE_LIMIT, ..)
-wrapper.SettingsPack.validateHttpsTrackers()	class	member	todo	
-wrapper.SettingsPack.validateHttpsTrackers(boolean)	class	member	todo	
-wrapper.SettingsPack.webtorrentConnectionTimeout()	class	member	todo	
-wrapper.SettingsPack.webtorrentConnectionTimeout(int)	class	member	todo	
+wrapper.SettingsPack.validateHttpsTrackers()	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::VALIDATE_HTTPS_TRACKERS
+wrapper.SettingsPack.validateHttpsTrackers(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::VALIDATE_HTTPS_TRACKERS
+wrapper.SettingsPack.webtorrentConnectionTimeout()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::WEBTORRENT_CONNECTION_TIMEOUT
+wrapper.SettingsPack.webtorrentConnectionTimeout(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::WEBTORRENT_CONNECTION_TIMEOUT
 wrapper.Sha1Hash	class	type	todo	
 wrapper.Sha1Hash.Sha1Hash()	class	member	todo	
 wrapper.Sha1Hash.Sha1Hash(String)	class	member	todo	
@@ -956,8 +956,8 @@ wrapper.alerts.AbstractAlert.timestamp()	class	member	todo
 wrapper.alerts.AbstractAlert.toString()	class	member	todo	
 wrapper.alerts.AbstractAlert.type()	class	member	todo	
 wrapper.alerts.AbstractAlert.what()	class	member	todo	
-wrapper.alerts.AddTorrentAlert	class	type	todo	
-wrapper.alerts.AddTorrentAlert.error()	class	member	todo	
+wrapper.alerts.AddTorrentAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.AddTorrentAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.AddTorrentAlert.params()	class	member	todo	
 wrapper.alerts.Alert	interface	type	todo	
 wrapper.alerts.AlertType	enum	type	todo	
@@ -966,182 +966,182 @@ wrapper.alerts.AlertType.swig()	enum	member	todo
 wrapper.alerts.Alerts	class	type	todo	
 wrapper.alerts.Alerts.NUM_ALERT_TYPES	class	member	todo	
 wrapper.alerts.Alerts.cast(alert)	class	member	todo	
-wrapper.alerts.AlertsDroppedAlert	class	type	todo	
-wrapper.alerts.BlockDownloadingAlert	class	type	todo	
-wrapper.alerts.BlockDownloadingAlert.blockIndex()	class	member	todo	
-wrapper.alerts.BlockDownloadingAlert.pieceIndex()	class	member	todo	
-wrapper.alerts.BlockFinishedAlert	class	type	todo	
-wrapper.alerts.BlockFinishedAlert.blockIndex()	class	member	todo	
-wrapper.alerts.BlockFinishedAlert.pieceIndex()	class	member	todo	
-wrapper.alerts.BlockTimeoutAlert	class	type	todo	
-wrapper.alerts.BlockTimeoutAlert.blockIndex()	class	member	todo	
-wrapper.alerts.BlockTimeoutAlert.pieceIndex()	class	member	todo	
-wrapper.alerts.BlockUploadedAlert	class	type	todo	
-wrapper.alerts.BlockUploadedAlert.blockIndex()	class	member	todo	
-wrapper.alerts.BlockUploadedAlert.pieceIndex()	class	member	todo	
+wrapper.alerts.AlertsDroppedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.BlockDownloadingAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.BlockDownloadingAlert.blockIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "block_index")
+wrapper.alerts.BlockDownloadingAlert.pieceIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece_index")
+wrapper.alerts.BlockFinishedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.BlockFinishedAlert.blockIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "block_index")
+wrapper.alerts.BlockFinishedAlert.pieceIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece_index")
+wrapper.alerts.BlockTimeoutAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.BlockTimeoutAlert.blockIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "block_index")
+wrapper.alerts.BlockTimeoutAlert.pieceIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece_index")
+wrapper.alerts.BlockUploadedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.BlockUploadedAlert.blockIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "block_index")
+wrapper.alerts.BlockUploadedAlert.pieceIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece_index")
 wrapper.alerts.CacheFlushedAlert	class	type	todo	
 wrapper.alerts.CloseReason	enum	type	todo	
 wrapper.alerts.CloseReason.fromSwig(int)	enum	member	todo	
 wrapper.alerts.CloseReason.swig()	enum	member	todo	
-wrapper.alerts.DhtAnnounceAlert	class	type	todo	
-wrapper.alerts.DhtAnnounceAlert.infoHash()	class	member	todo	
-wrapper.alerts.DhtAnnounceAlert.ip()	class	member	todo	
-wrapper.alerts.DhtAnnounceAlert.port()	class	member	todo	
+wrapper.alerts.DhtAnnounceAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.DhtAnnounceAlert.infoHash()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "info_hash")
+wrapper.alerts.DhtAnnounceAlert.ip()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "ip")
+wrapper.alerts.DhtAnnounceAlert.port()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "port")
 wrapper.alerts.DhtBootstrapAlert	class	type	todo	
-wrapper.alerts.DhtDirectResponseAlert	class	type	todo	
-wrapper.alerts.DhtDirectResponseAlert.endpoint()	class	member	todo	
+wrapper.alerts.DhtDirectResponseAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.DhtDirectResponseAlert.endpoint()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "endpoint")
 wrapper.alerts.DhtDirectResponseAlert.response()	class	member	todo	
 wrapper.alerts.DhtDirectResponseAlert.userdata()	class	member	todo	
-wrapper.alerts.DhtErrorAlert	class	type	todo	
-wrapper.alerts.DhtErrorAlert.error()	class	member	todo	
+wrapper.alerts.DhtErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.DhtErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.DhtErrorAlert.operation()	class	member	todo	
-wrapper.alerts.DhtGetPeersAlert	class	type	todo	
-wrapper.alerts.DhtGetPeersAlert.infoHash()	class	member	todo	
-wrapper.alerts.DhtGetPeersReplyAlert	class	type	todo	
-wrapper.alerts.DhtGetPeersReplyAlert.infoHash()	class	member	todo	
+wrapper.alerts.DhtGetPeersAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.DhtGetPeersAlert.infoHash()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "info_hash")
+wrapper.alerts.DhtGetPeersReplyAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.DhtGetPeersReplyAlert.infoHash()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "info_hash")
 wrapper.alerts.DhtGetPeersReplyAlert.numPeers()	class	member	todo	
 wrapper.alerts.DhtGetPeersReplyAlert.peers()	class	member	todo	
-wrapper.alerts.DhtImmutableItemAlert	class	type	todo	
+wrapper.alerts.DhtImmutableItemAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtImmutableItemAlert.item()	class	member	todo	
-wrapper.alerts.DhtImmutableItemAlert.target()	class	member	todo	
-wrapper.alerts.DhtLiveNodesAlert	class	type	todo	
-wrapper.alerts.DhtLiveNodesAlert.nodeId()	class	member	todo	
+wrapper.alerts.DhtImmutableItemAlert.target()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "target")
+wrapper.alerts.DhtLiveNodesAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.DhtLiveNodesAlert.nodeId()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "node_id")
 wrapper.alerts.DhtLiveNodesAlert.nodes()	class	member	todo	
 wrapper.alerts.DhtLiveNodesAlert.numNodes()	class	member	todo	
-wrapper.alerts.DhtLogAlert	class	type	todo	
-wrapper.alerts.DhtLogAlert.logMessage()	class	member	todo	
-wrapper.alerts.DhtLogAlert.module()	class	member	todo	
-wrapper.alerts.DhtMutableItemAlert	class	type	todo	
+wrapper.alerts.DhtLogAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.DhtLogAlert.logMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "log_message")
+wrapper.alerts.DhtLogAlert.module()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "module")
+wrapper.alerts.DhtMutableItemAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtMutableItemAlert.item()	class	member	todo	
-wrapper.alerts.DhtMutableItemAlert.key()	class	member	todo	
-wrapper.alerts.DhtMutableItemAlert.salt()	class	member	todo	
-wrapper.alerts.DhtMutableItemAlert.seq()	class	member	todo	
-wrapper.alerts.DhtMutableItemAlert.signature()	class	member	todo	
-wrapper.alerts.DhtOutgoingGetPeersAlert	class	type	todo	
-wrapper.alerts.DhtOutgoingGetPeersAlert.endpoint()	class	member	todo	
-wrapper.alerts.DhtOutgoingGetPeersAlert.infoHash()	class	member	todo	
-wrapper.alerts.DhtOutgoingGetPeersAlert.obfuscatedInfoHash()	class	member	todo	
-wrapper.alerts.DhtPktAlert	class	type	todo	
-wrapper.alerts.DhtPktAlert.direction()	class	member	todo	
-wrapper.alerts.DhtPktAlert.node()	class	member	todo	
+wrapper.alerts.DhtMutableItemAlert.key()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "key")
+wrapper.alerts.DhtMutableItemAlert.salt()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "salt")
+wrapper.alerts.DhtMutableItemAlert.seq()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "seq")
+wrapper.alerts.DhtMutableItemAlert.signature()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "signature")
+wrapper.alerts.DhtOutgoingGetPeersAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.DhtOutgoingGetPeersAlert.endpoint()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "endpoint")
+wrapper.alerts.DhtOutgoingGetPeersAlert.infoHash()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "info_hash")
+wrapper.alerts.DhtOutgoingGetPeersAlert.obfuscatedInfoHash()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "obfuscated_info_hash")
+wrapper.alerts.DhtPktAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.DhtPktAlert.direction()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "direction")
+wrapper.alerts.DhtPktAlert.node()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "node")
 wrapper.alerts.DhtPktAlert.pktBuf()	class	member	todo	
-wrapper.alerts.DhtPutAlert	class	type	todo	
-wrapper.alerts.DhtPutAlert.publicKey()	class	member	todo	
-wrapper.alerts.DhtPutAlert.salt()	class	member	todo	
-wrapper.alerts.DhtPutAlert.seq()	class	member	todo	
-wrapper.alerts.DhtPutAlert.signature()	class	member	todo	
-wrapper.alerts.DhtPutAlert.target()	class	member	todo	
-wrapper.alerts.DhtReplyAlert	class	type	todo	
-wrapper.alerts.DhtReplyAlert.numPeers()	class	member	todo	
-wrapper.alerts.DhtSampleInfohashesAlert	class	type	todo	
-wrapper.alerts.DhtSampleInfohashesAlert.endpoint()	class	member	todo	
-wrapper.alerts.DhtSampleInfohashesAlert.interval()	class	member	todo	
+wrapper.alerts.DhtPutAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.DhtPutAlert.publicKey()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "public_key")
+wrapper.alerts.DhtPutAlert.salt()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "salt")
+wrapper.alerts.DhtPutAlert.seq()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "seq")
+wrapper.alerts.DhtPutAlert.signature()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "signature")
+wrapper.alerts.DhtPutAlert.target()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "target")
+wrapper.alerts.DhtReplyAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.DhtReplyAlert.numPeers()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "num_peers")
+wrapper.alerts.DhtSampleInfohashesAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.DhtSampleInfohashesAlert.endpoint()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "endpoint")
+wrapper.alerts.DhtSampleInfohashesAlert.interval()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "interval")
 wrapper.alerts.DhtSampleInfohashesAlert.nodes()	class	member	todo	
-wrapper.alerts.DhtSampleInfohashesAlert.numInfohashes()	class	member	todo	
+wrapper.alerts.DhtSampleInfohashesAlert.numInfohashes()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "num_infohashes")
 wrapper.alerts.DhtSampleInfohashesAlert.numNodes()	class	member	todo	
 wrapper.alerts.DhtSampleInfohashesAlert.numSamples()	class	member	todo	
 wrapper.alerts.DhtSampleInfohashesAlert.samples()	class	member	todo	
-wrapper.alerts.DhtStatsAlert	class	type	todo	
+wrapper.alerts.DhtStatsAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtStatsAlert.activeRequests()	class	member	todo	
 wrapper.alerts.DhtStatsAlert.routingTable()	class	member	todo	
-wrapper.alerts.ExternalIpAlert	class	type	todo	
-wrapper.alerts.ExternalIpAlert.externalAddress()	class	member	todo	
-wrapper.alerts.FastresumeRejectedAlert	class	type	todo	
-wrapper.alerts.FastresumeRejectedAlert.error()	class	member	todo	
-wrapper.alerts.FastresumeRejectedAlert.filePath()	class	member	todo	
+wrapper.alerts.ExternalIpAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.ExternalIpAlert.externalAddress()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "external_address")
+wrapper.alerts.FastresumeRejectedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.FastresumeRejectedAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.FastresumeRejectedAlert.filePath()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "file_path")
 wrapper.alerts.FastresumeRejectedAlert.operation()	class	member	todo	
-wrapper.alerts.FileCompletedAlert	class	type	todo	
-wrapper.alerts.FileCompletedAlert.index()	class	member	todo	
-wrapper.alerts.FileErrorAlert	class	type	todo	
-wrapper.alerts.FileErrorAlert.error()	class	member	todo	
-wrapper.alerts.FileErrorAlert.filename()	class	member	todo	
+wrapper.alerts.FileCompletedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.FileCompletedAlert.index()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "index")
+wrapper.alerts.FileErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.FileErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.FileErrorAlert.filename()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "filename")
 wrapper.alerts.FileErrorAlert.operation()	class	member	todo	
-wrapper.alerts.FilePrioAlert	class	type	todo	
-wrapper.alerts.FilePrioAlert.error()	class	member	todo	
+wrapper.alerts.FilePrioAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.FilePrioAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.FilePrioAlert.operation()	class	member	todo	
-wrapper.alerts.FilePrioritiesAlert	class	type	todo	
+wrapper.alerts.FilePrioritiesAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.FilePrioritiesAlert.priorities()	class	member	todo	
-wrapper.alerts.FileProgressAlert	class	type	todo	
+wrapper.alerts.FileProgressAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.FileProgressAlert.FileProgressAlert(file_progress_alert)	class	member	todo	
 wrapper.alerts.FileProgressAlert.getFiles()	class	member	todo	
-wrapper.alerts.FileRenameFailedAlert	class	type	todo	
+wrapper.alerts.FileRenameFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.FileRenameFailedAlert.FileRenameFailedAlert(file_rename_failed_alert)	class	member	todo	
-wrapper.alerts.FileRenameFailedAlert.getError()	class	member	todo	
-wrapper.alerts.FileRenameFailedAlert.getIndex()	class	member	todo	
-wrapper.alerts.FileRenamedAlert	class	type	todo	
+wrapper.alerts.FileRenameFailedAlert.getError()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.FileRenameFailedAlert.getIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "index")
+wrapper.alerts.FileRenamedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.FileRenamedAlert.FileRenamedAlert(file_renamed_alert)	class	member	todo	
-wrapper.alerts.FileRenamedAlert.index()	class	member	todo	
-wrapper.alerts.FileRenamedAlert.newName()	class	member	todo	
-wrapper.alerts.FileStatusAlert	class	type	todo	
+wrapper.alerts.FileRenamedAlert.index()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "index")
+wrapper.alerts.FileRenamedAlert.newName()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "new_name")
+wrapper.alerts.FileStatusAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.FileStatusAlert.openFileIndices()	class	member	todo	
-wrapper.alerts.HashFailedAlert	class	type	todo	
-wrapper.alerts.HashFailedAlert.pieceIndex()	class	member	todo	
-wrapper.alerts.I2pAlert	class	type	todo	
+wrapper.alerts.HashFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.HashFailedAlert.pieceIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece_index")
+wrapper.alerts.I2pAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.I2pAlert.I2pAlert(i2p_alert)	class	member	todo	
-wrapper.alerts.I2pAlert.getError()	class	member	todo	
-wrapper.alerts.IncomingConnectionAlert	class	type	todo	
-wrapper.alerts.IncomingConnectionAlert.endpoint()	class	member	todo	
-wrapper.alerts.IncomingConnectionAlert.socketType()	class	member	todo	
-wrapper.alerts.IncomingRequestAlert	class	type	todo	
+wrapper.alerts.I2pAlert.getError()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.IncomingConnectionAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.IncomingConnectionAlert.endpoint()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "endpoint")
+wrapper.alerts.IncomingConnectionAlert.socketType()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "socket_type")
+wrapper.alerts.IncomingRequestAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.IncomingRequestAlert.IncomingRequestAlert(incoming_request_alert)	class	member	todo	
 wrapper.alerts.IncomingRequestAlert.request()	class	member	todo	
-wrapper.alerts.InvalidRequestAlert	class	type	todo	
+wrapper.alerts.InvalidRequestAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.InvalidRequestAlert.InvalidRequestAlert(invalid_request_alert)	class	member	todo	
 wrapper.alerts.InvalidRequestAlert.getRequest()	class	member	todo	
-wrapper.alerts.IpBanAlert	class	type	todo	
-wrapper.alerts.IpBanAlert.bannedAddress()	class	member	todo	
-wrapper.alerts.ListenFailedAlert	class	type	todo	
-wrapper.alerts.ListenFailedAlert.address()	class	member	todo	
-wrapper.alerts.ListenFailedAlert.error()	class	member	todo	
-wrapper.alerts.ListenFailedAlert.listenInterface()	class	member	todo	
+wrapper.alerts.IpBanAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.IpBanAlert.bannedAddress()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "banned_address")
+wrapper.alerts.ListenFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.ListenFailedAlert.address()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "address")
+wrapper.alerts.ListenFailedAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.ListenFailedAlert.listenInterface()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "listen_interface")
 wrapper.alerts.ListenFailedAlert.operation()	class	member	todo	
-wrapper.alerts.ListenFailedAlert.port()	class	member	todo	
-wrapper.alerts.ListenFailedAlert.socketType()	class	member	todo	
-wrapper.alerts.ListenSucceededAlert	class	type	todo	
-wrapper.alerts.ListenSucceededAlert.address()	class	member	todo	
-wrapper.alerts.ListenSucceededAlert.port()	class	member	todo	
-wrapper.alerts.ListenSucceededAlert.socketType()	class	member	todo	
-wrapper.alerts.LogAlert	class	type	todo	
-wrapper.alerts.LogAlert.logMessage()	class	member	todo	
-wrapper.alerts.LsdErrorAlert	class	type	todo	
-wrapper.alerts.LsdErrorAlert.error()	class	member	todo	
-wrapper.alerts.LsdPeerAlert	class	type	todo	
-wrapper.alerts.MetadataFailedAlert	class	type	todo	
-wrapper.alerts.MetadataFailedAlert.getError()	class	member	todo	
+wrapper.alerts.ListenFailedAlert.port()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "port")
+wrapper.alerts.ListenFailedAlert.socketType()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "socket_type")
+wrapper.alerts.ListenSucceededAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.ListenSucceededAlert.address()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "address")
+wrapper.alerts.ListenSucceededAlert.port()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "port")
+wrapper.alerts.ListenSucceededAlert.socketType()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "socket_type")
+wrapper.alerts.LogAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.LogAlert.logMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "log_message")
+wrapper.alerts.LsdErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.LsdErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.LsdPeerAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.MetadataFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.MetadataFailedAlert.getError()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.MetadataReceivedAlert	class	type	todo	
-wrapper.alerts.OversizedFileAlert	class	type	todo	
+wrapper.alerts.OversizedFileAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PeerAlert	class	type	todo	
 wrapper.alerts.PeerAlert.endpoint()	class	member	todo	
 wrapper.alerts.PeerAlert.peerId()	class	member	todo	
-wrapper.alerts.PeerBanAlert	class	type	todo	
+wrapper.alerts.PeerBanAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PeerBanAlert.PeerBanAlert(peer_ban_alert)	class	member	todo	
-wrapper.alerts.PeerBlockedAlert	class	type	todo	
-wrapper.alerts.PeerBlockedAlert.reason()	class	member	todo	
-wrapper.alerts.PeerConnectAlert	class	type	todo	
-wrapper.alerts.PeerConnectAlert.socketType()	class	member	todo	
-wrapper.alerts.PeerDisconnectedAlert	class	type	todo	
-wrapper.alerts.PeerDisconnectedAlert.error()	class	member	todo	
+wrapper.alerts.PeerBlockedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.PeerBlockedAlert.reason()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "reason")
+wrapper.alerts.PeerConnectAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.PeerConnectAlert.socketType()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "socket_type")
+wrapper.alerts.PeerDisconnectedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.PeerDisconnectedAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.PeerDisconnectedAlert.operation()	class	member	todo	
-wrapper.alerts.PeerDisconnectedAlert.reason()	class	member	todo	
-wrapper.alerts.PeerDisconnectedAlert.socketType()	class	member	todo	
-wrapper.alerts.PeerErrorAlert	class	type	todo	
-wrapper.alerts.PeerErrorAlert.error()	class	member	todo	
+wrapper.alerts.PeerDisconnectedAlert.reason()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "reason")
+wrapper.alerts.PeerDisconnectedAlert.socketType()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "socket_type")
+wrapper.alerts.PeerErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.PeerErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.PeerErrorAlert.operation()	class	member	todo	
-wrapper.alerts.PeerInfoAlert	class	type	todo	
+wrapper.alerts.PeerInfoAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PeerInfoAlert.getPeerInfo()	class	member	todo	
-wrapper.alerts.PeerLogAlert	class	type	todo	
-wrapper.alerts.PeerLogAlert.direction()	class	member	todo	
+wrapper.alerts.PeerLogAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.PeerLogAlert.direction()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "direction")
 wrapper.alerts.PeerLogAlert.event()	class	member	todo	
-wrapper.alerts.PeerLogAlert.eventType()	class	member	todo	
-wrapper.alerts.PeerLogAlert.logMessage()	class	member	todo	
-wrapper.alerts.PeerSnubbedAlert	class	type	todo	
+wrapper.alerts.PeerLogAlert.eventType()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "event_type")
+wrapper.alerts.PeerLogAlert.logMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "log_message")
+wrapper.alerts.PeerSnubbedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PeerSnubbedAlert.PeerSnubbedAlert(peer_snubbed_alert)	class	member	todo	
-wrapper.alerts.PeerUnsnubbedAlert	class	type	todo	
+wrapper.alerts.PeerUnsnubbedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PeerUnsnubbedAlert.PeerUnsnubbedAlert(peer_unsnubbed_alert)	class	member	todo	
-wrapper.alerts.PerformanceAlert	class	type	todo	
+wrapper.alerts.PerformanceAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PerformanceAlert.PerformanceAlert(performance_alert)	class	member	todo	
-wrapper.alerts.PerformanceAlert.getWarningCode()	class	member	todo	
-wrapper.alerts.PickerLogAlert	class	type	todo	
+wrapper.alerts.PerformanceAlert.getWarningCode()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "warning_code")
+wrapper.alerts.PickerLogAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PickerLogAlert.BACKUP1	class	member	todo	
 wrapper.alerts.PickerLogAlert.BACKUP2	class	member	todo	
 wrapper.alerts.PickerLogAlert.END_GAME	class	member	todo	
@@ -1159,127 +1159,127 @@ wrapper.alerts.PickerLogAlert.REVERSE_SEQUENTIAL	class	member	todo
 wrapper.alerts.PickerLogAlert.SEQUENTIAL_PIECES	class	member	todo	
 wrapper.alerts.PickerLogAlert.SUGGESTED_PIECES	class	member	todo	
 wrapper.alerts.PickerLogAlert.TIME_CRITICAL	class	member	todo	
-wrapper.alerts.PickerLogAlert.pickerFlags()	class	member	todo	
-wrapper.alerts.PieceAvailabilityAlert	class	type	todo	
+wrapper.alerts.PickerLogAlert.pickerFlags()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "picker_flags")
+wrapper.alerts.PieceAvailabilityAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PieceAvailabilityAlert.getPieceAvailability()	class	member	todo	
-wrapper.alerts.PieceFinishedAlert	class	type	todo	
-wrapper.alerts.PieceFinishedAlert.pieceIndex()	class	member	todo	
-wrapper.alerts.PieceInfoAlert	class	type	todo	
+wrapper.alerts.PieceFinishedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.PieceFinishedAlert.pieceIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece_index")
+wrapper.alerts.PieceInfoAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PieceInfoAlert.getBlockData()	class	member	todo	
 wrapper.alerts.PieceInfoAlert.getPieceInfo()	class	member	todo	
-wrapper.alerts.PortmapAlert	class	type	todo	
-wrapper.alerts.PortmapAlert.externalPort()	class	member	todo	
-wrapper.alerts.PortmapAlert.mapProtocol()	class	member	todo	
-wrapper.alerts.PortmapAlert.mapTransport()	class	member	todo	
-wrapper.alerts.PortmapAlert.mapping()	class	member	todo	
-wrapper.alerts.PortmapErrorAlert	class	type	todo	
-wrapper.alerts.PortmapErrorAlert.error()	class	member	todo	
-wrapper.alerts.PortmapErrorAlert.mapTransport()	class	member	todo	
-wrapper.alerts.PortmapErrorAlert.mapping()	class	member	todo	
-wrapper.alerts.PortmapLogAlert	class	type	todo	
-wrapper.alerts.PortmapLogAlert.logMessage()	class	member	todo	
+wrapper.alerts.PortmapAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.PortmapAlert.externalPort()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "external_port")
+wrapper.alerts.PortmapAlert.mapProtocol()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "map_protocol")
+wrapper.alerts.PortmapAlert.mapTransport()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "map_transport")
+wrapper.alerts.PortmapAlert.mapping()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "mapping")
+wrapper.alerts.PortmapErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.PortmapErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.PortmapErrorAlert.mapTransport()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "map_transport")
+wrapper.alerts.PortmapErrorAlert.mapping()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "mapping")
+wrapper.alerts.PortmapLogAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.PortmapLogAlert.logMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "log_message")
 wrapper.alerts.PortmapLogAlert.mapType()	class	member	todo	
-wrapper.alerts.ReadPieceAlert	class	type	todo	
+wrapper.alerts.ReadPieceAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.ReadPieceAlert.bufferPtr()	class	member	todo	
-wrapper.alerts.ReadPieceAlert.error()	class	member	todo	
-wrapper.alerts.ReadPieceAlert.piece()	class	member	todo	
-wrapper.alerts.ReadPieceAlert.size()	class	member	todo	
-wrapper.alerts.RequestDroppedAlert	class	type	todo	
+wrapper.alerts.ReadPieceAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.ReadPieceAlert.piece()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece")
+wrapper.alerts.ReadPieceAlert.size()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "size")
+wrapper.alerts.RequestDroppedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.RequestDroppedAlert.RequestDroppedAlert(request_dropped_alert)	class	member	todo	
-wrapper.alerts.RequestDroppedAlert.getBlockIndex()	class	member	todo	
-wrapper.alerts.RequestDroppedAlert.getPieceIndex()	class	member	todo	
-wrapper.alerts.SaveResumeDataAlert	class	type	todo	
+wrapper.alerts.RequestDroppedAlert.getBlockIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "block_index")
+wrapper.alerts.RequestDroppedAlert.getPieceIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece_index")
+wrapper.alerts.SaveResumeDataAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.SaveResumeDataAlert.params()	class	member	todo	
-wrapper.alerts.SaveResumeDataFailedAlert	class	type	todo	
-wrapper.alerts.SaveResumeDataFailedAlert.error()	class	member	todo	
-wrapper.alerts.ScrapeFailedAlert	class	type	todo	
+wrapper.alerts.SaveResumeDataFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.SaveResumeDataFailedAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.ScrapeFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.ScrapeFailedAlert.ScrapeFailedAlert(scrape_failed_alert)	class	member	todo	
-wrapper.alerts.ScrapeFailedAlert.error()	class	member	todo	
-wrapper.alerts.ScrapeFailedAlert.errorMessage()	class	member	todo	
-wrapper.alerts.ScrapeReplyAlert	class	type	todo	
+wrapper.alerts.ScrapeFailedAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.ScrapeFailedAlert.errorMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error_message")
+wrapper.alerts.ScrapeReplyAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.ScrapeReplyAlert.ScrapeReplyAlert(scrape_reply_alert)	class	member	todo	
-wrapper.alerts.ScrapeReplyAlert.getComplete()	class	member	todo	
-wrapper.alerts.ScrapeReplyAlert.getIncomplete()	class	member	todo	
-wrapper.alerts.SessionErrorAlert	class	type	todo	
-wrapper.alerts.SessionErrorAlert.error()	class	member	todo	
+wrapper.alerts.ScrapeReplyAlert.getComplete()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "complete")
+wrapper.alerts.ScrapeReplyAlert.getIncomplete()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "incomplete")
+wrapper.alerts.SessionErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.SessionErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.SessionStatsAlert	class	type	todo	
 wrapper.alerts.SessionStatsAlert.value(int)	class	member	todo	
 wrapper.alerts.SessionStatsHeaderAlert	class	type	todo	
 wrapper.alerts.SocketType	enum	type	todo	
 wrapper.alerts.SocketType.fromSwig(int)	enum	member	todo	
 wrapper.alerts.SocketType.swig()	enum	member	todo	
-wrapper.alerts.Socks5Alert	class	type	todo	
-wrapper.alerts.StateChangedAlert	class	type	todo	
+wrapper.alerts.Socks5Alert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.StateChangedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.StateChangedAlert.StateChangedAlert(state_changed_alert)	class	member	todo	
-wrapper.alerts.StateChangedAlert.getPrevState()	class	member	todo	
-wrapper.alerts.StateChangedAlert.getState()	class	member	todo	
-wrapper.alerts.StateUpdateAlert	class	type	todo	
+wrapper.alerts.StateChangedAlert.getPrevState()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "prev_state")
+wrapper.alerts.StateChangedAlert.getState()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "state")
+wrapper.alerts.StateUpdateAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.StateUpdateAlert.status()	class	member	todo	
-wrapper.alerts.StorageMovedAlert	class	type	todo	
+wrapper.alerts.StorageMovedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.StorageMovedAlert.StorageMovedAlert(storage_moved_alert)	class	member	todo	
-wrapper.alerts.StorageMovedAlert.storagePath()	class	member	todo	
-wrapper.alerts.StorageMovedFailedAlert	class	type	todo	
-wrapper.alerts.StorageMovedFailedAlert.error()	class	member	todo	
-wrapper.alerts.StorageMovedFailedAlert.filePath()	class	member	todo	
+wrapper.alerts.StorageMovedAlert.storagePath()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "storage_path")
+wrapper.alerts.StorageMovedFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.StorageMovedFailedAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.StorageMovedFailedAlert.filePath()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "file_path")
 wrapper.alerts.StorageMovedFailedAlert.operation()	class	member	todo	
 wrapper.alerts.TorrentAlert	class	type	todo	
 wrapper.alerts.TorrentAlert.handle()	class	member	todo	
 wrapper.alerts.TorrentAlert.torrentName()	class	member	todo	
 wrapper.alerts.TorrentCheckedAlert	class	type	todo	
-wrapper.alerts.TorrentConflictAlert	class	type	todo	
+wrapper.alerts.TorrentConflictAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TorrentConflictAlert.getConflictingTorrent()	class	member	todo	
 wrapper.alerts.TorrentConflictAlert.getMetadata()	class	member	todo	
-wrapper.alerts.TorrentDeleteFailedAlert	class	type	todo	
+wrapper.alerts.TorrentDeleteFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TorrentDeleteFailedAlert.TorrentDeleteFailedAlert(torrent_delete_failed_alert)	class	member	todo	
-wrapper.alerts.TorrentDeleteFailedAlert.getError()	class	member	todo	
+wrapper.alerts.TorrentDeleteFailedAlert.getError()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.TorrentDeleteFailedAlert.getInfoHash()	class	member	todo	
-wrapper.alerts.TorrentDeletedAlert	class	type	todo	
+wrapper.alerts.TorrentDeletedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TorrentDeletedAlert.TorrentDeletedAlert(torrent_deleted_alert)	class	member	todo	
-wrapper.alerts.TorrentDeletedAlert.getInfoHashes()	class	member	todo	
-wrapper.alerts.TorrentErrorAlert	class	type	todo	
-wrapper.alerts.TorrentErrorAlert.error()	class	member	todo	
-wrapper.alerts.TorrentErrorAlert.filename()	class	member	todo	
+wrapper.alerts.TorrentDeletedAlert.getInfoHashes()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "info_hashes")
+wrapper.alerts.TorrentErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.TorrentErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.TorrentErrorAlert.filename()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "filename")
 wrapper.alerts.TorrentFinishedAlert	class	type	todo	
 wrapper.alerts.TorrentFinishedAlert.TorrentFinishedAlert(torrent_finished_alert)	class	member	todo	
-wrapper.alerts.TorrentLogAlert	class	type	todo	
-wrapper.alerts.TorrentLogAlert.logMessage()	class	member	todo	
+wrapper.alerts.TorrentLogAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.TorrentLogAlert.logMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "log_message")
 wrapper.alerts.TorrentNeedCertAlert	class	type	todo	
 wrapper.alerts.TorrentPausedAlert	class	type	todo	
 wrapper.alerts.TorrentPausedAlert.TorrentPausedAlert(torrent_paused_alert)	class	member	todo	
-wrapper.alerts.TorrentRemovedAlert	class	type	todo	
+wrapper.alerts.TorrentRemovedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TorrentRemovedAlert.infoHash()	class	member	todo	
 wrapper.alerts.TorrentResumedAlert	class	type	todo	
 wrapper.alerts.TorrentResumedAlert.TorrentResumedAlert(torrent_resumed_alert)	class	member	todo	
 wrapper.alerts.TrackerAlert	class	type	todo	
 wrapper.alerts.TrackerAlert.localEndpoint()	class	member	todo	
 wrapper.alerts.TrackerAlert.trackerUrl()	class	member	todo	
-wrapper.alerts.TrackerAnnounceAlert	class	type	todo	
+wrapper.alerts.TrackerAnnounceAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TrackerAnnounceAlert.TrackerAnnounceAlert(tracker_announce_alert)	class	member	todo	
-wrapper.alerts.TrackerAnnounceAlert.getEvent()	class	member	todo	
-wrapper.alerts.TrackerErrorAlert	class	type	todo	
-wrapper.alerts.TrackerErrorAlert.error()	class	member	todo	
-wrapper.alerts.TrackerErrorAlert.errorMessage()	class	member	todo	
-wrapper.alerts.TrackerErrorAlert.timesInRow()	class	member	todo	
-wrapper.alerts.TrackerListAlert	class	type	todo	
+wrapper.alerts.TrackerAnnounceAlert.getEvent()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "event")
+wrapper.alerts.TrackerErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.TrackerErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.TrackerErrorAlert.errorMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error_message")
+wrapper.alerts.TrackerErrorAlert.timesInRow()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "times_in_row")
+wrapper.alerts.TrackerListAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TrackerListAlert.getTrackers()	class	member	todo	
-wrapper.alerts.TrackerReplyAlert	class	type	todo	
+wrapper.alerts.TrackerReplyAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TrackerReplyAlert.TrackerReplyAlert(tracker_reply_alert)	class	member	todo	
-wrapper.alerts.TrackerReplyAlert.numPeers()	class	member	todo	
-wrapper.alerts.TrackerWarningAlert	class	type	todo	
-wrapper.alerts.TrackerWarningAlert.warningMessage()	class	member	todo	
-wrapper.alerts.TrackeridAlert	class	type	todo	
-wrapper.alerts.TrackeridAlert.trackerId()	class	member	todo	
-wrapper.alerts.UdpErrorAlert	class	type	todo	
-wrapper.alerts.UdpErrorAlert.endpoint()	class	member	todo	
-wrapper.alerts.UdpErrorAlert.error()	class	member	todo	
-wrapper.alerts.UdpErrorAlert.operation()	class	member	todo	
-wrapper.alerts.UnwantedBlockAlert	class	type	todo	
-wrapper.alerts.UnwantedBlockAlert.blockIndex()	class	member	todo	
-wrapper.alerts.UnwantedBlockAlert.pieceIndex()	class	member	todo	
-wrapper.alerts.UrlSeedAlert	class	type	todo	
-wrapper.alerts.UrlSeedAlert.error()	class	member	todo	
-wrapper.alerts.UrlSeedAlert.errorMessage()	class	member	todo	
-wrapper.alerts.UrlSeedAlert.serverUrl()	class	member	todo	
+wrapper.alerts.TrackerReplyAlert.numPeers()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "num_peers")
+wrapper.alerts.TrackerWarningAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.TrackerWarningAlert.warningMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "warning_message")
+wrapper.alerts.TrackeridAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.TrackeridAlert.trackerId()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "tracker_id")
+wrapper.alerts.UdpErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.UdpErrorAlert.endpoint()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "endpoint")
+wrapper.alerts.UdpErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.UdpErrorAlert.operation()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "operation")
+wrapper.alerts.UnwantedBlockAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.UnwantedBlockAlert.blockIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "block_index")
+wrapper.alerts.UnwantedBlockAlert.pieceIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece_index")
+wrapper.alerts.UrlSeedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.UrlSeedAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
+wrapper.alerts.UrlSeedAlert.errorMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error_message")
+wrapper.alerts.UrlSeedAlert.serverUrl()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "server_url")
 swig.OwnedPointer	swig	type	n/a	SWIG/JNI plumbing
 swig.SWIGTYPE_p_libtorrent__file_index_t	swig	type	n/a	SWIG pointer type placeholder
 swig.SWIGTYPE_p_libtorrent__piece_index_t	swig	type	n/a	SWIG pointer type placeholder

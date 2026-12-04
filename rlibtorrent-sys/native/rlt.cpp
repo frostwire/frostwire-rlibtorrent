@@ -9,6 +9,7 @@
 #include <deque>
 #include <memory>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "libtorrent/add_torrent_params.hpp"
@@ -807,6 +808,26 @@ struct rlt_alerts {
     std::deque<std::vector<rlt_torrent_status>> status_arrays;
     std::deque<std::vector<rlt_peer_info>> peer_arrays;
     std::deque<std::vector<uint8_t>> blobs;
+    std::deque<std::vector<rlt_field>> field_arrays;
+
+    std::vector<rlt_field>& new_fields(rlt_alert&)
+    {
+        field_arrays.emplace_back();
+        return field_arrays.back();
+    }
+    void add_int(std::vector<rlt_field>& v, char const* name, std::int64_t value)
+    {
+        v.push_back(rlt_field{name, 0, value, nullptr});
+    }
+    void add_str(std::vector<rlt_field>& v, char const* name, std::string value)
+    {
+        v.push_back(rlt_field{name, 1, 0, keep(std::move(value))});
+    }
+    void finish_fields(rlt_alert& o, std::vector<rlt_field> const& v)
+    {
+        o.fields = v.data();
+        o.n_fields = v.size();
+    }
 
     char const* keep(std::string s)
     {
@@ -872,6 +893,49 @@ void fill_peer_endpoint(rlt_alerts& b, rlt_alert& o, lt::peer_endpoint_t const& 
         o.i0 = 0;
         o.i4 = 1;
     }
+}
+
+// Scalars, enums and libtorrent's strong typedefs (which only convert explicitly, through their int).
+template <class T>
+std::int64_t to_i64(T const& v)
+{
+    if constexpr (std::is_enum_v<T>) return static_cast<std::int64_t>(static_cast<std::underlying_type_t<T>>(v));
+    else if constexpr (std::is_arithmetic_v<T>) return static_cast<std::int64_t>(v);
+    else return static_cast<std::int64_t>(static_cast<int>(v));
+}
+
+template <class U, class Tag>
+std::int64_t to_i64(lt::flags::bitfield_flag<U, Tag> const& v) { return static_cast<std::int64_t>(static_cast<U>(v)); }
+
+std::string to_std_string(std::string const& s) { return s; }
+std::string to_std_string(char const* s) { return s != nullptr ? std::string(s) : std::string(); }
+std::string to_std_string(lt::string_view s) { return std::string(s); }
+
+std::string hex_of(char const* data, size_t len)
+{
+    static char const digits[] = "0123456789abcdef";
+    std::string out;
+    out.reserve(len * 2);
+    for (size_t i = 0; i < len; ++i) {
+        auto const c = static_cast<unsigned char>(data[i]);
+        out.push_back(digits[c >> 4]);
+        out.push_back(digits[c & 15]);
+    }
+    return out;
+}
+template <class T>
+std::string hash_hex(T const& h) { return hex_of(h.data(), h.size()); }
+std::string hash_hex(lt::info_hash_t const& h)
+{
+    if (h.has_v1()) return hex_of(h.v1.data(), 20);
+    if (h.has_v2()) return hex_of(h.v2.data(), 32);
+    return std::string();
+}
+
+// Generic fields: every public member of each alert class, generated from alert_types.hpp.
+void fill_fields(rlt_alerts& b, rlt_alert& o, lt::alert const* a)
+{
+#include "rlt_alert_fields.inc"
 }
 
 void set_blob(rlt_alerts& batch, rlt_alert& o, void const* data, size_t len)
@@ -1035,6 +1099,7 @@ rlt_alerts* rlt_session_pop_alerts(rlt_session* s)
         o.what = a->what();
         if (auto const* ta = dynamic_cast<lt::torrent_alert const*>(a)) o.torrent = batch->keep(ta->handle);
         fill_alert(*batch, o, a);
+        fill_fields(*batch, o, a);
         batch->items.push_back(o);
     }
     return batch.release();

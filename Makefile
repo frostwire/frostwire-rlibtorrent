@@ -44,11 +44,12 @@ clippy: fmt lint ## Strict lint (fails on any warning). Must be clean before eve
 generate: ## Regenerate the tables derived from libtorrent's headers and rlt.h
 	python3 tools/gen_sys.py
 	python3 tools/gen_alert_types.py
+	python3 tools/gen_alert_fields.py
 	python3 tools/gen_settings.py
 	$(CARGO) fmt --all
 
 generate-check: generate ## Fail when a generated file is stale
-	git diff --exit-code -- rlibtorrent-sys/src/ffi.rs rlibtorrent-sys/native/rlt_alert_names.inc \
+	git diff --exit-code -- rlibtorrent-sys/src/ffi.rs rlibtorrent-sys/native/rlt_alert_names.inc rlibtorrent-sys/native/rlt_alert_fields.inc docs/alert-fields.tsv \
 		rlibtorrent/src/alert/type_ids.rs rlibtorrent/src/settings/names.rs
 
 parity: ## Regenerate docs/PARITY.md from the jlibtorrent sources (JLIBTORRENT=<checkout>)
