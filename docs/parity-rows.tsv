@@ -158,11 +158,11 @@ wrapper.EnumNet	class	type	todo
 wrapper.EnumNet.enumInterfaces(SessionManager)	class	member	todo	
 wrapper.EnumNet.enumRoutes(SessionManager)	class	member	todo	
 wrapper.EnumNet.getGateway(SessionManager,IpInterface,ip_route_vector)	class	member	todo	
-wrapper.ErrorCode	class	type	todo	
-wrapper.ErrorCode.ErrorCode(error_code)	class	member	todo	
-wrapper.ErrorCode.isError()	class	member	todo	
-wrapper.ErrorCode.message()	class	member	todo	
-wrapper.ErrorCode.value()	class	member	todo	
+wrapper.ErrorCode	class	type	n/a	see ErrorCode#* -- rlibtorrent::Alert::field_int / field_str (error codes come as `<name>` and `<name>_message` fields; failed calls return rlibtorrent::Error)
+wrapper.ErrorCode.ErrorCode(error_code)	class	member	n/a	value and message of an error code are the `<name>` and `<name>_message` fields of Alert (Alert::field_int / field_str); calls that fail return rlibtorrent::Error
+wrapper.ErrorCode.isError()	class	member	n/a	value and message of an error code are the `<name>` and `<name>_message` fields of Alert (Alert::field_int / field_str); calls that fail return rlibtorrent::Error
+wrapper.ErrorCode.message()	class	member	n/a	value and message of an error code are the `<name>` and `<name>_message` fields of Alert (Alert::field_int / field_str); calls that fail return rlibtorrent::Error
+wrapper.ErrorCode.value()	class	member	n/a	value and message of an error code are the `<name>` and `<name>_message` fields of Alert (Alert::field_int / field_str); calls that fail return rlibtorrent::Error
 wrapper.FileSlice	class	type	ported	rlibtorrent::files::FileSlice
 wrapper.FileSlice.FileSlice(file_slice)	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.FileSlice.fileIndex()	class	member	ported	rlibtorrent::files::FileSlice::file_index
@@ -213,11 +213,11 @@ wrapper.InfoHash.getV2()	class	member	ported	rlibtorrent::InfoHash::v2
 wrapper.InfoHash.hasV1()	class	member	ported	rlibtorrent::InfoHash::v1().is_some()
 wrapper.InfoHash.hasV2()	class	member	ported	rlibtorrent::InfoHash::v2().is_some()
 wrapper.InfoHash.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
-wrapper.IntSeries	class	type	todo	
-wrapper.IntSeries.get(int)	class	member	todo	
-wrapper.IntSeries.last()	class	member	todo	
-wrapper.IntSeries.size()	class	member	todo	
-wrapper.IntSeries.toString()	class	member	todo	
+wrapper.IntSeries	class	type	ported	rlibtorrent::series::IntSeries
+wrapper.IntSeries.get(int)	class	member	ported	rlibtorrent::series::IntSeries::get
+wrapper.IntSeries.last()	class	member	ported	rlibtorrent::series::IntSeries::last
+wrapper.IntSeries.size()	class	member	ported	rlibtorrent::series::IntSeries::size
+wrapper.IntSeries.toString()	class	member	ported	rlibtorrent::series::IntSeries::to_vec
 wrapper.LibTorrent	class	type	todo	
 wrapper.LibTorrent.boostVersion()	class	member	ported	rlibtorrent::boost_version
 wrapper.LibTorrent.boostVersionNum()	class	member	todo	
@@ -231,18 +231,18 @@ wrapper.LibTorrent.revision()	class	member	ported	rlibtorrent::libtorrent_revisi
 wrapper.LibTorrent.sessionStatsMetrics()	class	member	ported	rlibtorrent::stats::metrics
 wrapper.LibTorrent.version()	class	member	ported	rlibtorrent::libtorrent_version
 wrapper.LibTorrent.versionNum()	class	member	ported	rlibtorrent::libtorrent_version_num
-wrapper.MoveFlags	enum	type	todo	
-wrapper.MoveFlags.fromSwig(move_flags_t)	enum	member	todo	
-wrapper.MoveFlags.swig()	enum	member	todo	
+wrapper.MoveFlags	enum	type	ported	rlibtorrent::enums::MoveFlags
+wrapper.MoveFlags.fromSwig(move_flags_t)	enum	member	ported	rlibtorrent::enums::MoveFlags
+wrapper.MoveFlags.swig()	enum	member	ported	rlibtorrent::enums::MoveFlags::to_raw
 wrapper.NativeLibraryLoader	class	type	n/a	libtorrent is statically linked; there is no JNI library to load
 wrapper.NativeLibraryLoader.checkNativeVersion(String,String)	class	member	n/a	libtorrent is statically linked; there is no JNI library to load
 wrapper.NativeLibraryLoader.load(String,ClassLoader)	class	member	n/a	libtorrent is statically linked; there is no JNI library to load
 wrapper.NativeLibraryLoader.loadedLibrary()	class	member	n/a	libtorrent is statically linked; there is no JNI library to load
-wrapper.Operation	enum	type	todo	
-wrapper.Operation.fromSwig(int)	enum	member	todo	
-wrapper.Operation.fromSwig(operation_t)	enum	member	todo	
-wrapper.Operation.nativeName()	enum	member	todo	
-wrapper.Operation.swig()	enum	member	todo	
+wrapper.Operation	enum	type	ported	rlibtorrent::enums::Operation
+wrapper.Operation.fromSwig(int)	enum	member	ported	rlibtorrent::enums::Operation::from_raw
+wrapper.Operation.fromSwig(operation_t)	enum	member	ported	rlibtorrent::enums::Operation::from_raw
+wrapper.Operation.nativeName()	enum	member	ported	rlibtorrent::enums::Operation::native_name
+wrapper.Operation.swig()	enum	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.Pair	class	type	n/a	Rust uses tuples
 wrapper.Pair.Pair(T1,T2)	class	member	n/a	Rust uses tuples
 wrapper.PartialPieceInfo	class	type	todo	
@@ -300,16 +300,16 @@ wrapper.PiecesTracker.isComplete(int)	class	member	todo
 wrapper.PiecesTracker.numFiles()	class	member	todo	
 wrapper.PiecesTracker.numPieces()	class	member	todo	
 wrapper.PiecesTracker.setComplete(int,boolean)	class	member	todo	
-wrapper.PortmapProtocol	enum	type	todo	
-wrapper.PortmapProtocol.fromSwig(int)	enum	member	todo	
-wrapper.PortmapProtocol.swig()	enum	member	todo	
-wrapper.PortmapTransport	enum	type	todo	
+wrapper.PortmapProtocol	enum	type	ported	rlibtorrent::PortmapProtocol
+wrapper.PortmapProtocol.fromSwig(int)	enum	member	ported	rlibtorrent::PortmapProtocol
+wrapper.PortmapProtocol.swig()	enum	member	ported	rlibtorrent::PortmapProtocol
+wrapper.PortmapTransport	enum	type	ported	rlibtorrent::enums::PortmapTransport
 wrapper.PortmapTransport.fromSwig(int)	enum	member	todo	
 wrapper.PortmapTransport.swig()	enum	member	todo	
-wrapper.Priority	enum	type	todo	
-wrapper.Priority.array(Priority,int)	enum	member	todo	
-wrapper.Priority.fromSwig(int)	enum	member	todo	
-wrapper.Priority.swig()	enum	member	todo	
+wrapper.Priority	enum	type	ported	rlibtorrent::enums::Priority
+wrapper.Priority.array(Priority,int)	enum	member	ported	rlibtorrent::enums::Priority::array
+wrapper.Priority.fromSwig(int)	enum	member	ported	rlibtorrent::enums::Priority::from_raw
+wrapper.Priority.swig()	enum	member	ported	rlibtorrent::enums::Priority::to_raw
 wrapper.SessionHandle	class	type	ported	rlibtorrent::Session
 wrapper.SessionHandle.DELETE_FILES	class	member	ported	rlibtorrent::RemoveFlags::DELETE_FILES
 wrapper.SessionHandle.DELETE_PARTFILE	class	member	ported	rlibtorrent::RemoveFlags::DELETE_PARTFILE
@@ -597,9 +597,9 @@ wrapper.StatsMetric.NET_SENT_PAYLOAD_BYTES_COUNTER_NAME	class	member	ported	rlib
 wrapper.StatsMetric.TYPE_COUNTER	class	member	ported	rlibtorrent::stats::MetricType
 wrapper.StatsMetric.TYPE_GAUGE	class	member	ported	rlibtorrent::stats::MetricType
 wrapper.StatsMetric.toString()	class	member	ported	rlibtorrent::stats::StatsMetric
-wrapper.StorageMode	enum	type	todo	
-wrapper.StorageMode.fromSwig(int)	enum	member	todo	
-wrapper.StorageMode.swig()	enum	member	todo	
+wrapper.StorageMode	enum	type	ported	rlibtorrent::enums::StorageMode
+wrapper.StorageMode.fromSwig(int)	enum	member	ported	rlibtorrent::enums::StorageMode::from_raw
+wrapper.StorageMode.swig()	enum	member	ported	rlibtorrent::enums::StorageMode::to_raw
 wrapper.TcpEndpoint	class	type	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.TcpEndpoint.TcpEndpoint()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.TcpEndpoint.TcpEndpoint(Address,int)	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
@@ -806,39 +806,39 @@ wrapper.TorrentInfo.toEntry()	class	member	ported	rlibtorrent::TorrentInfo::meta
 wrapper.TorrentInfo.totalSize()	class	member	ported	rlibtorrent::TorrentInfo::total_size
 wrapper.TorrentInfo.trackers()	class	member	ported	rlibtorrent::TorrentInfo::trackers
 wrapper.TorrentInfo.webSeeds()	class	member	ported	rlibtorrent::TorrentInfo::web_seeds
-wrapper.TorrentStats	class	type	todo	
-wrapper.TorrentStats.TorrentStats(Sha1Hash,int)	class	member	todo	
-wrapper.TorrentStats.allTimeDownload()	class	member	todo	
-wrapper.TorrentStats.allTimeUpload()	class	member	todo	
-wrapper.TorrentStats.downloadPayloadRate()	class	member	todo	
-wrapper.TorrentStats.downloadRate()	class	member	todo	
-wrapper.TorrentStats.isFinished()	class	member	todo	
-wrapper.TorrentStats.isPaused()	class	member	todo	
-wrapper.TorrentStats.isSeeding()	class	member	todo	
-wrapper.TorrentStats.isSequentialDownload()	class	member	todo	
-wrapper.TorrentStats.last(SeriesMetric)	class	member	todo	
-wrapper.TorrentStats.listPeers()	class	member	todo	
-wrapper.TorrentStats.listSeeds()	class	member	todo	
-wrapper.TorrentStats.maxSamples()	class	member	todo	
-wrapper.TorrentStats.needSaveResume()	class	member	todo	
-wrapper.TorrentStats.numConnections()	class	member	todo	
-wrapper.TorrentStats.numPeers()	class	member	todo	
-wrapper.TorrentStats.numPieces()	class	member	todo	
-wrapper.TorrentStats.numSeeds()	class	member	todo	
-wrapper.TorrentStats.progress()	class	member	todo	
-wrapper.TorrentStats.progressPpm()	class	member	todo	
-wrapper.TorrentStats.series(SeriesMetric)	class	member	todo	
-wrapper.TorrentStats.state()	class	member	todo	
-wrapper.TorrentStats.totalDone()	class	member	todo	
-wrapper.TorrentStats.totalDownload()	class	member	todo	
-wrapper.TorrentStats.totalPayloadDownload()	class	member	todo	
-wrapper.TorrentStats.totalPayloadUpload()	class	member	todo	
-wrapper.TorrentStats.totalUpload()	class	member	todo	
-wrapper.TorrentStats.totalWanted()	class	member	todo	
-wrapper.TorrentStats.totalWantedDone()	class	member	todo	
-wrapper.TorrentStats.update(TorrentStatus)	class	member	todo	
-wrapper.TorrentStats.uploadPayloadRate()	class	member	todo	
-wrapper.TorrentStats.uploadRate()	class	member	todo	
+wrapper.TorrentStats	class	type	ported	rlibtorrent::series::TorrentStats
+wrapper.TorrentStats.TorrentStats(Sha1Hash,int)	class	member	ported	rlibtorrent::series::TorrentStats::new
+wrapper.TorrentStats.allTimeDownload()	class	member	ported	rlibtorrent::series::TorrentStats::all_time_download
+wrapper.TorrentStats.allTimeUpload()	class	member	ported	rlibtorrent::series::TorrentStats::all_time_upload
+wrapper.TorrentStats.downloadPayloadRate()	class	member	ported	rlibtorrent::series::TorrentStats::download_payload_rate
+wrapper.TorrentStats.downloadRate()	class	member	ported	rlibtorrent::series::TorrentStats::download_rate
+wrapper.TorrentStats.isFinished()	class	member	ported	rlibtorrent::series::TorrentStats::is_finished
+wrapper.TorrentStats.isPaused()	class	member	ported	rlibtorrent::series::TorrentStats::is_paused
+wrapper.TorrentStats.isSeeding()	class	member	ported	rlibtorrent::series::TorrentStats::is_seeding
+wrapper.TorrentStats.isSequentialDownload()	class	member	ported	rlibtorrent::series::TorrentStats::is_sequential_download
+wrapper.TorrentStats.last(SeriesMetric)	class	member	ported	rlibtorrent::series::TorrentStats::last
+wrapper.TorrentStats.listPeers()	class	member	ported	rlibtorrent::series::TorrentStats::list_peers
+wrapper.TorrentStats.listSeeds()	class	member	ported	rlibtorrent::series::TorrentStats::list_seeds
+wrapper.TorrentStats.maxSamples()	class	member	ported	rlibtorrent::series::TorrentStats::max_samples
+wrapper.TorrentStats.needSaveResume()	class	member	ported	rlibtorrent::series::TorrentStats::need_save_resume
+wrapper.TorrentStats.numConnections()	class	member	ported	rlibtorrent::series::TorrentStats::num_connections
+wrapper.TorrentStats.numPeers()	class	member	ported	rlibtorrent::series::TorrentStats::num_peers
+wrapper.TorrentStats.numPieces()	class	member	ported	rlibtorrent::series::TorrentStats::num_pieces
+wrapper.TorrentStats.numSeeds()	class	member	ported	rlibtorrent::series::TorrentStats::num_seeds
+wrapper.TorrentStats.progress()	class	member	ported	rlibtorrent::series::TorrentStats::progress
+wrapper.TorrentStats.progressPpm()	class	member	ported	rlibtorrent::series::TorrentStats::progress_ppm
+wrapper.TorrentStats.series(SeriesMetric)	class	member	ported	rlibtorrent::series::TorrentStats::series
+wrapper.TorrentStats.state()	class	member	ported	rlibtorrent::series::TorrentStats::state
+wrapper.TorrentStats.totalDone()	class	member	ported	rlibtorrent::series::TorrentStats::total_done
+wrapper.TorrentStats.totalDownload()	class	member	ported	rlibtorrent::series::TorrentStats::total_download
+wrapper.TorrentStats.totalPayloadDownload()	class	member	ported	rlibtorrent::series::TorrentStats::total_payload_download
+wrapper.TorrentStats.totalPayloadUpload()	class	member	ported	rlibtorrent::series::TorrentStats::total_payload_upload
+wrapper.TorrentStats.totalUpload()	class	member	ported	rlibtorrent::series::TorrentStats::total_upload
+wrapper.TorrentStats.totalWanted()	class	member	ported	rlibtorrent::series::TorrentStats::total_wanted
+wrapper.TorrentStats.totalWantedDone()	class	member	ported	rlibtorrent::series::TorrentStats::total_wanted_done
+wrapper.TorrentStats.update(TorrentStatus)	class	member	ported	rlibtorrent::series::TorrentStats::update
+wrapper.TorrentStats.uploadPayloadRate()	class	member	ported	rlibtorrent::series::TorrentStats::upload_payload_rate
+wrapper.TorrentStats.uploadRate()	class	member	ported	rlibtorrent::series::TorrentStats::upload_rate
 wrapper.TorrentStatus	class	type	ported	rlibtorrent::TorrentStatus
 wrapper.TorrentStatus.TorrentStatus(torrent_status)	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.TorrentStatus.activeDuration()	class	member	ported	rlibtorrent::TorrentStatus::active_duration
@@ -939,15 +939,15 @@ wrapper.Vectors.int_vector2ints(int_vector)	class	member	n/a	Rust uses Vec and s
 wrapper.Vectors.new_byte_vector(int)	class	member	n/a	Rust uses Vec and slices
 wrapper.Vectors.string2byte_vector(String,String)	class	member	n/a	Rust uses Vec and slices
 wrapper.Vectors.string_vector2list(string_vector)	class	member	n/a	Rust uses Vec and slices
-wrapper.WebSeedEntry	class	type	todo	
-wrapper.WebSeedEntry.WebSeedEntry(String)	class	member	todo	
-wrapper.WebSeedEntry.auth()	class	member	todo	
-wrapper.WebSeedEntry.equals(Object)	class	member	todo	
-wrapper.WebSeedEntry.extraHeaders()	class	member	todo	
-wrapper.WebSeedEntry.hashCode()	class	member	todo	
-wrapper.WebSeedEntry.toString()	class	member	todo	
-wrapper.WebSeedEntry.type()	class	member	todo	
-wrapper.WebSeedEntry.url()	class	member	todo	
+wrapper.WebSeedEntry	class	type	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
+wrapper.WebSeedEntry.WebSeedEntry(String)	class	member	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
+wrapper.WebSeedEntry.auth()	class	member	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
+wrapper.WebSeedEntry.equals(Object)	class	member	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
+wrapper.WebSeedEntry.extraHeaders()	class	member	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
+wrapper.WebSeedEntry.hashCode()	class	member	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
+wrapper.WebSeedEntry.toString()	class	member	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
+wrapper.WebSeedEntry.type()	class	member	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
+wrapper.WebSeedEntry.url()	class	member	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
 wrapper.alerts.AbstractAlert	class	type	todo	
 wrapper.alerts.AbstractAlert.category()	class	member	todo	
 wrapper.alerts.AbstractAlert.message()	class	member	todo	
@@ -1205,9 +1205,9 @@ wrapper.alerts.SessionErrorAlert.error()	class	member	ported	rlibtorrent::Alert:
 wrapper.alerts.SessionStatsAlert	class	type	todo	
 wrapper.alerts.SessionStatsAlert.value(int)	class	member	todo	
 wrapper.alerts.SessionStatsHeaderAlert	class	type	todo	
-wrapper.alerts.SocketType	enum	type	todo	
-wrapper.alerts.SocketType.fromSwig(int)	enum	member	todo	
-wrapper.alerts.SocketType.swig()	enum	member	todo	
+wrapper.alerts.SocketType	enum	type	ported	rlibtorrent::enums::SocketType
+wrapper.alerts.SocketType.fromSwig(int)	enum	member	ported	rlibtorrent::enums::SocketType::from_raw
+wrapper.alerts.SocketType.swig()	enum	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.alerts.Socks5Alert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.StateChangedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.StateChangedAlert.StateChangedAlert(state_changed_alert)	class	member	todo	

@@ -628,3 +628,65 @@ SessionParams#getSettings	ported	rlibtorrent::Session::settings
 SessionParams#setSettings	ported	rlibtorrent::Session::apply_settings
 SessionParams#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 SessionParams	ported	rlibtorrent::Session
+TorrentStats	ported	rlibtorrent::series::TorrentStats
+TorrentStats#TorrentStats	ported	rlibtorrent::series::TorrentStats::new
+TorrentStats#allTimeDownload	ported	rlibtorrent::series::TorrentStats::all_time_download
+TorrentStats#allTimeUpload	ported	rlibtorrent::series::TorrentStats::all_time_upload
+TorrentStats#downloadPayloadRate	ported	rlibtorrent::series::TorrentStats::download_payload_rate
+TorrentStats#downloadRate	ported	rlibtorrent::series::TorrentStats::download_rate
+TorrentStats#isFinished	ported	rlibtorrent::series::TorrentStats::is_finished
+TorrentStats#isPaused	ported	rlibtorrent::series::TorrentStats::is_paused
+TorrentStats#isSeeding	ported	rlibtorrent::series::TorrentStats::is_seeding
+TorrentStats#isSequentialDownload	ported	rlibtorrent::series::TorrentStats::is_sequential_download
+TorrentStats#last	ported	rlibtorrent::series::TorrentStats::last
+TorrentStats#listPeers	ported	rlibtorrent::series::TorrentStats::list_peers
+TorrentStats#listSeeds	ported	rlibtorrent::series::TorrentStats::list_seeds
+TorrentStats#maxSamples	ported	rlibtorrent::series::TorrentStats::max_samples
+TorrentStats#needSaveResume	ported	rlibtorrent::series::TorrentStats::need_save_resume
+TorrentStats#numConnections	ported	rlibtorrent::series::TorrentStats::num_connections
+TorrentStats#numPeers	ported	rlibtorrent::series::TorrentStats::num_peers
+TorrentStats#numPieces	ported	rlibtorrent::series::TorrentStats::num_pieces
+TorrentStats#numSeeds	ported	rlibtorrent::series::TorrentStats::num_seeds
+TorrentStats#progress	ported	rlibtorrent::series::TorrentStats::progress
+TorrentStats#progressPpm	ported	rlibtorrent::series::TorrentStats::progress_ppm
+TorrentStats#series	ported	rlibtorrent::series::TorrentStats::series
+TorrentStats#state	ported	rlibtorrent::series::TorrentStats::state
+TorrentStats#totalDone	ported	rlibtorrent::series::TorrentStats::total_done
+TorrentStats#totalDownload	ported	rlibtorrent::series::TorrentStats::total_download
+TorrentStats#totalPayloadDownload	ported	rlibtorrent::series::TorrentStats::total_payload_download
+TorrentStats#totalPayloadUpload	ported	rlibtorrent::series::TorrentStats::total_payload_upload
+TorrentStats#totalUpload	ported	rlibtorrent::series::TorrentStats::total_upload
+TorrentStats#totalWanted	ported	rlibtorrent::series::TorrentStats::total_wanted
+TorrentStats#totalWantedDone	ported	rlibtorrent::series::TorrentStats::total_wanted_done
+TorrentStats#update	ported	rlibtorrent::series::TorrentStats::update
+TorrentStats#uploadPayloadRate	ported	rlibtorrent::series::TorrentStats::upload_payload_rate
+TorrentStats#uploadRate	ported	rlibtorrent::series::TorrentStats::upload_rate
+IntSeries	ported	rlibtorrent::series::IntSeries
+IntSeries#get	ported	rlibtorrent::series::IntSeries::get
+IntSeries#last	ported	rlibtorrent::series::IntSeries::last
+IntSeries#size	ported	rlibtorrent::series::IntSeries::size
+IntSeries#toString	ported	rlibtorrent::series::IntSeries::to_vec
+Priority	ported	rlibtorrent::enums::Priority
+Priority#array	ported	rlibtorrent::enums::Priority::array
+Priority#fromSwig	ported	rlibtorrent::enums::Priority::from_raw
+Priority#swig	ported	rlibtorrent::enums::Priority::to_raw
+StorageMode	ported	rlibtorrent::enums::StorageMode
+StorageMode#fromSwig	ported	rlibtorrent::enums::StorageMode::from_raw
+StorageMode#swig	ported	rlibtorrent::enums::StorageMode::to_raw
+MoveFlags	ported	rlibtorrent::enums::MoveFlags
+MoveFlags#swig	ported	rlibtorrent::enums::MoveFlags::to_raw
+MoveFlags#fromSwig	ported	rlibtorrent::enums::MoveFlags
+Operation	ported	rlibtorrent::enums::Operation
+Operation#fromSwig	ported	rlibtorrent::enums::Operation::from_raw
+Operation#nativeName	ported	rlibtorrent::enums::Operation::native_name
+Operation#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+PortmapTransport	ported	rlibtorrent::enums::PortmapTransport
+PortmapProtocol	ported	rlibtorrent::PortmapProtocol
+SocketType	ported	rlibtorrent::enums::SocketType
+WebSeedEntry	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
+ErrorCode	n/a	see ErrorCode#* -- rlibtorrent::Alert::field_int / field_str (error codes come as `<name>` and `<name>_message` fields; failed calls return rlibtorrent::Error)
+ErrorCode#*	n/a	value and message of an error code are the `<name>` and `<name>_message` fields of Alert (Alert::field_int / field_str); calls that fail return rlibtorrent::Error
+PortmapProtocol#fromSwig	ported	rlibtorrent::PortmapProtocol
+PortmapProtocol#swig	ported	rlibtorrent::PortmapProtocol
+SocketType#fromSwig	ported	rlibtorrent::enums::SocketType::from_raw
+SocketType#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly

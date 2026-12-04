@@ -6,9 +6,9 @@ Statuses come from `tools/parity_status.tsv`. Regenerate with
 
 | status | rows |
 |---|---|
-| ported | 1020 |
-| n/a | 189 |
-| todo | 341 |
+| ported | 1078 |
+| n/a | 205 |
+| todo | 267 |
 | total | 1550 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
@@ -175,11 +175,11 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.EnumNet.enumInterfaces(SessionManager)` | class | todo |  |
 | `wrapper.EnumNet.enumRoutes(SessionManager)` | class | todo |  |
 | `wrapper.EnumNet.getGateway(SessionManager,IpInterface,ip_route_vector)` | class | todo |  |
-| `wrapper.ErrorCode` | class | todo |  |
-| `wrapper.ErrorCode.ErrorCode(error_code)` | class | todo |  |
-| `wrapper.ErrorCode.isError()` | class | todo |  |
-| `wrapper.ErrorCode.message()` | class | todo |  |
-| `wrapper.ErrorCode.value()` | class | todo |  |
+| `wrapper.ErrorCode` | class | n/a | see ErrorCode#* -- rlibtorrent::Alert::field_int / field_str (error codes come as `<name>` and `<name>_message` fields; failed calls return rlibtorrent::Error) |
+| `wrapper.ErrorCode.ErrorCode(error_code)` | class | n/a | value and message of an error code are the `<name>` and `<name>_message` fields of Alert (Alert::field_int / field_str); calls that fail return rlibtorrent::Error |
+| `wrapper.ErrorCode.isError()` | class | n/a | value and message of an error code are the `<name>` and `<name>_message` fields of Alert (Alert::field_int / field_str); calls that fail return rlibtorrent::Error |
+| `wrapper.ErrorCode.message()` | class | n/a | value and message of an error code are the `<name>` and `<name>_message` fields of Alert (Alert::field_int / field_str); calls that fail return rlibtorrent::Error |
+| `wrapper.ErrorCode.value()` | class | n/a | value and message of an error code are the `<name>` and `<name>_message` fields of Alert (Alert::field_int / field_str); calls that fail return rlibtorrent::Error |
 | `wrapper.FileSlice` | class | ported | rlibtorrent::files::FileSlice |
 | `wrapper.FileSlice.FileSlice(file_slice)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.FileSlice.fileIndex()` | class | ported | rlibtorrent::files::FileSlice::file_index |
@@ -230,11 +230,11 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.InfoHash.hasV1()` | class | ported | rlibtorrent::InfoHash::v1().is_some() |
 | `wrapper.InfoHash.hasV2()` | class | ported | rlibtorrent::InfoHash::v2().is_some() |
 | `wrapper.InfoHash.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
-| `wrapper.IntSeries` | class | todo |  |
-| `wrapper.IntSeries.get(int)` | class | todo |  |
-| `wrapper.IntSeries.last()` | class | todo |  |
-| `wrapper.IntSeries.size()` | class | todo |  |
-| `wrapper.IntSeries.toString()` | class | todo |  |
+| `wrapper.IntSeries` | class | ported | rlibtorrent::series::IntSeries |
+| `wrapper.IntSeries.get(int)` | class | ported | rlibtorrent::series::IntSeries::get |
+| `wrapper.IntSeries.last()` | class | ported | rlibtorrent::series::IntSeries::last |
+| `wrapper.IntSeries.size()` | class | ported | rlibtorrent::series::IntSeries::size |
+| `wrapper.IntSeries.toString()` | class | ported | rlibtorrent::series::IntSeries::to_vec |
 | `wrapper.LibTorrent` | class | todo |  |
 | `wrapper.LibTorrent.boostVersion()` | class | ported | rlibtorrent::boost_version |
 | `wrapper.LibTorrent.boostVersionNum()` | class | todo |  |
@@ -248,18 +248,18 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.LibTorrent.sessionStatsMetrics()` | class | ported | rlibtorrent::stats::metrics |
 | `wrapper.LibTorrent.version()` | class | ported | rlibtorrent::libtorrent_version |
 | `wrapper.LibTorrent.versionNum()` | class | ported | rlibtorrent::libtorrent_version_num |
-| `wrapper.MoveFlags` | enum | todo |  |
-| `wrapper.MoveFlags.fromSwig(move_flags_t)` | enum | todo |  |
-| `wrapper.MoveFlags.swig()` | enum | todo |  |
+| `wrapper.MoveFlags` | enum | ported | rlibtorrent::enums::MoveFlags |
+| `wrapper.MoveFlags.fromSwig(move_flags_t)` | enum | ported | rlibtorrent::enums::MoveFlags |
+| `wrapper.MoveFlags.swig()` | enum | ported | rlibtorrent::enums::MoveFlags::to_raw |
 | `wrapper.NativeLibraryLoader` | class | n/a | libtorrent is statically linked; there is no JNI library to load |
 | `wrapper.NativeLibraryLoader.checkNativeVersion(String,String)` | class | n/a | libtorrent is statically linked; there is no JNI library to load |
 | `wrapper.NativeLibraryLoader.load(String,ClassLoader)` | class | n/a | libtorrent is statically linked; there is no JNI library to load |
 | `wrapper.NativeLibraryLoader.loadedLibrary()` | class | n/a | libtorrent is statically linked; there is no JNI library to load |
-| `wrapper.Operation` | enum | todo |  |
-| `wrapper.Operation.fromSwig(int)` | enum | todo |  |
-| `wrapper.Operation.fromSwig(operation_t)` | enum | todo |  |
-| `wrapper.Operation.nativeName()` | enum | todo |  |
-| `wrapper.Operation.swig()` | enum | todo |  |
+| `wrapper.Operation` | enum | ported | rlibtorrent::enums::Operation |
+| `wrapper.Operation.fromSwig(int)` | enum | ported | rlibtorrent::enums::Operation::from_raw |
+| `wrapper.Operation.fromSwig(operation_t)` | enum | ported | rlibtorrent::enums::Operation::from_raw |
+| `wrapper.Operation.nativeName()` | enum | ported | rlibtorrent::enums::Operation::native_name |
+| `wrapper.Operation.swig()` | enum | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.Pair` | class | n/a | Rust uses tuples |
 | `wrapper.Pair.Pair(T1,T2)` | class | n/a | Rust uses tuples |
 | `wrapper.PartialPieceInfo` | class | todo |  |
@@ -317,16 +317,16 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.PiecesTracker.numFiles()` | class | todo |  |
 | `wrapper.PiecesTracker.numPieces()` | class | todo |  |
 | `wrapper.PiecesTracker.setComplete(int,boolean)` | class | todo |  |
-| `wrapper.PortmapProtocol` | enum | todo |  |
-| `wrapper.PortmapProtocol.fromSwig(int)` | enum | todo |  |
-| `wrapper.PortmapProtocol.swig()` | enum | todo |  |
-| `wrapper.PortmapTransport` | enum | todo |  |
+| `wrapper.PortmapProtocol` | enum | ported | rlibtorrent::PortmapProtocol |
+| `wrapper.PortmapProtocol.fromSwig(int)` | enum | ported | rlibtorrent::PortmapProtocol |
+| `wrapper.PortmapProtocol.swig()` | enum | ported | rlibtorrent::PortmapProtocol |
+| `wrapper.PortmapTransport` | enum | ported | rlibtorrent::enums::PortmapTransport |
 | `wrapper.PortmapTransport.fromSwig(int)` | enum | todo |  |
 | `wrapper.PortmapTransport.swig()` | enum | todo |  |
-| `wrapper.Priority` | enum | todo |  |
-| `wrapper.Priority.array(Priority,int)` | enum | todo |  |
-| `wrapper.Priority.fromSwig(int)` | enum | todo |  |
-| `wrapper.Priority.swig()` | enum | todo |  |
+| `wrapper.Priority` | enum | ported | rlibtorrent::enums::Priority |
+| `wrapper.Priority.array(Priority,int)` | enum | ported | rlibtorrent::enums::Priority::array |
+| `wrapper.Priority.fromSwig(int)` | enum | ported | rlibtorrent::enums::Priority::from_raw |
+| `wrapper.Priority.swig()` | enum | ported | rlibtorrent::enums::Priority::to_raw |
 | `wrapper.SessionHandle` | class | ported | rlibtorrent::Session |
 | `wrapper.SessionHandle.DELETE_FILES` | class | ported | rlibtorrent::RemoveFlags::DELETE_FILES |
 | `wrapper.SessionHandle.DELETE_PARTFILE` | class | ported | rlibtorrent::RemoveFlags::DELETE_PARTFILE |
@@ -614,9 +614,9 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.StatsMetric.TYPE_COUNTER` | class | ported | rlibtorrent::stats::MetricType |
 | `wrapper.StatsMetric.TYPE_GAUGE` | class | ported | rlibtorrent::stats::MetricType |
 | `wrapper.StatsMetric.toString()` | class | ported | rlibtorrent::stats::StatsMetric |
-| `wrapper.StorageMode` | enum | todo |  |
-| `wrapper.StorageMode.fromSwig(int)` | enum | todo |  |
-| `wrapper.StorageMode.swig()` | enum | todo |  |
+| `wrapper.StorageMode` | enum | ported | rlibtorrent::enums::StorageMode |
+| `wrapper.StorageMode.fromSwig(int)` | enum | ported | rlibtorrent::enums::StorageMode::from_raw |
+| `wrapper.StorageMode.swig()` | enum | ported | rlibtorrent::enums::StorageMode::to_raw |
 | `wrapper.TcpEndpoint` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
 | `wrapper.TcpEndpoint.TcpEndpoint()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
 | `wrapper.TcpEndpoint.TcpEndpoint(Address,int)` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
@@ -823,39 +823,39 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentInfo.totalSize()` | class | ported | rlibtorrent::TorrentInfo::total_size |
 | `wrapper.TorrentInfo.trackers()` | class | ported | rlibtorrent::TorrentInfo::trackers |
 | `wrapper.TorrentInfo.webSeeds()` | class | ported | rlibtorrent::TorrentInfo::web_seeds |
-| `wrapper.TorrentStats` | class | todo |  |
-| `wrapper.TorrentStats.TorrentStats(Sha1Hash,int)` | class | todo |  |
-| `wrapper.TorrentStats.allTimeDownload()` | class | todo |  |
-| `wrapper.TorrentStats.allTimeUpload()` | class | todo |  |
-| `wrapper.TorrentStats.downloadPayloadRate()` | class | todo |  |
-| `wrapper.TorrentStats.downloadRate()` | class | todo |  |
-| `wrapper.TorrentStats.isFinished()` | class | todo |  |
-| `wrapper.TorrentStats.isPaused()` | class | todo |  |
-| `wrapper.TorrentStats.isSeeding()` | class | todo |  |
-| `wrapper.TorrentStats.isSequentialDownload()` | class | todo |  |
-| `wrapper.TorrentStats.last(SeriesMetric)` | class | todo |  |
-| `wrapper.TorrentStats.listPeers()` | class | todo |  |
-| `wrapper.TorrentStats.listSeeds()` | class | todo |  |
-| `wrapper.TorrentStats.maxSamples()` | class | todo |  |
-| `wrapper.TorrentStats.needSaveResume()` | class | todo |  |
-| `wrapper.TorrentStats.numConnections()` | class | todo |  |
-| `wrapper.TorrentStats.numPeers()` | class | todo |  |
-| `wrapper.TorrentStats.numPieces()` | class | todo |  |
-| `wrapper.TorrentStats.numSeeds()` | class | todo |  |
-| `wrapper.TorrentStats.progress()` | class | todo |  |
-| `wrapper.TorrentStats.progressPpm()` | class | todo |  |
-| `wrapper.TorrentStats.series(SeriesMetric)` | class | todo |  |
-| `wrapper.TorrentStats.state()` | class | todo |  |
-| `wrapper.TorrentStats.totalDone()` | class | todo |  |
-| `wrapper.TorrentStats.totalDownload()` | class | todo |  |
-| `wrapper.TorrentStats.totalPayloadDownload()` | class | todo |  |
-| `wrapper.TorrentStats.totalPayloadUpload()` | class | todo |  |
-| `wrapper.TorrentStats.totalUpload()` | class | todo |  |
-| `wrapper.TorrentStats.totalWanted()` | class | todo |  |
-| `wrapper.TorrentStats.totalWantedDone()` | class | todo |  |
-| `wrapper.TorrentStats.update(TorrentStatus)` | class | todo |  |
-| `wrapper.TorrentStats.uploadPayloadRate()` | class | todo |  |
-| `wrapper.TorrentStats.uploadRate()` | class | todo |  |
+| `wrapper.TorrentStats` | class | ported | rlibtorrent::series::TorrentStats |
+| `wrapper.TorrentStats.TorrentStats(Sha1Hash,int)` | class | ported | rlibtorrent::series::TorrentStats::new |
+| `wrapper.TorrentStats.allTimeDownload()` | class | ported | rlibtorrent::series::TorrentStats::all_time_download |
+| `wrapper.TorrentStats.allTimeUpload()` | class | ported | rlibtorrent::series::TorrentStats::all_time_upload |
+| `wrapper.TorrentStats.downloadPayloadRate()` | class | ported | rlibtorrent::series::TorrentStats::download_payload_rate |
+| `wrapper.TorrentStats.downloadRate()` | class | ported | rlibtorrent::series::TorrentStats::download_rate |
+| `wrapper.TorrentStats.isFinished()` | class | ported | rlibtorrent::series::TorrentStats::is_finished |
+| `wrapper.TorrentStats.isPaused()` | class | ported | rlibtorrent::series::TorrentStats::is_paused |
+| `wrapper.TorrentStats.isSeeding()` | class | ported | rlibtorrent::series::TorrentStats::is_seeding |
+| `wrapper.TorrentStats.isSequentialDownload()` | class | ported | rlibtorrent::series::TorrentStats::is_sequential_download |
+| `wrapper.TorrentStats.last(SeriesMetric)` | class | ported | rlibtorrent::series::TorrentStats::last |
+| `wrapper.TorrentStats.listPeers()` | class | ported | rlibtorrent::series::TorrentStats::list_peers |
+| `wrapper.TorrentStats.listSeeds()` | class | ported | rlibtorrent::series::TorrentStats::list_seeds |
+| `wrapper.TorrentStats.maxSamples()` | class | ported | rlibtorrent::series::TorrentStats::max_samples |
+| `wrapper.TorrentStats.needSaveResume()` | class | ported | rlibtorrent::series::TorrentStats::need_save_resume |
+| `wrapper.TorrentStats.numConnections()` | class | ported | rlibtorrent::series::TorrentStats::num_connections |
+| `wrapper.TorrentStats.numPeers()` | class | ported | rlibtorrent::series::TorrentStats::num_peers |
+| `wrapper.TorrentStats.numPieces()` | class | ported | rlibtorrent::series::TorrentStats::num_pieces |
+| `wrapper.TorrentStats.numSeeds()` | class | ported | rlibtorrent::series::TorrentStats::num_seeds |
+| `wrapper.TorrentStats.progress()` | class | ported | rlibtorrent::series::TorrentStats::progress |
+| `wrapper.TorrentStats.progressPpm()` | class | ported | rlibtorrent::series::TorrentStats::progress_ppm |
+| `wrapper.TorrentStats.series(SeriesMetric)` | class | ported | rlibtorrent::series::TorrentStats::series |
+| `wrapper.TorrentStats.state()` | class | ported | rlibtorrent::series::TorrentStats::state |
+| `wrapper.TorrentStats.totalDone()` | class | ported | rlibtorrent::series::TorrentStats::total_done |
+| `wrapper.TorrentStats.totalDownload()` | class | ported | rlibtorrent::series::TorrentStats::total_download |
+| `wrapper.TorrentStats.totalPayloadDownload()` | class | ported | rlibtorrent::series::TorrentStats::total_payload_download |
+| `wrapper.TorrentStats.totalPayloadUpload()` | class | ported | rlibtorrent::series::TorrentStats::total_payload_upload |
+| `wrapper.TorrentStats.totalUpload()` | class | ported | rlibtorrent::series::TorrentStats::total_upload |
+| `wrapper.TorrentStats.totalWanted()` | class | ported | rlibtorrent::series::TorrentStats::total_wanted |
+| `wrapper.TorrentStats.totalWantedDone()` | class | ported | rlibtorrent::series::TorrentStats::total_wanted_done |
+| `wrapper.TorrentStats.update(TorrentStatus)` | class | ported | rlibtorrent::series::TorrentStats::update |
+| `wrapper.TorrentStats.uploadPayloadRate()` | class | ported | rlibtorrent::series::TorrentStats::upload_payload_rate |
+| `wrapper.TorrentStats.uploadRate()` | class | ported | rlibtorrent::series::TorrentStats::upload_rate |
 | `wrapper.TorrentStatus` | class | ported | rlibtorrent::TorrentStatus |
 | `wrapper.TorrentStatus.TorrentStatus(torrent_status)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.TorrentStatus.activeDuration()` | class | ported | rlibtorrent::TorrentStatus::active_duration |
@@ -956,15 +956,15 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.Vectors.new_byte_vector(int)` | class | n/a | Rust uses Vec and slices |
 | `wrapper.Vectors.string2byte_vector(String,String)` | class | n/a | Rust uses Vec and slices |
 | `wrapper.Vectors.string_vector2list(string_vector)` | class | n/a | Rust uses Vec and slices |
-| `wrapper.WebSeedEntry` | class | todo |  |
-| `wrapper.WebSeedEntry.WebSeedEntry(String)` | class | todo |  |
-| `wrapper.WebSeedEntry.auth()` | class | todo |  |
-| `wrapper.WebSeedEntry.equals(Object)` | class | todo |  |
-| `wrapper.WebSeedEntry.extraHeaders()` | class | todo |  |
-| `wrapper.WebSeedEntry.hashCode()` | class | todo |  |
-| `wrapper.WebSeedEntry.toString()` | class | todo |  |
-| `wrapper.WebSeedEntry.type()` | class | todo |  |
-| `wrapper.WebSeedEntry.url()` | class | todo |  |
+| `wrapper.WebSeedEntry` | class | n/a | libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API |
+| `wrapper.WebSeedEntry.WebSeedEntry(String)` | class | n/a | libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API |
+| `wrapper.WebSeedEntry.auth()` | class | n/a | libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API |
+| `wrapper.WebSeedEntry.equals(Object)` | class | n/a | libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API |
+| `wrapper.WebSeedEntry.extraHeaders()` | class | n/a | libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API |
+| `wrapper.WebSeedEntry.hashCode()` | class | n/a | libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API |
+| `wrapper.WebSeedEntry.toString()` | class | n/a | libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API |
+| `wrapper.WebSeedEntry.type()` | class | n/a | libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API |
+| `wrapper.WebSeedEntry.url()` | class | n/a | libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API |
 | `wrapper.alerts.AbstractAlert` | class | todo |  |
 | `wrapper.alerts.AbstractAlert.category()` | class | todo |  |
 | `wrapper.alerts.AbstractAlert.message()` | class | todo |  |
@@ -1222,9 +1222,9 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.SessionStatsAlert` | class | todo |  |
 | `wrapper.alerts.SessionStatsAlert.value(int)` | class | todo |  |
 | `wrapper.alerts.SessionStatsHeaderAlert` | class | todo |  |
-| `wrapper.alerts.SocketType` | enum | todo |  |
-| `wrapper.alerts.SocketType.fromSwig(int)` | enum | todo |  |
-| `wrapper.alerts.SocketType.swig()` | enum | todo |  |
+| `wrapper.alerts.SocketType` | enum | ported | rlibtorrent::enums::SocketType |
+| `wrapper.alerts.SocketType.fromSwig(int)` | enum | ported | rlibtorrent::enums::SocketType::from_raw |
+| `wrapper.alerts.SocketType.swig()` | enum | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.alerts.Socks5Alert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.StateChangedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.StateChangedAlert.StateChangedAlert(state_changed_alert)` | class | todo |  |
