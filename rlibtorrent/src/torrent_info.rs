@@ -237,6 +237,37 @@ impl TorrentInfo {
         }
     }
 
+    /// Maps a byte range inside a piece to the files it covers: (file index, offset in file, size).
+    pub fn map_block(&self, piece: i32, offset: i64, size: i32) -> Vec<(i32, i64, i32)> {
+        let mut out = [0i64; 3 * 64];
+        // SAFETY: raw is live; out has room for the 64 triples offered.
+        let n = unsafe {
+            sys::rlt_tinfo_map_block(self.raw, piece, offset, size, out.as_mut_ptr(), 64)
+        };
+        (0..n.min(64))
+            .map(|i| (out[i * 3] as i32, out[i * 3 + 1], out[i * 3 + 2] as i32))
+            .collect()
+    }
+
+    /// Maps a range of a file to a piece range: (piece, start in piece, length).
+    pub fn map_file(&self, file: i32, offset: i64, size: i32) -> Result<(i32, i32, i32)> {
+        if file < 0 || file >= self.num_files() {
+            return Err(Error::InvalidArgument(format!("file {file} out of range")));
+        }
+        let mut out = [0i32; 3];
+        // SAFETY: raw is live; out holds three i32.
+        crate::ffi_util::check(unsafe {
+            sys::rlt_tinfo_map_file(self.raw, file, offset, size, out.as_mut_ptr())
+        })?;
+        Ok((out[0], out[1], out[2]))
+    }
+
+    /// The piece size to use for requests (the last piece may be shorter than the piece length).
+    pub fn piece_size_for_req(&self, piece: i32) -> i32 {
+        // SAFETY: raw is live for &self.
+        unsafe { sys::rlt_tinfo_piece_size_for_req(self.raw, piece) }
+    }
+
     /// A magnet link for this torrent (info hash, name and trackers).
     pub fn make_magnet_uri(&self) -> String {
         // SAFETY: raw is live for &self.

@@ -4,8 +4,8 @@ wrapper.AddTorrentParams.AddTorrentParams(add_torrent_params)	class	member	porte
 wrapper.AddTorrentParams.bannedPeers()	class	member	todo	
 wrapper.AddTorrentParams.bannedPeers(List<TcpEndpoint>)	class	member	todo	
 wrapper.AddTorrentParams.createInstance()	class	member	ported	rlibtorrent::AddTorrentParams::new
-wrapper.AddTorrentParams.dhtNodes()	class	member	todo	
-wrapper.AddTorrentParams.dhtNodes(List<Pair<String,Integer>>)	class	member	todo	
+wrapper.AddTorrentParams.dhtNodes()	class	member	ported	rlibtorrent::AddTorrentParams::dht_nodes
+wrapper.AddTorrentParams.dhtNodes(List<Pair<String,Integer>>)	class	member	ported	rlibtorrent::AddTorrentParams::dht_nodes
 wrapper.AddTorrentParams.downloadLimit()	class	member	ported	rlibtorrent::AddTorrentParams::set_limits
 wrapper.AddTorrentParams.downloadLimit(int)	class	member	ported	rlibtorrent::AddTorrentParams::set_limits
 wrapper.AddTorrentParams.filePriorities(Priority[])	class	member	ported	rlibtorrent::AddTorrentParams::set_file_priorities
@@ -22,17 +22,17 @@ wrapper.AddTorrentParams.name(String)	class	member	ported	rlibtorrent::AddTorren
 wrapper.AddTorrentParams.parseMagnetUri(String)	class	member	ported	rlibtorrent::AddTorrentParams::from_magnet
 wrapper.AddTorrentParams.peers()	class	member	ported	rlibtorrent::AddTorrentParams::add_peer
 wrapper.AddTorrentParams.peers(List<TcpEndpoint>)	class	member	ported	rlibtorrent::AddTorrentParams::add_peer
-wrapper.AddTorrentParams.piecePriorities(Priority[])	class	member	todo	
+wrapper.AddTorrentParams.piecePriorities(Priority[])	class	member	ported	rlibtorrent::AddTorrentParams::set_piece_priorities
 wrapper.AddTorrentParams.savePath()	class	member	ported	rlibtorrent::AddTorrentParams::save_path / set_save_path
 wrapper.AddTorrentParams.savePath(String)	class	member	ported	rlibtorrent::AddTorrentParams::save_path / set_save_path
 wrapper.AddTorrentParams.setInfoHashes(InfoHash)	class	member	ported	rlibtorrent::AddTorrentParams::from_info_hash
-wrapper.AddTorrentParams.storageMode()	class	member	todo	
-wrapper.AddTorrentParams.storageMode(StorageMode)	class	member	todo	
+wrapper.AddTorrentParams.storageMode()	class	member	ported	rlibtorrent::AddTorrentParams::storage_mode
+wrapper.AddTorrentParams.storageMode(StorageMode)	class	member	ported	rlibtorrent::AddTorrentParams::storage_mode
 wrapper.AddTorrentParams.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.AddTorrentParams.torrentInfo()	class	member	ported	rlibtorrent::AddTorrentParams::torrent_info / set_torrent_info
 wrapper.AddTorrentParams.torrentInfo(TorrentInfo)	class	member	ported	rlibtorrent::AddTorrentParams::torrent_info / set_torrent_info
-wrapper.AddTorrentParams.trackerId()	class	member	todo	
-wrapper.AddTorrentParams.trackerId(String)	class	member	todo	
+wrapper.AddTorrentParams.trackerId()	class	member	ported	rlibtorrent::AddTorrentParams::tracker_id
+wrapper.AddTorrentParams.trackerId(String)	class	member	ported	rlibtorrent::AddTorrentParams::tracker_id
 wrapper.AddTorrentParams.trackerTiers()	class	member	ported	rlibtorrent::AddTorrentParams::trackers
 wrapper.AddTorrentParams.trackerTiers(List<Integer>)	class	member	ported	rlibtorrent::AddTorrentParams::trackers
 wrapper.AddTorrentParams.trackers()	class	member	ported	rlibtorrent::AddTorrentParams::trackers / add_tracker
@@ -41,7 +41,7 @@ wrapper.AddTorrentParams.uploadLimit()	class	member	ported	rlibtorrent::AddTorre
 wrapper.AddTorrentParams.uploadLimit(int)	class	member	ported	rlibtorrent::AddTorrentParams::set_limits
 wrapper.AddTorrentParams.urlSeeds()	class	member	ported	rlibtorrent::AddTorrentParams::url_seeds / add_url_seed
 wrapper.AddTorrentParams.urlSeeds(List<String>)	class	member	ported	rlibtorrent::AddTorrentParams::url_seeds / add_url_seed
-wrapper.AddTorrentParams.version()	class	member	todo	
+wrapper.AddTorrentParams.version()	class	member	ported	rlibtorrent::AddTorrentParams::version
 wrapper.AddTorrentParams.writeResumeData(AddTorrentParams)	class	member	ported	rlibtorrent::AddTorrentParams::write_resume_data
 wrapper.Address	class	type	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.Address.Address()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
@@ -253,19 +253,19 @@ wrapper.PartialPieceInfo.pieceIndex()	class	member	todo
 wrapper.PartialPieceInfo.requested()	class	member	todo	
 wrapper.PartialPieceInfo.swig()	class	member	todo	
 wrapper.PartialPieceInfo.writing()	class	member	todo	
-wrapper.PeerInfo	class	type	todo	
+wrapper.PeerInfo	class	type	ported	rlibtorrent::PeerInfo
 wrapper.PeerInfo.PeerInfo(peer_info)	class	member	todo	
-wrapper.PeerInfo.client()	class	member	todo	
-wrapper.PeerInfo.connectionType()	class	member	todo	
-wrapper.PeerInfo.downSpeed()	class	member	todo	
-wrapper.PeerInfo.flags()	class	member	todo	
-wrapper.PeerInfo.ip()	class	member	todo	
-wrapper.PeerInfo.progress()	class	member	todo	
+wrapper.PeerInfo.client()	class	member	ported	rlibtorrent::PeerInfo::client
+wrapper.PeerInfo.connectionType()	class	member	ported	rlibtorrent::PeerInfo::connection_type
+wrapper.PeerInfo.downSpeed()	class	member	ported	rlibtorrent::PeerInfo::down_speed
+wrapper.PeerInfo.flags()	class	member	ported	rlibtorrent::PeerInfo::flags
+wrapper.PeerInfo.ip()	class	member	ported	rlibtorrent::PeerInfo::ip
+wrapper.PeerInfo.progress()	class	member	ported	rlibtorrent::PeerInfo::progress
 wrapper.PeerInfo.progressPpm()	class	member	todo	
-wrapper.PeerInfo.source()	class	member	todo	
-wrapper.PeerInfo.totalDownload()	class	member	todo	
-wrapper.PeerInfo.totalUpload()	class	member	todo	
-wrapper.PeerInfo.upSpeed()	class	member	todo	
+wrapper.PeerInfo.source()	class	member	ported	rlibtorrent::PeerInfo::source
+wrapper.PeerInfo.totalDownload()	class	member	ported	rlibtorrent::PeerInfo::total_download
+wrapper.PeerInfo.totalUpload()	class	member	ported	rlibtorrent::PeerInfo::total_upload
+wrapper.PeerInfo.upSpeed()	class	member	ported	rlibtorrent::PeerInfo::up_speed
 wrapper.PeerRequest	class	type	todo	
 wrapper.PeerRequest.PeerRequest(peer_request)	class	member	todo	
 wrapper.PeerRequest.length()	class	member	todo	
@@ -313,15 +313,15 @@ wrapper.Priority.swig()	enum	member	todo
 wrapper.SessionHandle	class	type	ported	rlibtorrent::Session
 wrapper.SessionHandle.DELETE_FILES	class	member	ported	rlibtorrent::RemoveFlags::DELETE_FILES
 wrapper.SessionHandle.DELETE_PARTFILE	class	member	ported	rlibtorrent::RemoveFlags::DELETE_PARTFILE
-wrapper.SessionHandle.DHT_ANNOUNCE_IMPLIED_PORT	class	member	todo	
-wrapper.SessionHandle.DHT_ANNOUNCE_SEED	class	member	todo	
-wrapper.SessionHandle.DHT_ANNOUNCE_SSL_TORRENT	class	member	todo	
+wrapper.SessionHandle.DHT_ANNOUNCE_IMPLIED_PORT	class	member	ported	rlibtorrent::session::DHT_ANNOUNCE_IMPLIED_PORT
+wrapper.SessionHandle.DHT_ANNOUNCE_SEED	class	member	ported	rlibtorrent::session::DHT_ANNOUNCE_SEED
+wrapper.SessionHandle.DHT_ANNOUNCE_SSL_TORRENT	class	member	ported	rlibtorrent::session::DHT_ANNOUNCE_SSL_TORRENT
 wrapper.SessionHandle.PAUSED	class	member	todo	
-wrapper.SessionHandle.REOPEN_MAP_PORTS	class	member	todo	
-wrapper.SessionHandle.SAVE_DHT_STATE	class	member	todo	
-wrapper.SessionHandle.SAVE_EXTENSION_STATE	class	member	todo	
-wrapper.SessionHandle.SAVE_IP_FILTER	class	member	todo	
-wrapper.SessionHandle.SAVE_SETTINGS	class	member	todo	
+wrapper.SessionHandle.REOPEN_MAP_PORTS	class	member	ported	rlibtorrent::Session::reopen_network_sockets
+wrapper.SessionHandle.SAVE_DHT_STATE	class	member	ported	rlibtorrent::SaveStateFlags::SAVE_DHT_STATE
+wrapper.SessionHandle.SAVE_EXTENSION_STATE	class	member	ported	rlibtorrent::SaveStateFlags::SAVE_EXTENSION_STATE
+wrapper.SessionHandle.SAVE_IP_FILTER	class	member	ported	rlibtorrent::SaveStateFlags::SAVE_IP_FILTER
+wrapper.SessionHandle.SAVE_SETTINGS	class	member	ported	rlibtorrent::SaveStateFlags::SAVE_SETTINGS
 wrapper.SessionHandle.SessionHandle(session_handle)	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.SessionHandle.TCP	class	member	todo	
 wrapper.SessionHandle.UDP	class	member	todo	
@@ -448,7 +448,7 @@ wrapper.SessionStats.totalDownload()	class	member	ported	rlibtorrent::SessionSta
 wrapper.SessionStats.totalUpload()	class	member	ported	rlibtorrent::SessionStats::total_upload
 wrapper.SessionStats.uploadRate()	class	member	ported	rlibtorrent::SessionStats::upload_rate
 wrapper.SettingsPack	class	type	ported	rlibtorrent::SettingsPack
-wrapper.SettingsPack.DEFAULT_WEBTORRENT_STUN_SERVER	class	member	todo	
+wrapper.SettingsPack.DEFAULT_WEBTORRENT_STUN_SERVER	class	member	ported	rlibtorrent::settings::DEFAULT_WEBTORRENT_STUN_SERVER
 wrapper.SettingsPack.SettingsPack()	class	member	ported	rlibtorrent::SettingsPack::new
 wrapper.SettingsPack.SettingsPack(settings_pack)	class	member	ported	rlibtorrent::SettingsPack::new
 wrapper.SettingsPack.activeChecking()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_CHECKING
@@ -473,8 +473,8 @@ wrapper.SettingsPack.anonymousMode()	class	member	ported	rlibtorrent::SettingsPa
 wrapper.SettingsPack.anonymousMode(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::ANONYMOUS_MODE
 wrapper.SettingsPack.applyFilterToDht()	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::APPLY_FILTER_TO_DHT
 wrapper.SettingsPack.applyFilterToDht(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool with settings::bools::APPLY_FILTER_TO_DHT
-wrapper.SettingsPack.clear()	class	member	todo	
-wrapper.SettingsPack.clear(int)	class	member	todo	
+wrapper.SettingsPack.clear()	class	member	ported	rlibtorrent::SettingsPack::clear / clear_setting
+wrapper.SettingsPack.clear(int)	class	member	ported	rlibtorrent::SettingsPack::clear / clear_setting
 wrapper.SettingsPack.connectionsLimit()	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::CONNECTIONS_LIMIT, ..)
 wrapper.SettingsPack.connectionsLimit(int)	class	member	ported	rlibtorrent::SettingsPack::set_int(settings::ints::CONNECTIONS_LIMIT, ..)
 wrapper.SettingsPack.dhtUploadRate()	class	member	todo	
@@ -611,48 +611,48 @@ wrapper.TcpEndpoint.port()	class	member	n/a	Rust uses std::net::IpAddr and std::
 wrapper.TcpEndpoint.swig()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.TcpEndpoint.toString()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.TorrentBuilder	class	type	ported	rlibtorrent::CreateTorrent
-wrapper.TorrentBuilder.CANONICAL_FILES	class	member	todo	
-wrapper.TorrentBuilder.MODIFICATION_TIME	class	member	todo	
-wrapper.TorrentBuilder.SYMLINKS	class	member	todo	
+wrapper.TorrentBuilder.CANONICAL_FILES	class	member	ported	rlibtorrent::CreateFlags::CANONICAL_FILES
+wrapper.TorrentBuilder.MODIFICATION_TIME	class	member	ported	rlibtorrent::CreateFlags::MODIFICATION_TIME
+wrapper.TorrentBuilder.SYMLINKS	class	member	ported	rlibtorrent::CreateFlags::SYMLINKS
 wrapper.TorrentBuilder.TorrentBuilder()	class	member	ported	rlibtorrent::CreateTorrent::new
-wrapper.TorrentBuilder.V1_ONLY	class	member	todo	
-wrapper.TorrentBuilder.V2_ONLY	class	member	todo	
-wrapper.TorrentBuilder.addCollection(String)	class	member	todo	
-wrapper.TorrentBuilder.addCollections(List<String>)	class	member	todo	
-wrapper.TorrentBuilder.addNode(Pair<String,Integer>)	class	member	todo	
-wrapper.TorrentBuilder.addNodes(List<Pair<String,Integer>>)	class	member	todo	
-wrapper.TorrentBuilder.addSimilarTorrent(Sha1Hash)	class	member	todo	
-wrapper.TorrentBuilder.addSimilarTorrents(List<Sha1Hash>)	class	member	todo	
+wrapper.TorrentBuilder.V1_ONLY	class	member	ported	rlibtorrent::CreateFlags::V1_ONLY
+wrapper.TorrentBuilder.V2_ONLY	class	member	ported	rlibtorrent::CreateFlags::V2_ONLY
+wrapper.TorrentBuilder.addCollection(String)	class	member	ported	rlibtorrent::CreateTorrent::collection
+wrapper.TorrentBuilder.addCollections(List<String>)	class	member	ported	rlibtorrent::CreateTorrent::collection
+wrapper.TorrentBuilder.addNode(Pair<String,Integer>)	class	member	ported	rlibtorrent::CreateTorrent::node
+wrapper.TorrentBuilder.addNodes(List<Pair<String,Integer>>)	class	member	ported	rlibtorrent::CreateTorrent::node
+wrapper.TorrentBuilder.addSimilarTorrent(Sha1Hash)	class	member	ported	rlibtorrent::CreateTorrent::similar_torrent
+wrapper.TorrentBuilder.addSimilarTorrents(List<Sha1Hash>)	class	member	ported	rlibtorrent::CreateTorrent::similar_torrent
 wrapper.TorrentBuilder.addTracker(Pair<String,Integer>)	class	member	ported	rlibtorrent::CreateTorrent::tracker
 wrapper.TorrentBuilder.addTracker(String)	class	member	ported	rlibtorrent::CreateTorrent::tracker
 wrapper.TorrentBuilder.addTracker(String,int)	class	member	ported	rlibtorrent::CreateTorrent::tracker
-wrapper.TorrentBuilder.addTrackers(List<Pair<String,Integer>>)	class	member	todo	
+wrapper.TorrentBuilder.addTrackers(List<Pair<String,Integer>>)	class	member	ported	rlibtorrent::CreateTorrent::tracker_in_tier
 wrapper.TorrentBuilder.addUrlSeed(String)	class	member	ported	rlibtorrent::CreateTorrent::web_seed
-wrapper.TorrentBuilder.addUrlSeeds(List<String>)	class	member	todo	
+wrapper.TorrentBuilder.addUrlSeeds(List<String>)	class	member	ported	rlibtorrent::CreateTorrent::web_seed
 wrapper.TorrentBuilder.alignment()	class	member	todo	
 wrapper.TorrentBuilder.alignment(int)	class	member	todo	
-wrapper.TorrentBuilder.collections()	class	member	todo	
-wrapper.TorrentBuilder.comment()	class	member	ported	rlibtorrent::CreateTorrent::comment
-wrapper.TorrentBuilder.comment(String)	class	member	ported	rlibtorrent::CreateTorrent::comment
-wrapper.TorrentBuilder.creationDate()	class	member	todo	
-wrapper.TorrentBuilder.creationDate(long)	class	member	todo	
-wrapper.TorrentBuilder.creator()	class	member	ported	rlibtorrent::CreateTorrent::creator
-wrapper.TorrentBuilder.creator(String)	class	member	ported	rlibtorrent::CreateTorrent::creator
+wrapper.TorrentBuilder.collections()	class	member	ported	rlibtorrent::CreateTorrent::collections
+wrapper.TorrentBuilder.comment()	class	member	ported	rlibtorrent::CreateTorrent::get_comment
+wrapper.TorrentBuilder.comment(String)	class	member	ported	rlibtorrent::CreateTorrent::get_comment
+wrapper.TorrentBuilder.creationDate()	class	member	ported	rlibtorrent::CreateTorrent::creation_date
+wrapper.TorrentBuilder.creationDate(long)	class	member	ported	rlibtorrent::CreateTorrent::creation_date
+wrapper.TorrentBuilder.creator()	class	member	ported	rlibtorrent::CreateTorrent::get_creator
+wrapper.TorrentBuilder.creator(String)	class	member	ported	rlibtorrent::CreateTorrent::get_creator
 wrapper.TorrentBuilder.flags()	class	member	ported	rlibtorrent::CreateTorrent::flags
 wrapper.TorrentBuilder.flags(create_flags_t)	class	member	ported	rlibtorrent::CreateTorrent::flags
 wrapper.TorrentBuilder.generate()	class	member	ported	rlibtorrent::CreateTorrent::build
-wrapper.TorrentBuilder.isPrivate()	class	member	todo	
-wrapper.TorrentBuilder.listener()	class	member	todo	
-wrapper.TorrentBuilder.listener(Listener)	class	member	todo	
-wrapper.TorrentBuilder.nodes()	class	member	todo	
+wrapper.TorrentBuilder.isPrivate()	class	member	ported	rlibtorrent::CreateTorrent::is_private
+wrapper.TorrentBuilder.listener()	class	member	ported	rlibtorrent::CreateTorrent::build_with_progress
+wrapper.TorrentBuilder.listener(Listener)	class	member	ported	rlibtorrent::CreateTorrent::build_with_progress
+wrapper.TorrentBuilder.nodes()	class	member	ported	rlibtorrent::CreateTorrent::nodes
 wrapper.TorrentBuilder.path()	class	member	ported	rlibtorrent::CreateTorrent::build(path)
 wrapper.TorrentBuilder.path(File)	class	member	ported	rlibtorrent::CreateTorrent::build(path)
-wrapper.TorrentBuilder.pieceSize()	class	member	ported	rlibtorrent::CreateTorrent::piece_size
-wrapper.TorrentBuilder.pieceSize(int)	class	member	ported	rlibtorrent::CreateTorrent::piece_size
+wrapper.TorrentBuilder.pieceSize()	class	member	ported	rlibtorrent::CreateTorrent::get_piece_size
+wrapper.TorrentBuilder.pieceSize(int)	class	member	ported	rlibtorrent::CreateTorrent::get_piece_size
 wrapper.TorrentBuilder.setPrivate(boolean)	class	member	ported	rlibtorrent::CreateTorrent::private
-wrapper.TorrentBuilder.similarTorrents()	class	member	todo	
-wrapper.TorrentBuilder.trackers()	class	member	todo	
-wrapper.TorrentBuilder.urlSeeds()	class	member	todo	
+wrapper.TorrentBuilder.similarTorrents()	class	member	ported	rlibtorrent::CreateTorrent::similar_torrents
+wrapper.TorrentBuilder.trackers()	class	member	ported	rlibtorrent::CreateTorrent::trackers
+wrapper.TorrentBuilder.urlSeeds()	class	member	ported	rlibtorrent::CreateTorrent::web_seeds
 wrapper.TorrentFlags	class	type	ported	rlibtorrent::TorrentFlags
 wrapper.TorrentFlags.ALL	class	member	ported	rlibtorrent::TorrentFlags::ALL
 wrapper.TorrentFlags.APPLY_IP_FILTER	class	member	ported	rlibtorrent::TorrentFlags::APPLY_IP_FILTER
@@ -694,8 +694,8 @@ wrapper.TorrentHandle.addTracker(AnnounceEntry)	class	member	ported	rlibtorrent:
 wrapper.TorrentHandle.addUrlSeed(String)	class	member	ported	rlibtorrent::TorrentHandle::add_url_seed
 wrapper.TorrentHandle.clearPieceDeadlines()	class	member	ported	rlibtorrent::TorrentHandle::clear_piece_deadlines
 wrapper.TorrentHandle.filePriorities()	class	member	ported	rlibtorrent::TorrentHandle::file_priorities
-wrapper.TorrentHandle.filePriority(int)	class	member	todo	
-wrapper.TorrentHandle.filePriority(int,Priority)	class	member	todo	
+wrapper.TorrentHandle.filePriority(int)	class	member	ported	rlibtorrent::TorrentHandle::file_priority
+wrapper.TorrentHandle.filePriority(int,Priority)	class	member	ported	rlibtorrent::TorrentHandle::file_priority
 wrapper.TorrentHandle.fileProgress()	class	member	ported	rlibtorrent::TorrentHandle::file_progress
 wrapper.TorrentHandle.fileProgress(file_progress_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::file_progress
 wrapper.TorrentHandle.flags()	class	member	ported	rlibtorrent::TorrentHandle::flags
@@ -707,10 +707,10 @@ wrapper.TorrentHandle.forceReannounce(int,int)	class	member	ported	rlibtorrent::
 wrapper.TorrentHandle.forceReannounce(int,int,reannounce_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::force_reannounce
 wrapper.TorrentHandle.forceRecheck()	class	member	ported	rlibtorrent::TorrentHandle::force_recheck
 wrapper.TorrentHandle.getDownloadLimit()	class	member	ported	rlibtorrent::TorrentHandle::download_limit
-wrapper.TorrentHandle.getDownloadQueue()	class	member	todo	
+wrapper.TorrentHandle.getDownloadQueue()	class	member	ported	rlibtorrent::TorrentHandle::post_download_queue
 wrapper.TorrentHandle.getUploadLimit()	class	member	ported	rlibtorrent::TorrentHandle::upload_limit
 wrapper.TorrentHandle.havePiece(int)	class	member	ported	rlibtorrent::TorrentHandle::have_piece
-wrapper.TorrentHandle.inSession()	class	member	todo	
+wrapper.TorrentHandle.inSession()	class	member	ported	rlibtorrent::TorrentHandle::in_session
 wrapper.TorrentHandle.infoHash()	class	member	ported	rlibtorrent::TorrentHandle::info_hash
 wrapper.TorrentHandle.isValid()	class	member	ported	rlibtorrent::TorrentHandle::is_valid
 wrapper.TorrentHandle.makeMagnetUri()	class	member	ported	rlibtorrent::TorrentHandle::make_magnet_uri
@@ -720,18 +720,18 @@ wrapper.TorrentHandle.name()	class	member	ported	rlibtorrent::TorrentHandle::sta
 wrapper.TorrentHandle.needSaveResumeData()	class	member	ported	rlibtorrent::TorrentHandle::need_save_resume_data
 wrapper.TorrentHandle.pause()	class	member	ported	rlibtorrent::TorrentHandle::pause
 wrapper.TorrentHandle.peerInfo()	class	member	ported	rlibtorrent::TorrentHandle::post_peer_info
-wrapper.TorrentHandle.pieceAvailability()	class	member	todo	
-wrapper.TorrentHandle.piecePriorities()	class	member	todo	
+wrapper.TorrentHandle.pieceAvailability()	class	member	ported	rlibtorrent::TorrentHandle::post_piece_availability
+wrapper.TorrentHandle.piecePriorities()	class	member	ported	rlibtorrent::TorrentHandle::piece_priorities
 wrapper.TorrentHandle.piecePriority(int)	class	member	ported	rlibtorrent::TorrentHandle::piece_priority
 wrapper.TorrentHandle.piecePriority(int,Priority)	class	member	ported	rlibtorrent::TorrentHandle::piece_priority
 wrapper.TorrentHandle.postFilePriorities()	class	member	todo	
 wrapper.TorrentHandle.postFileStatus()	class	member	ported	rlibtorrent::TorrentHandle::post_status
 wrapper.TorrentHandle.prioritizeFiles(Priority[])	class	member	ported	rlibtorrent::TorrentHandle::prioritize_files
-wrapper.TorrentHandle.prioritizePieces(Priority[])	class	member	todo	
+wrapper.TorrentHandle.prioritizePieces(Priority[])	class	member	ported	rlibtorrent::TorrentHandle::prioritize_pieces
 wrapper.TorrentHandle.queuePosition()	class	member	ported	rlibtorrent::TorrentHandle::queue_position
 wrapper.TorrentHandle.queuePositionBottom()	class	member	ported	rlibtorrent::TorrentHandle::queue_position_bottom
 wrapper.TorrentHandle.queuePositionDown()	class	member	ported	rlibtorrent::TorrentHandle::queue_position_down
-wrapper.TorrentHandle.queuePositionSet(int)	class	member	todo	
+wrapper.TorrentHandle.queuePositionSet(int)	class	member	ported	rlibtorrent::TorrentHandle::set_queue_position
 wrapper.TorrentHandle.queuePositionTop()	class	member	ported	rlibtorrent::TorrentHandle::queue_position_top
 wrapper.TorrentHandle.queuePositionUp()	class	member	ported	rlibtorrent::TorrentHandle::queue_position_up
 wrapper.TorrentHandle.readPiece(int)	class	member	ported	rlibtorrent::TorrentHandle::read_piece
@@ -760,7 +760,7 @@ wrapper.TorrentHandle.torrentFile()	class	member	ported	rlibtorrent::TorrentHand
 wrapper.TorrentHandle.torrentFileWithHashes()	class	member	todo	
 wrapper.TorrentHandle.trackers()	class	member	ported	rlibtorrent::TorrentHandle::trackers
 wrapper.TorrentHandle.unsetFlags(torrent_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::unset_flags
-wrapper.TorrentHandle.urlSeeds()	class	member	todo	
+wrapper.TorrentHandle.urlSeeds()	class	member	ported	rlibtorrent::TorrentHandle::url_seeds
 wrapper.TorrentInfo	class	type	ported	rlibtorrent::TorrentInfo
 wrapper.TorrentInfo.TorrentInfo(File)	class	member	ported	rlibtorrent::TorrentInfo::from_bytes / from_file
 wrapper.TorrentInfo.TorrentInfo(MappedByteBuffer)	class	member	ported	rlibtorrent::TorrentInfo::from_bytes / from_file
@@ -772,7 +772,7 @@ wrapper.TorrentInfo.addTracker(String)	class	member	todo
 wrapper.TorrentInfo.addTracker(String,int)	class	member	todo	
 wrapper.TorrentInfo.addUrlSeed(String)	class	member	todo	
 wrapper.TorrentInfo.bdecode(byte[])	class	member	todo	
-wrapper.TorrentInfo.bencode()	class	member	todo	
+wrapper.TorrentInfo.bencode()	class	member	ported	rlibtorrent::TorrentInfo::to_torrent_bytes
 wrapper.TorrentInfo.clearTrackers()	class	member	todo	
 wrapper.TorrentInfo.collections()	class	member	todo	
 wrapper.TorrentInfo.comment()	class	member	ported	rlibtorrent::TorrentInfo::comment
@@ -788,8 +788,8 @@ wrapper.TorrentInfo.isLoaded()	class	member	ported	rlibtorrent::TorrentInfo::fro
 wrapper.TorrentInfo.isPrivate()	class	member	ported	rlibtorrent::TorrentInfo::is_private
 wrapper.TorrentInfo.isValid()	class	member	ported	rlibtorrent::TorrentInfo::from_bytes (a TorrentInfo is always valid)
 wrapper.TorrentInfo.makeMagnetUri()	class	member	ported	rlibtorrent::TorrentInfo::make_magnet_uri
-wrapper.TorrentInfo.mapBlock(int,long,int)	class	member	todo	
-wrapper.TorrentInfo.mapFile(int,long,int)	class	member	todo	
+wrapper.TorrentInfo.mapBlock(int,long,int)	class	member	ported	rlibtorrent::TorrentInfo::map_block
+wrapper.TorrentInfo.mapFile(int,long,int)	class	member	ported	rlibtorrent::TorrentInfo::map_file
 wrapper.TorrentInfo.name()	class	member	ported	rlibtorrent::TorrentInfo::name
 wrapper.TorrentInfo.nodes()	class	member	ported	rlibtorrent::TorrentInfo::nodes
 wrapper.TorrentInfo.numFiles()	class	member	ported	rlibtorrent::TorrentInfo::num_files
@@ -797,12 +797,12 @@ wrapper.TorrentInfo.numPieces()	class	member	ported	rlibtorrent::TorrentInfo::nu
 wrapper.TorrentInfo.origFiles()	class	member	todo	
 wrapper.TorrentInfo.pieceLength()	class	member	ported	rlibtorrent::TorrentInfo::piece_length
 wrapper.TorrentInfo.pieceSize(int)	class	member	ported	rlibtorrent::TorrentInfo::piece_size
-wrapper.TorrentInfo.pieceSizeForReq(int)	class	member	todo	
+wrapper.TorrentInfo.pieceSizeForReq(int)	class	member	ported	rlibtorrent::TorrentInfo::piece_size_for_req
 wrapper.TorrentInfo.setWebSeeds(List<WebSeedEntry>)	class	member	todo	
 wrapper.TorrentInfo.similarTorrents()	class	member	todo	
 wrapper.TorrentInfo.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.TorrentInfo.swigParams()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
-wrapper.TorrentInfo.toEntry()	class	member	todo	
+wrapper.TorrentInfo.toEntry()	class	member	ported	rlibtorrent::TorrentInfo::metadata
 wrapper.TorrentInfo.totalSize()	class	member	ported	rlibtorrent::TorrentInfo::total_size
 wrapper.TorrentInfo.trackers()	class	member	ported	rlibtorrent::TorrentInfo::trackers
 wrapper.TorrentInfo.webSeeds()	class	member	ported	rlibtorrent::TorrentInfo::web_seeds
@@ -845,9 +845,9 @@ wrapper.TorrentStatus.activeDuration()	class	member	ported	rlibtorrent::TorrentS
 wrapper.TorrentStatus.addedTime()	class	member	ported	rlibtorrent::TorrentStatus::added_time
 wrapper.TorrentStatus.allTimeDownload()	class	member	ported	rlibtorrent::TorrentStatus::all_time_download
 wrapper.TorrentStatus.allTimeUpload()	class	member	ported	rlibtorrent::TorrentStatus::all_time_upload
-wrapper.TorrentStatus.announcingToDht()	class	member	todo	
-wrapper.TorrentStatus.announcingToLsd()	class	member	todo	
-wrapper.TorrentStatus.announcingToTrackers()	class	member	todo	
+wrapper.TorrentStatus.announcingToDht()	class	member	ported	rlibtorrent::TorrentStatus::announcing_to_dht
+wrapper.TorrentStatus.announcingToLsd()	class	member	ported	rlibtorrent::TorrentStatus::announcing_to_lsd
+wrapper.TorrentStatus.announcingToTrackers()	class	member	ported	rlibtorrent::TorrentStatus::announcing_to_trackers
 wrapper.TorrentStatus.blockSize()	class	member	ported	rlibtorrent::TorrentStatus::block_size
 wrapper.TorrentStatus.completedTime()	class	member	ported	rlibtorrent::TorrentStatus::completed_time
 wrapper.TorrentStatus.connectCandidates()	class	member	ported	rlibtorrent::TorrentStatus::connect_candidates
@@ -885,14 +885,14 @@ wrapper.TorrentStatus.numPeers()	class	member	ported	rlibtorrent::TorrentStatus:
 wrapper.TorrentStatus.numPieces()	class	member	ported	rlibtorrent::TorrentStatus::num_pieces
 wrapper.TorrentStatus.numSeeds()	class	member	ported	rlibtorrent::TorrentStatus::num_seeds
 wrapper.TorrentStatus.numUploads()	class	member	ported	rlibtorrent::TorrentStatus::num_uploads
-wrapper.TorrentStatus.pieces()	class	member	todo	
+wrapper.TorrentStatus.pieces()	class	member	ported	rlibtorrent::TorrentStatus::pieces
 wrapper.TorrentStatus.progress()	class	member	ported	rlibtorrent::TorrentStatus::progress
 wrapper.TorrentStatus.progressPpm()	class	member	ported	rlibtorrent::TorrentStatus::progress_ppm
 wrapper.TorrentStatus.queuePosition()	class	member	ported	rlibtorrent::TorrentStatus::queue_position
 wrapper.TorrentStatus.seedRank()	class	member	ported	rlibtorrent::TorrentStatus::seed_rank
 wrapper.TorrentStatus.seedingDuration()	class	member	ported	rlibtorrent::TorrentStatus::seeding_duration
 wrapper.TorrentStatus.state()	class	member	ported	rlibtorrent::TorrentStatus::state
-wrapper.TorrentStatus.storageMode()	class	member	todo	
+wrapper.TorrentStatus.storageMode()	class	member	ported	rlibtorrent::TorrentStatus::storage_mode
 wrapper.TorrentStatus.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.TorrentStatus.total()	class	member	ported	rlibtorrent::TorrentStatus::total
 wrapper.TorrentStatus.totalDone()	class	member	ported	rlibtorrent::TorrentStatus::total_done
@@ -908,7 +908,7 @@ wrapper.TorrentStatus.upBandwidthQueue()	class	member	ported	rlibtorrent::Torren
 wrapper.TorrentStatus.uploadPayloadRate()	class	member	ported	rlibtorrent::TorrentStatus::upload_payload_rate
 wrapper.TorrentStatus.uploadRate()	class	member	ported	rlibtorrent::TorrentStatus::upload_rate
 wrapper.TorrentStatus.uploadsLimit()	class	member	ported	rlibtorrent::TorrentStatus::uploads_limit
-wrapper.TorrentStatus.verifiedPieces()	class	member	todo	
+wrapper.TorrentStatus.verifiedPieces()	class	member	ported	rlibtorrent::TorrentStatus::verified_pieces
 wrapper.UdpEndpoint	class	type	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.UdpEndpoint.UdpEndpoint()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.UdpEndpoint.UdpEndpoint(Address,int)	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr

@@ -12,7 +12,7 @@ CARGO ?= /usr/bin/env cargo
 # CI passes CARGO_FLAGS=--locked so a stale Cargo.lock fails instead of being rewritten.
 CARGO_FLAGS ?=
 # A ratchet: raise it when coverage rises, never lower it.
-COVERAGE_FLOOR ?= 80
+COVERAGE_FLOOR ?= 85
 JLIBTORRENT ?= $(HOME)/workspace/frostwire-jlibtorrent
 
 help: ## List the commands
@@ -48,9 +48,8 @@ generate: ## Regenerate the tables derived from libtorrent's headers and rlt.h
 	python3 tools/gen_settings.py
 	$(CARGO) fmt --all
 
-generate-check: generate ## Fail when a generated file is stale
-	git diff --exit-code -- rlibtorrent-sys/src/ffi.rs rlibtorrent-sys/native/rlt_alert_names.inc rlibtorrent-sys/native/rlt_alert_fields.inc docs/alert-fields.tsv \
-		rlibtorrent/src/alert/type_ids.rs rlibtorrent/src/settings/names.rs
+generate-check: ## Fail when a generated file differs from what the generators write now
+	python3 tools/check_generated.py
 
 parity: ## Regenerate docs/PARITY.md from the jlibtorrent sources (JLIBTORRENT=<checkout>)
 	python3 tools/gen_parity.py --jlibtorrent $(JLIBTORRENT)

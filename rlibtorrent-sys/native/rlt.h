@@ -177,6 +177,11 @@ typedef struct rlt_torrent_status {
     char* save_path;
     char* error;
     char* current_tracker;
+    int32_t announcing_to_trackers, announcing_to_lsd, announcing_to_dht;
+    uint8_t* pieces; /* one byte (0/1) per piece when requested with query_pieces, else NULL */
+    size_t n_pieces;
+    uint8_t* verified_pieces; /* likewise for query_verified_pieces */
+    size_t n_verified_pieces;
 } rlt_torrent_status;
 
 void rlt_torrent_status_clear(rlt_torrent_status* s);
@@ -342,11 +347,23 @@ rlt_bytes rlt_session_save_state(const rlt_session* s, uint32_t flags);
 
 /* ---- create_torrent ---------------------------------------------------------------------------- */
 
-/** Builds a .torrent from a file or directory. Returns the bencoded bytes (len 0 and last_error on failure). */
-rlt_bytes rlt_create_torrent(const char* path, int32_t piece_size, uint32_t flags,
-                             const char* const* trackers, size_t n_trackers,
-                             const char* const* web_seeds, size_t n_web_seeds,
-                             const char* comment, const char* creator, int32_t is_private);
+typedef struct rlt_ct rlt_ct;
+
+/** Starts a torrent builder for a file or directory (create_flags_t in flags). NULL on failure. */
+rlt_ct* rlt_ct_new(const char* path, int32_t piece_size, uint32_t flags);
+void rlt_ct_free(rlt_ct* c);
+void rlt_ct_add_tracker(rlt_ct* c, const char* url, int32_t tier);
+void rlt_ct_add_url_seed(rlt_ct* c, const char* url);
+void rlt_ct_add_node(rlt_ct* c, const char* host, int32_t port);
+void rlt_ct_add_collection(rlt_ct* c, const char* name);
+void rlt_ct_add_similar_torrent(rlt_ct* c, const uint8_t* hash20);
+void rlt_ct_set_comment(rlt_ct* c, const char* s);
+void rlt_ct_set_creator(rlt_ct* c, const char* s);
+void rlt_ct_set_private(rlt_ct* c, int32_t is_private);
+void rlt_ct_set_creation_date(rlt_ct* c, int64_t unix_time);
+typedef void (*rlt_progress_fn)(int32_t piece, int32_t num_pieces, void* user);
+/** Hashes the content (calling progress after each piece when given) and returns the bencoded torrent. */
+rlt_bytes rlt_ct_generate(rlt_ct* c, rlt_progress_fn progress, void* user);
 
 /* ---- DHT, IP filter, port mapping, stats, ed25519, misc --------------------------------------- */
 
@@ -393,6 +410,28 @@ void rlt_ed25519_create_keypair(const uint8_t* seed32, uint8_t* pub32, uint8_t* 
 void rlt_ed25519_sign(const uint8_t* msg, size_t len, const uint8_t* pub32, const uint8_t* secret64, uint8_t* sig64);
 int rlt_ed25519_verify(const uint8_t* sig64, const uint8_t* msg, size_t len, const uint8_t* pub32);
 
+int rlt_torrent_prioritize_pieces(const rlt_torrent* t, const uint8_t* prios, size_t n);
+rlt_bytes rlt_torrent_piece_priorities(const rlt_torrent* t);
+int rlt_torrent_file_priority(const rlt_torrent* t, int32_t file);
+size_t rlt_torrent_num_url_seeds(const rlt_torrent* t);
+char* rlt_torrent_url_seed(const rlt_torrent* t, size_t i);
+/** Maps a torrent byte range to files: fills up to cap triples (file, offset, size); returns the count. */
+size_t rlt_tinfo_map_block(const rlt_tinfo* t, int32_t piece, int64_t offset, int32_t size, int64_t* out, size_t cap);
+/** Maps a file range to a piece range: out = (piece, start, length). */
+int rlt_tinfo_map_file(const rlt_tinfo* t, int32_t file, int64_t offset, int32_t size, int32_t* out3);
+int32_t rlt_tinfo_piece_size_for_req(const rlt_tinfo* t, int32_t piece);
+void rlt_atp_add_dht_node(rlt_atp* a, const char* host, int32_t port);
+size_t rlt_atp_num_dht_nodes(const rlt_atp* a);
+char* rlt_atp_dht_node_host(const rlt_atp* a, size_t i);
+int32_t rlt_atp_dht_node_port(const rlt_atp* a, size_t i);
+void rlt_atp_set_tracker_id(rlt_atp* a, const char* id);
+char* rlt_atp_tracker_id(const rlt_atp* a);
+void rlt_atp_set_storage_mode(rlt_atp* a, int32_t mode);
+int32_t rlt_atp_storage_mode(const rlt_atp* a);
+int32_t rlt_atp_version(const rlt_atp* a);
+void rlt_atp_set_piece_priorities(rlt_atp* a, const uint8_t* prios, size_t n);
+void rlt_settings_clear(rlt_settings* s);
+int rlt_settings_clear_name(rlt_settings* s, const char* name);
 char* rlt_torrent_make_magnet(const rlt_torrent* t);
 char* rlt_tinfo_make_magnet(const rlt_tinfo* t);
 int rlt_torrent_set_piece_deadline(const rlt_torrent* t, int32_t piece, int32_t deadline_ms, uint8_t flags);

@@ -299,6 +299,11 @@ pub enum AlertKind {
         /// Counter values.
         counters: Vec<i64>,
     },
+    /// `piece_availability_alert`: how many peers have each piece.
+    PieceAvailability {
+        /// One count per piece.
+        availability: Vec<i32>,
+    },
     /// `external_ip_alert`.
     ExternalIp {
         /// Our address as seen from outside.
@@ -617,6 +622,15 @@ pub(crate) unsafe fn decode(a: &sys::rlt_alert) -> Alert {
             AlertKind::SessionStats { counters }
         }
         "external_ip" => AlertKind::ExternalIp { address: s0 },
+        "piece_availability" => {
+            // SAFETY: bytes/bytes_len describe a buffer of the batch holding native-endian i32 counts.
+            let b = unsafe { borrow_bytes(a.bytes, a.bytes_len) };
+            let availability = b
+                .chunks_exact(4)
+                .map(|c| i32::from_ne_bytes(c.try_into().unwrap_or([0; 4])))
+                .collect();
+            AlertKind::PieceAvailability { availability }
+        }
         _ => AlertKind::Other {
             peer: (!a.s0.is_null() && a.bytes_len == 20).then(|| peer_endpoint(a)),
             name: what,

@@ -163,6 +163,18 @@ pub struct TorrentStatus {
     pub next_announce: i64,
     /// The info hash.
     pub info_hash: InfoHash,
+    /// True while announcing to trackers.
+    pub announcing_to_trackers: bool,
+    /// True while announcing to local service discovery.
+    pub announcing_to_lsd: bool,
+    /// True while announcing to the DHT.
+    pub announcing_to_dht: bool,
+    /// Storage allocation mode (0 allocate, 1 sparse).
+    pub storage_mode: i32,
+    /// Which pieces we have; empty unless [`StatusFlags::QUERY_PIECES`](crate::StatusFlags) was set.
+    pub pieces: Vec<bool>,
+    /// Which pieces are verified; empty unless `QUERY_VERIFIED_PIECES` was set.
+    pub verified_pieces: Vec<bool>,
     /// The torrent name.
     pub name: String,
     /// The save path.
@@ -244,6 +256,21 @@ impl TorrentStatus {
             seeding_duration: s.seeding_duration,
             next_announce: s.next_announce,
             info_hash: InfoHash::from_raw(&s.info_hash),
+            announcing_to_trackers: s.announcing_to_trackers != 0,
+            announcing_to_lsd: s.announcing_to_lsd != 0,
+            announcing_to_dht: s.announcing_to_dht != 0,
+            storage_mode: s.storage_mode,
+            // SAFETY: pieces/verified_pieces are null or point to n entries owned by the status.
+            pieces: unsafe { crate::ffi_util::borrow_bytes(s.pieces, s.n_pieces) }
+                .into_iter()
+                .map(|b| b != 0)
+                .collect(),
+            verified_pieces: unsafe {
+                crate::ffi_util::borrow_bytes(s.verified_pieces, s.n_verified_pieces)
+            }
+            .into_iter()
+            .map(|b| b != 0)
+            .collect(),
             name,
             save_path,
             current_tracker,

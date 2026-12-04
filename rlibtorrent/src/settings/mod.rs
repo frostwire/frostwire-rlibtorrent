@@ -23,6 +23,9 @@ use crate::error::{Error, Result};
 use crate::ffi_util::{check, cstring, lt_error, take_string};
 use rlibtorrent_sys as sys;
 
+/// The default WebTorrent STUN server libtorrent uses.
+pub const DEFAULT_WEBTORRENT_STUN_SERVER: &str = "stun.l.google.com:19302";
+
 /// The type of a setting.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SettingKind {
@@ -152,6 +155,21 @@ impl SettingsPack {
         let n = cstring(name)?;
         // SAFETY: raw is a live pack owned by self; n is a valid C string for the call.
         check(unsafe { sys::rlt_settings_set_bool(self.raw, n.as_ptr(), i32::from(value)) })?;
+        Ok(self)
+    }
+
+    /// Removes every value from the pack (it then changes nothing when applied).
+    pub fn clear(&mut self) -> &mut Self {
+        // SAFETY: raw is a live pack owned by self.
+        unsafe { sys::rlt_settings_clear(self.raw) };
+        self
+    }
+
+    /// Removes the value of one setting from the pack.
+    pub fn clear_setting(&mut self, name: &str) -> Result<&mut Self> {
+        let n = cstring(name)?;
+        // SAFETY: raw is live; n is a valid C string.
+        check(unsafe { sys::rlt_settings_clear_name(self.raw, n.as_ptr()) })?;
         Ok(self)
     }
 

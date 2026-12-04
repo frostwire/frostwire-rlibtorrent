@@ -326,6 +326,72 @@ impl TorrentHandle {
         }))
     }
 
+    /// The priority of one file.
+    pub fn file_priority(&self, file: i32) -> Result<u8> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live.
+        match unsafe { sys::rlt_torrent_file_priority(self.raw, file) } {
+            -1 => Err(crate::ffi_util::lt_error()),
+            v => Ok(v as u8),
+        }
+    }
+
+    /// Sets the priority of every piece (one entry per piece).
+    pub fn prioritize_pieces(&self, priorities: &[u8]) -> Result<()> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live; the slice is valid for the call.
+        check(unsafe {
+            sys::rlt_torrent_prioritize_pieces(self.raw, priorities.as_ptr(), priorities.len())
+        })
+    }
+
+    /// The priority of every piece.
+    pub fn piece_priorities(&self) -> Result<Vec<u8>> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live; take_bytes frees the shim buffer.
+        Ok(take_bytes(unsafe {
+            sys::rlt_torrent_piece_priorities(self.raw)
+        }))
+    }
+
+    /// Sets the position in the download queue.
+    pub fn set_queue_position(&self, position: i32) -> Result<()> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_torrent_set_queue_position(self.raw, position) })
+    }
+
+    /// The web seed URLs currently attached to the torrent.
+    pub fn url_seeds(&self) -> Result<Vec<String>> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live; indices stay below the count read just before.
+        unsafe {
+            let n = sys::rlt_torrent_num_url_seeds(self.raw);
+            Ok((0..n)
+                .map(|i| take_string(sys::rlt_torrent_url_seed(self.raw, i)))
+                .collect())
+        }
+    }
+
+    /// Asks for a `PieceAvailability` alert (the `piece_availability` field holds one count per piece).
+    pub fn post_piece_availability(&self) -> Result<()> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_torrent_post_piece_availability(self.raw) })
+    }
+
+    /// Asks for a download queue alert listing the pieces in progress.
+    pub fn post_download_queue(&self) -> Result<()> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_torrent_post_download_queue(self.raw) })
+    }
+
+    /// True while the torrent is part of its session; same as [`TorrentHandle::is_valid`].
+    pub fn in_session(&self) -> bool {
+        self.is_valid()
+    }
+
     /// Sets one piece's priority.
     pub fn set_piece_priority(&self, piece: i32, priority: u8) -> Result<()> {
         self.ensure_valid()?;

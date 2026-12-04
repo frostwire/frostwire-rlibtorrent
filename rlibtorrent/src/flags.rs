@@ -243,3 +243,58 @@ impl StatusFlags {
     /// Everything libtorrent can compute (the default).
     pub const ALL: StatusFlags = StatusFlags(0xffff_ffff);
 }
+
+flag_type! {
+    /// Flags for [`CreateTorrent::flags`](crate::CreateTorrent::flags) (`lt::create_flags_t`).
+    CreateFlags(u32) {
+        /// Store merkle trees (deprecated BEP 30 style).
+        MERKLE = 1,
+        /// Record file modification times.
+        MODIFICATION_TIME = 2,
+        /// Keep symlinks as symlinks.
+        SYMLINKS = 3,
+        /// Support mutable torrents (BEP 52 layouts).
+        MUTABLE_TORRENT_SUPPORT = 4,
+        /// Create a v2-only torrent.
+        V2_ONLY = 5,
+        /// Create a v1-only torrent.
+        V1_ONLY = 6,
+        /// Sort files canonically (needed for reproducible hybrid torrents).
+        CANONICAL_FILES = 7,
+        /// Omit file attributes.
+        NO_ATTRIBUTES = 8,
+        /// Canonical files without padding after the last file.
+        CANONICAL_FILES_NO_TAIL_PADDING = 9,
+        /// Allow piece sizes that are not a power of two.
+        ALLOW_ODD_PIECE_SIZE = 31,
+    }
+}
+
+flag_type! {
+    /// Flags for [`Session::save_state_with`](crate::Session::save_state_with) (`lt::save_state_flags_t`).
+    SaveStateFlags(u32) {
+        /// Save the session settings.
+        SAVE_SETTINGS = 0,
+        /// Save DHT settings.
+        SAVE_DHT_SETTINGS = 1,
+        /// Save the DHT state (node id and routing table).
+        SAVE_DHT_STATE = 2,
+        /// Save encryption settings.
+        SAVE_ENCRYPTION_SETTINGS = 3,
+        /// Save as a map instead of a list.
+        SAVE_AS_MAP = 4,
+        /// Save the proxy settings.
+        SAVE_PROXY = 5,
+        /// Save the I2P proxy settings.
+        SAVE_I2P_PROXY = 6,
+        /// Save extension state (for example smart ban).
+        SAVE_EXTENSION_STATE = 11,
+        /// Save the IP filter.
+        SAVE_IP_FILTER = 12,
+    }
+}
+
+impl SaveStateFlags {
+    /// Everything.
+    pub const ALL: SaveStateFlags = SaveStateFlags(0xffff_ffff);
+}

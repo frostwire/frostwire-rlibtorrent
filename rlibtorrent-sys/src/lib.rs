@@ -37,7 +37,12 @@ opaque! {
     rlt_alerts,
     /// `lt::session`.
     rlt_session,
+    /// A `lt::create_torrent` builder.
+    rlt_ct,
 }
+
+/// Progress callback of torrent creation: piece just hashed, total pieces, user pointer.
+pub type rlt_progress_fn = unsafe extern "C" fn(i32, i32, *mut core::ffi::c_void);
 
 /// Heap bytes owned by the caller; release with [`rlt_bytes_free`].
 #[repr(C)]
@@ -129,6 +134,13 @@ pub struct rlt_torrent_status {
     pub save_path: *mut core::ffi::c_char,
     pub error: *mut core::ffi::c_char,
     pub current_tracker: *mut core::ffi::c_char,
+    pub announcing_to_trackers: i32,
+    pub announcing_to_lsd: i32,
+    pub announcing_to_dht: i32,
+    pub pieces: *mut u8,
+    pub n_pieces: usize,
+    pub verified_pieces: *mut u8,
+    pub n_verified_pieces: usize,
 }
 
 /// Snapshot of `lt::peer_info`; pointers belong to the owning alert batch.

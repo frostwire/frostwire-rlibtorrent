@@ -234,6 +234,71 @@ impl AddTorrentParams {
         self
     }
 
+    /// Adds a DHT bootstrap node used for this torrent.
+    pub fn add_dht_node(&mut self, host: &str, port: u16) -> Result<&mut Self> {
+        let c = cstring(host)?;
+        // SAFETY: raw is live; c is valid for the call.
+        unsafe { sys::rlt_atp_add_dht_node(self.raw, c.as_ptr(), i32::from(port)) };
+        Ok(self)
+    }
+
+    /// The DHT bootstrap nodes of the params.
+    pub fn dht_nodes(&self) -> Vec<(String, u16)> {
+        // SAFETY: raw is live for &self; indices stay below the count.
+        unsafe {
+            (0..sys::rlt_atp_num_dht_nodes(self.raw))
+                .map(|i| {
+                    (
+                        take_string(sys::rlt_atp_dht_node_host(self.raw, i)),
+                        sys::rlt_atp_dht_node_port(self.raw, i) as u16,
+                    )
+                })
+                .collect()
+        }
+    }
+
+    /// Sets the tracker id sent with announces.
+    pub fn set_tracker_id(&mut self, id: &str) -> Result<&mut Self> {
+        let c = cstring(id)?;
+        // SAFETY: raw is live; c is valid for the call.
+        unsafe { sys::rlt_atp_set_tracker_id(self.raw, c.as_ptr()) };
+        Ok(self)
+    }
+
+    /// The tracker id.
+    pub fn tracker_id(&self) -> String {
+        // SAFETY: raw is live for &self.
+        take_string(unsafe { sys::rlt_atp_tracker_id(self.raw) })
+    }
+
+    /// Sets the storage mode (0 allocate, 1 sparse).
+    pub fn set_storage_mode(&mut self, mode: i32) -> &mut Self {
+        // SAFETY: raw is live.
+        unsafe { sys::rlt_atp_set_storage_mode(self.raw, mode) };
+        self
+    }
+
+    /// The storage mode.
+    pub fn storage_mode(&self) -> i32 {
+        // SAFETY: raw is live for &self.
+        unsafe { sys::rlt_atp_storage_mode(self.raw) }
+    }
+
+    /// The libtorrent version the params were created with (for forward compatibility).
+    pub fn version(&self) -> i32 {
+        // SAFETY: raw is live for &self.
+        unsafe { sys::rlt_atp_version(self.raw) }
+    }
+
+    /// Initial per-piece priorities.
+    pub fn set_piece_priorities(&mut self, priorities: &[u8]) -> &mut Self {
+        // SAFETY: raw is live; the slice is valid for the call.
+        unsafe {
+            sys::rlt_atp_set_piece_priorities(self.raw, priorities.as_ptr(), priorities.len())
+        };
+        self
+    }
+
     /// Total bytes downloaded in earlier sessions (from resume data).
     pub fn total_downloaded(&self) -> i64 {
         // SAFETY: raw is live for &self.

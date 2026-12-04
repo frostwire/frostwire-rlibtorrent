@@ -7,12 +7,19 @@ use crate::ed25519::{PublicKey, SecretKey};
 use crate::entry::Entry;
 use crate::error::Result;
 use crate::ffi_util::{check, check_ptr, cstring, take_bytes};
-use crate::flags::{RemoveFlags, StatusFlags};
+use crate::flags::{RemoveFlags, SaveStateFlags, StatusFlags};
 use crate::info_hash::InfoHash;
 use crate::settings::SettingsPack;
 use crate::torrent_handle::TorrentHandle;
 use rlibtorrent_sys as sys;
 use std::time::Duration;
+
+/// `dht_announce` flag: announce as a seed.
+pub const DHT_ANNOUNCE_SEED: u8 = 1;
+/// `dht_announce` flag: use the implied port (the port the announce came from).
+pub const DHT_ANNOUNCE_IMPLIED_PORT: u8 = 2;
+/// `dht_announce` flag: the announce is for an SSL torrent.
+pub const DHT_ANNOUNCE_SSL_TORRENT: u8 = 4;
 
 /// The protocol of a port mapping request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -402,10 +409,15 @@ impl Session {
         unsafe { sys::rlt_session_is_listening(self.raw) > 0 }
     }
 
-    /// Serialises the session state (settings, DHT nodes, ...) for [`Session::from_state`].
+    /// Serialises the whole session state (settings, DHT nodes, IP filter, ...) for [`Session::from_state`].
     pub fn save_state(&self) -> Result<Vec<u8>> {
+        self.save_state_with(SaveStateFlags::ALL)
+    }
+
+    /// Serialises the parts of the session state selected by `flags`.
+    pub fn save_state_with(&self, flags: SaveStateFlags) -> Result<Vec<u8>> {
         // SAFETY: raw is live; take_bytes frees the buffer.
-        let v = take_bytes(unsafe { sys::rlt_session_save_state(self.raw, 0xffff_ffff) });
+        let v = take_bytes(unsafe { sys::rlt_session_save_state(self.raw, flags.bits()) });
         if v.is_empty() {
             Err(crate::ffi_util::lt_error())
         } else {

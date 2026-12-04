@@ -139,6 +139,13 @@ int64_t seconds_since(lt::time_point t)
 template <class D>
 int64_t to_secs(D d) { return std::chrono::duration_cast<std::chrono::seconds>(d).count(); }
 
+lt::sha1_hash hash20(const uint8_t* p)
+{
+    lt::sha1_hash h;
+    std::memcpy(h.data(), p, 20);
+    return h;
+}
+
 lt::tcp::endpoint make_endpoint(char const* host, int32_t port)
 {
     lt::error_code ec;
@@ -510,6 +517,19 @@ void fill_status(rlt_torrent_status& o, lt::torrent_status const& s)
     o.save_path = dup_str(s.save_path);
     o.error = dup_str(s.errc ? s.errc.message() : std::string());
     o.current_tracker = dup_str(s.current_tracker);
+    o.announcing_to_trackers = s.announcing_to_trackers;
+    o.announcing_to_lsd = s.announcing_to_lsd;
+    o.announcing_to_dht = s.announcing_to_dht;
+    auto bits = [](lt::typed_bitfield<lt::piece_index_t> const& bf, size_t& n) -> uint8_t* {
+        n = static_cast<size_t>(bf.size());
+        if (n == 0) return nullptr;
+        auto* p = static_cast<uint8_t*>(std::malloc(n));
+        if (p == nullptr) { n = 0; return nullptr; }
+        for (size_t i = 0; i < n; ++i) p[i] = bf.get_bit(lt::piece_index_t(static_cast<int>(i))) ? 1 : 0;
+        return p;
+    };
+    o.pieces = bits(s.pieces, o.n_pieces);
+    o.verified_pieces = bits(s.verified_pieces, o.n_verified_pieces);
 }
 
 } // namespace
@@ -522,7 +542,11 @@ void rlt_torrent_status_clear(rlt_torrent_status* s)
     std::free(s->save_path);
     std::free(s->error);
     std::free(s->current_tracker);
+    std::free(s->pieces);
+    std::free(s->verified_pieces);
     s->name = s->save_path = s->error = s->current_tracker = nullptr;
+    s->pieces = s->verified_pieces = nullptr;
+    s->n_pieces = s->n_verified_pieces = 0;
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -786,25 +810,45 @@ rlt_bytes rlt_session_save_state(const rlt_session* s, uint32_t flags)
 // create_torrent
 // ------------------------------------------------------------------------------------------------
 
-rlt_bytes rlt_create_torrent(const char* path, int32_t piece_size, uint32_t flags,
-                             const char* const* trackers, size_t n_trackers,
-                             const char* const* web_seeds, size_t n_web_seeds,
-                             const char* comment, const char* creator, int32_t is_private)
+struct rlt_ct {
+    std::string full;
+    std::unique_ptr<lt::create_torrent> ct;
+};
+
+rlt_ct* rlt_ct_new(const char* path, int32_t piece_size, uint32_t flags)
 {
     RLT_TRY
-    std::string const full(path);
-    std::vector<lt::create_file_entry> entries = lt::list_files(full);
-    if (entries.empty()) { set_error("no files found at " + full); return rlt_bytes{nullptr, 0}; }
-    lt::create_torrent ct(std::move(entries), piece_size, lt::create_flags_t(flags));
-    for (size_t i = 0; i < n_trackers; ++i) ct.add_tracker(trackers[i], static_cast<int>(i));
-    for (size_t i = 0; i < n_web_seeds; ++i) ct.add_url_seed(web_seeds[i]);
-    if (comment != nullptr) ct.set_comment(comment);
-    if (creator != nullptr) ct.set_creator(creator);
-    ct.set_priv(is_private != 0);
+    auto c = std::make_unique<rlt_ct>();
+    c->full = path;
+    std::vector<lt::create_file_entry> entries = lt::list_files(c->full, lt::create_flags_t(flags));
+    if (entries.empty()) { set_error("no files found at " + c->full); return nullptr; }
+    c->ct = std::make_unique<lt::create_torrent>(std::move(entries), piece_size, lt::create_flags_t(flags));
+    return c.release();
+    RLT_CATCH(nullptr)
+}
+void rlt_ct_free(rlt_ct* c) { delete c; }
+void rlt_ct_add_tracker(rlt_ct* c, const char* url, int32_t tier) { c->ct->add_tracker(url, tier); }
+void rlt_ct_add_url_seed(rlt_ct* c, const char* url) { c->ct->add_url_seed(url); }
+void rlt_ct_add_node(rlt_ct* c, const char* host, int32_t port) { c->ct->add_node(std::make_pair(std::string(host), static_cast<int>(port))); }
+void rlt_ct_add_collection(rlt_ct* c, const char* name) { c->ct->add_collection(name); }
+void rlt_ct_add_similar_torrent(rlt_ct* c, const uint8_t* h) { c->ct->add_similar_torrent(hash20(h)); }
+void rlt_ct_set_comment(rlt_ct* c, const char* s) { c->ct->set_comment(s); }
+void rlt_ct_set_creator(rlt_ct* c, const char* s) { c->ct->set_creator(s); }
+void rlt_ct_set_private(rlt_ct* c, int32_t is_private) { c->ct->set_priv(is_private != 0); }
+void rlt_ct_set_creation_date(rlt_ct* c, int64_t t) { c->ct->set_creation_date(static_cast<std::time_t>(t)); }
+rlt_bytes rlt_ct_generate(rlt_ct* c, rlt_progress_fn progress, void* user)
+{
+    RLT_TRY
     lt::error_code ec;
-    lt::set_piece_hashes(ct, lt::parent_path(lt::complete(full)), ec);
+    int const n = c->ct->num_pieces();
+    std::string const parent = lt::parent_path(lt::complete(c->full));
+    if (progress != nullptr) {
+        lt::set_piece_hashes(*c->ct, parent, [&](lt::piece_index_t p) { progress(static_cast<int32_t>(static_cast<int>(p)), n, user); }, ec);
+    } else {
+        lt::set_piece_hashes(*c->ct, parent, ec);
+    }
     if (ec) { set_error(ec.message()); return rlt_bytes{nullptr, 0}; }
-    return make_bytes(ct.generate_buf());
+    return make_bytes(c->ct->generate_buf());
     RLT_CATCH((rlt_bytes{nullptr, 0}))
 }
 
@@ -1087,6 +1131,8 @@ void fill_alert(rlt_alerts& b, rlt_alert& o, lt::alert const* a)
     } else if (auto const* x = lt::alert_cast<lt::storage_moved_alert>(a)) {
         o.s0 = b.keep(x->storage_path());
         o.s1 = b.keep(x->old_path());
+    } else if (auto const* x = lt::alert_cast<lt::piece_availability_alert>(a)) {
+        set_blob(b, o, x->piece_availability.data(), x->piece_availability.size() * sizeof(int));
     } else if (auto const* x = lt::alert_cast<lt::hash_failed_alert>(a)) {
         o.i0 = static_cast<int>(x->piece_index);
     }
@@ -1144,12 +1190,6 @@ const char* rlt_alert_type_name(int32_t type)
 
 namespace {
 
-lt::sha1_hash hash20(const uint8_t* p)
-{
-    lt::sha1_hash h;
-    std::memcpy(h.data(), p, 20);
-    return h;
-}
 
 lt::entry decode_entry(const uint8_t* data, size_t len)
 {
@@ -1385,6 +1425,91 @@ int rlt_torrent_connect_peer_i2p(const rlt_torrent* t, const uint8_t* dest, uint
     lt::sha256_hash h;
     std::memcpy(h.data(), dest, 32);
     t->h.connect_peer(h, lt::peer_source_flags_t(source));
+    return 0;
+    RLT_CATCH(-1)
+}
+
+} // extern "C"
+
+extern "C" {
+
+int rlt_torrent_prioritize_pieces(const rlt_torrent* t, const uint8_t* prios, size_t n)
+{
+    RLT_TRY
+    std::vector<lt::download_priority_t> v;
+    for (size_t i = 0; i < n; ++i) v.push_back(lt::download_priority_t(prios[i]));
+    t->h.prioritize_pieces(v);
+    return 0;
+    RLT_CATCH(-1)
+}
+rlt_bytes rlt_torrent_piece_priorities(const rlt_torrent* t)
+{
+    RLT_TRY
+    auto const v = t->h.get_piece_priorities();
+    std::vector<char> out;
+    for (auto p : v) out.push_back(static_cast<char>(static_cast<std::uint8_t>(p)));
+    return make_bytes(out);
+    RLT_CATCH((rlt_bytes{nullptr, 0}))
+}
+int rlt_torrent_file_priority(const rlt_torrent* t, int32_t file)
+{
+    RLT_TRY return static_cast<int>(static_cast<std::uint8_t>(t->h.file_priority(lt::file_index_t(file)))); RLT_CATCH(-1)
+}
+size_t rlt_torrent_num_url_seeds(const rlt_torrent* t) { RLT_TRY return t->h.url_seeds().size(); RLT_CATCH(0) }
+char* rlt_torrent_url_seed(const rlt_torrent* t, size_t i)
+{
+    RLT_TRY
+    auto const seeds = t->h.url_seeds();
+    if (i >= seeds.size()) return nullptr;
+    auto it = seeds.begin();
+    std::advance(it, static_cast<std::ptrdiff_t>(i));
+    return dup_str(*it);
+    RLT_CATCH(nullptr)
+}
+size_t rlt_tinfo_map_block(const rlt_tinfo* t, int32_t piece, int64_t offset, int32_t size, int64_t* out, size_t cap)
+{
+    RLT_TRY
+    auto const slices = t->ti->map_block(lt::piece_index_t(piece), offset, size);
+    for (size_t i = 0; i < slices.size() && i < cap; ++i) {
+        out[i * 3] = static_cast<int>(slices[i].file_index);
+        out[i * 3 + 1] = slices[i].offset;
+        out[i * 3 + 2] = slices[i].size;
+    }
+    return slices.size();
+    RLT_CATCH(0)
+}
+int rlt_tinfo_map_file(const rlt_tinfo* t, int32_t file, int64_t offset, int32_t size, int32_t* out3)
+{
+    RLT_TRY
+    auto const r = t->ti->map_file(lt::file_index_t(file), offset, size);
+    out3[0] = static_cast<int>(r.piece);
+    out3[1] = r.start;
+    out3[2] = r.length;
+    return 0;
+    RLT_CATCH(-1)
+}
+int32_t rlt_tinfo_piece_size_for_req(const rlt_tinfo* t, int32_t piece) { return t->ti->piece_size_for_req(lt::piece_index_t(piece)); }
+void rlt_atp_add_dht_node(rlt_atp* a, const char* host, int32_t port) { a->p.dht_nodes.emplace_back(std::string(host), static_cast<int>(port)); }
+size_t rlt_atp_num_dht_nodes(const rlt_atp* a) { return a->p.dht_nodes.size(); }
+char* rlt_atp_dht_node_host(const rlt_atp* a, size_t i) { return i < a->p.dht_nodes.size() ? dup_str(a->p.dht_nodes[i].first) : nullptr; }
+int32_t rlt_atp_dht_node_port(const rlt_atp* a, size_t i) { return i < a->p.dht_nodes.size() ? a->p.dht_nodes[i].second : -1; }
+void rlt_atp_set_tracker_id(rlt_atp* a, const char* id) { a->p.trackerid = id; }
+char* rlt_atp_tracker_id(const rlt_atp* a) { return dup_str(a->p.trackerid); }
+void rlt_atp_set_storage_mode(rlt_atp* a, int32_t mode) { a->p.storage_mode = static_cast<lt::storage_mode_t>(mode); }
+int32_t rlt_atp_storage_mode(const rlt_atp* a) { return static_cast<int32_t>(a->p.storage_mode); }
+int32_t rlt_atp_version(const rlt_atp* a) { return a->p.version; }
+void rlt_atp_set_piece_priorities(rlt_atp* a, const uint8_t* prios, size_t n)
+{
+    a->p.piece_priorities.clear();
+    for (size_t i = 0; i < n; ++i) a->p.piece_priorities.push_back(lt::download_priority_t(prios[i]));
+}
+void rlt_settings_clear(rlt_settings* s) { s->p.clear(); }
+int rlt_settings_clear_name(rlt_settings* s, const char* name)
+{
+    RLT_TRY
+    int const i = lt::setting_by_name(name);
+    if (i < 0) { set_error(std::string("unknown setting: ") + name); return -1; }
+    s->p.clear(i);
     return 0;
     RLT_CATCH(-1)
 }
