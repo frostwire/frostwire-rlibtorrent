@@ -398,6 +398,27 @@ impl TorrentHandle {
         check(unsafe { sys::rlt_torrent_post_piece_availability(self.raw) })
     }
 
+    /// Asks for a `FilePriorities` alert with the priority of every file.
+    pub fn post_file_priorities(&self) -> Result<()> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_torrent_post_file_priorities(self.raw) })
+    }
+
+    /// Asks for a file status alert listing the files that are open.
+    pub fn post_file_status(&self) -> Result<()> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_torrent_post_file_status(self.raw) })
+    }
+
+    /// Asks for a `FileProgress` alert with the bytes done per file.
+    pub fn post_file_progress(&self, piece_granularity: bool) -> Result<()> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live.
+        check(unsafe { sys::rlt_torrent_post_file_progress(self.raw, u8::from(piece_granularity)) })
+    }
+
     /// Asks for a download queue alert listing the pieces in progress.
     pub fn post_download_queue(&self) -> Result<()> {
         self.ensure_valid()?;

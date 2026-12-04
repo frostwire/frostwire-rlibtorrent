@@ -948,24 +948,24 @@ wrapper.WebSeedEntry.hashCode()	class	member	n/a	libtorrent 2.1 (ABI 4) exposes 
 wrapper.WebSeedEntry.toString()	class	member	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
 wrapper.WebSeedEntry.type()	class	member	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
 wrapper.WebSeedEntry.url()	class	member	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
-wrapper.alerts.AbstractAlert	class	type	todo	
+wrapper.alerts.AbstractAlert	class	type	ported	rlibtorrent::Alert
 wrapper.alerts.AbstractAlert.category()	class	member	todo	
 wrapper.alerts.AbstractAlert.message()	class	member	todo	
-wrapper.alerts.AbstractAlert.swig()	class	member	todo	
+wrapper.alerts.AbstractAlert.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.alerts.AbstractAlert.timestamp()	class	member	todo	
 wrapper.alerts.AbstractAlert.toString()	class	member	todo	
 wrapper.alerts.AbstractAlert.type()	class	member	todo	
 wrapper.alerts.AbstractAlert.what()	class	member	todo	
 wrapper.alerts.AddTorrentAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.AddTorrentAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
-wrapper.alerts.AddTorrentAlert.params()	class	member	todo	
-wrapper.alerts.Alert	interface	type	todo	
-wrapper.alerts.AlertType	enum	type	todo	
-wrapper.alerts.AlertType.fromSwig(int)	enum	member	todo	
-wrapper.alerts.AlertType.swig()	enum	member	todo	
-wrapper.alerts.Alerts	class	type	todo	
-wrapper.alerts.Alerts.NUM_ALERT_TYPES	class	member	todo	
-wrapper.alerts.Alerts.cast(alert)	class	member	todo	
+wrapper.alerts.AddTorrentAlert.params()	class	member	ported	rlibtorrent::AlertKind::AddTorrent
+wrapper.alerts.Alert	interface	type	ported	rlibtorrent::Alert
+wrapper.alerts.AlertType	enum	type	ported	rlibtorrent::alert::ALERT_TYPES
+wrapper.alerts.AlertType.fromSwig(int)	enum	member	ported	rlibtorrent::alert::type_name
+wrapper.alerts.AlertType.swig()	enum	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.alerts.Alerts	class	type	ported	rlibtorrent::alert::native_num_alert_types
+wrapper.alerts.Alerts.NUM_ALERT_TYPES	class	member	ported	rlibtorrent::alert::native_num_alert_types
+wrapper.alerts.Alerts.cast(alert)	class	member	n/a	Alert is one concrete Rust type; match on Alert::kind instead of casting
 wrapper.alerts.AlertsDroppedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.BlockDownloadingAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.BlockDownloadingAlert.blockIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "block_index")
@@ -979,35 +979,35 @@ wrapper.alerts.BlockTimeoutAlert.pieceIndex()	class	member	ported	rlibtorrent::A
 wrapper.alerts.BlockUploadedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.BlockUploadedAlert.blockIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "block_index")
 wrapper.alerts.BlockUploadedAlert.pieceIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece_index")
-wrapper.alerts.CacheFlushedAlert	class	type	todo	
+wrapper.alerts.CacheFlushedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.CloseReason	enum	type	todo	
 wrapper.alerts.CloseReason.fromSwig(int)	enum	member	todo	
-wrapper.alerts.CloseReason.swig()	enum	member	todo	
+wrapper.alerts.CloseReason.swig()	enum	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.alerts.DhtAnnounceAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtAnnounceAlert.infoHash()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "info_hash")
 wrapper.alerts.DhtAnnounceAlert.ip()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "ip")
 wrapper.alerts.DhtAnnounceAlert.port()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "port")
-wrapper.alerts.DhtBootstrapAlert	class	type	todo	
+wrapper.alerts.DhtBootstrapAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtDirectResponseAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtDirectResponseAlert.endpoint()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "endpoint")
 wrapper.alerts.DhtDirectResponseAlert.response()	class	member	todo	
 wrapper.alerts.DhtDirectResponseAlert.userdata()	class	member	todo	
 wrapper.alerts.DhtErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
-wrapper.alerts.DhtErrorAlert.operation()	class	member	todo	
+wrapper.alerts.DhtErrorAlert.operation()	class	member	ported	rlibtorrent::Alert::field_int (member "op", mapped with enums::Operation::from_raw)
 wrapper.alerts.DhtGetPeersAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtGetPeersAlert.infoHash()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "info_hash")
 wrapper.alerts.DhtGetPeersReplyAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtGetPeersReplyAlert.infoHash()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "info_hash")
-wrapper.alerts.DhtGetPeersReplyAlert.numPeers()	class	member	todo	
-wrapper.alerts.DhtGetPeersReplyAlert.peers()	class	member	todo	
+wrapper.alerts.DhtGetPeersReplyAlert.numPeers()	class	member	ported	rlibtorrent::AlertKind::DhtGetPeersReply
+wrapper.alerts.DhtGetPeersReplyAlert.peers()	class	member	ported	rlibtorrent::AlertKind::DhtGetPeersReply
 wrapper.alerts.DhtImmutableItemAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtImmutableItemAlert.item()	class	member	todo	
 wrapper.alerts.DhtImmutableItemAlert.target()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "target")
 wrapper.alerts.DhtLiveNodesAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtLiveNodesAlert.nodeId()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "node_id")
-wrapper.alerts.DhtLiveNodesAlert.nodes()	class	member	todo	
-wrapper.alerts.DhtLiveNodesAlert.numNodes()	class	member	todo	
+wrapper.alerts.DhtLiveNodesAlert.nodes()	class	member	ported	rlibtorrent::AlertKind::DhtLiveNodes
+wrapper.alerts.DhtLiveNodesAlert.numNodes()	class	member	ported	rlibtorrent::AlertKind::DhtLiveNodes
 wrapper.alerts.DhtLogAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtLogAlert.logMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "log_message")
 wrapper.alerts.DhtLogAlert.module()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "module")
@@ -1036,57 +1036,57 @@ wrapper.alerts.DhtReplyAlert.numPeers()	class	member	ported	rlibtorrent::Alert::
 wrapper.alerts.DhtSampleInfohashesAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtSampleInfohashesAlert.endpoint()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "endpoint")
 wrapper.alerts.DhtSampleInfohashesAlert.interval()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "interval")
-wrapper.alerts.DhtSampleInfohashesAlert.nodes()	class	member	todo	
+wrapper.alerts.DhtSampleInfohashesAlert.nodes()	class	member	ported	rlibtorrent::AlertKind::DhtSampleInfohashes
 wrapper.alerts.DhtSampleInfohashesAlert.numInfohashes()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "num_infohashes")
-wrapper.alerts.DhtSampleInfohashesAlert.numNodes()	class	member	todo	
-wrapper.alerts.DhtSampleInfohashesAlert.numSamples()	class	member	todo	
-wrapper.alerts.DhtSampleInfohashesAlert.samples()	class	member	todo	
+wrapper.alerts.DhtSampleInfohashesAlert.numNodes()	class	member	ported	rlibtorrent::AlertKind::DhtSampleInfohashes
+wrapper.alerts.DhtSampleInfohashesAlert.numSamples()	class	member	ported	rlibtorrent::AlertKind::DhtSampleInfohashes
+wrapper.alerts.DhtSampleInfohashesAlert.samples()	class	member	ported	rlibtorrent::AlertKind::DhtSampleInfohashes
 wrapper.alerts.DhtStatsAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.DhtStatsAlert.activeRequests()	class	member	todo	
-wrapper.alerts.DhtStatsAlert.routingTable()	class	member	todo	
+wrapper.alerts.DhtStatsAlert.activeRequests()	class	member	ported	rlibtorrent::AlertKind::DhtStats
+wrapper.alerts.DhtStatsAlert.routingTable()	class	member	ported	rlibtorrent::AlertKind::DhtStats
 wrapper.alerts.ExternalIpAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.ExternalIpAlert.externalAddress()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "external_address")
 wrapper.alerts.FastresumeRejectedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.FastresumeRejectedAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.FastresumeRejectedAlert.filePath()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "file_path")
-wrapper.alerts.FastresumeRejectedAlert.operation()	class	member	todo	
+wrapper.alerts.FastresumeRejectedAlert.operation()	class	member	ported	rlibtorrent::Alert::field_int (member "op", mapped with enums::Operation::from_raw)
 wrapper.alerts.FileCompletedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.FileCompletedAlert.index()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "index")
 wrapper.alerts.FileErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.FileErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.FileErrorAlert.filename()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "filename")
-wrapper.alerts.FileErrorAlert.operation()	class	member	todo	
+wrapper.alerts.FileErrorAlert.operation()	class	member	ported	rlibtorrent::Alert::field_int (member "op", mapped with enums::Operation::from_raw)
 wrapper.alerts.FilePrioAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.FilePrioAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
-wrapper.alerts.FilePrioAlert.operation()	class	member	todo	
+wrapper.alerts.FilePrioAlert.operation()	class	member	ported	rlibtorrent::Alert::field_int (member "op", mapped with enums::Operation::from_raw)
 wrapper.alerts.FilePrioritiesAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.FilePrioritiesAlert.priorities()	class	member	todo	
+wrapper.alerts.FilePrioritiesAlert.priorities()	class	member	ported	rlibtorrent::AlertKind::FilePriorities
 wrapper.alerts.FileProgressAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.FileProgressAlert.FileProgressAlert(file_progress_alert)	class	member	todo	
-wrapper.alerts.FileProgressAlert.getFiles()	class	member	todo	
+wrapper.alerts.FileProgressAlert.FileProgressAlert(file_progress_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
+wrapper.alerts.FileProgressAlert.getFiles()	class	member	ported	rlibtorrent::AlertKind::FileProgress
 wrapper.alerts.FileRenameFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.FileRenameFailedAlert.FileRenameFailedAlert(file_rename_failed_alert)	class	member	todo	
+wrapper.alerts.FileRenameFailedAlert.FileRenameFailedAlert(file_rename_failed_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.FileRenameFailedAlert.getError()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.FileRenameFailedAlert.getIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "index")
 wrapper.alerts.FileRenamedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.FileRenamedAlert.FileRenamedAlert(file_renamed_alert)	class	member	todo	
+wrapper.alerts.FileRenamedAlert.FileRenamedAlert(file_renamed_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.FileRenamedAlert.index()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "index")
 wrapper.alerts.FileRenamedAlert.newName()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "new_name")
 wrapper.alerts.FileStatusAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.FileStatusAlert.openFileIndices()	class	member	todo	
+wrapper.alerts.FileStatusAlert.openFileIndices()	class	member	ported	rlibtorrent::Alert::field_int
 wrapper.alerts.HashFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.HashFailedAlert.pieceIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece_index")
 wrapper.alerts.I2pAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.I2pAlert.I2pAlert(i2p_alert)	class	member	todo	
+wrapper.alerts.I2pAlert.I2pAlert(i2p_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.I2pAlert.getError()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.IncomingConnectionAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.IncomingConnectionAlert.endpoint()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "endpoint")
 wrapper.alerts.IncomingConnectionAlert.socketType()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "socket_type")
 wrapper.alerts.IncomingRequestAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.IncomingRequestAlert.IncomingRequestAlert(incoming_request_alert)	class	member	todo	
+wrapper.alerts.IncomingRequestAlert.IncomingRequestAlert(incoming_request_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.IncomingRequestAlert.request()	class	member	todo	
 wrapper.alerts.InvalidRequestAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.InvalidRequestAlert.InvalidRequestAlert(invalid_request_alert)	class	member	todo	
+wrapper.alerts.InvalidRequestAlert.InvalidRequestAlert(invalid_request_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.InvalidRequestAlert.getRequest()	class	member	todo	
 wrapper.alerts.IpBanAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.IpBanAlert.bannedAddress()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "banned_address")
@@ -1094,7 +1094,7 @@ wrapper.alerts.ListenFailedAlert	class	type	ported	rlibtorrent::Alert (type id f
 wrapper.alerts.ListenFailedAlert.address()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "address")
 wrapper.alerts.ListenFailedAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.ListenFailedAlert.listenInterface()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "listen_interface")
-wrapper.alerts.ListenFailedAlert.operation()	class	member	todo	
+wrapper.alerts.ListenFailedAlert.operation()	class	member	ported	rlibtorrent::Alert::field_int (member "op", mapped with enums::Operation::from_raw)
 wrapper.alerts.ListenFailedAlert.port()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "port")
 wrapper.alerts.ListenFailedAlert.socketType()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "socket_type")
 wrapper.alerts.ListenSucceededAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
@@ -1108,38 +1108,38 @@ wrapper.alerts.LsdErrorAlert.error()	class	member	ported	rlibtorrent::Alert::fie
 wrapper.alerts.LsdPeerAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.MetadataFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.MetadataFailedAlert.getError()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
-wrapper.alerts.MetadataReceivedAlert	class	type	todo	
+wrapper.alerts.MetadataReceivedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.OversizedFileAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.PeerAlert	class	type	todo	
-wrapper.alerts.PeerAlert.endpoint()	class	member	todo	
-wrapper.alerts.PeerAlert.peerId()	class	member	todo	
+wrapper.alerts.PeerAlert	class	type	ported	rlibtorrent::Alert
+wrapper.alerts.PeerAlert.endpoint()	class	member	ported	rlibtorrent::PeerEndpoint
+wrapper.alerts.PeerAlert.peerId()	class	member	ported	rlibtorrent::Alert::field_str
 wrapper.alerts.PeerBanAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.PeerBanAlert.PeerBanAlert(peer_ban_alert)	class	member	todo	
+wrapper.alerts.PeerBanAlert.PeerBanAlert(peer_ban_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.PeerBlockedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PeerBlockedAlert.reason()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "reason")
 wrapper.alerts.PeerConnectAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PeerConnectAlert.socketType()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "socket_type")
 wrapper.alerts.PeerDisconnectedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PeerDisconnectedAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
-wrapper.alerts.PeerDisconnectedAlert.operation()	class	member	todo	
+wrapper.alerts.PeerDisconnectedAlert.operation()	class	member	ported	rlibtorrent::Alert::field_int (member "op", mapped with enums::Operation::from_raw)
 wrapper.alerts.PeerDisconnectedAlert.reason()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "reason")
 wrapper.alerts.PeerDisconnectedAlert.socketType()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "socket_type")
 wrapper.alerts.PeerErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PeerErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
-wrapper.alerts.PeerErrorAlert.operation()	class	member	todo	
+wrapper.alerts.PeerErrorAlert.operation()	class	member	ported	rlibtorrent::Alert::field_int (member "op", mapped with enums::Operation::from_raw)
 wrapper.alerts.PeerInfoAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.PeerInfoAlert.getPeerInfo()	class	member	todo	
+wrapper.alerts.PeerInfoAlert.getPeerInfo()	class	member	ported	rlibtorrent::AlertKind::PeerInfoList
 wrapper.alerts.PeerLogAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PeerLogAlert.direction()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "direction")
 wrapper.alerts.PeerLogAlert.event()	class	member	todo	
 wrapper.alerts.PeerLogAlert.eventType()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "event_type")
 wrapper.alerts.PeerLogAlert.logMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "log_message")
 wrapper.alerts.PeerSnubbedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.PeerSnubbedAlert.PeerSnubbedAlert(peer_snubbed_alert)	class	member	todo	
+wrapper.alerts.PeerSnubbedAlert.PeerSnubbedAlert(peer_snubbed_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.PeerUnsnubbedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.PeerUnsnubbedAlert.PeerUnsnubbedAlert(peer_unsnubbed_alert)	class	member	todo	
+wrapper.alerts.PeerUnsnubbedAlert.PeerUnsnubbedAlert(peer_unsnubbed_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.PerformanceAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.PerformanceAlert.PerformanceAlert(performance_alert)	class	member	todo	
+wrapper.alerts.PerformanceAlert.PerformanceAlert(performance_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.PerformanceAlert.getWarningCode()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "warning_code")
 wrapper.alerts.PickerLogAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PickerLogAlert.BACKUP1	class	member	todo	
@@ -1161,7 +1161,7 @@ wrapper.alerts.PickerLogAlert.SUGGESTED_PIECES	class	member	todo
 wrapper.alerts.PickerLogAlert.TIME_CRITICAL	class	member	todo	
 wrapper.alerts.PickerLogAlert.pickerFlags()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "picker_flags")
 wrapper.alerts.PieceAvailabilityAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.PieceAvailabilityAlert.getPieceAvailability()	class	member	todo	
+wrapper.alerts.PieceAvailabilityAlert.getPieceAvailability()	class	member	ported	rlibtorrent::AlertKind::PieceAvailability
 wrapper.alerts.PieceFinishedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PieceFinishedAlert.pieceIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece_index")
 wrapper.alerts.PieceInfoAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
@@ -1180,81 +1180,81 @@ wrapper.alerts.PortmapLogAlert	class	type	ported	rlibtorrent::Alert (type id fro
 wrapper.alerts.PortmapLogAlert.logMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "log_message")
 wrapper.alerts.PortmapLogAlert.mapType()	class	member	todo	
 wrapper.alerts.ReadPieceAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.ReadPieceAlert.bufferPtr()	class	member	todo	
+wrapper.alerts.ReadPieceAlert.bufferPtr()	class	member	ported	rlibtorrent::AlertKind::ReadPiece
 wrapper.alerts.ReadPieceAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.ReadPieceAlert.piece()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece")
 wrapper.alerts.ReadPieceAlert.size()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "size")
 wrapper.alerts.RequestDroppedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.RequestDroppedAlert.RequestDroppedAlert(request_dropped_alert)	class	member	todo	
+wrapper.alerts.RequestDroppedAlert.RequestDroppedAlert(request_dropped_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.RequestDroppedAlert.getBlockIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "block_index")
 wrapper.alerts.RequestDroppedAlert.getPieceIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece_index")
 wrapper.alerts.SaveResumeDataAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.SaveResumeDataAlert.params()	class	member	todo	
+wrapper.alerts.SaveResumeDataAlert.params()	class	member	ported	rlibtorrent::AlertKind::SaveResumeData
 wrapper.alerts.SaveResumeDataFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.SaveResumeDataFailedAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.ScrapeFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.ScrapeFailedAlert.ScrapeFailedAlert(scrape_failed_alert)	class	member	todo	
+wrapper.alerts.ScrapeFailedAlert.ScrapeFailedAlert(scrape_failed_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.ScrapeFailedAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.ScrapeFailedAlert.errorMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error_message")
 wrapper.alerts.ScrapeReplyAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.ScrapeReplyAlert.ScrapeReplyAlert(scrape_reply_alert)	class	member	todo	
+wrapper.alerts.ScrapeReplyAlert.ScrapeReplyAlert(scrape_reply_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.ScrapeReplyAlert.getComplete()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "complete")
 wrapper.alerts.ScrapeReplyAlert.getIncomplete()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "incomplete")
 wrapper.alerts.SessionErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.SessionErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
-wrapper.alerts.SessionStatsAlert	class	type	todo	
-wrapper.alerts.SessionStatsAlert.value(int)	class	member	todo	
-wrapper.alerts.SessionStatsHeaderAlert	class	type	todo	
+wrapper.alerts.SessionStatsAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.SessionStatsAlert.value(int)	class	member	ported	rlibtorrent::AlertKind::SessionStats
+wrapper.alerts.SessionStatsHeaderAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.SocketType	enum	type	ported	rlibtorrent::enums::SocketType
 wrapper.alerts.SocketType.fromSwig(int)	enum	member	ported	rlibtorrent::enums::SocketType::from_raw
 wrapper.alerts.SocketType.swig()	enum	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.alerts.Socks5Alert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.StateChangedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.StateChangedAlert.StateChangedAlert(state_changed_alert)	class	member	todo	
+wrapper.alerts.StateChangedAlert.StateChangedAlert(state_changed_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.StateChangedAlert.getPrevState()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "prev_state")
 wrapper.alerts.StateChangedAlert.getState()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "state")
 wrapper.alerts.StateUpdateAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.StateUpdateAlert.status()	class	member	todo	
+wrapper.alerts.StateUpdateAlert.status()	class	member	ported	rlibtorrent::AlertKind::StateUpdate
 wrapper.alerts.StorageMovedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.StorageMovedAlert.StorageMovedAlert(storage_moved_alert)	class	member	todo	
+wrapper.alerts.StorageMovedAlert.StorageMovedAlert(storage_moved_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.StorageMovedAlert.storagePath()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "storage_path")
 wrapper.alerts.StorageMovedFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.StorageMovedFailedAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.StorageMovedFailedAlert.filePath()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "file_path")
-wrapper.alerts.StorageMovedFailedAlert.operation()	class	member	todo	
-wrapper.alerts.TorrentAlert	class	type	todo	
-wrapper.alerts.TorrentAlert.handle()	class	member	todo	
-wrapper.alerts.TorrentAlert.torrentName()	class	member	todo	
-wrapper.alerts.TorrentCheckedAlert	class	type	todo	
+wrapper.alerts.StorageMovedFailedAlert.operation()	class	member	ported	rlibtorrent::Alert::field_int (member "op", mapped with enums::Operation::from_raw)
+wrapper.alerts.TorrentAlert	class	type	ported	rlibtorrent::Alert
+wrapper.alerts.TorrentAlert.handle()	class	member	ported	rlibtorrent::Alert::torrent
+wrapper.alerts.TorrentAlert.torrentName()	class	member	ported	rlibtorrent::Alert::field_str
+wrapper.alerts.TorrentCheckedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TorrentConflictAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TorrentConflictAlert.getConflictingTorrent()	class	member	todo	
 wrapper.alerts.TorrentConflictAlert.getMetadata()	class	member	todo	
 wrapper.alerts.TorrentDeleteFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.TorrentDeleteFailedAlert.TorrentDeleteFailedAlert(torrent_delete_failed_alert)	class	member	todo	
+wrapper.alerts.TorrentDeleteFailedAlert.TorrentDeleteFailedAlert(torrent_delete_failed_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.TorrentDeleteFailedAlert.getError()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
-wrapper.alerts.TorrentDeleteFailedAlert.getInfoHash()	class	member	todo	
+wrapper.alerts.TorrentDeleteFailedAlert.getInfoHash()	class	member	ported	rlibtorrent::Alert::field_str
 wrapper.alerts.TorrentDeletedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.TorrentDeletedAlert.TorrentDeletedAlert(torrent_deleted_alert)	class	member	todo	
+wrapper.alerts.TorrentDeletedAlert.TorrentDeletedAlert(torrent_deleted_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.TorrentDeletedAlert.getInfoHashes()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "info_hashes")
 wrapper.alerts.TorrentErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TorrentErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.TorrentErrorAlert.filename()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "filename")
-wrapper.alerts.TorrentFinishedAlert	class	type	todo	
-wrapper.alerts.TorrentFinishedAlert.TorrentFinishedAlert(torrent_finished_alert)	class	member	todo	
+wrapper.alerts.TorrentFinishedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.TorrentFinishedAlert.TorrentFinishedAlert(torrent_finished_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.TorrentLogAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TorrentLogAlert.logMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "log_message")
-wrapper.alerts.TorrentNeedCertAlert	class	type	todo	
-wrapper.alerts.TorrentPausedAlert	class	type	todo	
-wrapper.alerts.TorrentPausedAlert.TorrentPausedAlert(torrent_paused_alert)	class	member	todo	
+wrapper.alerts.TorrentNeedCertAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.TorrentPausedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.TorrentPausedAlert.TorrentPausedAlert(torrent_paused_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.TorrentRemovedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.TorrentRemovedAlert.infoHash()	class	member	todo	
-wrapper.alerts.TorrentResumedAlert	class	type	todo	
-wrapper.alerts.TorrentResumedAlert.TorrentResumedAlert(torrent_resumed_alert)	class	member	todo	
-wrapper.alerts.TrackerAlert	class	type	todo	
-wrapper.alerts.TrackerAlert.localEndpoint()	class	member	todo	
-wrapper.alerts.TrackerAlert.trackerUrl()	class	member	todo	
+wrapper.alerts.TorrentRemovedAlert.infoHash()	class	member	ported	rlibtorrent::AlertKind::TorrentRemoved
+wrapper.alerts.TorrentResumedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+wrapper.alerts.TorrentResumedAlert.TorrentResumedAlert(torrent_resumed_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
+wrapper.alerts.TrackerAlert	class	type	ported	rlibtorrent::Alert
+wrapper.alerts.TrackerAlert.localEndpoint()	class	member	ported	rlibtorrent::Alert::field_str
+wrapper.alerts.TrackerAlert.trackerUrl()	class	member	ported	rlibtorrent::Alert::field_str
 wrapper.alerts.TrackerAnnounceAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.TrackerAnnounceAlert.TrackerAnnounceAlert(tracker_announce_alert)	class	member	todo	
+wrapper.alerts.TrackerAnnounceAlert.TrackerAnnounceAlert(tracker_announce_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.TrackerAnnounceAlert.getEvent()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "event")
 wrapper.alerts.TrackerErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TrackerErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
@@ -1263,7 +1263,7 @@ wrapper.alerts.TrackerErrorAlert.timesInRow()	class	member	ported	rlibtorrent::A
 wrapper.alerts.TrackerListAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TrackerListAlert.getTrackers()	class	member	todo	
 wrapper.alerts.TrackerReplyAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.TrackerReplyAlert.TrackerReplyAlert(tracker_reply_alert)	class	member	todo	
+wrapper.alerts.TrackerReplyAlert.TrackerReplyAlert(tracker_reply_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.TrackerReplyAlert.numPeers()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "num_peers")
 wrapper.alerts.TrackerWarningAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TrackerWarningAlert.warningMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "warning_message")
@@ -1272,7 +1272,7 @@ wrapper.alerts.TrackeridAlert.trackerId()	class	member	ported	rlibtorrent::Alert
 wrapper.alerts.UdpErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.UdpErrorAlert.endpoint()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "endpoint")
 wrapper.alerts.UdpErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
-wrapper.alerts.UdpErrorAlert.operation()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "operation")
+wrapper.alerts.UdpErrorAlert.operation()	class	member	ported	rlibtorrent::Alert::field_int (member "op", mapped with enums::Operation::from_raw)
 wrapper.alerts.UnwantedBlockAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.UnwantedBlockAlert.blockIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "block_index")
 wrapper.alerts.UnwantedBlockAlert.pieceIndex()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "piece_index")
@@ -1333,7 +1333,7 @@ swig.byte_span	swig	type	n/a	C++ span/view type; Rust uses slices and arrays
 swig.byte_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.byte_vector_byte_vector_pair	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.byte_vector_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
-swig.cache_flushed_alert	swig	type	todo	
+swig.cache_flushed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.client_data_t	swig	type	n/a	C++ implementation detail not reachable as a Rust concept
 swig.close_reason_t	swig	type	todo	
 swig.connection_type	swig	type	todo	
@@ -1345,7 +1345,7 @@ swig.create_flags_t	swig	type	todo
 swig.create_torrent	swig	type	ported	rlibtorrent::CreateTorrent
 swig.deadline_flags_t	swig	type	n/a	Rust passes these as bool or integer parameters of the typed method that takes them
 swig.dht_announce_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.dht_bootstrap_alert	swig	type	todo	
+swig.dht_bootstrap_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.dht_direct_response_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.dht_error_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.dht_get_peers_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
@@ -1418,7 +1418,7 @@ swig.log_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TY
 swig.lsd_error_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.lsd_peer_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.metadata_failed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.metadata_received_alert	swig	type	todo	
+swig.metadata_received_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.metric_type_t	swig	type	todo	
 swig.move_flags_t	swig	type	todo	
 swig.operation_t	swig	type	todo	
@@ -1483,8 +1483,8 @@ swig.session_flags_t	swig	type	n/a	Rust passes these as bool or integer paramete
 swig.session_handle	swig	type	ported	rlibtorrent::Session
 swig.session_params	swig	type	todo	
 swig.session_proxy	swig	type	n/a	C++ implementation detail not reachable as a Rust concept
-swig.session_stats_alert	swig	type	todo	
-swig.session_stats_header_alert	swig	type	todo	
+swig.session_stats_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+swig.session_stats_header_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.set_piece_hashes_listener	swig	type	n/a	Java callback interface; Rust uses closures
 swig.settings_interface	swig	type	todo	
 swig.settings_pack	swig	type	ported	rlibtorrent::SettingsPack
@@ -1518,21 +1518,21 @@ swig.string_view_bdecode_node_pair	swig	type	n/a	SWIG std::pair/map wrapper; Rus
 swig.tcp_endpoint	swig	type	todo	
 swig.tcp_endpoint_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.torrent_alert	swig	type	ported	rlibtorrent::Alert
-swig.torrent_checked_alert	swig	type	todo	
+swig.torrent_checked_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.torrent_conflict_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.torrent_delete_failed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.torrent_deleted_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.torrent_error_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.torrent_finished_alert	swig	type	todo	
+swig.torrent_finished_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.torrent_flags_t	swig	type	ported	rlibtorrent::TorrentFlags
 swig.torrent_handle	swig	type	ported	rlibtorrent::TorrentHandle
 swig.torrent_handle_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.torrent_info	swig	type	ported	rlibtorrent::TorrentInfo
 swig.torrent_log_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.torrent_need_cert_alert	swig	type	todo	
-swig.torrent_paused_alert	swig	type	todo	
+swig.torrent_need_cert_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
+swig.torrent_paused_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.torrent_removed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.torrent_resumed_alert	swig	type	todo	
+swig.torrent_resumed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.torrent_status	swig	type	ported	rlibtorrent::TorrentStatus
 swig.torrent_status_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.tracker_alert	swig	type	todo	

@@ -206,3 +206,95 @@ fn test_dht_stats_alert_is_decoded_into_lookups_and_buckets() {
         other => panic!("{other:?}"),
     }
 }
+
+#[test]
+fn test_file_progress_and_priorities_alerts_carry_lists() {
+    let d = TempDir::new("lists");
+    let root = d.path().join("data");
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("a.bin"), bytes(20_000, 1)).unwrap();
+    std::fs::write(root.join("b.bin"), bytes(30_000, 2)).unwrap();
+    let t = CreateTorrent::new()
+        .flags(CreateFlags::V1_ONLY)
+        .build(&root)
+        .unwrap();
+    let s = loopback_session();
+    let mut p = AddTorrentParams::from_bytes(&t).unwrap();
+    p.set_save_path(d.path().to_str().unwrap()).unwrap();
+    let h = s.add_torrent(&p).unwrap();
+    let (ok, _) = wait_for_alert(&s, Duration::from_secs(20), |a| {
+        matches!(a.kind, AlertKind::TorrentChecked)
+    });
+    assert!(ok);
+    h.post_file_progress(false).unwrap();
+    let (got, alerts) = wait_for_alert(&s, Duration::from_secs(20), |a| {
+        matches!(a.kind, AlertKind::FileProgress { .. })
+    });
+    assert!(got);
+    match &alerts.last().unwrap().kind {
+        AlertKind::FileProgress { files } => {
+            let mut sorted = files.clone();
+            sorted.sort_unstable();
+            assert_eq!(sorted, vec![20_000, 30_000]);
+        }
+        other => panic!("{other:?}"),
+    }
+    h.post_file_priorities().unwrap();
+    let (got, alerts) = wait_for_alert(&s, Duration::from_secs(20), |a| {
+        matches!(a.kind, AlertKind::FilePriorities { .. })
+    });
+    assert!(got);
+    assert!(
+        matches!(&alerts.last().unwrap().kind, AlertKind::FilePriorities { priorities } if priorities == &vec![4, 4])
+    );
+    h.post_file_status().unwrap();
+    let (got, _) = wait_for_alert(&s, Duration::from_secs(20), |a| {
+        a.type_name() == Some("file_status_alert")
+    });
+    assert!(got);
+}
+
+#[test]
+fn test_dht_list_alerts_over_a_two_node_network() {
+    use rlibtorrent::settings;
+    let mk = || {
+        let mut p = loopback_settings();
+        p.set_bool(settings::bools::ENABLE_DHT, true).unwrap();
+        p.set_bool(settings::bools::DHT_RESTRICT_ROUTING_IPS, false)
+            .unwrap();
+        p.set_bool(settings::bools::DHT_RESTRICT_SEARCH_IPS, false)
+            .unwrap();
+        p.set_bool(settings::bools::DHT_IGNORE_DARK_INTERNET, false)
+            .unwrap();
+        let s = Session::new(&p).unwrap();
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        while s.listen_port() == 0 && std::time::Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        s
+    };
+    let (a, b) = (mk(), mk());
+    a.add_dht_node("127.0.0.1", b.listen_port()).unwrap();
+    b.add_dht_node("127.0.0.1", a.listen_port()).unwrap();
+    std::thread::sleep(Duration::from_secs(2));
+    // b announces a hash; a looks it up and must learn about b as a peer.
+    b.dht_announce(&[9; 20], 4242, 0).unwrap();
+    std::thread::sleep(Duration::from_secs(1));
+    // The announce is stored on the other node, so the announcer asks the network for peers.
+    b.dht_get_peers(&[9; 20]).unwrap();
+    let (got, alerts) = wait_for_alert(&b, Duration::from_secs(20), |al| {
+        matches!(al.kind, AlertKind::DhtGetPeersReply { .. })
+    });
+    assert!(got, "no get_peers reply");
+    if let AlertKind::DhtGetPeersReply { peers } = &alerts.last().unwrap().kind {
+        assert!(peers.iter().all(|(ip, port)| !ip.is_empty() && *port > 0));
+    }
+    a.dht_live_nodes(&[1; 20]).unwrap();
+    let (got, alerts) = wait_for_alert(&a, Duration::from_secs(20), |al| {
+        matches!(al.kind, AlertKind::DhtLiveNodes { .. })
+    });
+    assert!(got);
+    if let AlertKind::DhtLiveNodes { nodes } = &alerts.last().unwrap().kind {
+        assert!(nodes.iter().all(|n| n.id.len() == 40 && n.port > 0));
+    }
+}

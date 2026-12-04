@@ -690,3 +690,42 @@ PortmapProtocol#fromSwig	ported	rlibtorrent::PortmapProtocol
 PortmapProtocol#swig	ported	rlibtorrent::PortmapProtocol
 SocketType#fromSwig	ported	rlibtorrent::enums::SocketType::from_raw
 SocketType#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+DhtGetPeersReplyAlert#peers	ported	rlibtorrent::AlertKind::DhtGetPeersReply
+DhtGetPeersReplyAlert#numPeers	ported	rlibtorrent::AlertKind::DhtGetPeersReply
+DhtLiveNodesAlert#nodes	ported	rlibtorrent::AlertKind::DhtLiveNodes
+DhtLiveNodesAlert#numNodes	ported	rlibtorrent::AlertKind::DhtLiveNodes
+DhtSampleInfohashesAlert#nodes	ported	rlibtorrent::AlertKind::DhtSampleInfohashes
+DhtSampleInfohashesAlert#numNodes	ported	rlibtorrent::AlertKind::DhtSampleInfohashes
+DhtSampleInfohashesAlert#numSamples	ported	rlibtorrent::AlertKind::DhtSampleInfohashes
+DhtSampleInfohashesAlert#samples	ported	rlibtorrent::AlertKind::DhtSampleInfohashes
+DhtStatsAlert#activeRequests	ported	rlibtorrent::AlertKind::DhtStats
+DhtStatsAlert#routingTable	ported	rlibtorrent::AlertKind::DhtStats
+FileProgressAlert#getFiles	ported	rlibtorrent::AlertKind::FileProgress
+FilePrioritiesAlert#priorities	ported	rlibtorrent::AlertKind::FilePriorities
+PeerInfoAlert#getPeerInfo	ported	rlibtorrent::AlertKind::PeerInfoList
+PieceAvailabilityAlert#getPieceAvailability	ported	rlibtorrent::AlertKind::PieceAvailability
+StateUpdateAlert#status	ported	rlibtorrent::AlertKind::StateUpdate
+AddTorrentAlert#params	ported	rlibtorrent::AlertKind::AddTorrent
+SaveResumeDataAlert#params	ported	rlibtorrent::AlertKind::SaveResumeData
+SessionStatsAlert#value	ported	rlibtorrent::AlertKind::SessionStats
+TorrentRemovedAlert#infoHash	ported	rlibtorrent::AlertKind::TorrentRemoved
+TorrentAlert#handle	ported	rlibtorrent::Alert::torrent
+TorrentAlert#torrentName	ported	rlibtorrent::Alert::field_str
+TrackerAlert#trackerUrl	ported	rlibtorrent::Alert::field_str
+TrackerAlert#localEndpoint	ported	rlibtorrent::Alert::field_str
+PeerAlert#endpoint	ported	rlibtorrent::PeerEndpoint
+PeerAlert#peerId	ported	rlibtorrent::Alert::field_str
+TorrentDeleteFailedAlert#getInfoHash	ported	rlibtorrent::Alert::field_str
+ReadPieceAlert#bufferPtr	ported	rlibtorrent::AlertKind::ReadPiece
+FileStatusAlert#openFileIndices	ported	rlibtorrent::Alert::field_int
+Alert	ported	rlibtorrent::Alert
+AbstractAlert	ported	rlibtorrent::Alert
+TorrentAlert	ported	rlibtorrent::Alert
+PeerAlert	ported	rlibtorrent::Alert
+TrackerAlert	ported	rlibtorrent::Alert
+AlertType	ported	rlibtorrent::alert::ALERT_TYPES
+AlertType#fromSwig	ported	rlibtorrent::alert::type_name
+AlertType#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+Alerts	ported	rlibtorrent::alert::native_num_alert_types
+Alerts#NUM_ALERT_TYPES	ported	rlibtorrent::alert::native_num_alert_types
+Alerts#cast	n/a	Alert is one concrete Rust type; match on Alert::kind instead of casting

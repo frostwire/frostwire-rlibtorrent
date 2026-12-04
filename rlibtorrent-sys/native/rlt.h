@@ -308,6 +308,8 @@ int rlt_torrent_post_file_progress(const rlt_torrent* t, uint8_t flags);
 int rlt_torrent_post_piece_availability(const rlt_torrent* t);
 int rlt_torrent_post_download_queue(const rlt_torrent* t);
 int rlt_torrent_post_trackers(const rlt_torrent* t);
+int rlt_torrent_post_file_priorities(const rlt_torrent* t);
+int rlt_torrent_post_file_status(const rlt_torrent* t);
 /** Per-file bytes done; returns the number of files and a malloc'd int64 array (free with rlt_string_free). */
 size_t rlt_torrent_file_progress(const rlt_torrent* t, uint8_t flags, int64_t** out_values);
 

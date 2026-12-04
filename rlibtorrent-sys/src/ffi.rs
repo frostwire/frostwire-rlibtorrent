@@ -197,6 +197,8 @@ extern "C" {
     pub fn rlt_torrent_post_piece_availability(t: *const rlt_torrent) -> c_int;
     pub fn rlt_torrent_post_download_queue(t: *const rlt_torrent) -> c_int;
     pub fn rlt_torrent_post_trackers(t: *const rlt_torrent) -> c_int;
+    pub fn rlt_torrent_post_file_priorities(t: *const rlt_torrent) -> c_int;
+    pub fn rlt_torrent_post_file_status(t: *const rlt_torrent) -> c_int;
     pub fn rlt_torrent_file_progress(
         t: *const rlt_torrent,
         flags: u8,

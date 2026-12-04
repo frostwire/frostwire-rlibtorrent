@@ -41,7 +41,8 @@ pub mod torrent_status;
 
 pub use add_torrent_params::AddTorrentParams;
 pub use alert::{
-    Alert, AlertField, AlertKind, DhtLookup, DhtRoutingBucket, FieldValue, PeerEndpoint, PeerInfo,
+    Alert, AlertField, AlertKind, DhtLookup, DhtNode, DhtRoutingBucket, FieldValue, PeerEndpoint,
+    PeerInfo,
 };
 pub use announce::{AnnounceEndpoint, AnnounceEntry, AnnounceInfohash};
 pub use create_torrent::CreateTorrent;

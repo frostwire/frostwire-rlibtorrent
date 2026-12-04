@@ -119,7 +119,18 @@ def lookup(key, typ, exact, wild):
 
 
 ALERT_FIELDS = os.path.join(ROOT, "docs", "alert-fields.tsv")
+ALERT_TYPE_IDS = os.path.join(ROOT, "rlibtorrent", "src", "alert", "type_ids.rs")
+
+
+def alert_classes():
+    """Names of every alert class libtorrent defines at the pinned revision (generated type_ids.rs)."""
+    if not os.path.exists(ALERT_TYPE_IDS):
+        return set()
+    return set(re.findall(r'\(\d+, "(\w+)"\)', open(ALERT_TYPE_IDS, encoding="utf-8").read()))
+
+
 ALERT_COMMON = {
+    "handle": "rlibtorrent::Alert::torrent",
     "message": "rlibtorrent::Alert::message",
     "timestamp": "rlibtorrent::Alert::timestamp_ms",
     "category": "rlibtorrent::Alert::category",
@@ -176,9 +187,15 @@ def settings_status(member, names):
 def alert_status(tname, member, fields):
     """Status of a Java alert getter derived from the generic alert fields, or None."""
     cls = snake(tname)
-    if cls not in fields:
-        return None
     base = member.split("(")[0]
+    if base == tname:
+        return ("n/a", "SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert")
+    if base == "swig":
+        return ("n/a", "SWIG wrapper plumbing: Rust owns the native object directly")
+    if cls not in fields and cls not in alert_classes():
+        return None
+    if base == "operation":
+        return ("ported", 'rlibtorrent::Alert::field_int (member "op", mapped with enums::Operation::from_raw)')
     if base in ALERT_COMMON:
         return ("ported", ALERT_COMMON[base])
     cand = snake(base[3:] if base.startswith("get") and len(base) > 3 else base)
@@ -196,7 +213,7 @@ def build_rows(jroot):
     for jdir, pkg in ((os.path.join(jroot, JAVA_SUBDIR), "wrapper"), (os.path.join(jroot, JAVA_SUBDIR, "alerts"), "wrapper.alerts")):
         for fq, kind, tname, members in java_rows(jdir, pkg):
             st = lookup(tname, tname, exact, wild)
-            if st is None and pkg == "wrapper.alerts" and snake(tname) in fields:
+            if st is None and pkg == "wrapper.alerts" and (snake(tname) in fields or snake(tname) in alert_classes()):
                 st = ("ported", "rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)")
             st = st or ("todo", "")
             rows.append((fq, kind, "type", st[0], st[1]))
@@ -215,7 +232,7 @@ def build_rows(jroot):
     fields = alert_fields()
     for t in swig_rows(os.path.join(jroot, JAVA_SUBDIR, "swig")):
         st = exact.get("swig." + t)
-        if st is None and t in fields:
+        if st is None and (t in fields or t in alert_classes()):
             st = ("ported", "rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)")
         if st is None:
             for rx, why in SWIG_PLUMBING:

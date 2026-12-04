@@ -306,6 +306,33 @@ pub enum AlertKind {
         /// Routing table buckets.
         buckets: Vec<DhtRoutingBucket>,
     },
+    /// `dht_get_peers_reply_alert`: peers found for an info hash.
+    DhtGetPeersReply {
+        /// The peers as (ip, port).
+        peers: Vec<(String, u16)>,
+    },
+    /// `dht_live_nodes_alert`: live DHT nodes near an id.
+    DhtLiveNodes {
+        /// Nodes as (id hex, ip, port).
+        nodes: Vec<DhtNode>,
+    },
+    /// `dht_sample_infohashes_alert` (BEP 51).
+    DhtSampleInfohashes {
+        /// Sampled info hashes (hex).
+        samples: Vec<String>,
+        /// Nodes the answer pointed to.
+        nodes: Vec<DhtNode>,
+    },
+    /// `file_progress_alert`: bytes done per file.
+    FileProgress {
+        /// One entry per file.
+        files: Vec<i64>,
+    },
+    /// `file_priorities_alert`.
+    FilePriorities {
+        /// One priority per file.
+        priorities: Vec<u8>,
+    },
     /// `piece_availability_alert`: how many peers have each piece.
     PieceAvailability {
         /// One count per piece.
@@ -344,6 +371,17 @@ pub struct AlertField {
     pub name: String,
     /// Its value.
     pub value: FieldValue,
+}
+
+/// A DHT node as reported in alerts.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DhtNode {
+    /// Node id (hex).
+    pub id: String,
+    /// IP address.
+    pub ip: String,
+    /// UDP port.
+    pub port: u16,
 }
 
 /// An active DHT lookup (jlibtorrent `DhtLookup`).
@@ -663,6 +701,15 @@ pub(crate) unsafe fn decode(a: &sys::rlt_alert) -> Alert {
             AlertKind::SessionStats { counters }
         }
         "external_ip" => AlertKind::ExternalIp { address: s0 },
+        "dht_get_peers_reply"
+        | "dht_live_nodes"
+        | "dht_sample_infohashes"
+        | "file_progress"
+        | "file_priorities" => {
+            // SAFETY: fields/n_fields describe an array of the batch.
+            let fields = unsafe { decode_fields(a) };
+            list_alert(&what, &fields)
+        }
         "dht_stats" => {
             // SAFETY: fields/n_fields describe an array of the batch.
             let fields = unsafe { decode_fields(a) };
@@ -775,4 +822,71 @@ fn dht_stats(fields: &[AlertField]) -> AlertKind {
         })
         .collect();
     AlertKind::DhtStats { lookups, buckets }
+}
+
+fn field_i(fields: &[AlertField], name: &str) -> i64 {
+    fields
+        .iter()
+        .find(|f| f.name == name)
+        .and_then(|f| match f.value {
+            FieldValue::Int(v) => Some(v),
+            FieldValue::Str(_) => None,
+        })
+        .unwrap_or(0)
+}
+
+fn field_s(fields: &[AlertField], name: &str) -> String {
+    fields
+        .iter()
+        .find(|f| f.name == name)
+        .and_then(|f| match &f.value {
+            FieldValue::Str(v) => Some(v.clone()),
+            FieldValue::Int(_) => None,
+        })
+        .unwrap_or_default()
+}
+
+fn dht_nodes(fields: &[AlertField]) -> Vec<DhtNode> {
+    (0..field_i(fields, "nodes_count"))
+        .map(|i| DhtNode {
+            id: field_s(fields, &format!("nodes.{i}.id")),
+            ip: field_s(fields, &format!("nodes.{i}.ip")),
+            port: field_i(fields, &format!("nodes.{i}.port")) as u16,
+        })
+        .collect()
+}
+
+/// Alerts whose vector members the shim flattens into indexed fields.
+fn list_alert(what: &str, fields: &[AlertField]) -> AlertKind {
+    match what {
+        "dht_get_peers_reply" => AlertKind::DhtGetPeersReply {
+            peers: (0..field_i(fields, "peers_count"))
+                .map(|i| {
+                    (
+                        field_s(fields, &format!("peers.{i}.ip")),
+                        field_i(fields, &format!("peers.{i}.port")) as u16,
+                    )
+                })
+                .collect(),
+        },
+        "dht_live_nodes" => AlertKind::DhtLiveNodes {
+            nodes: dht_nodes(fields),
+        },
+        "dht_sample_infohashes" => AlertKind::DhtSampleInfohashes {
+            samples: (0..field_i(fields, "samples_count"))
+                .map(|i| field_s(fields, &format!("samples.{i}")))
+                .collect(),
+            nodes: dht_nodes(fields),
+        },
+        "file_progress" => AlertKind::FileProgress {
+            files: (0..field_i(fields, "files_count"))
+                .map(|i| field_i(fields, &format!("files.{i}")))
+                .collect(),
+        },
+        _ => AlertKind::FilePriorities {
+            priorities: (0..field_i(fields, "priorities_count"))
+                .map(|i| field_i(fields, &format!("priorities.{i}")) as u8)
+                .collect(),
+        },
+    }
 }

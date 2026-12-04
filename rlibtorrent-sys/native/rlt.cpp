@@ -714,6 +714,8 @@ int rlt_torrent_post_file_progress(const rlt_torrent* t, uint8_t f) { RLT_VOID_C
 int rlt_torrent_post_piece_availability(const rlt_torrent* t) { RLT_VOID_CALL(t->h.post_piece_availability()) }
 int rlt_torrent_post_download_queue(const rlt_torrent* t) { RLT_VOID_CALL(t->h.post_download_queue()) }
 int rlt_torrent_post_trackers(const rlt_torrent* t) { RLT_VOID_CALL(t->h.post_trackers()) }
+int rlt_torrent_post_file_priorities(const rlt_torrent* t) { RLT_VOID_CALL(t->h.post_file_priorities()) }
+int rlt_torrent_post_file_status(const rlt_torrent* t) { RLT_VOID_CALL(t->h.post_file_status()) }
 size_t rlt_torrent_file_progress(const rlt_torrent* t, uint8_t flags, int64_t** out)
 {
     RLT_TRY
@@ -1002,9 +1004,66 @@ std::string hash_hex(lt::info_hash_t const& h)
 }
 
 // Fields that are vectors in libtorrent: flattened into indexed names (`active_request.0.type`).
+template <class Pairs>
+void node_fields(rlt_alerts& b, std::vector<rlt_field>& fv, Pairs const& nodes)
+{
+    b.add_int(fv, "nodes_count", static_cast<std::int64_t>(nodes.size()));
+    for (size_t i = 0; i < nodes.size(); ++i) {
+        std::string const base = "nodes." + std::to_string(i) + ".";
+        b.add_str(fv, b.keep(base + "id"), hex_of(nodes[i].first.data(), 20));
+        b.add_str(fv, b.keep(base + "ip"), nodes[i].second.address().to_string());
+        b.add_int(fv, b.keep(base + "port"), nodes[i].second.port());
+    }
+}
+
 void extra_fields(rlt_alerts& b, std::vector<rlt_field>& fv, lt::alert const* a)
 {
-    if (a == nullptr || a->type() != lt::dht_stats_alert::alert_type) return;
+    if (a == nullptr) return;
+    if (a->type() == lt::dht_get_peers_reply_alert::alert_type) {
+        auto const peers = static_cast<lt::dht_get_peers_reply_alert const*>(a)->peers();
+        b.add_int(fv, "peers_count", static_cast<std::int64_t>(peers.size()));
+        for (size_t i = 0; i < peers.size(); ++i) {
+            std::string const base = "peers." + std::to_string(i) + ".";
+            b.add_str(fv, b.keep(base + "ip"), peers[i].address().to_string());
+            b.add_int(fv, b.keep(base + "port"), peers[i].port());
+        }
+        return;
+    }
+    if (a->type() == lt::dht_live_nodes_alert::alert_type) {
+        node_fields(b, fv, static_cast<lt::dht_live_nodes_alert const*>(a)->nodes());
+        return;
+    }
+    if (a->type() == lt::dht_sample_infohashes_alert::alert_type) {
+        auto const* x = static_cast<lt::dht_sample_infohashes_alert const*>(a);
+        node_fields(b, fv, x->nodes());
+        auto const samples = x->samples();
+        b.add_int(fv, "samples_count", static_cast<std::int64_t>(samples.size()));
+        for (size_t i = 0; i < samples.size(); ++i)
+            b.add_str(fv, b.keep("samples." + std::to_string(i)), hex_of(samples[i].data(), 20));
+        return;
+    }
+    if (a->type() == lt::file_progress_alert::alert_type) {
+        auto const* x = static_cast<lt::file_progress_alert const*>(a);
+        b.add_int(fv, "files_count", static_cast<std::int64_t>(x->files.size()));
+        for (size_t i = 0; i < x->files.size(); ++i)
+            b.add_int(fv, b.keep("files." + std::to_string(i)), x->files[lt::file_index_t(static_cast<int>(i))]);
+        return;
+    }
+    if (a->type() == lt::file_priorities_alert::alert_type) {
+        auto const* x = static_cast<lt::file_priorities_alert const*>(a);
+        b.add_int(fv, "priorities_count", static_cast<std::int64_t>(x->priorities.size()));
+        for (size_t i = 0; i < x->priorities.size(); ++i)
+            b.add_int(fv, b.keep("priorities." + std::to_string(i)), static_cast<std::uint8_t>(x->priorities[i]));
+        return;
+    }
+    if (a->type() == lt::file_status_alert::alert_type) {
+        auto const* x = static_cast<lt::file_status_alert const*>(a);
+        b.add_int(fv, "state_count", static_cast<std::int64_t>(x->state.size()));
+        for (size_t i = 0; i < x->state.size(); ++i)
+            b.add_int(fv, b.keep("state." + std::to_string(i) + ".file_index"), static_cast<int>(x->state[i].file_index));
+        return;
+    }
+    if (a->type() != lt::dht_stats_alert::alert_type) return;
     auto const* x = static_cast<lt::dht_stats_alert const*>(a);
     b.add_int(fv, "active_requests_count", static_cast<std::int64_t>(x->active_requests.size()));
     for (size_t i = 0; i < x->active_requests.size(); ++i) {
