@@ -1,0 +1,72 @@
+# Makefile for rlibtorrent. `make` lists the commands.
+#
+# Every build, test and CI job goes through these targets. Nothing is committed unless `make clippy` is
+# clean, and `make gates` is what CI runs. libtorrent is built from the vendor/libtorrent submodule by
+# rlibtorrent-sys/build.rs (see docs/BUILD.md for Boost and OpenSSL).
+.PHONY: help build check test doc fmt fmt-check lint clippy coverage gates generate generate-check parity \
+	parity-check bench fuzz-build clean
+
+default: help
+
+CARGO ?= /usr/bin/env cargo
+# CI passes CARGO_FLAGS=--locked so a stale Cargo.lock fails instead of being rewritten.
+CARGO_FLAGS ?=
+# A ratchet: raise it when coverage rises, never lower it.
+COVERAGE_FLOOR ?= 40
+JLIBTORRENT ?= $(HOME)/workspace/frostwire-jlibtorrent
+
+help: ## List the commands
+	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-16s %s\n", $$1, $$2}'
+
+build: ## Build the workspace (builds libtorrent and the shim the first time)
+	$(CARGO) build --workspace $(CARGO_FLAGS)
+
+check: ## Type-check everything without linking
+	$(CARGO) check --workspace --all-targets $(CARGO_FLAGS)
+
+test: ## Unit-free: integration tests under tests/ and doc-tests (loopback only, no internet)
+	$(CARGO) test --workspace $(CARGO_FLAGS)
+
+doc: ## API documentation; rustdoc warnings are errors
+	RUSTDOCFLAGS="-D warnings" $(CARGO) doc --workspace --no-deps $(CARGO_FLAGS)
+
+fmt: ## Format the code
+	$(CARGO) fmt --all
+
+fmt-check:
+	$(CARGO) fmt --all --check
+
+lint:
+	$(CARGO) clippy --workspace --all-targets $(CARGO_FLAGS) -- -D warnings
+
+clippy: fmt lint ## Strict lint (fails on any warning). Must be clean before every commit
+
+generate: ## Regenerate the tables derived from libtorrent's headers and rlt.h
+	python3 tools/gen_sys.py
+	python3 tools/gen_alert_types.py
+	python3 tools/gen_settings.py
+
+generate-check: generate ## Fail when a generated file is stale
+	git diff --exit-code -- rlibtorrent-sys/src/ffi.rs rlibtorrent-sys/native/rlt_alert_names.inc \
+		rlibtorrent/src/alert/type_ids.rs rlibtorrent/src/settings/names.rs
+
+parity: ## Regenerate docs/PARITY.md from the jlibtorrent sources (JLIBTORRENT=<checkout>)
+	python3 tools/gen_parity.py --jlibtorrent $(JLIBTORRENT)
+
+parity-check: ## Fail when docs/PARITY.md is stale against tools/parity_status.tsv
+	python3 tools/gen_parity.py --check
+
+coverage: ## Line coverage of the Rust code, fails below COVERAGE_FLOOR
+	$(CARGO) llvm-cov --workspace --summary-only --fail-under-lines $(COVERAGE_FLOOR) \
+		--ignore-filename-regex 'rlibtorrent-sys/'
+
+gates: fmt-check lint test doc generate-check parity-check coverage ## What CI runs
+
+bench: ## Criterion benchmarks
+	$(CARGO) bench -p rlibtorrent $(CARGO_FLAGS)
+
+fuzz-build: ## Build the cargo-fuzz targets (needs nightly and cargo-fuzz)
+	cd rlibtorrent/fuzz && $(CARGO) +nightly fuzz build
+
+clean: ## Remove build artifacts (the libtorrent build is inside target/)
+	$(CARGO) clean
