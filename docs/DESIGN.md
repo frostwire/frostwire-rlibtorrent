@@ -14,7 +14,7 @@ Two crates over a small C ABI that we write and own.
 rlibtorrent          safe, idiomatic Rust API (SessionManager, TorrentHandle, Alert, SettingsPack, ...)
   `-- rlibtorrent-sys   unsafe FFI: extern "C" declarations + build.rs
         `-- native/rlt.h, native/rlt.cpp   the C ABI shim (this is what SWIG was for jlibtorrent)
-              `-- vendor/libtorrent         git submodule, pinned revision 2fdc87690 (RC_2_1, 2.1.2 + fixes)
+              `-- libtorrent/               bundled subset of the vendor/libtorrent submodule (pinned 2fdc87690, RC_2_1)
 ```
 
 libtorrent is C++ with templates, `shared_ptr`, virtual alert classes, `std::function` callbacks and
@@ -47,7 +47,7 @@ exactly the declarations in `rlibtorrent-sys`.
 
 `rlibtorrent-sys/build.rs` drives CMake directly with `std::process::Command` (no `cmake` or `cc` crate):
 
-1. configure `native/CMakeLists.txt`, which does `add_subdirectory(vendor/libtorrent)` (static,
+1. configure `native/CMakeLists.txt`, which does `add_subdirectory(rlibtorrent-sys/libtorrent)` (static,
    `-Dbuild_tests=OFF -Dbuild_examples=OFF -Dbuild_tools=OFF -Dpython-bindings=OFF -Dstatic_runtime=OFF`)
    and builds `rlt` (our shim) as a static library;
 2. build and install into `OUT_DIR`;

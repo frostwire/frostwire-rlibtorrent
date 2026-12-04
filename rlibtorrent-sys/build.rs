@@ -55,6 +55,12 @@ fn openssl_root() -> Option<String> {
 
 /// The git revision of the libtorrent sources, "unknown" when git or the repository is unavailable.
 fn libtorrent_revision(dir: &Path) -> String {
+    if let Ok(rev) = fs::read_to_string(dir.join("REVISION")) {
+        let rev = rev.trim();
+        if rev.len() == 40 {
+            return rev.to_string();
+        }
+    }
     Command::new("git")
         .arg("-C")
         .arg(dir)
@@ -88,11 +94,20 @@ fn main() {
     let out = PathBuf::from(env::var("OUT_DIR").unwrap());
     let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap();
     let native = manifest.join("native");
+    // RLT_LIBTORRENT_DIR wins; else the subset bundled in this crate (what crates.io ships; refreshed
+    // from the vendor/libtorrent submodule by `make vendor-subset`).
     let lt_dir = env::var("RLT_LIBTORRENT_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|_| manifest.join("../vendor/libtorrent"));
-    let lt_dir = fs::canonicalize(&lt_dir)
-        .unwrap_or_else(|_| panic!("libtorrent sources not found at {lt_dir:?}: run `git submodule update --init vendor/libtorrent`"));
+        .unwrap_or_else(|_| manifest.join("libtorrent"));
+    let lt_dir = fs::canonicalize(&lt_dir).unwrap_or_else(|_| {
+        panic!("libtorrent sources not found at {lt_dir:?}: set RLT_LIBTORRENT_DIR to a libtorrent 2.1 checkout")
+    });
+    println!("cargo:rerun-if-changed=libtorrent/REVISION");
+    if env::var("CARGO_FEATURE_WEBTORRENT").is_ok()
+        && !lt_dir.join("deps/libdatachannel/CMakeLists.txt").exists()
+    {
+        panic!("the webtorrent feature needs libdatachannel under {lt_dir:?}/deps: point RLT_LIBTORRENT_DIR at a libtorrent checkout with `git submodule update --init deps/libdatachannel` (the crates.io package does not bundle it)");
+    }
 
     for f in [
         "rlt.h",

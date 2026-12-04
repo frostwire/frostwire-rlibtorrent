@@ -1,10 +1,10 @@
 # Makefile for rlibtorrent. `make` lists the commands.
 #
 # Every build, test and CI job goes through these targets. Nothing is committed unless `make clippy` is
-# clean, and `make gates` is what CI runs. libtorrent is built from the vendor/libtorrent submodule by
+# clean, and `make gates` is what CI runs. libtorrent is built from the subset bundled in rlibtorrent-sys/libtorrent (copied from the vendor/libtorrent submodule) by
 # rlibtorrent-sys/build.rs (see docs/BUILD.md for Boost and OpenSSL).
 .PHONY: help build check test doc fmt fmt-check lint clippy coverage gates generate generate-check parity \
-	parity-check bench fuzz-build clean
+	parity-check bench fuzz-build vendor-subset vendor-subset-check clean
 
 default: help
 
@@ -51,6 +51,12 @@ generate: ## Regenerate the tables derived from libtorrent's headers and rlt.h
 generate-check: ## Fail when a generated file differs from what the generators write now
 	python3 tools/check_generated.py
 
+vendor-subset: ## Refresh rlibtorrent-sys/libtorrent (the sources shipped to crates.io) from the submodule; commit the result
+	tools/vendor_subset.sh
+
+vendor-subset-check: ## Fail when the bundled libtorrent subset differs from the submodule
+	tools/vendor_subset_check.sh
+
 parity: ## Regenerate docs/PARITY.md from the jlibtorrent sources (JLIBTORRENT=<checkout>)
 	python3 tools/gen_parity.py --jlibtorrent $(JLIBTORRENT)
 
@@ -61,7 +67,7 @@ coverage: ## Line coverage of the Rust code, fails below COVERAGE_FLOOR
 	$(CARGO) llvm-cov --workspace --summary-only --fail-under-lines $(COVERAGE_FLOOR) \
 		--ignore-filename-regex 'rlibtorrent-sys/'
 
-gates: fmt-check lint test doc generate-check parity-check coverage ## What CI runs
+gates: fmt-check lint test doc generate-check vendor-subset-check parity-check coverage ## What CI runs
 
 bench: ## Criterion benchmarks
 	$(CARGO) bench -p rlibtorrent --bench hot_paths $(CARGO_FLAGS)

@@ -1,6 +1,7 @@
 # Building rlibtorrent
 
-`rlibtorrent-sys/build.rs` builds the pinned libtorrent (the `vendor/libtorrent` git submodule) and the
+`rlibtorrent-sys/build.rs` builds the pinned libtorrent (the subset bundled in `rlibtorrent-sys/libtorrent`,
+copied from the `vendor/libtorrent` git submodule; see "Pinned libtorrent") and the
 `rlt` C ABI shim (`rlibtorrent-sys/native/rlt.cpp`) from source with CMake, as static libraries, then links
 them into your binary. Nothing is downloaded at build time.
 
@@ -11,9 +12,11 @@ make build        # first run compiles libtorrent (about 1 minute on 16 cores)
 make test
 ```
 
-If you cloned without `--recurse-submodules`: `git submodule update --init vendor/libtorrent`.
-(The WebTorrent nested submodule `vendor/libtorrent/deps/libdatachannel` is only needed for the `webtorrent`
-feature, which is not enabled by default.)
+The submodule is only needed to refresh the bundled sources and for the generators (`git submodule update
+--init vendor/libtorrent`, then `git -C vendor/libtorrent submodule update --init deps/try_signal`); building
+needs no submodule. The WebTorrent nested submodule `vendor/libtorrent/deps/libdatachannel` is only needed for
+the `webtorrent` feature (off by default, not bundled in the crates.io package): build it with
+`RLT_LIBTORRENT_DIR=$PWD/vendor/libtorrent`.
 
 ## What the host must provide
 
@@ -40,7 +43,7 @@ Per platform:
 | `BOOST_ROOT` | extra prefix searched for Boost |
 | `OPENSSL_ROOT_DIR` | OpenSSL prefix (defaults to Homebrew's `openssl@3` when present) |
 | `CMAKE_PREFIX_PATH` | extra CMake prefixes |
-| `RLT_LIBTORRENT_DIR` | build against another libtorrent checkout instead of `vendor/libtorrent` |
+| `RLT_LIBTORRENT_DIR` | build against another libtorrent checkout instead of the bundled `rlibtorrent-sys/libtorrent` |
 | `RLT_PREBUILT_DIR` | link an already-built CMake tree (skips the slow part; used for caching) |
 | `NUM_JOBS` | parallel jobs (Cargo sets it) |
 
@@ -56,6 +59,12 @@ CMake found it (shared on macOS and Linux by default); the C++ standard library 
 outside the info dictionary (trackers, comment, creator, DHT nodes, web seeds) live on `add_torrent_params`,
 not on `torrent_info`. After bumping the submodule run `make generate` and commit the regenerated tables;
 the settings and alert tests fail until you do.
+
+The crates.io package cannot carry the 16 MB submodule (10 MB limit), so `rlibtorrent-sys/libtorrent/` holds
+the part the build compiles (`src/`, `include/`, `CMakeLists.txt`, `cmake/`, `deps/try_signal`, the licenses;
+about 1.3 MB compressed) and `rlibtorrent-sys/libtorrent/REVISION` records the commit. After moving the pin run
+`make vendor-subset` and commit the result; `make vendor-subset-check` (part of `make gates`) fails when the
+copy is stale.
 
 ## Quality gates
 

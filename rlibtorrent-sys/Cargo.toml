@@ -9,7 +9,9 @@ authors.workspace = true
 repository.workspace = true
 links = "rlt"
 build = "build.rs"
+# The package ships the bundled libtorrent subset (see tools/vendor_subset.sh) and the repo's license files.
+include = ["/src", "/native", "/libtorrent", "/build.rs", "/LICENSE.md", "/THIRD_PARTY.md"]
 
 [features]
-# Build libtorrent with WebTorrent support; needs the nested submodule vendor/libtorrent/deps/libdatachannel.
+# Build libtorrent with WebTorrent support; needs the nested submodule vendor/libtorrent/deps/libdatachannel (not bundled in the crates.io package; set RLT_LIBTORRENT_DIR).
 webtorrent = []
