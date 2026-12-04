@@ -70,7 +70,7 @@ coverage: ## Line coverage of the Rust code, fails below COVERAGE_FLOOR
 gates: fmt-check lint test doc generate-check vendor-subset-check parity-check coverage ## What CI runs
 
 bench: ## Criterion benchmarks
-	$(CARGO) bench -p rlibtorrent --bench hot_paths $(CARGO_FLAGS)
+	$(CARGO) bench -p frostwire-rlibtorrent --bench hot_paths $(CARGO_FLAGS)
 
 fuzz-build: ## Build the cargo-fuzz targets (needs nightly and cargo-fuzz)
 	cd rlibtorrent/fuzz && $(CARGO) +nightly fuzz build

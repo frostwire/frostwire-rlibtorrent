@@ -1,5 +1,5 @@
 [package]
-name = "rlibtorrent-sys"
+name = "frostwire-rlibtorrent-sys"
 description = "Raw FFI to libtorrent through a small C ABI shim (use the rlibtorrent crate instead)"
 version.workspace = true
 edition.workspace = true
@@ -8,6 +8,10 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 links = "rlt"
+
+[lib]
+# Rust code keeps writing rlibtorrent_sys::..., whatever the package is called on crates.io.
+name = "rlibtorrent_sys"
 build = "build.rs"
 # The package ships the bundled libtorrent subset (see tools/vendor_subset.sh) and the repo's license files.
 include = ["/src", "/native", "/libtorrent", "/build.rs", "/LICENSE.md", "/THIRD_PARTY.md"]

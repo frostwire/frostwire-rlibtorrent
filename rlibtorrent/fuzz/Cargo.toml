@@ -8,7 +8,7 @@ edition = "2021"
 cargo-fuzz = true
 
 [dependencies]
-rlibtorrent = { path = ".." }
+rlibtorrent = { package = "frostwire-rlibtorrent", path = ".." }
 libfuzzer-sys = "0.4"
 
 [workspace]

@@ -1,5 +1,5 @@
 [package]
-name = "rlibtorrent"
+name = "frostwire-rlibtorrent"
 description = "jlibtorrent for Rust: the libtorrent BitTorrent engine API (sessions, torrents, alerts, DHT, I2P) as safe Rust"
 version.workspace = true
 edition.workspace = true
@@ -8,11 +8,16 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 readme = "../README.md"
+# The library stays `rlibtorrent` (use rlibtorrent::Session), like jlibtorrent's package names; only the
+# crates.io package name carries the frostwire- prefix.
 keywords = ["bittorrent", "libtorrent", "torrent", "dht", "i2p"]
 categories = ["network-programming"]
 
+[lib]
+name = "rlibtorrent"
+
 [dependencies]
-rlibtorrent-sys = { path = "../rlibtorrent-sys", version = "0.1.0" }
+rlibtorrent-sys = { package = "frostwire-rlibtorrent-sys", path = "../rlibtorrent-sys", version = "0.1.0" }
 
 [features]
 # WebTorrent support (WebRTC data channels); see docs/BUILD.md.
