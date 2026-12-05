@@ -19,7 +19,7 @@ revision as jlibtorrent) behind a small C ABI shim; the Rust API is safe, docume
 - `SessionManager` with alert listeners, `fetch_magnet` and live statistics.
 - Proven over loopback in tests (two sessions in one process, no internet).
 
-Docs: [DESIGN](docs/DESIGN.md) (binding decision), [BUILD](docs/BUILD.md) (Boost, OpenSSL, CMake),
+Docs: [examples](rlibtorrent/examples/README.md) (runnable, documented, most of them offline), [DESIGN](docs/DESIGN.md) (binding decision), [BUILD](docs/BUILD.md) (Boost, OpenSSL, CMake),
 [PARITY](docs/PARITY.md) (every public jlibtorrent type and method: ported, not applicable, or todo).
 
 Install from [crates.io](https://crates.io/crates/frostwire-rlibtorrent) (the package is `frostwire-rlibtorrent`,
