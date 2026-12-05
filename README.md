@@ -18,9 +18,12 @@ revision as jlibtorrent) behind a small C ABI shim; the Rust API is safe, docume
 
 - Sessions, settings (generated typed names), torrents from files, magnet links and resume data, alerts
   (all 98 types carry their data), status snapshots, trackers, peers, file and piece priorities.
-- DHT including BEP 44 mutable and immutable items, ed25519, IP and port filters, port mapping, I2P
-  settings, per-torrent I2P flag and I2P peers, SSL torrents, torrent creation, session statistics.
+- DHT including BEP 44 mutable and immutable items (blocking helpers on `SessionManager`), ed25519, IP and
+  port filters, port mapping, per-torrent peer networks (I2P only, clearnet only, mixed) and I2P settings,
+  SSL torrents, v1/v2/hybrid torrent creation, session statistics, network enumeration, BEP 33 bloom filters.
 - `SessionManager` with alert listeners, `fetch_magnet` and live statistics.
+- Parity with jlibtorrent is tracked row by row in [PARITY](docs/PARITY.md); the crate documentation maps each
+  rlibtorrent type to the jlibtorrent class it mirrors.
 - Proven over loopback in tests (two sessions in one process, no internet).
 
 Docs: [examples](rlibtorrent/examples/README.md) (runnable, documented, most of them offline), [DESIGN](docs/DESIGN.md) (binding decision), [BUILD](docs/BUILD.md) (Boost, OpenSSL, CMake),

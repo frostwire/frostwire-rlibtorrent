@@ -955,3 +955,4 @@ TorrentBuilder#NO_ATTRIBUTES	ported	rlibtorrent::CreateFlags::NO_ATTRIBUTES
 TorrentInfo#close	n/a	Rust frees the native metadata when the TorrentInfo is dropped
 TorrentInfo#infoHashes	ported	rlibtorrent::TorrentInfo::info_hash
 AlertType#codes	n/a	Rust has no AlertType enum: alert type ids are plain i32 (Alert::type_id, alert::ALERT_TYPES), so an id list is an ordinary array
+SessionManager#listenPort	ported	rlibtorrent::Session::listen_port
