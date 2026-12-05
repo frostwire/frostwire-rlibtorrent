@@ -1584,6 +1584,46 @@ int rlt_session_dht_get_mutable(rlt_session* s, const uint8_t* pub, const uint8_
     return 0;
     RLT_CATCH(-1)
 }
+struct rlt_ip_filter { lt::ip_filter f; };
+
+rlt_ip_filter* rlt_ip_filter_new(void) { RLT_TRY return new rlt_ip_filter(); RLT_CATCH(nullptr) }
+rlt_ip_filter* rlt_ip_filter_clone(const rlt_ip_filter* f) { RLT_TRY return new rlt_ip_filter{f->f}; RLT_CATCH(nullptr) }
+void rlt_ip_filter_free(rlt_ip_filter* f) { delete f; }
+int rlt_ip_filter_add_rule(rlt_ip_filter* f, const char* first, const char* last, uint32_t flags)
+{
+    RLT_TRY
+    lt::error_code ec1, ec2;
+    auto a = lt::make_address(first, ec1);
+    auto b = lt::make_address(last, ec2);
+    if (ec1 || ec2) { set_error("invalid IP address in filter range"); return -1; }
+    if (a.is_v4() != b.is_v4()) { set_error("the range ends are of different IP versions"); return -1; }
+    f->f.add_rule(a, b, flags);
+    return 0;
+    RLT_CATCH(-1)
+}
+int rlt_ip_filter_access(const rlt_ip_filter* f, const char* addr)
+{
+    RLT_TRY
+    lt::error_code ec;
+    auto a = lt::make_address(addr, ec);
+    if (ec) { set_error("invalid IP address: " + std::string(addr)); return -1; }
+    return static_cast<int>(f->f.access(a));
+    RLT_CATCH(-1)
+}
+int rlt_ip_filter_is_empty(const rlt_ip_filter* f) { return f->f.empty() ? 1 : 0; }
+int rlt_session_set_ip_filter(rlt_session* s, const rlt_ip_filter* f)
+{
+    RLT_TRY
+    std::lock_guard<std::mutex> lock(s->mtx);
+    s->ip_filter = f->f;
+    s->s.set_ip_filter(s->ip_filter);
+    return 0;
+    RLT_CATCH(-1)
+}
+rlt_ip_filter* rlt_session_get_ip_filter(const rlt_session* s)
+{
+    RLT_TRY return new rlt_ip_filter{s->s.get_ip_filter()}; RLT_CATCH(nullptr)
+}
 int rlt_session_ip_filter_add(rlt_session* s, const char* first, const char* last, uint32_t flags)
 {
     RLT_TRY

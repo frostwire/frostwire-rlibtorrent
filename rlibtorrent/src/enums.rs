@@ -51,6 +51,29 @@ impl Priority {
         self as u8
     }
 
+    /// libtorrent's number, 0 to 7 (jlibtorrent `Priority.value()`).
+    ///
+    /// ```
+    /// assert_eq!(rlibtorrent::enums::Priority::Top.value(), 7);
+    /// ```
+    pub const fn value(self) -> u8 {
+        self as u8
+    }
+
+    /// The priority with this number, `None` outside 0 to 7 (jlibtorrent `Priority.fromValue(int)`).
+    ///
+    /// ```
+    /// use rlibtorrent::enums::Priority;
+    /// assert_eq!(Priority::from_value(4), Some(Priority::Normal));
+    /// assert_eq!(Priority::from_value(8), None);
+    /// ```
+    pub fn from_value(value: i32) -> Option<Self> {
+        u8::try_from(value)
+            .ok()
+            .filter(|v| *v <= 7)
+            .map(Self::from_raw)
+    }
+
     /// `count` copies of a priority, for `prioritize_files` / `prioritize_pieces` (jlibtorrent
     /// `Priority.array`).
     pub fn array(self, count: usize) -> Vec<u8> {
@@ -840,6 +863,56 @@ impl CloseReason {
             CloseReason::PexMessageTooBig => "pex_message_too_big",
             CloseReason::PexTooFrequent => "pex_too_frequent",
             CloseReason::Unknown => "unknown",
+        }
+    }
+}
+
+/// The kind of proxy a session uses (jlibtorrent `ProxyType`, libtorrent's `settings_pack::proxy_type_t`).
+///
+/// ```
+/// use rlibtorrent::enums::ProxyType;
+///
+/// assert_eq!(ProxyType::Socks5Pw.value(), 3);
+/// assert!(ProxyType::HttpPw.needs_authentication());
+/// assert_eq!(ProxyType::from_value(2), Some(ProxyType::Socks5));
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ProxyType {
+    /// No proxy.
+    None = 0,
+    /// A SOCKS4 proxy (no authentication).
+    Socks4 = 1,
+    /// A SOCKS5 proxy without authentication.
+    Socks5 = 2,
+    /// A SOCKS5 proxy with a user name and password.
+    Socks5Pw = 3,
+    /// An HTTP proxy without authentication.
+    Http = 4,
+    /// An HTTP proxy with a user name and password.
+    HttpPw = 5,
+}
+
+impl ProxyType {
+    /// The value of the `proxy_type` setting.
+    pub const fn value(self) -> i32 {
+        self as i32
+    }
+
+    /// True for the types that need a user name and password.
+    pub const fn needs_authentication(self) -> bool {
+        matches!(self, ProxyType::Socks5Pw | ProxyType::HttpPw)
+    }
+
+    /// The type with this setting value, `None` for a value libtorrent does not define for this enum.
+    pub const fn from_value(value: i32) -> Option<Self> {
+        match value {
+            0 => Some(ProxyType::None),
+            1 => Some(ProxyType::Socks4),
+            2 => Some(ProxyType::Socks5),
+            3 => Some(ProxyType::Socks5Pw),
+            4 => Some(ProxyType::Http),
+            5 => Some(ProxyType::HttpPw),
+            _ => None,
         }
     }
 }

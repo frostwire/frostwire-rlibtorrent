@@ -335,6 +335,19 @@ extern "C" {
         salt: *const u8,
         salt_len: usize,
     ) -> c_int;
+    pub fn rlt_ip_filter_new() -> *mut rlt_ip_filter;
+    pub fn rlt_ip_filter_clone(f: *const rlt_ip_filter) -> *mut rlt_ip_filter;
+    pub fn rlt_ip_filter_free(f: *mut rlt_ip_filter);
+    pub fn rlt_ip_filter_add_rule(
+        f: *mut rlt_ip_filter,
+        first: *const c_char,
+        last: *const c_char,
+        flags: u32,
+    ) -> c_int;
+    pub fn rlt_ip_filter_access(f: *const rlt_ip_filter, addr: *const c_char) -> c_int;
+    pub fn rlt_ip_filter_is_empty(f: *const rlt_ip_filter) -> c_int;
+    pub fn rlt_session_set_ip_filter(s: *mut rlt_session, f: *const rlt_ip_filter) -> c_int;
+    pub fn rlt_session_get_ip_filter(s: *const rlt_session) -> *mut rlt_ip_filter;
     pub fn rlt_session_ip_filter_add(
         s: *mut rlt_session,
         first: *const c_char,

@@ -10,6 +10,7 @@ use crate::error::Result;
 use crate::ffi_util::{check, check_ptr, cstring, take_bytes};
 use crate::flags::{RemoveFlags, SaveStateFlags, SessionFlags, StatusFlags};
 use crate::info_hash::InfoHash;
+use crate::ip_filter::IpFilter;
 use crate::settings::SettingsPack;
 use crate::torrent_handle::TorrentHandle;
 use rlibtorrent_sys as sys;
@@ -524,6 +525,18 @@ impl Session {
         check(unsafe { sys::rlt_session_ip_filter_add(self.raw, a.as_ptr(), b.as_ptr(), flags) })
     }
 
+    /// Replaces the session's IP filter with a copy of `filter` (jlibtorrent `ipFilter(IpFilter)`).
+    pub fn set_ip_filter(&self, filter: &IpFilter) -> Result<()> {
+        // SAFETY: raw is live; the filter is valid for the call and copied.
+        check(unsafe { sys::rlt_session_set_ip_filter(self.raw, filter.as_ptr()) })
+    }
+
+    /// A copy of the session's current IP filter (jlibtorrent `ipFilter()`).
+    pub fn ip_filter(&self) -> Result<IpFilter> {
+        // SAFETY: raw is live.
+        IpFilter::from_raw(unsafe { sys::rlt_session_get_ip_filter(self.raw) })
+    }
+
     /// Removes every IP filter rule.
     pub fn ip_filter_clear(&self) -> Result<()> {
         // SAFETY: raw is live.
@@ -707,6 +720,15 @@ impl Session {
     /// Serialises the whole session state (settings, DHT nodes, IP filter, ...) for [`Session::from_state`].
     pub fn save_state(&self) -> Result<Vec<u8>> {
         self.save_state_with(SaveStateFlags::ALL)
+    }
+
+    /// The session state as a decoded bencode [`Entry`] instead of bytes (jlibtorrent `saveStateEntry`).
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when libtorrent cannot save the state or the bytes do not decode.
+    pub fn save_state_entry(&self) -> Result<Entry> {
+        Entry::decode(&self.save_state()?)
     }
 
     /// Serialises the parts of the session state selected by `flags`.

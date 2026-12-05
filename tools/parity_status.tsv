@@ -919,3 +919,39 @@ TorrentHandle#id	ported	rlibtorrent::TorrentHandle::id
 TorrentHandle#equals	ported	rlibtorrent::TorrentHandle (PartialEq, Eq)
 TorrentHandle#hashCode	ported	rlibtorrent::TorrentHandle (Hash)
 TorrentHandle#connectPeer	ported	rlibtorrent::TorrentHandle::connect_peer / connect_i2p_peer
+AddTorrentParams#readResumeData	ported	rlibtorrent::AddTorrentParams::from_resume_data
+AnnounceEntry#isWorking	ported	rlibtorrent::AnnounceEntry::is_working
+AnnounceEntry#scrapeComplete	ported	rlibtorrent::AnnounceEntry::scrape_complete
+AnnounceEntry#scrapeIncomplete	ported	rlibtorrent::AnnounceEntry::scrape_incomplete
+AnnounceEntry#scrapeDownloaded	ported	rlibtorrent::AnnounceEntry::scrape_downloaded
+AnnounceInfohash#scrapeComplete	ported	rlibtorrent::AnnounceInfohash::scrape_complete
+AnnounceInfohash#scrapeIncomplete	ported	rlibtorrent::AnnounceInfohash::scrape_incomplete
+AnnounceInfohash#scrapeDownloaded	ported	rlibtorrent::AnnounceInfohash::scrape_downloaded
+IpFilter	ported	rlibtorrent::IpFilter
+IpFilter#IpFilter	ported	rlibtorrent::IpFilter::new
+IpFilter#addRule	ported	rlibtorrent::IpFilter::add_rule
+IpFilter#block	ported	rlibtorrent::IpFilter::block
+IpFilter#isBlocked	ported	rlibtorrent::IpFilter::is_blocked / is_blocked_ip
+IpFilter#isEmpty	ported	rlibtorrent::IpFilter::is_empty
+IpFilter#close	n/a	Rust frees the native filter when the IpFilter is dropped
+IpFilter#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+PeerInfo#i2pAddress	ported	rlibtorrent::PeerInfo::i2p_address
+PeerInfo#i2pDestination	ported	rlibtorrent::PeerInfo::i2p_destination
+PeerInfo#isI2p	ported	rlibtorrent::PeerInfo::is_i2p
+Priority#fromValue	ported	rlibtorrent::enums::Priority::from_value
+Priority#value	ported	rlibtorrent::enums::Priority::value
+ProxyType	ported	rlibtorrent::enums::ProxyType
+ProxyType#fromValue	ported	rlibtorrent::enums::ProxyType::from_value
+ProxyType#needsAuthentication	ported	rlibtorrent::enums::ProxyType::needs_authentication
+ProxyType#value	ported	rlibtorrent::enums::ProxyType::value
+SessionHandle#ipFilter	ported	rlibtorrent::Session::ip_filter / set_ip_filter
+SessionManager#ipFilter	ported	rlibtorrent::Session::ip_filter / set_ip_filter
+SessionManager#peerFingerprint	ported	rlibtorrent::SessionManager::peer_fingerprint
+SessionManager#saveStateEntry	ported	rlibtorrent::Session::save_state_entry
+SettingsPack#hasAllowI2pMixed	ported	rlibtorrent::SettingsPack::has_allow_i2p_mixed
+SettingsPack#hasI2pHostname	ported	rlibtorrent::SettingsPack::has_i2p_hostname
+SettingsPack#hasI2pPort	ported	rlibtorrent::SettingsPack::has_i2p_port
+TorrentBuilder#NO_ATTRIBUTES	ported	rlibtorrent::CreateFlags::NO_ATTRIBUTES
+TorrentInfo#close	n/a	Rust frees the native metadata when the TorrentInfo is dropped
+TorrentInfo#infoHashes	ported	rlibtorrent::TorrentInfo::info_hash
+AlertType#codes	n/a	Rust has no AlertType enum: alert type ids are plain i32 (Alert::type_id, alert::ALERT_TYPES), so an id list is an ordinary array

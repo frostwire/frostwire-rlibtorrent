@@ -86,3 +86,21 @@ fn test_clone_is_independent() {
     a.set_int(settings::ints::UPLOAD_RATE_LIMIT, 77).unwrap();
     assert_ne!(b.get_int(settings::ints::UPLOAD_RATE_LIMIT).unwrap(), 77);
 }
+
+/// The I2P `has_*` helpers report whether the pack holds a value, so applying it would change the setting
+/// (jlibtorrent `hasI2pHostname`, `hasI2pPort`, `hasAllowI2pMixed`).
+#[test]
+fn test_i2p_presence_helpers_follow_the_pack_contents() {
+    // A pack read from a session holds every value.
+    let session = rlibtorrent::Session::new(&SettingsPack::new()).unwrap();
+    let mut p = session.settings().unwrap();
+    assert!(p.has_i2p_hostname() && p.has_i2p_port() && p.has_allow_i2p_mixed());
+    p.clear();
+    assert!(!p.has_i2p_hostname() && !p.has_i2p_port() && !p.has_allow_i2p_mixed());
+    p.set_int(settings::ints::I2P_PORT, 7656).unwrap();
+    assert!(p.has_i2p_port() && !p.has_i2p_hostname());
+    p.set_str(settings::strings::I2P_HOSTNAME, "127.0.0.1")
+        .unwrap();
+    p.set_bool(settings::bools::ALLOW_I2P_MIXED, true).unwrap();
+    assert!(p.has_i2p_hostname() && p.has_allow_i2p_mixed());
+}

@@ -39,6 +39,8 @@ opaque! {
     rlt_session,
     /// A `lt::create_torrent` builder.
     rlt_ct,
+    /// A `lt::ip_filter`.
+    rlt_ip_filter,
 }
 
 /// Progress callback of torrent creation: piece just hashed, total pieces, user pointer.

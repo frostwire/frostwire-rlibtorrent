@@ -413,6 +413,21 @@ int rlt_session_dht_put_mutable(rlt_session* s, const uint8_t* pub32, const uint
                                 size_t salt_len, int64_t seq, const uint8_t* bencoded, size_t len);
 int rlt_session_dht_get_mutable(rlt_session* s, const uint8_t* pub32, const uint8_t* salt, size_t salt_len);
 
+typedef struct rlt_ip_filter rlt_ip_filter;
+
+rlt_ip_filter* rlt_ip_filter_new(void);
+rlt_ip_filter* rlt_ip_filter_clone(const rlt_ip_filter* f);
+void rlt_ip_filter_free(rlt_ip_filter* f);
+/** Adds a range with access flags (1 blocks); 0 on success, -1 for a bad address or ends of different IP versions. */
+int rlt_ip_filter_add_rule(rlt_ip_filter* f, const char* first, const char* last, uint32_t flags);
+/** The access flags of an address, -1 for a bad address. */
+int rlt_ip_filter_access(const rlt_ip_filter* f, const char* addr);
+int rlt_ip_filter_is_empty(const rlt_ip_filter* f);
+/** Installs a copy of the filter on the session (replacing the session's rules). */
+int rlt_session_set_ip_filter(rlt_session* s, const rlt_ip_filter* f);
+/** A copy of the session's current filter. */
+rlt_ip_filter* rlt_session_get_ip_filter(const rlt_session* s);
+
 int rlt_session_ip_filter_add(rlt_session* s, const char* first, const char* last, uint32_t flags);
 int rlt_session_ip_filter_clear(rlt_session* s);
 /** Access flags (1 = blocked) the filter assigns to an address, -1 on a bad address. */

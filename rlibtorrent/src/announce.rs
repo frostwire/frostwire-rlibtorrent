@@ -117,6 +117,42 @@ fn infohash(ih: &sys::rlt_tracker_ih) -> AnnounceInfohash {
 }
 
 impl AnnounceEntry {
+    fn infohashes(&self) -> impl Iterator<Item = &AnnounceInfohash> {
+        self.endpoints.iter().flat_map(|e| [&e.v1, &e.v2])
+    }
+
+    /// The most seeds any endpoint's scrape reported, 0 when no scrape data is available (jlibtorrent
+    /// `AnnounceEntry.scrapeComplete()`).
+    pub fn scrape_complete(&self) -> i32 {
+        self.infohashes()
+            .map(|i| i.scrape_complete)
+            .fold(0, i32::max)
+    }
+
+    /// The most downloaders any endpoint's scrape reported, 0 when none (jlibtorrent
+    /// `AnnounceEntry.scrapeIncomplete()`).
+    pub fn scrape_incomplete(&self) -> i32 {
+        self.infohashes()
+            .map(|i| i.scrape_incomplete)
+            .fold(0, i32::max)
+    }
+
+    /// The most completed downloads any endpoint's scrape reported, 0 when none (jlibtorrent
+    /// `AnnounceEntry.scrapeDownloaded()`).
+    pub fn scrape_downloaded(&self) -> i64 {
+        self.infohashes()
+            .map(|i| i64::from(i.scrape_downloaded))
+            .fold(0, i64::max)
+    }
+
+    /// True when an enabled endpoint's last announce succeeded for either info hash (jlibtorrent
+    /// `AnnounceEntry.isWorking()`).
+    pub fn is_working(&self) -> bool {
+        self.endpoints
+            .iter()
+            .any(|e| e.enabled && (e.v1.is_working || e.v2.is_working))
+    }
+
     /// Copies a native tracker info (strings are cloned; the native one is not freed here).
     ///
     /// # Safety
@@ -148,5 +184,87 @@ impl AnnounceEntry {
             verified: t.verified != 0,
             endpoints,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ih(working: bool, c: i32, i: i32, d: i32) -> AnnounceInfohash {
+        AnnounceInfohash {
+            fails: 0,
+            updating: false,
+            is_working: working,
+            message: String::new(),
+            last_error: 0,
+            scrape_complete: c,
+            scrape_incomplete: i,
+            scrape_downloaded: d,
+            next_announce: None,
+            min_announce: None,
+        }
+    }
+
+    fn endpoint(enabled: bool, v1: AnnounceInfohash, v2: AnnounceInfohash) -> AnnounceEndpoint {
+        AnnounceEndpoint {
+            local_ip: "127.0.0.1".into(),
+            local_port: 1,
+            enabled,
+            v1,
+            v2,
+        }
+    }
+
+    fn entry(endpoints: Vec<AnnounceEndpoint>) -> AnnounceEntry {
+        AnnounceEntry {
+            url: "http://t.invalid/announce".into(),
+            tracker_id: String::new(),
+            tier: 0,
+            fail_limit: 0,
+            source: 0,
+            verified: false,
+            endpoints,
+        }
+    }
+
+    /// Scrape numbers aggregate as the maximum over endpoints and both info hashes, and unknown (-1)
+    /// values count as 0, as in jlibtorrent.
+    #[test]
+    fn test_scrape_totals_take_the_maximum_and_floor_unknowns_at_zero() {
+        let e = entry(vec![
+            endpoint(true, ih(false, 3, 5, 7), ih(false, -1, -1, -1)),
+            endpoint(true, ih(false, 4, 2, 9), ih(false, 1, 8, 2)),
+        ]);
+        assert_eq!(
+            (
+                e.scrape_complete(),
+                e.scrape_incomplete(),
+                e.scrape_downloaded()
+            ),
+            (4, 8, 9)
+        );
+        let none = entry(vec![endpoint(
+            true,
+            ih(false, -1, -1, -1),
+            ih(false, -1, -1, -1),
+        )]);
+        assert_eq!(
+            (
+                none.scrape_complete(),
+                none.scrape_incomplete(),
+                none.scrape_downloaded()
+            ),
+            (0, 0, 0)
+        );
+        assert_eq!(entry(vec![]).scrape_complete(), 0);
+    }
+
+    /// A tracker works when an enabled endpoint announced successfully for either info hash.
+    #[test]
+    fn test_is_working_needs_an_enabled_endpoint() {
+        assert!(entry(vec![endpoint(true, ih(false, 0, 0, 0), ih(true, 0, 0, 0))]).is_working());
+        assert!(!entry(vec![endpoint(false, ih(true, 0, 0, 0), ih(true, 0, 0, 0))]).is_working());
+        assert!(!entry(vec![]).is_working());
     }
 }

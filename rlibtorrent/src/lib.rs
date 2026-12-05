@@ -31,6 +31,7 @@
 //! | [`bloom_filter::BloomFilter128`], [`bloom_filter::BloomFilter256`] | `bloom_filter_128`, `bloom_filter_256` | BEP 33 scrape filters |
 //! | [`enum_net`] (functions, [`enum_net::IpInterface`], [`enum_net::IpRoute`]) | `EnumNet`, `IpInterface`, `IpRoute` | no session needed |
 //! | [`PeerNetworks`] | `PeerNetworks` | I2P only, clearnet only, mixed or automatic, per torrent |
+//! | [`IpFilter`] | `IpFilter` | install with [`Session::set_ip_filter`] |
 //! | [`ed25519`] (functions) | `Ed25519` (static methods) | keys and signatures for mutable DHT items |
 //! | [`Alert`], [`AlertKind`] | `Alert` and the `alerts` package | one enum variant per jlibtorrent alert subclass |
 //! | [`AlertListener`] | `AlertListener` | a trait; closures are not needed |
@@ -73,6 +74,7 @@ pub mod files;
 pub mod flags;
 pub mod hash;
 pub mod info_hash;
+pub mod ip_filter;
 pub mod manager;
 pub mod peer_networks;
 pub mod series;
@@ -98,6 +100,7 @@ pub use flags::{
 };
 pub use hash::{Sha1Hash, Sha256Hash};
 pub use info_hash::InfoHash;
+pub use ip_filter::IpFilter;
 pub use manager::{AlertListener, SessionManager, SessionStats};
 pub use peer_networks::PeerNetworks;
 pub use session::{

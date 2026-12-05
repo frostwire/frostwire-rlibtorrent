@@ -162,6 +162,25 @@ pub struct SessionManager {
 }
 
 impl SessionManager {
+    /// The peer id prefix for a client name, such as `-FW2130-` for `"FW"` (jlibtorrent
+    /// `SessionManager.peerFingerprint`): `-`, the two letters, the four version digits of the linked
+    /// libtorrent (the last one modulo 10), `-`. Use it as the `peer_fingerprint` setting.
+    ///
+    /// ```
+    /// let f = rlibtorrent::SessionManager::peer_fingerprint("FW");
+    /// assert_eq!(f.len(), 8);
+    /// assert!(f.starts_with("-FW") && f.ends_with('-'));
+    /// ```
+    pub fn peer_fingerprint(prefix: &str) -> String {
+        let version = crate::libtorrent_version();
+        let mut v = [0u32; 4];
+        for (slot, part) in v.iter_mut().zip(version.split('.')) {
+            let digits: String = part.chars().take_while(char::is_ascii_digit).collect();
+            *slot = digits.parse().unwrap_or(0);
+        }
+        generate_fingerprint(prefix, v[0], v[1], v[2], v[3] % 10)
+    }
+
     /// Starts a session with `settings` and its dispatcher thread.
     pub fn start(settings: &SettingsPack) -> Result<Self> {
         Self::from_session(Session::new(settings)?)
@@ -482,4 +501,34 @@ fn dispatch_loop(
             }
         }
     }
+}
+
+/// libtorrent's `generate_fingerprint`: `-`, the two letter client name (`--` when it is not two letters),
+/// the four version numbers as one character each (`0` to `9`, then `A` upward), `-`.
+///
+/// ```
+/// use rlibtorrent::manager::generate_fingerprint;
+///
+/// assert_eq!(generate_fingerprint("LT", 2, 1, 3, 0), "-LT2130-");
+/// assert_eq!(generate_fingerprint("LT", 1, 11, 0, 0), "-LT1B00-");
+/// assert_eq!(generate_fingerprint("long", 1, 0, 0, 0), "---1000-");
+/// ```
+pub fn generate_fingerprint(name: &str, major: u32, minor: u32, revision: u32, tag: u32) -> String {
+    let version_char = |v: u32| match v {
+        0..=9 => char::from(b'0' + v as u8),
+        _ => char::from_u32(u32::from(b'A') + (v - 10)).unwrap_or('0'),
+    };
+    let name: Vec<char> = name.chars().collect();
+    let (a, b) = if name.len() == 2 {
+        (name[0], name[1])
+    } else {
+        ('-', '-')
+    };
+    format!(
+        "-{a}{b}{}{}{}{}-",
+        version_char(major),
+        version_char(minor),
+        version_char(revision),
+        version_char(tag)
+    )
 }

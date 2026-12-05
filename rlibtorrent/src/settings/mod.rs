@@ -179,6 +179,22 @@ impl SettingsPack {
         Ok(self)
     }
 
+    /// True when this pack holds a value for `i2p_hostname`, so applying it changes the setting (jlibtorrent
+    /// `hasI2pHostname`).
+    pub fn has_i2p_hostname(&self) -> bool {
+        self.has(strings::I2P_HOSTNAME).unwrap_or(false)
+    }
+
+    /// True when this pack holds a value for `i2p_port` (jlibtorrent `hasI2pPort`).
+    pub fn has_i2p_port(&self) -> bool {
+        self.has(ints::I2P_PORT).unwrap_or(false)
+    }
+
+    /// True when this pack holds a value for `allow_i2p_mixed` (jlibtorrent `hasAllowI2pMixed`).
+    pub fn has_allow_i2p_mixed(&self) -> bool {
+        self.has(bools::ALLOW_I2P_MIXED).unwrap_or(false)
+    }
+
     /// True when this pack holds a value for the setting (the defaults pack from [`SettingsPack::new`]
     /// holds all of them).
     pub fn has(&self, name: &str) -> Result<bool> {

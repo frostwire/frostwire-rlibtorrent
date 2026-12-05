@@ -291,3 +291,60 @@ fn test_dht_pkt_alerts_carry_bencoded_packets() {
     let decoded = Entry::decode(packet).expect("a DHT packet is bencoded");
     assert!(decoded.get("y").is_some());
 }
+
+/// An `IpFilter` blocks what it was told to, honours later allow rules, rejects mixed IP versions and bad
+/// addresses, and clones independently (jlibtorrent `IpFilter`).
+#[test]
+fn test_ip_filter_value_semantics() {
+    use rlibtorrent::{Error, IpFilter};
+    let mut f = IpFilter::new();
+    assert!(f.is_empty());
+    f.block("10.0.0.0", "10.255.255.255").unwrap();
+    f.block("2001:db8::", "2001:db8::ffff").unwrap();
+    assert!(!f.is_empty());
+    assert!(f.is_blocked("10.9.9.9").unwrap());
+    assert!(f.is_blocked("2001:db8::1").unwrap());
+    assert!(f.is_blocked_ip("10.0.0.1".parse().unwrap()));
+    assert!(!f.is_blocked("11.0.0.1").unwrap());
+    assert_eq!(f.access("10.0.0.1").unwrap(), IpFilter::BLOCKED);
+    f.add_rule("10.1.0.0", "10.1.255.255", false).unwrap();
+    assert!(!f.is_blocked("10.1.2.3").unwrap());
+    let copy = f.clone();
+    f.block("11.0.0.0", "11.0.0.255").unwrap();
+    assert!(f.is_blocked("11.0.0.1").unwrap());
+    assert!(!copy.is_blocked("11.0.0.1").unwrap());
+    assert!(matches!(
+        f.block("10.0.0.0", "2001:db8::1"),
+        Err(Error::InvalidArgument(_))
+    ));
+    assert!(matches!(
+        f.block("nope", "10.0.0.1"),
+        Err(Error::InvalidArgument(_))
+    ));
+    assert!(matches!(
+        f.is_blocked("nope"),
+        Err(Error::InvalidArgument(_))
+    ));
+    assert!(!f.is_blocked_ip("203.0.113.9".parse().unwrap()));
+    assert!(format!("{f:?}").contains("IpFilter"));
+}
+
+/// A filter installed on a session is what the session reports back, and rules added through the session
+/// edit that same filter.
+#[test]
+fn test_session_installs_and_reports_an_ip_filter() {
+    use rlibtorrent::IpFilter;
+    let s = Session::new(&loopback_settings()).unwrap();
+    assert!(s.ip_filter().unwrap().is_empty());
+    let mut f = IpFilter::new();
+    f.block("192.0.2.0", "192.0.2.255").unwrap();
+    s.set_ip_filter(&f).unwrap();
+    let back = s.ip_filter().unwrap();
+    assert!(back.is_blocked("192.0.2.7").unwrap());
+    s.ip_filter_add_rule("198.51.100.0", "198.51.100.255", 1)
+        .unwrap();
+    assert!(s.ip_filter().unwrap().is_blocked("198.51.100.1").unwrap());
+    assert!(s.ip_filter().unwrap().is_blocked("192.0.2.7").unwrap());
+    s.ip_filter_clear().unwrap();
+    assert!(s.ip_filter().unwrap().is_empty());
+}

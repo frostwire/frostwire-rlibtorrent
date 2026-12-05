@@ -37,7 +37,35 @@ use crate::torrent_info::TorrentInfo;
 use crate::torrent_status::{TorrentState, TorrentStatus};
 use rlibtorrent_sys as sys;
 
+/// The `i2p_socket` bit of [`PeerInfo::flags`].
+const PEER_FLAG_I2P_SOCKET: u32 = 1 << 16;
+
 impl PeerInfo {
+    /// True when this peer is connected over I2P, in which case `ip` is not meaningful (jlibtorrent
+    /// `PeerInfo.isI2p()`).
+    pub fn is_i2p(&self) -> bool {
+        self.flags & PEER_FLAG_I2P_SOCKET != 0
+    }
+
+    /// The `.b32.i2p` address of an I2P peer: the lower case base32 text of the destination hash without
+    /// padding, then `.b32.i2p` (jlibtorrent `PeerInfo.i2pAddress()`). `None` for a peer that is not on I2P or
+    /// whose destination is unknown.
+    ///
+    /// ```
+    /// # fn demo(peer: &rlibtorrent::PeerInfo) {
+    /// let who = peer.i2p_address().unwrap_or_else(|| peer.ip.clone());
+    /// # let _ = who;
+    /// # }
+    /// ```
+    pub fn i2p_address(&self) -> Option<String> {
+        let hex = self.i2p_destination.as_deref()?;
+        let hash = (0..hex.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(hex.get(i..i + 2)?, 16).ok())
+            .collect::<Option<Vec<u8>>>()?;
+        Some(format!("{}.b32.i2p", base32_lower(&hash)))
+    }
+
     /// Progress in parts per million (`progress` is the fraction).
     ///
     /// <!-- libtorrent:peer_info::progress_ppm -->
@@ -45,6 +73,25 @@ impl PeerInfo {
     pub fn progress_ppm(&self) -> i32 {
         (f64::from(self.progress) * 1_000_000.0).round() as i32
     }
+}
+
+/// RFC 4648 base32 in lower case, without padding.
+fn base32_lower(bytes: &[u8]) -> String {
+    const ALPHABET: &[u8; 32] = b"abcdefghijklmnopqrstuvwxyz234567";
+    let (mut out, mut buffer, mut bits) = (String::new(), 0u32, 0u32);
+    for b in bytes {
+        buffer = (buffer << 8) | u32::from(*b);
+        bits += 8;
+        while bits >= 5 {
+            out.push(char::from(ALPHABET[((buffer >> (bits - 5)) & 31) as usize]));
+            bits -= 5;
+        }
+        buffer &= (1 << bits) - 1;
+    }
+    if bits > 0 {
+        out.push(char::from(ALPHABET[((buffer << (5 - bits)) & 31) as usize]));
+    }
+    out
 }
 
 /// The address of a peer: an IP endpoint, or an I2P destination (identified by its SHA-256 hash).
@@ -1527,6 +1574,48 @@ mod tests {
             }
             other => panic!("unexpected {other:?}"),
         }
+    }
+
+    fn peer(flags: u32, destination: Option<&str>) -> PeerInfo {
+        PeerInfo {
+            ip: "0.0.0.0".into(),
+            port: 0,
+            client: String::new(),
+            flags,
+            source: 0,
+            down_speed: 0,
+            up_speed: 0,
+            payload_down_speed: 0,
+            payload_up_speed: 0,
+            total_download: 0,
+            total_upload: 0,
+            progress: 0.0,
+            connection_type: 0,
+            num_pieces: 0,
+            i2p_destination: destination.map(str::to_string),
+            peer_id: [0; 20],
+        }
+    }
+
+    /// The `.b32.i2p` address is the base32 of the 32 byte destination hash, as in jlibtorrent.
+    #[test]
+    fn test_i2p_address_is_the_base32_of_the_destination_hash() {
+        let hex = "00".repeat(32);
+        let p = peer(PEER_FLAG_I2P_SOCKET, Some(&hex));
+        assert!(p.is_i2p());
+        assert_eq!(
+            p.i2p_address().unwrap(),
+            format!("{}.b32.i2p", "a".repeat(52))
+        );
+        let ff = peer(PEER_FLAG_I2P_SOCKET, Some(&"ff".repeat(32)));
+        assert_eq!(
+            ff.i2p_address().unwrap(),
+            format!("{}7q.b32.i2p", "7".repeat(50))
+        );
+        assert!(!peer(0, None).is_i2p());
+        assert_eq!(peer(0, None).i2p_address(), None);
+        assert_eq!(peer(0, Some("zz")).i2p_address(), None);
+        assert_eq!(base32_lower(b"foobar"), "mzxw6ytboi");
     }
 
     /// A DHT packet alert carries the bytes and the direction.

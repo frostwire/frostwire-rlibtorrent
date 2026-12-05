@@ -184,3 +184,12 @@ fn test_settings_clear_and_save_state_flags() {
     let only_settings = s.save_state_with(SaveStateFlags::SAVE_SETTINGS).unwrap();
     assert!(!only_settings.is_empty() && only_settings.len() <= full.len());
 }
+
+/// `save_state_entry` decodes the same state `save_state` returns as bytes, and the entry has the settings.
+#[test]
+fn test_save_state_entry_matches_the_saved_bytes() {
+    let s = common::loopback_session();
+    let entry = s.save_state_entry().unwrap();
+    assert_eq!(entry.encode(), s.save_state().unwrap());
+    assert!(entry.get("settings").is_some());
+}

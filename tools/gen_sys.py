@@ -18,7 +18,7 @@ BASE = {
     "uint64_t": "u64", "size_t": "usize", "float": "f32",
 }
 STRUCTS = {"rlt_bytes", "rlt_info_hash", "rlt_torrent_status", "rlt_peer_info", "rlt_alert", "rlt_field", "rlt_tracker_info", "rlt_peer_class_info"}
-OPAQUE = {"rlt_settings", "rlt_tinfo", "rlt_atp", "rlt_torrent", "rlt_alerts", "rlt_session", "rlt_ct"}
+OPAQUE = {"rlt_settings", "rlt_tinfo", "rlt_atp", "rlt_torrent", "rlt_alerts", "rlt_session", "rlt_ct", "rlt_ip_filter"}
 
 
 def rust_type(t):
