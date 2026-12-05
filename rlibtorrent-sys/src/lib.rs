@@ -202,6 +202,8 @@ pub struct rlt_alert {
     pub n_peers: usize,
     pub fields: *const rlt_field,
     pub n_fields: usize,
+    pub torrent2: *const rlt_torrent,
+    pub tinfo: *const rlt_tinfo,
 }
 
 /// `RLT_SETTING_STRING`.

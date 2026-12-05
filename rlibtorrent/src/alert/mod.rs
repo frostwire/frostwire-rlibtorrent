@@ -33,6 +33,7 @@ use crate::ffi_util::{borrow_bytes, borrow_string};
 use crate::flags::AlertCategory;
 use crate::info_hash::InfoHash;
 use crate::torrent_handle::TorrentHandle;
+use crate::torrent_info::TorrentInfo;
 use crate::torrent_status::{TorrentState, TorrentStatus};
 use rlibtorrent_sys as sys;
 
@@ -727,6 +728,36 @@ pub enum AlertKind {
         /// Our address as seen from outside.
         address: String,
     },
+    /// `dht_pkt_alert` (jlibtorrent `DhtPktAlert`): a raw DHT packet, posted when the `dht_log_notification`
+    /// category is enabled. The node is available as the `node` and `node_port` fields.
+    ///
+    /// <!-- libtorrent:dht_pkt_alert -->
+    /// This alert is posted every time a DHT message is sent or received. It is only posted if the `alert_category::dht_log` alert category is enabled. It contains a verbatim copy of the message.
+    DhtPkt {
+        /// True for a packet received from the node, false for one sent to it.
+        incoming: bool,
+        /// The bencoded packet (jlibtorrent `DhtPktAlert.pktBuf()`).
+        packet: Vec<u8>,
+    },
+    /// `torrent_conflict_alert` (jlibtorrent `TorrentConflictAlert`): two magnet links resolved to the same
+    /// torrent. The torrent the alert is about (`Alert::torrent`) downloaded the metadata.
+    ///
+    /// <!-- libtorrent:torrent_conflict_alert -->
+    /// this alert is posted when two separate torrents (magnet links) resolve to the same torrent, thus causing the same torrent being added twice. In that case, both torrents enter an error state with `duplicate_torrent` as the error code. This alert is posted containing the metadata. For more information, see BitTorrent-v2-torrents_. The torrent this alert originated from was the one that downloaded the metadata (i.e. the `handle` member from the torrent_alert base class).
+    TorrentConflict {
+        /// The torrent whose swarm did not download the metadata but collided with it
+        /// (jlibtorrent `getConflictingTorrent()`).
+        ///
+        /// <!-- libtorrent:torrent_conflict_alert::conflicting_torrent -->
+        /// the handle to the torrent in conflict. The swarm associated with this torrent handle did not download the metadata, but the downloaded metadata collided with this swarm's info-hash.
+        conflicting_torrent: Option<TorrentHandle>,
+        /// The metadata that was received (jlibtorrent `getMetadata()`). One way to resolve the conflict is
+        /// to remove both torrents and add this one again.
+        ///
+        /// <!-- libtorrent:torrent_conflict_alert::metadata -->
+        /// the metadata that was received by one of the torrents in conflict. One way to resolve the conflict is to remove both failing torrents and re-add it using this metadata
+        metadata: Option<TorrentInfo>,
+    },
     /// An alert type without a typed payload yet. `peer` is set for peer alerts.
     Other {
         /// libtorrent's `what()` name, e.g. `"dht_bootstrap"`.
@@ -1202,6 +1233,19 @@ pub(crate) unsafe fn decode(a: &sys::rlt_alert) -> Alert {
                 .collect();
             AlertKind::PieceAvailability { availability }
         }
+        "dht_pkt" => AlertKind::DhtPkt {
+            incoming: a.i0 == 0,
+            // SAFETY: bytes/bytes_len describe a buffer of the batch.
+            packet: unsafe { borrow_bytes(a.bytes, a.bytes_len) }.to_vec(),
+        },
+        "torrent_conflict" => AlertKind::TorrentConflict {
+            // SAFETY: torrent2 is null or a live handle of the batch; it is cloned.
+            conflicting_torrent: unsafe { TorrentHandle::from_borrowed(a.torrent2) },
+            // SAFETY: tinfo is null or a live torrent info of the batch; it is cloned.
+            metadata: (!a.tinfo.is_null())
+                .then(|| TorrentInfo::from_raw(unsafe { sys::rlt_tinfo_clone(a.tinfo) }).ok())
+                .flatten(),
+        },
         _ => AlertKind::Other {
             peer: (!a.s0.is_null() && a.bytes_len == 20).then(|| peer_endpoint(a)),
             name: what,
@@ -1443,5 +1487,67 @@ fn item_alert(what: &str, fields: &[AlertField]) -> AlertKind {
             ),
             response: entry_field(fields, "response_hex"),
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::CreateTorrent;
+
+    fn blank_alert(what: &std::ffi::CStr) -> sys::rlt_alert {
+        // SAFETY: rlt_alert is plain data; all-zero (null pointers, zero counts) is a valid value.
+        let mut a: sys::rlt_alert = unsafe { std::mem::zeroed() };
+        a.what = what.as_ptr();
+        a.message = what.as_ptr();
+        a
+    }
+
+    /// A conflict alert hands over the metadata and the conflicting torrent without touching either
+    /// pointer after the call (the metadata is cloned out of the batch).
+    #[test]
+    fn test_decode_torrent_conflict_clones_the_metadata() {
+        let dir = std::env::temp_dir().join(format!("rlt-conflict-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("f.bin"), vec![7u8; 40_000]).unwrap();
+        let bytes = CreateTorrent::new().build(dir.join("f.bin")).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        let info = TorrentInfo::from_bytes(&bytes).unwrap();
+        let mut raw = blank_alert(c"torrent_conflict");
+        raw.tinfo = info.as_ptr();
+        // SAFETY: every pointer of `raw` is null or points at `info`, which outlives the call.
+        let alert = unsafe { decode(&raw) };
+        match alert.kind {
+            AlertKind::TorrentConflict {
+                conflicting_torrent,
+                metadata,
+            } => {
+                assert!(conflicting_torrent.is_none());
+                assert_eq!(metadata.expect("metadata").name(), "f.bin");
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+
+    /// A DHT packet alert carries the bytes and the direction.
+    #[test]
+    fn test_decode_dht_pkt_carries_packet_and_direction() {
+        let packet = b"d1:y1:qe";
+        let mut raw = blank_alert(c"dht_pkt");
+        raw.bytes = packet.as_ptr();
+        raw.bytes_len = packet.len();
+        raw.i0 = 1;
+        // SAFETY: bytes points at `packet`, which outlives the call; the other pointers are null.
+        let alert = unsafe { decode(&raw) };
+        match alert.kind {
+            AlertKind::DhtPkt {
+                incoming,
+                packet: p,
+            } => {
+                assert!(!incoming);
+                assert_eq!(p, packet);
+            }
+            other => panic!("unexpected {other:?}"),
+        }
     }
 }

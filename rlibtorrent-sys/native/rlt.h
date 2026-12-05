@@ -235,6 +235,8 @@ typedef struct rlt_alert {
     size_t n_peers;
     const rlt_field* fields; /* every public member of the alert class, see tools/gen_alert_fields.py */
     size_t n_fields;
+    const rlt_torrent* torrent2; /* second torrent of torrent_conflict_alert (conflicting_torrent), else NULL */
+    const struct rlt_tinfo* tinfo; /* metadata of torrent_conflict_alert, else NULL; borrowed from the batch */
 } rlt_alert;
 
 typedef struct rlt_alerts rlt_alerts;

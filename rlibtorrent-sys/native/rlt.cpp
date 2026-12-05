@@ -878,6 +878,7 @@ struct rlt_alerts {
     std::vector<rlt_alert> items;
     std::deque<std::string> strings;
     std::deque<rlt_torrent> torrents;
+    std::deque<rlt_tinfo> tinfos;
     std::deque<rlt_atp> params;
     std::deque<std::vector<rlt_torrent_status>> status_arrays;
     std::deque<std::vector<rlt_peer_info>> peer_arrays;
@@ -1300,6 +1301,16 @@ void fill_alert(rlt_alerts& b, rlt_alert& o, lt::alert const* a)
         set_blob(b, o, x->piece_availability.data(), x->piece_availability.size() * sizeof(int));
     } else if (auto const* x = lt::alert_cast<lt::hash_failed_alert>(a)) {
         o.i0 = static_cast<int>(x->piece_index);
+    } else if (auto const* x = lt::alert_cast<lt::dht_pkt_alert>(a)) {
+        auto const buf = x->pkt_buf();
+        set_blob(b, o, buf.data(), static_cast<size_t>(buf.size()));
+        o.i0 = static_cast<int>(x->direction);
+    } else if (auto const* x = lt::alert_cast<lt::torrent_conflict_alert>(a)) {
+        o.torrent2 = b.keep(x->conflicting_torrent);
+        if (x->metadata) {
+            b.tinfos.push_back(rlt_tinfo{x->metadata, lt::add_torrent_params()});
+            o.tinfo = &b.tinfos.back();
+        }
     }
 }
 

@@ -273,3 +273,21 @@ fn test_direct_request_ends_with_a_response_or_timeout_alert() {
         assert!(endpoint.starts_with("127.0.0.1:"));
     }
 }
+
+/// With the `dht_log` alert category on, a DHT conversation yields `DhtPkt` alerts that carry the bencoded
+/// packet (jlibtorrent `DhtPktAlert.pktBuf()`).
+#[test]
+fn test_dht_pkt_alerts_carry_bencoded_packets() {
+    let (a, _b) = connected_pair();
+    let (hit, seen) = wait_for_alert(
+        &a,
+        Duration::from_secs(5),
+        |al| matches!(&al.kind, AlertKind::DhtPkt { packet, .. } if !packet.is_empty()),
+    );
+    assert!(hit, "no DhtPkt alert among {} alerts", seen.len());
+    let AlertKind::DhtPkt { packet, .. } = &seen.last().unwrap().kind else {
+        unreachable!()
+    };
+    let decoded = Entry::decode(packet).expect("a DHT packet is bencoded");
+    assert!(decoded.get("y").is_some());
+}

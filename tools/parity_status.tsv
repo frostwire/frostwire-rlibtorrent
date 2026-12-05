@@ -884,3 +884,6 @@ PeerLogAlert#event	ported	rlibtorrent::Alert::field_int
 swig.bt_peer_connection_handle	n/a	handles into the connection layer exist for C++ plugins; Rust-written plugins are not supported (see docs/DESIGN.md)
 swig.peer_connection_handle	n/a	handles into the connection layer exist for C++ plugins; Rust-written plugins are not supported (see docs/DESIGN.md)
 TorrentBuilder#alignment	ported	rlibtorrent::CreateFlags::OPTIMIZE_ALIGNMENT (libtorrent 2.1 no longer takes an alignment size, only the flag)
+DhtPktAlert#pktBuf	ported	rlibtorrent::AlertKind::DhtPkt
+TorrentConflictAlert#getConflictingTorrent	ported	rlibtorrent::AlertKind::TorrentConflict
+TorrentConflictAlert#getMetadata	ported	rlibtorrent::AlertKind::TorrentConflict

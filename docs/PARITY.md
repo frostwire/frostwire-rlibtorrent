@@ -6,10 +6,10 @@ Statuses come from `tools/parity_status.tsv`. Regenerate with
 
 | status | rows |
 |---|---|
-| ported | 1255 |
+| ported | 1258 |
 | n/a | 276 |
-| todo | 19 |
-| total | 1550 |
+| todo | 17 |
+| total | 1551 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
 
@@ -454,6 +454,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionParams.SessionParams(session_params)` | class | ported | rlibtorrent::Session::new / from_state |
 | `wrapper.SessionParams.getSettings()` | class | ported | rlibtorrent::Session::settings |
 | `wrapper.SessionParams.setDefaultDiskIO()` | class | ported | rlibtorrent::DiskIo |
+| `wrapper.SessionParams.setMMapDiskIO()` | class | todo |  |
 | `wrapper.SessionParams.setPosixDiskIO()` | class | ported | rlibtorrent::DiskIo |
 | `wrapper.SessionParams.setPreadDiskIO()` | class | ported | rlibtorrent::DiskIo |
 | `wrapper.SessionParams.setSettings(SettingsPack)` | class | ported | rlibtorrent::Session::apply_settings |
@@ -1041,7 +1042,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.DhtPktAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.DhtPktAlert.direction()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "direction") |
 | `wrapper.alerts.DhtPktAlert.node()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "node") |
-| `wrapper.alerts.DhtPktAlert.pktBuf()` | class | todo |  |
+| `wrapper.alerts.DhtPktAlert.pktBuf()` | class | ported | rlibtorrent::AlertKind::DhtPkt |
 | `wrapper.alerts.DhtPutAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.DhtPutAlert.publicKey()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "public_key") |
 | `wrapper.alerts.DhtPutAlert.salt()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "salt") |
@@ -1244,8 +1245,8 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.alerts.TorrentAlert.torrentName()` | class | ported | rlibtorrent::Alert::field_str |
 | `wrapper.alerts.TorrentCheckedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.TorrentConflictAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
-| `wrapper.alerts.TorrentConflictAlert.getConflictingTorrent()` | class | todo |  |
-| `wrapper.alerts.TorrentConflictAlert.getMetadata()` | class | todo |  |
+| `wrapper.alerts.TorrentConflictAlert.getConflictingTorrent()` | class | ported | rlibtorrent::AlertKind::TorrentConflict |
+| `wrapper.alerts.TorrentConflictAlert.getMetadata()` | class | ported | rlibtorrent::AlertKind::TorrentConflict |
 | `wrapper.alerts.TorrentDeleteFailedAlert` | class | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `wrapper.alerts.TorrentDeleteFailedAlert.TorrentDeleteFailedAlert(torrent_delete_failed_alert)` | class | n/a | SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert |
 | `wrapper.alerts.TorrentDeleteFailedAlert.getError()` | class | ported | rlibtorrent::Alert::field_int / field_str (member "error") |

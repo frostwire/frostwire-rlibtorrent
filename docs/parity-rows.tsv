@@ -437,6 +437,7 @@ wrapper.SessionParams.SessionParams(byte[])	class	member	ported	rlibtorrent::Ses
 wrapper.SessionParams.SessionParams(session_params)	class	member	ported	rlibtorrent::Session::new / from_state
 wrapper.SessionParams.getSettings()	class	member	ported	rlibtorrent::Session::settings
 wrapper.SessionParams.setDefaultDiskIO()	class	member	ported	rlibtorrent::DiskIo
+wrapper.SessionParams.setMMapDiskIO()	class	member	todo	
 wrapper.SessionParams.setPosixDiskIO()	class	member	ported	rlibtorrent::DiskIo
 wrapper.SessionParams.setPreadDiskIO()	class	member	ported	rlibtorrent::DiskIo
 wrapper.SessionParams.setSettings(SettingsPack)	class	member	ported	rlibtorrent::Session::apply_settings
@@ -1024,7 +1025,7 @@ wrapper.alerts.DhtOutgoingGetPeersAlert.obfuscatedInfoHash()	class	member	ported
 wrapper.alerts.DhtPktAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtPktAlert.direction()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "direction")
 wrapper.alerts.DhtPktAlert.node()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "node")
-wrapper.alerts.DhtPktAlert.pktBuf()	class	member	todo	
+wrapper.alerts.DhtPktAlert.pktBuf()	class	member	ported	rlibtorrent::AlertKind::DhtPkt
 wrapper.alerts.DhtPutAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtPutAlert.publicKey()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "public_key")
 wrapper.alerts.DhtPutAlert.salt()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "salt")
@@ -1227,8 +1228,8 @@ wrapper.alerts.TorrentAlert.handle()	class	member	ported	rlibtorrent::Alert::tor
 wrapper.alerts.TorrentAlert.torrentName()	class	member	ported	rlibtorrent::Alert::field_str
 wrapper.alerts.TorrentCheckedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TorrentConflictAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-wrapper.alerts.TorrentConflictAlert.getConflictingTorrent()	class	member	todo	
-wrapper.alerts.TorrentConflictAlert.getMetadata()	class	member	todo	
+wrapper.alerts.TorrentConflictAlert.getConflictingTorrent()	class	member	ported	rlibtorrent::AlertKind::TorrentConflict
+wrapper.alerts.TorrentConflictAlert.getMetadata()	class	member	ported	rlibtorrent::AlertKind::TorrentConflict
 wrapper.alerts.TorrentDeleteFailedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TorrentDeleteFailedAlert.TorrentDeleteFailedAlert(torrent_delete_failed_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.TorrentDeleteFailedAlert.getError()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
