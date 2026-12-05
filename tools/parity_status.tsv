@@ -887,3 +887,7 @@ TorrentBuilder#alignment	ported	rlibtorrent::CreateFlags::OPTIMIZE_ALIGNMENT (li
 DhtPktAlert#pktBuf	ported	rlibtorrent::AlertKind::DhtPkt
 TorrentConflictAlert#getConflictingTorrent	ported	rlibtorrent::AlertKind::TorrentConflict
 TorrentConflictAlert#getMetadata	ported	rlibtorrent::AlertKind::TorrentConflict
+TorrentHandle#torrentFileWithHashes	ported	rlibtorrent::TorrentHandle::torrent_file_with_hashes
+TorrentInfo#collections	ported	rlibtorrent::TorrentInfo::collections
+TorrentInfo#similarTorrents	ported	rlibtorrent::TorrentInfo::similar_torrents
+swig.load_torrent_limits	ported	rlibtorrent::LoadTorrentLimits

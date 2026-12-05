@@ -35,6 +35,25 @@ extern "C" {
     ) -> c_int;
     pub fn rlt_tinfo_from_buffer(data: *const u8, len: usize) -> *mut rlt_tinfo;
     pub fn rlt_tinfo_from_file(path: *const c_char) -> *mut rlt_tinfo;
+    pub fn rlt_tinfo_from_file_limits(
+        path: *const c_char,
+        max_buffer_size: i32,
+        max_pieces: i32,
+        max_decode_depth: i32,
+        max_decode_tokens: i32,
+        max_duplicate_filenames: i32,
+        max_directory_depth: i32,
+    ) -> *mut rlt_tinfo;
+    pub fn rlt_tinfo_from_buffer_limits(
+        data: *const u8,
+        len: usize,
+        max_buffer_size: i32,
+        max_pieces: i32,
+        max_decode_depth: i32,
+        max_decode_tokens: i32,
+        max_duplicate_filenames: i32,
+        max_directory_depth: i32,
+    ) -> *mut rlt_tinfo;
     pub fn rlt_tinfo_clone(t: *const rlt_tinfo) -> *mut rlt_tinfo;
     pub fn rlt_tinfo_free(t: *mut rlt_tinfo);
     pub fn rlt_tinfo_name(t: *const rlt_tinfo) -> *mut c_char;
@@ -61,6 +80,10 @@ extern "C" {
     pub fn rlt_tinfo_tracker_tier(t: *const rlt_tinfo, i: i32) -> i32;
     pub fn rlt_tinfo_num_web_seeds(t: *const rlt_tinfo) -> i32;
     pub fn rlt_tinfo_web_seed_url(t: *const rlt_tinfo, i: i32) -> *mut c_char;
+    pub fn rlt_tinfo_num_collections(t: *const rlt_tinfo) -> i32;
+    pub fn rlt_tinfo_collection(t: *const rlt_tinfo, i: i32) -> *mut c_char;
+    pub fn rlt_tinfo_num_similar_torrents(t: *const rlt_tinfo) -> i32;
+    pub fn rlt_tinfo_similar_torrent(t: *const rlt_tinfo, i: i32, out20: *mut u8) -> c_int;
     pub fn rlt_tinfo_num_nodes(t: *const rlt_tinfo) -> i32;
     pub fn rlt_tinfo_node_host(t: *const rlt_tinfo, i: i32) -> *mut c_char;
     pub fn rlt_tinfo_node_port(t: *const rlt_tinfo, i: i32) -> i32;
@@ -140,6 +163,7 @@ extern "C" {
     pub fn rlt_torrent_max_connections(t: *const rlt_torrent) -> i32;
     pub fn rlt_torrent_max_uploads(t: *const rlt_torrent) -> i32;
     pub fn rlt_torrent_tinfo(t: *const rlt_torrent) -> *mut rlt_tinfo;
+    pub fn rlt_torrent_tinfo_with_hashes(t: *const rlt_torrent) -> *mut rlt_tinfo;
     pub fn rlt_torrent_connect_peer(
         t: *const rlt_torrent,
         host: *const c_char,

@@ -78,6 +78,15 @@ typedef struct rlt_tinfo rlt_tinfo; /* shared_ptr<const torrent_info> */
 
 rlt_tinfo* rlt_tinfo_from_buffer(const uint8_t* data, size_t len);
 rlt_tinfo* rlt_tinfo_from_file(const char* path);
+/** Like rlt_tinfo_from_file with libtorrent's load_torrent_limits (the six int limits, in header order). */
+rlt_tinfo* rlt_tinfo_from_file_limits(const char* path, int32_t max_buffer_size, int32_t max_pieces,
+                                      int32_t max_decode_depth, int32_t max_decode_tokens,
+                                      int32_t max_duplicate_filenames, int32_t max_directory_depth);
+/** Like rlt_tinfo_from_buffer with libtorrent's load_torrent_limits (the six int limits, in header order).
+ *  max_buffer_size only applies to files in libtorrent. */
+rlt_tinfo* rlt_tinfo_from_buffer_limits(const uint8_t* data, size_t len, int32_t max_buffer_size, int32_t max_pieces,
+                                        int32_t max_decode_depth, int32_t max_decode_tokens,
+                                        int32_t max_duplicate_filenames, int32_t max_directory_depth);
 rlt_tinfo* rlt_tinfo_clone(const rlt_tinfo* t);
 void rlt_tinfo_free(rlt_tinfo* t);
 
@@ -105,6 +114,11 @@ char* rlt_tinfo_tracker_url(const rlt_tinfo* t, int32_t i);
 int32_t rlt_tinfo_tracker_tier(const rlt_tinfo* t, int32_t i);
 int32_t rlt_tinfo_num_web_seeds(const rlt_tinfo* t);
 char* rlt_tinfo_web_seed_url(const rlt_tinfo* t, int32_t i);
+int32_t rlt_tinfo_num_collections(const rlt_tinfo* t);
+char* rlt_tinfo_collection(const rlt_tinfo* t, int32_t i);
+int32_t rlt_tinfo_num_similar_torrents(const rlt_tinfo* t);
+/** Writes the i-th similar torrent's 20 byte info hash into out20; returns -1 when i is out of range. */
+int rlt_tinfo_similar_torrent(const rlt_tinfo* t, int32_t i, uint8_t* out20);
 int32_t rlt_tinfo_num_nodes(const rlt_tinfo* t);
 char* rlt_tinfo_node_host(const rlt_tinfo* t, int32_t i);
 int32_t rlt_tinfo_node_port(const rlt_tinfo* t, int32_t i);
@@ -276,6 +290,8 @@ int rlt_torrent_set_max_uploads(const rlt_torrent* t, int32_t n);
 int32_t rlt_torrent_max_connections(const rlt_torrent* t);
 int32_t rlt_torrent_max_uploads(const rlt_torrent* t);
 rlt_tinfo* rlt_torrent_tinfo(const rlt_torrent* t); /* NULL when no metadata yet */
+/** torrent_file_with_hashes(): a copy that also holds the v2 piece layers. NULL when no metadata yet. */
+rlt_tinfo* rlt_torrent_tinfo_with_hashes(const rlt_torrent* t);
 int rlt_torrent_connect_peer(const rlt_torrent* t, const char* host, int32_t port, uint8_t flags, uint8_t source);
 int rlt_torrent_add_tracker(const rlt_torrent* t, const char* url, int32_t tier);
 int rlt_torrent_replace_trackers(const rlt_torrent* t, const char* const* urls, const int32_t* tiers, size_t n);

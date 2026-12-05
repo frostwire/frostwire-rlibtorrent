@@ -3,6 +3,7 @@
 
 use crate::error::{Error, Result};
 use crate::ffi_util::{check_ptr, cstring, take_bytes, take_string};
+use crate::hash::Sha1Hash;
 use crate::info_hash::InfoHash;
 use rlibtorrent_sys as sys;
 use std::path::Path;
@@ -64,6 +65,43 @@ unsafe impl Send for TorrentInfo {}
 // SAFETY: see above; every method takes &self and only reads.
 unsafe impl Sync for TorrentInfo {}
 
+/// Limits applied while parsing a `.torrent` (jlibtorrent's `load_torrent_limits`). The defaults are
+/// libtorrent's.
+///
+/// ```
+/// let l = rlibtorrent::LoadTorrentLimits::default();
+/// assert_eq!(l.max_buffer_size, 10_000_000);
+/// assert_eq!(l.max_pieces, 0x200000);
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LoadTorrentLimits {
+    /// The largest `.torrent` file accepted, in bytes.
+    pub max_buffer_size: i32,
+    /// The most pieces a torrent may have.
+    pub max_pieces: i32,
+    /// The deepest bencode nesting accepted.
+    pub max_decode_depth: i32,
+    /// The most bencode tokens accepted.
+    pub max_decode_tokens: i32,
+    /// The most duplicate file names accepted (libtorrent renames duplicates, up to this many).
+    pub max_duplicate_filenames: i32,
+    /// The deepest directory nesting of a file path accepted.
+    pub max_directory_depth: i32,
+}
+
+impl Default for LoadTorrentLimits {
+    fn default() -> Self {
+        LoadTorrentLimits {
+            max_buffer_size: 10_000_000,
+            max_pieces: 0x200000,
+            max_decode_depth: 100,
+            max_decode_tokens: 3_000_000,
+            max_duplicate_filenames: 500,
+            max_directory_depth: 100,
+        }
+    }
+}
+
 impl TorrentInfo {
     pub(crate) fn from_raw(raw: *mut sys::rlt_tinfo) -> Result<Self> {
         check_ptr(raw).map(|raw| TorrentInfo { raw })
@@ -77,6 +115,65 @@ impl TorrentInfo {
     pub fn from_bytes(data: &[u8]) -> Result<Self> {
         // SAFETY: data is a valid readable slice for the call.
         Self::from_raw(unsafe { sys::rlt_tinfo_from_buffer(data.as_ptr(), data.len()) })
+    }
+
+    /// Parses the bytes of a `.torrent` file under explicit limits (jlibtorrent's `load_torrent_limits`).
+    ///
+    /// Use it for torrents from untrusted sources, to cap memory and decode work below libtorrent's defaults.
+    /// `max_buffer_size` is not applied to buffers (libtorrent checks it only when reading a file); see
+    /// [`from_file_with_limits`](Self::from_file_with_limits).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Libtorrent`](crate::Error) when the data is not a valid torrent or exceeds a limit.
+    ///
+    /// ```
+    /// use rlibtorrent::{LoadTorrentLimits, TorrentInfo};
+    ///
+    /// let limits = LoadTorrentLimits { max_decode_depth: 1, ..LoadTorrentLimits::default() };
+    /// assert!(TorrentInfo::from_bytes_with_limits(b"d4:infod4:name1:aee", &limits).is_err());
+    /// ```
+    pub fn from_bytes_with_limits(data: &[u8], limits: &LoadTorrentLimits) -> Result<Self> {
+        // SAFETY: data is a valid readable slice for the call.
+        Self::from_raw(unsafe {
+            sys::rlt_tinfo_from_buffer_limits(
+                data.as_ptr(),
+                data.len(),
+                limits.max_buffer_size,
+                limits.max_pieces,
+                limits.max_decode_depth,
+                limits.max_decode_tokens,
+                limits.max_duplicate_filenames,
+                limits.max_directory_depth,
+            )
+        })
+    }
+
+    /// Reads and parses a `.torrent` file under explicit limits; unlike [`from_bytes_with_limits`], this also
+    /// enforces `max_buffer_size` (libtorrent applies that limit to files only).
+    ///
+    /// [`from_bytes_with_limits`]: Self::from_bytes_with_limits
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Libtorrent`](crate::Error) when the file is missing, invalid or exceeds a limit.
+    pub fn from_file_with_limits(
+        path: impl AsRef<Path>,
+        limits: &LoadTorrentLimits,
+    ) -> Result<Self> {
+        let p = cstring(&path.as_ref().to_string_lossy())?;
+        // SAFETY: p is a valid C string for the call.
+        Self::from_raw(unsafe {
+            sys::rlt_tinfo_from_file_limits(
+                p.as_ptr(),
+                limits.max_buffer_size,
+                limits.max_pieces,
+                limits.max_decode_depth,
+                limits.max_decode_tokens,
+                limits.max_duplicate_filenames,
+                limits.max_directory_depth,
+            )
+        })
     }
 
     /// Reads and parses a `.torrent` file.
@@ -308,6 +405,33 @@ impl TorrentInfo {
     pub fn make_magnet_uri(&self) -> String {
         // SAFETY: raw is live for &self.
         take_string(unsafe { sys::rlt_tinfo_make_magnet(self.raw) })
+    }
+
+    /// The collections this torrent belongs to (BEP 38, mutable torrents); jlibtorrent `collections()`.
+    ///
+    /// Both the `collections` key inside the info dictionary and the one outside of it are included.
+    pub fn collections(&self) -> Vec<String> {
+        // SAFETY: raw is live for &self and the index stays below the count.
+        unsafe {
+            (0..sys::rlt_tinfo_num_collections(self.raw))
+                .map(|i| take_string(sys::rlt_tinfo_collection(self.raw, i)))
+                .collect()
+        }
+    }
+
+    /// The info hashes of torrents with identical content (BEP 38, mutable torrents); jlibtorrent
+    /// `similarTorrents()`.
+    pub fn similar_torrents(&self) -> Vec<Sha1Hash> {
+        // SAFETY: raw is live for &self, the index stays below the count and out has the 20 bytes the call fills.
+        unsafe {
+            (0..sys::rlt_tinfo_num_similar_torrents(self.raw))
+                .filter_map(|i| {
+                    let mut out = [0u8; 20];
+                    (sys::rlt_tinfo_similar_torrent(self.raw, i, out.as_mut_ptr()) == 0)
+                        .then_some(Sha1Hash(out))
+                })
+                .collect()
+        }
     }
 
     /// The DHT bootstrap nodes (host, port) stored in the `.torrent`.

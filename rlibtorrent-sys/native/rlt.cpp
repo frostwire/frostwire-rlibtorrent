@@ -167,6 +167,63 @@ lt::tcp::endpoint make_endpoint(char const* host, int32_t port)
 
 } // namespace
 
+// libtorrent 2.1 removed torrent_file_with_hashes() (ABI < 4). This builds the same thing from the handle, like
+// jlibtorrent's torrent_file_with_hashes_ex: the info dictionary, the v2 piece layers the torrent has, its trackers
+// and web seeds, loaded back through load_torrent_buffer().
+namespace {
+lt::add_torrent_params torrent_file_with_hashes_ex(lt::torrent_handle const& th, lt::error_code& ec)
+{
+    std::shared_ptr<lt::torrent_info const> ti = th.torrent_file();
+    if (!ti || !ti->is_valid()) {
+        ec = lt::errors::torrent_missing_info;
+        return {};
+    }
+
+    lt::entry e;
+    auto const info = ti->info_section();
+    e["info"].preformatted().assign(info.data(), info.data() + info.size());
+
+    std::vector<lt::announce_entry> const trackers = th.trackers();
+    if (!trackers.empty()) {
+        e["announce"] = trackers.front().url;
+        lt::entry::list_type& tiers = e["announce-list"].list();
+        int tier = -1;
+        for (auto const& t : trackers) {
+            if (tiers.empty() || t.tier != tier) {
+                tiers.emplace_back(lt::entry::list_type());
+                tier = t.tier;
+            }
+            tiers.back().list().emplace_back(t.url);
+        }
+    }
+
+    std::set<std::string> const url_seeds = th.url_seeds();
+    if (!url_seeds.empty()) {
+        lt::entry::list_type& l = e["url-list"].list();
+        for (auto const& u : url_seeds) l.emplace_back(u);
+    }
+
+    if (ti->v2()) {
+        lt::file_storage const& fs = ti->layout();
+        std::vector<std::vector<lt::sha256_hash>> const layers = th.piece_layers();
+        lt::entry::dictionary_type& pl = e["piece layers"].dict();
+        for (lt::file_index_t f : fs.file_range()) {
+            int const i = static_cast<int>(f);
+            if (fs.pad_file_at(f) || fs.file_size(f) <= fs.piece_length()) continue;
+            if (i >= int(layers.size()) || int(layers[std::size_t(i)].size()) != fs.file_num_pieces(f)) continue;
+            std::string& layer = pl[fs.root(f).to_string()].string();
+            if (!layer.empty()) continue; // files with the same content share a root
+            for (auto const& h : layers[std::size_t(i)]) layer += h.to_string();
+        }
+        if (pl.empty()) e.dict().erase("piece layers");
+    }
+
+    std::vector<char> buf;
+    lt::bencode(std::back_inserter(buf), e);
+    return lt::load_torrent_buffer(buf, ec, lt::load_torrent_limits{});
+}
+} // namespace
+
 extern "C" {
 
 // ------------------------------------------------------------------------------------------------
@@ -294,6 +351,37 @@ rlt_tinfo* rlt_tinfo_from_buffer(const uint8_t* data, size_t len)
         lt::span<char const>(reinterpret_cast<char const*>(data), static_cast<std::ptrdiff_t>(len))));
     RLT_CATCH(nullptr)
 }
+rlt_tinfo* rlt_tinfo_from_file_limits(const char* path, int32_t max_buffer_size, int32_t max_pieces,
+                                      int32_t max_decode_depth, int32_t max_decode_tokens,
+                                      int32_t max_duplicate_filenames, int32_t max_directory_depth)
+{
+    RLT_TRY
+    lt::load_torrent_limits cfg;
+    cfg.max_buffer_size = max_buffer_size;
+    cfg.max_pieces = max_pieces;
+    cfg.max_decode_depth = max_decode_depth;
+    cfg.max_decode_tokens = max_decode_tokens;
+    cfg.max_duplicate_filenames = max_duplicate_filenames;
+    cfg.max_directory_depth = max_directory_depth;
+    return tinfo_from_params(lt::load_torrent_file(std::string(path), cfg));
+    RLT_CATCH(nullptr)
+}
+rlt_tinfo* rlt_tinfo_from_buffer_limits(const uint8_t* data, size_t len, int32_t max_buffer_size, int32_t max_pieces,
+                                        int32_t max_decode_depth, int32_t max_decode_tokens,
+                                        int32_t max_duplicate_filenames, int32_t max_directory_depth)
+{
+    RLT_TRY
+    lt::load_torrent_limits cfg;
+    cfg.max_buffer_size = max_buffer_size;
+    cfg.max_pieces = max_pieces;
+    cfg.max_decode_depth = max_decode_depth;
+    cfg.max_decode_tokens = max_decode_tokens;
+    cfg.max_duplicate_filenames = max_duplicate_filenames;
+    cfg.max_directory_depth = max_directory_depth;
+    return tinfo_from_params(lt::load_torrent_buffer(
+        lt::span<char const>(reinterpret_cast<char const*>(data), static_cast<std::ptrdiff_t>(len)), cfg));
+    RLT_CATCH(nullptr)
+}
 rlt_tinfo* rlt_tinfo_from_file(const char* path)
 {
     RLT_TRY return tinfo_from_params(lt::load_torrent_file(std::string(path))); RLT_CATCH(nullptr)
@@ -342,6 +430,20 @@ int32_t rlt_tinfo_tracker_tier(const rlt_tinfo* t, int32_t i)
 {
     size_t const k = static_cast<size_t>(i);
     return k < t->meta.tracker_tiers.size() ? t->meta.tracker_tiers[k] : 0;
+}
+int32_t rlt_tinfo_num_collections(const rlt_tinfo* t) { return static_cast<int32_t>(t->ti->collections().size()); }
+char* rlt_tinfo_collection(const rlt_tinfo* t, int32_t i)
+{
+    auto const v = t->ti->collections();
+    return dup_str(v.at(static_cast<size_t>(i)));
+}
+int32_t rlt_tinfo_num_similar_torrents(const rlt_tinfo* t) { return static_cast<int32_t>(t->ti->similar_torrents().size()); }
+int rlt_tinfo_similar_torrent(const rlt_tinfo* t, int32_t i, uint8_t* out20)
+{
+    auto const v = t->ti->similar_torrents();
+    if (i < 0 || static_cast<size_t>(i) >= v.size()) return -1;
+    std::memcpy(out20, v[static_cast<size_t>(i)].data(), 20);
+    return 0;
 }
 int32_t rlt_tinfo_num_web_seeds(const rlt_tinfo* t) { return static_cast<int32_t>(t->meta.url_seeds.size()); }
 char* rlt_tinfo_web_seed_url(const rlt_tinfo* t, int32_t i)
@@ -620,6 +722,15 @@ rlt_tinfo* rlt_torrent_tinfo(const rlt_torrent* t)
     auto ti = t->h.torrent_file();
     if (!ti) return nullptr;
     return new rlt_tinfo{ti, lt::add_torrent_params()};
+    RLT_CATCH(nullptr)
+}
+rlt_tinfo* rlt_torrent_tinfo_with_hashes(const rlt_torrent* t)
+{
+    RLT_TRY
+    lt::error_code ec;
+    lt::add_torrent_params p = torrent_file_with_hashes_ex(t->h, ec);
+    if (ec || !p.ti) return nullptr;
+    return tinfo_from_params(std::move(p));
     RLT_CATCH(nullptr)
 }
 int rlt_torrent_connect_peer(const rlt_torrent* t, const char* host, int32_t port, uint8_t flags, uint8_t source)

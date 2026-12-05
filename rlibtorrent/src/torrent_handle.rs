@@ -400,6 +400,18 @@ impl TorrentHandle {
         Ok((!p.is_null()).then(|| TorrentInfo::from_raw(p).expect("non-null")))
     }
 
+    /// A copy of the torrent's metadata that also holds the v2 piece layers; `None` until the metadata is
+    /// known (jlibtorrent `torrentFileWithHashes()`).
+    ///
+    /// [`torrent_info`](Self::torrent_info) leaves the layers out; they are needed to write a v2 or hybrid
+    /// `.torrent` from a session. Prefer saving resume data when you can, this copies the hashes.
+    pub fn torrent_file_with_hashes(&self) -> Result<Option<TorrentInfo>> {
+        self.ensure_valid()?;
+        // SAFETY: raw is live.
+        let p = unsafe { sys::rlt_torrent_tinfo_with_hashes(self.raw) };
+        Ok((!p.is_null()).then(|| TorrentInfo::from_raw(p).expect("non-null")))
+    }
+
     /// Connects to a peer now. `flags` are libtorrent's pex flags (0 for none), `source` its peer source.
     ///
     /// <!-- libtorrent:torrent_handle::connect_peer -->

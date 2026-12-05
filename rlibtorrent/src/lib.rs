@@ -99,7 +99,7 @@ pub use session::{
 };
 pub use settings::SettingsPack;
 pub use torrent_handle::{TorrentHandle, REANNOUNCE_HIGH_PRIORITY, REANNOUNCE_IGNORE_MIN_INTERVAL};
-pub use torrent_info::{FileEntry, TorrentInfo, Tracker};
+pub use torrent_info::{FileEntry, LoadTorrentLimits, TorrentInfo, Tracker};
 pub use torrent_status::{TorrentState, TorrentStatus};
 
 /// The libtorrent version this build is linked against, e.g. `"2.1.2.0"`.

@@ -201,3 +201,18 @@ fn test_removed_torrent_handles_fail_cleanly_and_threads_can_share_handles() {
     assert!(matches!(h.info_hash(), Err(Error::InvalidHandle)));
     assert!(!format!("{h:?}").is_empty());
 }
+
+/// `torrent_file_with_hashes` returns metadata with the same identity as `torrent_info`, rebuilt with the
+/// trackers and web seeds the live torrent holds (jlibtorrent `torrentFileWithHashes`).
+#[test]
+fn test_torrent_file_with_hashes_matches_the_torrent() {
+    let (_d, _s, h, _t) = setup();
+    h.add_tracker("http://tracker.invalid/announce", 0).unwrap();
+    h.add_url_seed("http://seed.invalid/files/").unwrap();
+    let plain = h.torrent_info().unwrap().unwrap();
+    let with = h.torrent_file_with_hashes().unwrap().unwrap();
+    assert_eq!(with.info_hash(), plain.info_hash());
+    assert_eq!(with.name(), plain.name());
+    assert_eq!(with.trackers().len(), 1);
+    assert_eq!(with.web_seeds().len(), 1);
+}
