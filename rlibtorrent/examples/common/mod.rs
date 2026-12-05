@@ -228,3 +228,57 @@ pub fn watch_until_finished(handle: &TorrentHandle, timeout: Duration) -> bool {
     }
     false
 }
+
+/// The directory the save/resume examples share: `<tmp>/rlibtorrent-example-session`. It is not removed, so
+/// the second example can read what the first one wrote.
+pub fn session_dir() -> PathBuf {
+    std::env::temp_dir().join("rlibtorrent-example-session")
+}
+
+/// Lower case hex of some bytes.
+pub fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Where a DHT example runs: on the real mainline DHT (`--public`) or on a private two-node network over
+/// loopback, which needs no internet and is the default.
+pub struct DhtNode {
+    /// The node the example talks through.
+    pub manager: SessionManager,
+    /// The second node of the private loopback network (kept alive while the example runs), `None` on the
+    /// public DHT.
+    pub peer: Option<SessionManager>,
+    /// True when the real DHT is used.
+    pub public: bool,
+}
+
+/// Starts a DHT node as selected on the command line: `--public` joins the real DHT through libtorrent's
+/// default bootstrap nodes and waits for the routing table to fill; otherwise a private loopback pair is
+/// used.
+pub fn dht_node_from_args() -> rlibtorrent::Result<DhtNode> {
+    if std::env::args().any(|a| a == "--public") {
+        let mut pack = SettingsPack::new();
+        pack.set_bool(settings::bools::ENABLE_DHT, true)?;
+        let manager = SessionManager::start(&pack)?;
+        println!("joining the public DHT (this can take a minute)...");
+        if !wait_until(Duration::from_secs(120), || manager.stats().dht_nodes >= 8) {
+            return Err(rlibtorrent::Error::Libtorrent(
+                "the DHT routing table stayed nearly empty: is the internet reachable?".into(),
+            ));
+        }
+        println!("routing table has {} nodes", manager.stats().dht_nodes);
+        Ok(DhtNode {
+            manager,
+            peer: None,
+            public: true,
+        })
+    } else {
+        println!("using a private two-node DHT over loopback (pass --public for the real DHT)");
+        let (manager, peer) = dht_pair()?;
+        Ok(DhtNode {
+            manager,
+            peer: Some(peer),
+            public: false,
+        })
+    }
+}

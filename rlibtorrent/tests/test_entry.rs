@@ -90,3 +90,18 @@ fn test_decode_prefix_reports_consumed_bytes() {
 fn test_with_on_a_non_dictionary_is_a_no_op() {
     assert_eq!(Entry::Int(1).with("a", Entry::Int(2)), Entry::Int(1));
 }
+
+/// `Display` renders every kind readably, nests, and falls back to hex for binary strings.
+#[test]
+fn test_display_renders_nested_entries_readably() {
+    assert_eq!(Entry::Int(-7).to_string(), "-7");
+    assert_eq!(Entry::string("hi").to_string(), "\"hi\"");
+    assert_eq!(Entry::Bytes(vec![1, 255]).to_string(), "0x01ff");
+    assert_eq!(Entry::List(vec![]).to_string(), "[]");
+    assert_eq!(Entry::dict().to_string(), "{}");
+    let nested = Entry::dict().with(
+        "a",
+        Entry::List(vec![Entry::dict().with("b", Entry::Int(1))]),
+    );
+    assert_eq!(nested.to_string(), "{\"a\": [{\"b\": 1}]}");
+}

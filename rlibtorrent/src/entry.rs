@@ -33,6 +33,57 @@ pub enum Entry {
     Dict(BTreeMap<Vec<u8>, Entry>),
 }
 
+/// A human readable rendering, for logs and examples: integers as numbers, byte strings as quoted text (or
+/// `0x` and hex when they are not UTF-8), lists as `[a, b]` and dictionaries as `{"key": value}`.
+///
+/// ```
+/// use rlibtorrent::Entry;
+///
+/// let e = Entry::dict()
+///     .with("n", Entry::Int(42))
+///     .with("raw", Entry::Bytes(vec![0xff, 0x00]))
+///     .with("l", Entry::List(vec![Entry::string("a"), Entry::Int(-1)]));
+/// assert_eq!(e.to_string(), r#"{"l": ["a", -1], "n": 42, "raw": 0xff00}"#);
+/// ```
+impl std::fmt::Display for Entry {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        fn bytes(f: &mut std::fmt::Formatter<'_>, b: &[u8]) -> std::fmt::Result {
+            match std::str::from_utf8(b) {
+                Ok(s) => write!(f, "{s:?}"),
+                Err(_) => {
+                    f.write_str("0x")?;
+                    b.iter().try_for_each(|x| write!(f, "{x:02x}"))
+                }
+            }
+        }
+        match self {
+            Entry::Int(i) => write!(f, "{i}"),
+            Entry::Bytes(b) => bytes(f, b),
+            Entry::List(l) => {
+                f.write_str("[")?;
+                for (i, e) in l.iter().enumerate() {
+                    if i > 0 {
+                        f.write_str(", ")?;
+                    }
+                    write!(f, "{e}")?;
+                }
+                f.write_str("]")
+            }
+            Entry::Dict(d) => {
+                f.write_str("{")?;
+                for (i, (k, v)) in d.iter().enumerate() {
+                    if i > 0 {
+                        f.write_str(", ")?;
+                    }
+                    bytes(f, k)?;
+                    write!(f, ": {v}")?;
+                }
+                f.write_str("}")
+            }
+        }
+    }
+}
+
 impl Entry {
     /// A byte string from text.
     pub fn string(s: &str) -> Entry {

@@ -79,7 +79,8 @@ examples: ## Build every example (CI does this; they are also built by `make tes
 
 # The examples that need no network (they use loopback). The ones that take arguments for the real network
 # are only built, never run, by CI.
-OFFLINE_EXAMPLES ?= create_torrent v1_vs_v2 download_from_file download_magnet monitor_alerts priorities
+OFFLINE_EXAMPLES ?= create_torrent v1_vs_v2 download_from_file download_magnet monitor_alerts priorities save_session resume_session \
+	dht_announce dht_immutable_item dht_mutable_item
 
 run-examples: ## Run the offline examples (loopback only)
 	@for e in $(OFFLINE_EXAMPLES); do \
