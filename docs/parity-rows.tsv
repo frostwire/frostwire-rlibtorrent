@@ -758,7 +758,7 @@ wrapper.TorrentHandle.status(boolean)	class	member	ported	rlibtorrent::TorrentHa
 wrapper.TorrentHandle.status(status_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::status
 wrapper.TorrentHandle.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.TorrentHandle.torrentFile()	class	member	ported	rlibtorrent::TorrentHandle::torrent_info
-wrapper.TorrentHandle.torrentFileWithHashes()	class	member	todo	
+wrapper.TorrentHandle.torrentFileWithHashes()	class	member	ported	rlibtorrent::TorrentHandle::torrent_file_with_hashes
 wrapper.TorrentHandle.trackers()	class	member	ported	rlibtorrent::TorrentHandle::trackers
 wrapper.TorrentHandle.unsetFlags(torrent_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::unset_flags
 wrapper.TorrentHandle.urlSeeds()	class	member	ported	rlibtorrent::TorrentHandle::url_seeds
@@ -775,7 +775,7 @@ wrapper.TorrentInfo.addUrlSeed(String)	class	member	n/a	a TorrentInfo is immutab
 wrapper.TorrentInfo.bdecode(byte[])	class	member	ported	rlibtorrent::Entry::decode
 wrapper.TorrentInfo.bencode()	class	member	ported	rlibtorrent::TorrentInfo::to_torrent_bytes
 wrapper.TorrentInfo.clearTrackers()	class	member	n/a	a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle
-wrapper.TorrentInfo.collections()	class	member	todo	
+wrapper.TorrentInfo.collections()	class	member	ported	rlibtorrent::TorrentInfo::collections
 wrapper.TorrentInfo.comment()	class	member	ported	rlibtorrent::TorrentInfo::comment
 wrapper.TorrentInfo.creationDate()	class	member	ported	rlibtorrent::TorrentInfo::creation_date
 wrapper.TorrentInfo.creator()	class	member	ported	rlibtorrent::TorrentInfo::creator
@@ -800,7 +800,7 @@ wrapper.TorrentInfo.pieceLength()	class	member	ported	rlibtorrent::TorrentInfo::
 wrapper.TorrentInfo.pieceSize(int)	class	member	ported	rlibtorrent::TorrentInfo::piece_size
 wrapper.TorrentInfo.pieceSizeForReq(int)	class	member	ported	rlibtorrent::TorrentInfo::piece_size_for_req
 wrapper.TorrentInfo.setWebSeeds(List<WebSeedEntry>)	class	member	n/a	a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle
-wrapper.TorrentInfo.similarTorrents()	class	member	todo	
+wrapper.TorrentInfo.similarTorrents()	class	member	ported	rlibtorrent::TorrentInfo::similar_torrents
 wrapper.TorrentInfo.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.TorrentInfo.swigParams()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.TorrentInfo.toEntry()	class	member	ported	rlibtorrent::TorrentInfo::metadata
@@ -1414,7 +1414,7 @@ swig.libtorrent_jni	swig	type	n/a	SWIG/JNI plumbing
 swig.list_files_listener	swig	type	n/a	Java callback interface; Rust uses closures
 swig.listen_failed_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.listen_succeeded_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
-swig.load_torrent_limits	swig	type	todo	
+swig.load_torrent_limits	swig	type	ported	rlibtorrent::LoadTorrentLimits
 swig.log_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.lsd_error_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.lsd_peer_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)

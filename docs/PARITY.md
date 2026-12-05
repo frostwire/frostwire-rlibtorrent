@@ -6,9 +6,9 @@ Statuses come from `tools/parity_status.tsv`. Regenerate with
 
 | status | rows |
 |---|---|
-| ported | 1258 |
+| ported | 1262 |
 | n/a | 276 |
-| todo | 17 |
+| todo | 13 |
 | total | 1551 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
@@ -775,7 +775,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentHandle.status(status_flags_t)` | class | ported | rlibtorrent::TorrentHandle::status |
 | `wrapper.TorrentHandle.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.TorrentHandle.torrentFile()` | class | ported | rlibtorrent::TorrentHandle::torrent_info |
-| `wrapper.TorrentHandle.torrentFileWithHashes()` | class | todo |  |
+| `wrapper.TorrentHandle.torrentFileWithHashes()` | class | ported | rlibtorrent::TorrentHandle::torrent_file_with_hashes |
 | `wrapper.TorrentHandle.trackers()` | class | ported | rlibtorrent::TorrentHandle::trackers |
 | `wrapper.TorrentHandle.unsetFlags(torrent_flags_t)` | class | ported | rlibtorrent::TorrentHandle::unset_flags |
 | `wrapper.TorrentHandle.urlSeeds()` | class | ported | rlibtorrent::TorrentHandle::url_seeds |
@@ -792,7 +792,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentInfo.bdecode(byte[])` | class | ported | rlibtorrent::Entry::decode |
 | `wrapper.TorrentInfo.bencode()` | class | ported | rlibtorrent::TorrentInfo::to_torrent_bytes |
 | `wrapper.TorrentInfo.clearTrackers()` | class | n/a | a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle |
-| `wrapper.TorrentInfo.collections()` | class | todo |  |
+| `wrapper.TorrentInfo.collections()` | class | ported | rlibtorrent::TorrentInfo::collections |
 | `wrapper.TorrentInfo.comment()` | class | ported | rlibtorrent::TorrentInfo::comment |
 | `wrapper.TorrentInfo.creationDate()` | class | ported | rlibtorrent::TorrentInfo::creation_date |
 | `wrapper.TorrentInfo.creator()` | class | ported | rlibtorrent::TorrentInfo::creator |
@@ -817,7 +817,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentInfo.pieceSize(int)` | class | ported | rlibtorrent::TorrentInfo::piece_size |
 | `wrapper.TorrentInfo.pieceSizeForReq(int)` | class | ported | rlibtorrent::TorrentInfo::piece_size_for_req |
 | `wrapper.TorrentInfo.setWebSeeds(List<WebSeedEntry>)` | class | n/a | a TorrentInfo is immutable metadata; add trackers, nodes and web seeds on AddTorrentParams or TorrentHandle |
-| `wrapper.TorrentInfo.similarTorrents()` | class | todo |  |
+| `wrapper.TorrentInfo.similarTorrents()` | class | ported | rlibtorrent::TorrentInfo::similar_torrents |
 | `wrapper.TorrentInfo.swig()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.TorrentInfo.swigParams()` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.TorrentInfo.toEntry()` | class | ported | rlibtorrent::TorrentInfo::metadata |
@@ -1431,7 +1431,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.list_files_listener` | swig | n/a | Java callback interface; Rust uses closures |
 | `swig.listen_failed_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.listen_succeeded_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
-| `swig.load_torrent_limits` | swig | todo |  |
+| `swig.load_torrent_limits` | swig | ported | rlibtorrent::LoadTorrentLimits |
 | `swig.log_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.lsd_error_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.lsd_peer_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
