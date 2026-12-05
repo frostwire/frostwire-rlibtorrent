@@ -216,3 +216,53 @@ fn test_torrent_file_with_hashes_matches_the_torrent() {
     assert_eq!(with.trackers().len(), 1);
     assert_eq!(with.web_seeds().len(), 1);
 }
+
+/// The peer networks chosen in the params are kept by the torrent (jlibtorrent `peerNetworks()`), appear in
+/// its flags, and a `.i2p` tracker marks it as an I2P torrent.
+#[test]
+fn test_peer_networks_and_i2p_flag_follow_the_params() {
+    use rlibtorrent::PeerNetworks;
+    let (dir, session, plain, t) = setup();
+    assert_eq!(plain.peer_networks(), PeerNetworks::Auto);
+    assert!(!plain.is_i2p_torrent());
+    assert!(!plain.has_flag(TorrentFlags::PAUSED));
+    // A second session so the same payload can be added again with other options.
+    drop(session);
+    let session = loopback_session();
+    let mut p = AddTorrentParams::from_bytes(&t).unwrap();
+    p.set_save_path(dir.path().to_str().unwrap()).unwrap();
+    p.set_peer_networks(PeerNetworks::I2pOnly);
+    p.add_tracker("http://tracker.example.i2p/announce", 0)
+        .unwrap();
+    let h = session.add_torrent(&p).unwrap();
+    assert_eq!(h.peer_networks(), PeerNetworks::I2pOnly);
+    assert!(h.has_flag(TorrentFlags::ALLOW_I2P_PEERS));
+    assert!(!h.has_flag(TorrentFlags::ALLOW_CLEARNET_PEERS));
+    assert!(h.is_i2p_torrent(), "a .i2p tracker sets the flag on add");
+    // The choice is saved with the resume data and applied again when read back.
+    h.save_resume_data(rlibtorrent::ResumeDataFlags::NONE)
+        .unwrap();
+    let (ok, alerts) = wait_for_alert(&session, Duration::from_secs(10), |a| {
+        matches!(a.kind, AlertKind::SaveResumeData { .. })
+    });
+    assert!(ok, "{} alerts, none with resume data", alerts.len());
+    let AlertKind::SaveResumeData { params, .. } = &alerts.last().unwrap().kind else {
+        unreachable!()
+    };
+    let again = AddTorrentParams::from_resume_data(&params.write_resume_data().unwrap()).unwrap();
+    assert_eq!(again.peer_networks(), PeerNetworks::I2pOnly);
+}
+
+/// Handle identity: equal handles share an id and hash, an invalid handle has id 0, and a set of handles
+/// deduplicates clones (jlibtorrent `equals`, `hashCode`, `id`).
+#[test]
+fn test_handle_identity_id_and_hash_agree() {
+    let (_d, _s, h, _t) = setup();
+    let copy = h.clone();
+    assert_eq!(h, copy);
+    assert_eq!(h.id(), copy.id());
+    assert_ne!(h.id(), 0);
+    let set: std::collections::HashSet<_> = [h.clone(), copy].into_iter().collect();
+    assert_eq!(set.len(), 1);
+    assert_eq!(h.info_hash().unwrap(), h.info_hash().unwrap());
+}

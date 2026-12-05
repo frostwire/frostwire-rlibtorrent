@@ -143,6 +143,7 @@ extern "C" {
     pub fn rlt_torrent_free(t: *mut rlt_torrent);
     pub fn rlt_torrent_is_valid(t: *const rlt_torrent) -> c_int;
     pub fn rlt_torrent_equals(a: *const rlt_torrent, b: *const rlt_torrent) -> c_int;
+    pub fn rlt_torrent_id(t: *const rlt_torrent) -> u32;
     pub fn rlt_torrent_info_hash(t: *const rlt_torrent) -> rlt_info_hash;
     pub fn rlt_torrent_status_get(
         t: *const rlt_torrent,

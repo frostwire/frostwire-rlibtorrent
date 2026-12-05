@@ -903,3 +903,19 @@ swig.bloom_filter_128	ported	rlibtorrent::bloom_filter::BloomFilter128
 swig.bloom_filter_256	ported	rlibtorrent::bloom_filter::BloomFilter256
 swig.ip_interface	ported	rlibtorrent::enum_net::IpInterface
 swig.ip_route	ported	rlibtorrent::enum_net::IpRoute
+PeerNetworks	ported	rlibtorrent::PeerNetworks
+PeerNetworks#*	ported	rlibtorrent::PeerNetworks
+TorrentFlags#ALLOW_I2P_PEERS	ported	rlibtorrent::TorrentFlags::ALLOW_I2P_PEERS
+TorrentFlags#ALLOW_CLEARNET_PEERS	ported	rlibtorrent::TorrentFlags::ALLOW_CLEARNET_PEERS
+TorrentFlags#I2P_TORRENT	ported	rlibtorrent::TorrentFlags::I2P_TORRENT
+TorrentFlags#DISABLE_V1_HASHES	ported	rlibtorrent::TorrentFlags::DISABLE_V1_HASHES
+TorrentFlags#has	ported	rlibtorrent::TorrentFlags::contains
+AddTorrentParams#peerNetworks	ported	rlibtorrent::AddTorrentParams::peer_networks / set_peer_networks
+TorrentHandle#peerNetworks	ported	rlibtorrent::TorrentHandle::peer_networks
+TorrentHandle#hasFlag	ported	rlibtorrent::TorrentHandle::has_flag
+TorrentHandle#isI2pTorrent	ported	rlibtorrent::TorrentHandle::is_i2p_torrent
+TorrentHandle#infoHashes	ported	rlibtorrent::TorrentHandle::info_hash
+TorrentHandle#id	ported	rlibtorrent::TorrentHandle::id
+TorrentHandle#equals	ported	rlibtorrent::TorrentHandle (PartialEq, Eq)
+TorrentHandle#hashCode	ported	rlibtorrent::TorrentHandle (Hash)
+TorrentHandle#connectPeer	ported	rlibtorrent::TorrentHandle::connect_peer / connect_i2p_peer

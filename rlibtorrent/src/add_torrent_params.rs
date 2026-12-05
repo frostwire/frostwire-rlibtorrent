@@ -4,6 +4,7 @@ use crate::error::{Error, Result};
 use crate::ffi_util::{check, check_ptr, cstring, take_bytes, take_string};
 use crate::flags::TorrentFlags;
 use crate::info_hash::InfoHash;
+use crate::peer_networks::PeerNetworks;
 use crate::torrent_info::TorrentInfo;
 use rlibtorrent_sys as sys;
 use std::path::Path;
@@ -282,6 +283,28 @@ impl AddTorrentParams {
                 })
                 .collect()
         }
+    }
+
+    /// Which peer networks the torrent may use, as set by [`set_peer_networks`](Self::set_peer_networks) or the
+    /// flags (jlibtorrent `peerNetworks()`); [`PeerNetworks::Auto`] when neither network flag is set.
+    pub fn peer_networks(&self) -> PeerNetworks {
+        PeerNetworks::from_flags(self.flags())
+    }
+
+    /// Chooses which peer networks the torrent may use: I2P only, clearnet only, both, or the automatic
+    /// policy (jlibtorrent `peerNetworks(PeerNetworks)`). Every other flag is kept. The choice is final once the
+    /// torrent is added, and it is saved in resume data.
+    ///
+    /// ```
+    /// use rlibtorrent::{AddTorrentParams, PeerNetworks};
+    ///
+    /// let mut p = AddTorrentParams::new();
+    /// p.set_peer_networks(PeerNetworks::I2pOnly);
+    /// assert_eq!(p.peer_networks(), PeerNetworks::I2pOnly);
+    /// ```
+    pub fn set_peer_networks(&mut self, networks: PeerNetworks) -> &mut Self {
+        let flags = networks.apply_to(self.flags());
+        self.set_flags(flags)
     }
 
     /// Per-torrent limits: upload and download rate in bytes/s (-1 unlimited), connections, upload slots.

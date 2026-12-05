@@ -20,8 +20,8 @@ wrapper.AddTorrentParams.maxUploads(int)	class	member	ported	rlibtorrent::AddTor
 wrapper.AddTorrentParams.name()	class	member	ported	rlibtorrent::AddTorrentParams::name / set_name
 wrapper.AddTorrentParams.name(String)	class	member	ported	rlibtorrent::AddTorrentParams::name / set_name
 wrapper.AddTorrentParams.parseMagnetUri(String)	class	member	ported	rlibtorrent::AddTorrentParams::from_magnet
-wrapper.AddTorrentParams.peerNetworks()	class	member	todo	
-wrapper.AddTorrentParams.peerNetworks(PeerNetworks)	class	member	todo	
+wrapper.AddTorrentParams.peerNetworks()	class	member	ported	rlibtorrent::AddTorrentParams::peer_networks / set_peer_networks
+wrapper.AddTorrentParams.peerNetworks(PeerNetworks)	class	member	ported	rlibtorrent::AddTorrentParams::peer_networks / set_peer_networks
 wrapper.AddTorrentParams.peers()	class	member	ported	rlibtorrent::AddTorrentParams::add_peer
 wrapper.AddTorrentParams.peers(List<TcpEndpoint>)	class	member	ported	rlibtorrent::AddTorrentParams::add_peer
 wrapper.AddTorrentParams.piecePriorities(Priority[])	class	member	ported	rlibtorrent::AddTorrentParams::set_piece_priorities
@@ -293,13 +293,13 @@ wrapper.PeerInfo.source()	class	member	ported	rlibtorrent::PeerInfo::source
 wrapper.PeerInfo.totalDownload()	class	member	ported	rlibtorrent::PeerInfo::total_download
 wrapper.PeerInfo.totalUpload()	class	member	ported	rlibtorrent::PeerInfo::total_upload
 wrapper.PeerInfo.upSpeed()	class	member	ported	rlibtorrent::PeerInfo::up_speed
-wrapper.PeerNetworks	enum	type	todo	
-wrapper.PeerNetworks.allowsClearnet()	enum	member	todo	
-wrapper.PeerNetworks.allowsI2p()	enum	member	todo	
-wrapper.PeerNetworks.applyTo(torrent_flags_t)	enum	member	todo	
-wrapper.PeerNetworks.flags()	enum	member	todo	
-wrapper.PeerNetworks.fromFlags(torrent_flags_t)	enum	member	todo	
-wrapper.PeerNetworks.of(boolean,boolean)	enum	member	todo	
+wrapper.PeerNetworks	enum	type	ported	rlibtorrent::PeerNetworks
+wrapper.PeerNetworks.allowsClearnet()	enum	member	ported	rlibtorrent::PeerNetworks
+wrapper.PeerNetworks.allowsI2p()	enum	member	ported	rlibtorrent::PeerNetworks
+wrapper.PeerNetworks.applyTo(torrent_flags_t)	enum	member	ported	rlibtorrent::PeerNetworks
+wrapper.PeerNetworks.flags()	enum	member	ported	rlibtorrent::PeerNetworks
+wrapper.PeerNetworks.fromFlags(torrent_flags_t)	enum	member	ported	rlibtorrent::PeerNetworks
+wrapper.PeerNetworks.of(boolean,boolean)	enum	member	ported	rlibtorrent::PeerNetworks
 wrapper.PeerRequest	class	type	ported	rlibtorrent::files::PeerRequest
 wrapper.PeerRequest.PeerRequest(peer_request)	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.PeerRequest.length()	class	member	ported	rlibtorrent::files::PeerRequest::length
@@ -746,16 +746,16 @@ wrapper.TorrentBuilder.trackers()	class	member	ported	rlibtorrent::CreateTorrent
 wrapper.TorrentBuilder.urlSeeds()	class	member	ported	rlibtorrent::CreateTorrent::web_seeds
 wrapper.TorrentFlags	class	type	ported	rlibtorrent::TorrentFlags
 wrapper.TorrentFlags.ALL	class	member	ported	rlibtorrent::TorrentFlags::ALL
-wrapper.TorrentFlags.ALLOW_CLEARNET_PEERS	class	member	todo	
-wrapper.TorrentFlags.ALLOW_I2P_PEERS	class	member	todo	
+wrapper.TorrentFlags.ALLOW_CLEARNET_PEERS	class	member	ported	rlibtorrent::TorrentFlags::ALLOW_CLEARNET_PEERS
+wrapper.TorrentFlags.ALLOW_I2P_PEERS	class	member	ported	rlibtorrent::TorrentFlags::ALLOW_I2P_PEERS
 wrapper.TorrentFlags.APPLY_IP_FILTER	class	member	ported	rlibtorrent::TorrentFlags::APPLY_IP_FILTER
 wrapper.TorrentFlags.AUTO_MANAGED	class	member	ported	rlibtorrent::TorrentFlags::AUTO_MANAGED
 wrapper.TorrentFlags.DISABLE_DHT	class	member	ported	rlibtorrent::TorrentFlags::DISABLE_DHT
 wrapper.TorrentFlags.DISABLE_LSD	class	member	ported	rlibtorrent::TorrentFlags::DISABLE_LSD
 wrapper.TorrentFlags.DISABLE_PEX	class	member	ported	rlibtorrent::TorrentFlags::DISABLE_PEX
-wrapper.TorrentFlags.DISABLE_V1_HASHES	class	member	todo	
+wrapper.TorrentFlags.DISABLE_V1_HASHES	class	member	ported	rlibtorrent::TorrentFlags::DISABLE_V1_HASHES
 wrapper.TorrentFlags.DUPLICATE_IS_ERROR	class	member	ported	rlibtorrent::TorrentFlags::DUPLICATE_IS_ERROR
-wrapper.TorrentFlags.I2P_TORRENT	class	member	todo	
+wrapper.TorrentFlags.I2P_TORRENT	class	member	ported	rlibtorrent::TorrentFlags::I2P_TORRENT
 wrapper.TorrentFlags.NEED_SAVE_RESUME	class	member	ported	rlibtorrent::TorrentFlags::NEED_SAVE_RESUME
 wrapper.TorrentFlags.PAUSED	class	member	ported	rlibtorrent::TorrentFlags::PAUSED
 wrapper.TorrentFlags.SEED_MODE	class	member	ported	rlibtorrent::TorrentFlags::SEED_MODE
@@ -765,7 +765,7 @@ wrapper.TorrentFlags.STOP_WHEN_READY	class	member	ported	rlibtorrent::TorrentFla
 wrapper.TorrentFlags.SUPER_SEEDING	class	member	ported	rlibtorrent::TorrentFlags::SUPER_SEEDING
 wrapper.TorrentFlags.UPDATE_SUBSCRIBE	class	member	ported	rlibtorrent::TorrentFlags::UPDATE_SUBSCRIBE
 wrapper.TorrentFlags.UPLOAD_MODE	class	member	ported	rlibtorrent::TorrentFlags::UPLOAD_MODE
-wrapper.TorrentFlags.has(torrent_flags_t,torrent_flags_t)	class	member	todo	
+wrapper.TorrentFlags.has(torrent_flags_t,torrent_flags_t)	class	member	ported	rlibtorrent::TorrentFlags::contains
 wrapper.TorrentHandle	class	type	ported	rlibtorrent::TorrentHandle
 wrapper.TorrentHandle.ALERT_WHEN_AVAILABLE	class	member	ported	rlibtorrent::TorrentHandle::set_piece_deadline
 wrapper.TorrentHandle.FLUSH_DISK_CACHE	class	member	ported	rlibtorrent::ResumeDataFlags::FLUSH_DISK_CACHE
@@ -789,9 +789,9 @@ wrapper.TorrentHandle.addPiece(int,byte[],add_piece_flags_t)	class	member	ported
 wrapper.TorrentHandle.addTracker(AnnounceEntry)	class	member	ported	rlibtorrent::TorrentHandle::add_tracker
 wrapper.TorrentHandle.addUrlSeed(String)	class	member	ported	rlibtorrent::TorrentHandle::add_url_seed
 wrapper.TorrentHandle.clearPieceDeadlines()	class	member	ported	rlibtorrent::TorrentHandle::clear_piece_deadlines
-wrapper.TorrentHandle.connectPeer(Sha256Hash)	class	member	todo	
-wrapper.TorrentHandle.connectPeer(TcpEndpoint)	class	member	todo	
-wrapper.TorrentHandle.equals(Object)	class	member	todo	
+wrapper.TorrentHandle.connectPeer(Sha256Hash)	class	member	ported	rlibtorrent::TorrentHandle::connect_peer / connect_i2p_peer
+wrapper.TorrentHandle.connectPeer(TcpEndpoint)	class	member	ported	rlibtorrent::TorrentHandle::connect_peer / connect_i2p_peer
+wrapper.TorrentHandle.equals(Object)	class	member	ported	rlibtorrent::TorrentHandle (PartialEq, Eq)
 wrapper.TorrentHandle.filePriorities()	class	member	ported	rlibtorrent::TorrentHandle::file_priorities
 wrapper.TorrentHandle.filePriority(int)	class	member	ported	rlibtorrent::TorrentHandle::file_priority
 wrapper.TorrentHandle.filePriority(int,Priority)	class	member	ported	rlibtorrent::TorrentHandle::file_priority
@@ -808,14 +808,14 @@ wrapper.TorrentHandle.forceRecheck()	class	member	ported	rlibtorrent::TorrentHan
 wrapper.TorrentHandle.getDownloadLimit()	class	member	ported	rlibtorrent::TorrentHandle::download_limit
 wrapper.TorrentHandle.getDownloadQueue()	class	member	ported	rlibtorrent::TorrentHandle::post_download_queue
 wrapper.TorrentHandle.getUploadLimit()	class	member	ported	rlibtorrent::TorrentHandle::upload_limit
-wrapper.TorrentHandle.hasFlag(torrent_flags_t)	class	member	todo	
-wrapper.TorrentHandle.hashCode()	class	member	todo	
+wrapper.TorrentHandle.hasFlag(torrent_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::has_flag
+wrapper.TorrentHandle.hashCode()	class	member	ported	rlibtorrent::TorrentHandle (Hash)
 wrapper.TorrentHandle.havePiece(int)	class	member	ported	rlibtorrent::TorrentHandle::have_piece
-wrapper.TorrentHandle.id()	class	member	todo	
+wrapper.TorrentHandle.id()	class	member	ported	rlibtorrent::TorrentHandle::id
 wrapper.TorrentHandle.inSession()	class	member	ported	rlibtorrent::TorrentHandle::in_session
 wrapper.TorrentHandle.infoHash()	class	member	ported	rlibtorrent::TorrentHandle::info_hash
-wrapper.TorrentHandle.infoHashes()	class	member	todo	
-wrapper.TorrentHandle.isI2pTorrent()	class	member	todo	
+wrapper.TorrentHandle.infoHashes()	class	member	ported	rlibtorrent::TorrentHandle::info_hash
+wrapper.TorrentHandle.isI2pTorrent()	class	member	ported	rlibtorrent::TorrentHandle::is_i2p_torrent
 wrapper.TorrentHandle.isValid()	class	member	ported	rlibtorrent::TorrentHandle::is_valid
 wrapper.TorrentHandle.makeMagnetUri()	class	member	ported	rlibtorrent::TorrentHandle::make_magnet_uri
 wrapper.TorrentHandle.moveStorage(String)	class	member	ported	rlibtorrent::TorrentHandle::move_storage
@@ -824,7 +824,7 @@ wrapper.TorrentHandle.name()	class	member	ported	rlibtorrent::TorrentHandle::sta
 wrapper.TorrentHandle.needSaveResumeData()	class	member	ported	rlibtorrent::TorrentHandle::need_save_resume_data
 wrapper.TorrentHandle.pause()	class	member	ported	rlibtorrent::TorrentHandle::pause
 wrapper.TorrentHandle.peerInfo()	class	member	ported	rlibtorrent::TorrentHandle::post_peer_info
-wrapper.TorrentHandle.peerNetworks()	class	member	todo	
+wrapper.TorrentHandle.peerNetworks()	class	member	ported	rlibtorrent::TorrentHandle::peer_networks
 wrapper.TorrentHandle.pieceAvailability()	class	member	ported	rlibtorrent::TorrentHandle::post_piece_availability
 wrapper.TorrentHandle.piecePriorities()	class	member	ported	rlibtorrent::TorrentHandle::piece_priorities
 wrapper.TorrentHandle.piecePriority(int)	class	member	ported	rlibtorrent::TorrentHandle::piece_priority

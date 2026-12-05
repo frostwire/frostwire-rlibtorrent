@@ -4,6 +4,7 @@ use crate::error::{Error, Result};
 use crate::ffi_util::{check, check_ptr, cstring, take_bytes, take_string};
 use crate::flags::{PauseFlags, ResumeDataFlags, StatusFlags, TorrentFlags};
 use crate::info_hash::InfoHash;
+use crate::peer_networks::PeerNetworks;
 use crate::torrent_info::{TorrentInfo, Tracker};
 use crate::torrent_status::TorrentStatus;
 use rlibtorrent_sys as sys;
@@ -994,6 +995,31 @@ impl TorrentHandle {
         check(unsafe { sys::rlt_torrent_clear_piece_deadlines(self.raw) })
     }
 
+    /// True when every bit of `flag` is set on the torrent right now; false for an invalid handle (jlibtorrent
+    /// `hasFlag`).
+    pub fn has_flag(&self, flag: TorrentFlags) -> bool {
+        self.flags().is_ok_and(|f| f.contains(flag))
+    }
+
+    /// True when libtorrent has the torrent flagged as an I2P torrent (jlibtorrent `isI2pTorrent`).
+    pub fn is_i2p_torrent(&self) -> bool {
+        self.has_flag(TorrentFlags::I2P_TORRENT)
+    }
+
+    /// Which peer networks the torrent was added with (jlibtorrent `peerNetworks`); [`PeerNetworks::Auto`]
+    /// when none was chosen, and for an invalid handle. The choice cannot be changed on a running torrent.
+    pub fn peer_networks(&self) -> PeerNetworks {
+        self.flags()
+            .map_or(PeerNetworks::Auto, PeerNetworks::from_flags)
+    }
+
+    /// A number that identifies the torrent in its session for as long as it is in it, the same for every
+    /// handle to it; 0 for an invalid handle (jlibtorrent `id`). It is what equality and hashing use.
+    pub fn id(&self) -> u32 {
+        // SAFETY: raw is live.
+        unsafe { sys::rlt_torrent_id(self.raw) }
+    }
+
     /// Connects to an I2P peer given the SHA-256 hash of its destination (see `Session` I2P settings).
     pub fn connect_i2p_peer(&self, destination_hash: &[u8; 32], source: u8) -> Result<()> {
         self.ensure_valid()?;
@@ -1045,6 +1071,12 @@ impl PartialEq for TorrentHandle {
 }
 
 impl Eq for TorrentHandle {}
+
+impl std::hash::Hash for TorrentHandle {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.id().hash(state);
+    }
+}
 
 impl Drop for TorrentHandle {
     fn drop(&mut self) {

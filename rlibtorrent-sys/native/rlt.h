@@ -277,6 +277,8 @@ rlt_torrent* rlt_torrent_clone(const rlt_torrent* t);
 void rlt_torrent_free(rlt_torrent* t);
 int rlt_torrent_is_valid(const rlt_torrent* t);
 int rlt_torrent_equals(const rlt_torrent* a, const rlt_torrent* b);
+/** libtorrent's torrent_handle::id(): identifies the torrent inside its session, 0 for an invalid handle. */
+uint32_t rlt_torrent_id(const rlt_torrent* t);
 rlt_info_hash rlt_torrent_info_hash(const rlt_torrent* t);
 
 int rlt_torrent_status_get(const rlt_torrent* t, uint32_t flags, rlt_torrent_status* out);

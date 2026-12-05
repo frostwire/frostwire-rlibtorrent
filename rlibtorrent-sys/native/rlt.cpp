@@ -697,6 +697,7 @@ rlt_torrent* rlt_torrent_clone(const rlt_torrent* t)
 void rlt_torrent_free(rlt_torrent* t) { delete t; }
 int rlt_torrent_is_valid(const rlt_torrent* t) { return t->h.is_valid() ? 1 : 0; }
 int rlt_torrent_equals(const rlt_torrent* a, const rlt_torrent* b) { return a->h == b->h ? 1 : 0; }
+uint32_t rlt_torrent_id(const rlt_torrent* t) { return t->h.id(); }
 rlt_info_hash rlt_torrent_info_hash(const rlt_torrent* t)
 {
     RLT_TRY return to_info_hash(t->h.info_hashes()); RLT_CATCH(rlt_info_hash{})

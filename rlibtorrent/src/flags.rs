@@ -215,6 +215,18 @@ flag_type! {
         /// <!-- libtorrent:torrent_flags::disable_v1_hashes -->
         /// For hybrid (v1+v2) torrents, skip SHA-1 (v1) piece hash validation and only verify SHA-256 (v2) hashes. Saves CPU and disk I/O by avoiding the read-back required to compute v1 hashes for incomplete pieces, when v2 validation alone is sufficient. Has no effect on v1-only or v2-only torrents. Cannot be changed after the torrent is added.
         DISABLE_V1_HASHES = 25,
+        /// The torrent may use I2P peers (jlibtorrent `TorrentFlags.ALLOW_I2P_PEERS`).
+        ///
+        /// Together with [`ALLOW_CLEARNET_PEERS`](Self::ALLOW_CLEARNET_PEERS) it selects the peer networks of one
+        /// torrent: only this flag means I2P only, only the clearnet flag means clearnet only, both mean mixed,
+        /// none means automatic (see [`I2P_TORRENT`](Self::I2P_TORRENT)). When either is set they take
+        /// precedence over `I2P_TORRENT` and the `allow_i2p_mixed` setting. It can only be set when the torrent
+        /// is added; prefer [`PeerNetworks`](crate::PeerNetworks) to combining the flags by hand.
+        ALLOW_I2P_PEERS = 26,
+        /// The torrent may use clearnet peers: everything that is not I2P (TCP, uTP, WebRTC, web seeds, the DHT,
+        /// local service discovery and non-I2P trackers). See [`ALLOW_I2P_PEERS`](Self::ALLOW_I2P_PEERS); like
+        /// it, it can only be set when the torrent is added (jlibtorrent `TorrentFlags.ALLOW_CLEARNET_PEERS`).
+        ALLOW_CLEARNET_PEERS = 27,
     }
 }
 

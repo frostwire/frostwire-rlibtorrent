@@ -6,9 +6,9 @@ Statuses come from `tools/parity_status.tsv`. Regenerate with
 
 | status | rows |
 |---|---|
-| ported | 1316 |
+| ported | 1339 |
 | n/a | 280 |
-| todo | 63 |
+| todo | 40 |
 | total | 1659 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
@@ -37,8 +37,8 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.AddTorrentParams.name()` | class | ported | rlibtorrent::AddTorrentParams::name / set_name |
 | `wrapper.AddTorrentParams.name(String)` | class | ported | rlibtorrent::AddTorrentParams::name / set_name |
 | `wrapper.AddTorrentParams.parseMagnetUri(String)` | class | ported | rlibtorrent::AddTorrentParams::from_magnet |
-| `wrapper.AddTorrentParams.peerNetworks()` | class | todo |  |
-| `wrapper.AddTorrentParams.peerNetworks(PeerNetworks)` | class | todo |  |
+| `wrapper.AddTorrentParams.peerNetworks()` | class | ported | rlibtorrent::AddTorrentParams::peer_networks / set_peer_networks |
+| `wrapper.AddTorrentParams.peerNetworks(PeerNetworks)` | class | ported | rlibtorrent::AddTorrentParams::peer_networks / set_peer_networks |
 | `wrapper.AddTorrentParams.peers()` | class | ported | rlibtorrent::AddTorrentParams::add_peer |
 | `wrapper.AddTorrentParams.peers(List<TcpEndpoint>)` | class | ported | rlibtorrent::AddTorrentParams::add_peer |
 | `wrapper.AddTorrentParams.piecePriorities(Priority[])` | class | ported | rlibtorrent::AddTorrentParams::set_piece_priorities |
@@ -310,13 +310,13 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.PeerInfo.totalDownload()` | class | ported | rlibtorrent::PeerInfo::total_download |
 | `wrapper.PeerInfo.totalUpload()` | class | ported | rlibtorrent::PeerInfo::total_upload |
 | `wrapper.PeerInfo.upSpeed()` | class | ported | rlibtorrent::PeerInfo::up_speed |
-| `wrapper.PeerNetworks` | enum | todo |  |
-| `wrapper.PeerNetworks.allowsClearnet()` | enum | todo |  |
-| `wrapper.PeerNetworks.allowsI2p()` | enum | todo |  |
-| `wrapper.PeerNetworks.applyTo(torrent_flags_t)` | enum | todo |  |
-| `wrapper.PeerNetworks.flags()` | enum | todo |  |
-| `wrapper.PeerNetworks.fromFlags(torrent_flags_t)` | enum | todo |  |
-| `wrapper.PeerNetworks.of(boolean,boolean)` | enum | todo |  |
+| `wrapper.PeerNetworks` | enum | ported | rlibtorrent::PeerNetworks |
+| `wrapper.PeerNetworks.allowsClearnet()` | enum | ported | rlibtorrent::PeerNetworks |
+| `wrapper.PeerNetworks.allowsI2p()` | enum | ported | rlibtorrent::PeerNetworks |
+| `wrapper.PeerNetworks.applyTo(torrent_flags_t)` | enum | ported | rlibtorrent::PeerNetworks |
+| `wrapper.PeerNetworks.flags()` | enum | ported | rlibtorrent::PeerNetworks |
+| `wrapper.PeerNetworks.fromFlags(torrent_flags_t)` | enum | ported | rlibtorrent::PeerNetworks |
+| `wrapper.PeerNetworks.of(boolean,boolean)` | enum | ported | rlibtorrent::PeerNetworks |
 | `wrapper.PeerRequest` | class | ported | rlibtorrent::files::PeerRequest |
 | `wrapper.PeerRequest.PeerRequest(peer_request)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.PeerRequest.length()` | class | ported | rlibtorrent::files::PeerRequest::length |
@@ -763,16 +763,16 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentBuilder.urlSeeds()` | class | ported | rlibtorrent::CreateTorrent::web_seeds |
 | `wrapper.TorrentFlags` | class | ported | rlibtorrent::TorrentFlags |
 | `wrapper.TorrentFlags.ALL` | class | ported | rlibtorrent::TorrentFlags::ALL |
-| `wrapper.TorrentFlags.ALLOW_CLEARNET_PEERS` | class | todo |  |
-| `wrapper.TorrentFlags.ALLOW_I2P_PEERS` | class | todo |  |
+| `wrapper.TorrentFlags.ALLOW_CLEARNET_PEERS` | class | ported | rlibtorrent::TorrentFlags::ALLOW_CLEARNET_PEERS |
+| `wrapper.TorrentFlags.ALLOW_I2P_PEERS` | class | ported | rlibtorrent::TorrentFlags::ALLOW_I2P_PEERS |
 | `wrapper.TorrentFlags.APPLY_IP_FILTER` | class | ported | rlibtorrent::TorrentFlags::APPLY_IP_FILTER |
 | `wrapper.TorrentFlags.AUTO_MANAGED` | class | ported | rlibtorrent::TorrentFlags::AUTO_MANAGED |
 | `wrapper.TorrentFlags.DISABLE_DHT` | class | ported | rlibtorrent::TorrentFlags::DISABLE_DHT |
 | `wrapper.TorrentFlags.DISABLE_LSD` | class | ported | rlibtorrent::TorrentFlags::DISABLE_LSD |
 | `wrapper.TorrentFlags.DISABLE_PEX` | class | ported | rlibtorrent::TorrentFlags::DISABLE_PEX |
-| `wrapper.TorrentFlags.DISABLE_V1_HASHES` | class | todo |  |
+| `wrapper.TorrentFlags.DISABLE_V1_HASHES` | class | ported | rlibtorrent::TorrentFlags::DISABLE_V1_HASHES |
 | `wrapper.TorrentFlags.DUPLICATE_IS_ERROR` | class | ported | rlibtorrent::TorrentFlags::DUPLICATE_IS_ERROR |
-| `wrapper.TorrentFlags.I2P_TORRENT` | class | todo |  |
+| `wrapper.TorrentFlags.I2P_TORRENT` | class | ported | rlibtorrent::TorrentFlags::I2P_TORRENT |
 | `wrapper.TorrentFlags.NEED_SAVE_RESUME` | class | ported | rlibtorrent::TorrentFlags::NEED_SAVE_RESUME |
 | `wrapper.TorrentFlags.PAUSED` | class | ported | rlibtorrent::TorrentFlags::PAUSED |
 | `wrapper.TorrentFlags.SEED_MODE` | class | ported | rlibtorrent::TorrentFlags::SEED_MODE |
@@ -782,7 +782,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentFlags.SUPER_SEEDING` | class | ported | rlibtorrent::TorrentFlags::SUPER_SEEDING |
 | `wrapper.TorrentFlags.UPDATE_SUBSCRIBE` | class | ported | rlibtorrent::TorrentFlags::UPDATE_SUBSCRIBE |
 | `wrapper.TorrentFlags.UPLOAD_MODE` | class | ported | rlibtorrent::TorrentFlags::UPLOAD_MODE |
-| `wrapper.TorrentFlags.has(torrent_flags_t,torrent_flags_t)` | class | todo |  |
+| `wrapper.TorrentFlags.has(torrent_flags_t,torrent_flags_t)` | class | ported | rlibtorrent::TorrentFlags::contains |
 | `wrapper.TorrentHandle` | class | ported | rlibtorrent::TorrentHandle |
 | `wrapper.TorrentHandle.ALERT_WHEN_AVAILABLE` | class | ported | rlibtorrent::TorrentHandle::set_piece_deadline |
 | `wrapper.TorrentHandle.FLUSH_DISK_CACHE` | class | ported | rlibtorrent::ResumeDataFlags::FLUSH_DISK_CACHE |
@@ -806,9 +806,9 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentHandle.addTracker(AnnounceEntry)` | class | ported | rlibtorrent::TorrentHandle::add_tracker |
 | `wrapper.TorrentHandle.addUrlSeed(String)` | class | ported | rlibtorrent::TorrentHandle::add_url_seed |
 | `wrapper.TorrentHandle.clearPieceDeadlines()` | class | ported | rlibtorrent::TorrentHandle::clear_piece_deadlines |
-| `wrapper.TorrentHandle.connectPeer(Sha256Hash)` | class | todo |  |
-| `wrapper.TorrentHandle.connectPeer(TcpEndpoint)` | class | todo |  |
-| `wrapper.TorrentHandle.equals(Object)` | class | todo |  |
+| `wrapper.TorrentHandle.connectPeer(Sha256Hash)` | class | ported | rlibtorrent::TorrentHandle::connect_peer / connect_i2p_peer |
+| `wrapper.TorrentHandle.connectPeer(TcpEndpoint)` | class | ported | rlibtorrent::TorrentHandle::connect_peer / connect_i2p_peer |
+| `wrapper.TorrentHandle.equals(Object)` | class | ported | rlibtorrent::TorrentHandle (PartialEq, Eq) |
 | `wrapper.TorrentHandle.filePriorities()` | class | ported | rlibtorrent::TorrentHandle::file_priorities |
 | `wrapper.TorrentHandle.filePriority(int)` | class | ported | rlibtorrent::TorrentHandle::file_priority |
 | `wrapper.TorrentHandle.filePriority(int,Priority)` | class | ported | rlibtorrent::TorrentHandle::file_priority |
@@ -825,14 +825,14 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentHandle.getDownloadLimit()` | class | ported | rlibtorrent::TorrentHandle::download_limit |
 | `wrapper.TorrentHandle.getDownloadQueue()` | class | ported | rlibtorrent::TorrentHandle::post_download_queue |
 | `wrapper.TorrentHandle.getUploadLimit()` | class | ported | rlibtorrent::TorrentHandle::upload_limit |
-| `wrapper.TorrentHandle.hasFlag(torrent_flags_t)` | class | todo |  |
-| `wrapper.TorrentHandle.hashCode()` | class | todo |  |
+| `wrapper.TorrentHandle.hasFlag(torrent_flags_t)` | class | ported | rlibtorrent::TorrentHandle::has_flag |
+| `wrapper.TorrentHandle.hashCode()` | class | ported | rlibtorrent::TorrentHandle (Hash) |
 | `wrapper.TorrentHandle.havePiece(int)` | class | ported | rlibtorrent::TorrentHandle::have_piece |
-| `wrapper.TorrentHandle.id()` | class | todo |  |
+| `wrapper.TorrentHandle.id()` | class | ported | rlibtorrent::TorrentHandle::id |
 | `wrapper.TorrentHandle.inSession()` | class | ported | rlibtorrent::TorrentHandle::in_session |
 | `wrapper.TorrentHandle.infoHash()` | class | ported | rlibtorrent::TorrentHandle::info_hash |
-| `wrapper.TorrentHandle.infoHashes()` | class | todo |  |
-| `wrapper.TorrentHandle.isI2pTorrent()` | class | todo |  |
+| `wrapper.TorrentHandle.infoHashes()` | class | ported | rlibtorrent::TorrentHandle::info_hash |
+| `wrapper.TorrentHandle.isI2pTorrent()` | class | ported | rlibtorrent::TorrentHandle::is_i2p_torrent |
 | `wrapper.TorrentHandle.isValid()` | class | ported | rlibtorrent::TorrentHandle::is_valid |
 | `wrapper.TorrentHandle.makeMagnetUri()` | class | ported | rlibtorrent::TorrentHandle::make_magnet_uri |
 | `wrapper.TorrentHandle.moveStorage(String)` | class | ported | rlibtorrent::TorrentHandle::move_storage |
@@ -841,7 +841,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.TorrentHandle.needSaveResumeData()` | class | ported | rlibtorrent::TorrentHandle::need_save_resume_data |
 | `wrapper.TorrentHandle.pause()` | class | ported | rlibtorrent::TorrentHandle::pause |
 | `wrapper.TorrentHandle.peerInfo()` | class | ported | rlibtorrent::TorrentHandle::post_peer_info |
-| `wrapper.TorrentHandle.peerNetworks()` | class | todo |  |
+| `wrapper.TorrentHandle.peerNetworks()` | class | ported | rlibtorrent::TorrentHandle::peer_networks |
 | `wrapper.TorrentHandle.pieceAvailability()` | class | ported | rlibtorrent::TorrentHandle::post_piece_availability |
 | `wrapper.TorrentHandle.piecePriorities()` | class | ported | rlibtorrent::TorrentHandle::piece_priorities |
 | `wrapper.TorrentHandle.piecePriority(int)` | class | ported | rlibtorrent::TorrentHandle::piece_priority |
