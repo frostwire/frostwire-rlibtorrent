@@ -6,10 +6,10 @@ Statuses come from `tools/parity_status.tsv`. Regenerate with
 
 | status | rows |
 |---|---|
-| ported | 1375 |
+| ported | 1376 |
 | n/a | 284 |
-| todo | 0 |
-| total | 1659 |
+| todo | 1 |
+| total | 1661 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
 
@@ -456,6 +456,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionManager.listenEndpoints()` | class | ported | rlibtorrent::SessionManager::listen_endpoints |
 | `wrapper.SessionManager.listenInterfaces()` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES |
 | `wrapper.SessionManager.listenInterfaces(String)` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES |
+| `wrapper.SessionManager.listenPort()` | class | todo |  |
 | `wrapper.SessionManager.magnetPeers()` | class | ported | rlibtorrent::SessionManager::magnet_peers |
 | `wrapper.SessionManager.maxActiveDownloads()` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS |
 | `wrapper.SessionManager.maxActiveDownloads(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS |
@@ -626,6 +627,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SettingsPack.setEnableLsd(boolean)` | class | ported | rlibtorrent::SettingsPack::set_bool(settings::bools::ENABLE_LSD, ..) |
 | `wrapper.SettingsPack.setInteger(int,int)` | class | ported | rlibtorrent::SettingsPack::set_int |
 | `wrapper.SettingsPack.setMaxMetadataSize(int)` | class | ported | rlibtorrent::SettingsPack::set_int with settings::ints::MAX_METADATA_SIZE |
+| `wrapper.SettingsPack.setPeerFingerprint(String)` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::PEER_FINGERPRINT |
 | `wrapper.SettingsPack.setPeerFingerprint(byte[])` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::PEER_FINGERPRINT |
 | `wrapper.SettingsPack.setString(int,String)` | class | ported | rlibtorrent::SettingsPack::set_str |
 | `wrapper.SettingsPack.setWebtorrentStunServer(String)` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::WEBTORRENT_STUN_SERVER |

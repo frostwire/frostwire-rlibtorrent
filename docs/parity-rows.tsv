@@ -439,6 +439,7 @@ wrapper.SessionManager.lastAlertError()	class	member	ported	rlibtorrent::Session
 wrapper.SessionManager.listenEndpoints()	class	member	ported	rlibtorrent::SessionManager::listen_endpoints
 wrapper.SessionManager.listenInterfaces()	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES
 wrapper.SessionManager.listenInterfaces(String)	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES
+wrapper.SessionManager.listenPort()	class	member	todo	
 wrapper.SessionManager.magnetPeers()	class	member	ported	rlibtorrent::SessionManager::magnet_peers
 wrapper.SessionManager.maxActiveDownloads()	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS
 wrapper.SessionManager.maxActiveDownloads(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::ACTIVE_DOWNLOADS
@@ -609,6 +610,7 @@ wrapper.SettingsPack.setEnableDht(boolean)	class	member	ported	rlibtorrent::Sett
 wrapper.SettingsPack.setEnableLsd(boolean)	class	member	ported	rlibtorrent::SettingsPack::set_bool(settings::bools::ENABLE_LSD, ..)
 wrapper.SettingsPack.setInteger(int,int)	class	member	ported	rlibtorrent::SettingsPack::set_int
 wrapper.SettingsPack.setMaxMetadataSize(int)	class	member	ported	rlibtorrent::SettingsPack::set_int with settings::ints::MAX_METADATA_SIZE
+wrapper.SettingsPack.setPeerFingerprint(String)	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::PEER_FINGERPRINT
 wrapper.SettingsPack.setPeerFingerprint(byte[])	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::PEER_FINGERPRINT
 wrapper.SettingsPack.setString(int,String)	class	member	ported	rlibtorrent::SettingsPack::set_str
 wrapper.SettingsPack.setWebtorrentStunServer(String)	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::WEBTORRENT_STUN_SERVER

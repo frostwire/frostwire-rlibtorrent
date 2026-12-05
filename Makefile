@@ -4,7 +4,7 @@
 # clean, and `make gates` is what CI runs. libtorrent is built from the subset bundled in rlibtorrent-sys/libtorrent (copied from the vendor/libtorrent submodule) by
 # rlibtorrent-sys/build.rs (see docs/BUILD.md for Boost and OpenSSL).
 .PHONY: lt-docs help build check test doc fmt fmt-check lint clippy coverage gates generate generate-check parity \
-	parity-check bench fuzz-build vendor-subset vendor-subset-check package-check clean
+	parity-check examples run-examples bench fuzz-build vendor-subset vendor-subset-check package-check clean
 
 default: help
 
@@ -74,7 +74,19 @@ coverage: ## Line coverage of the Rust code, fails below COVERAGE_FLOOR
 	$(CARGO) llvm-cov --workspace --summary-only --fail-under-lines $(COVERAGE_FLOOR) \
 		--ignore-filename-regex 'rlibtorrent-sys/'
 
-gates: fmt-check lint test doc generate-check vendor-subset-check parity-check coverage ## What CI runs
+examples: ## Build every example (CI does this; they are also built by `make test`)
+	$(CARGO) build --workspace --examples $(CARGO_FLAGS)
+
+# The examples that need no network (they use loopback). The ones that take arguments for the real network
+# are only built, never run, by CI.
+OFFLINE_EXAMPLES ?= create_torrent v1_vs_v2 download_from_file download_magnet monitor_alerts priorities
+
+run-examples: ## Run the offline examples (loopback only)
+	@for e in $(OFFLINE_EXAMPLES); do \
+		echo "== $$e"; $(CARGO) run -q -p frostwire-rlibtorrent --example $$e $(CARGO_FLAGS) || exit 1; \
+	done
+
+gates: fmt-check lint test examples doc generate-check vendor-subset-check parity-check coverage ## What CI runs
 
 bench: ## Criterion benchmarks
 	$(CARGO) bench -p frostwire-rlibtorrent --bench hot_paths $(CARGO_FLAGS)

@@ -14,7 +14,7 @@ readme = "../README.md"
 # crates.io package name carries the frostwire- prefix.
 keywords = ["bittorrent", "libtorrent", "torrent", "dht", "i2p"]
 categories = ["network-programming", "api-bindings"]
-include = ["/src", "/benches", "/tests", "/LICENSE.md", "/THIRD_PARTY.md"]
+include = ["/src", "/benches", "/tests", "/examples", "/LICENSE.md", "/THIRD_PARTY.md"]
 
 [lib]
 name = "rlibtorrent"
