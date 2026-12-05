@@ -476,34 +476,38 @@ bool ssl_server_name_callback(ssl::stream_handle_type stream_handle, std::string
 	} // anonymous namespace
 #endif // TORRENT_SSL_PEERS
 
-	session_impl::session_impl(io_context& ioc, settings_pack const& pack
-		, disk_io_constructor_type disk_io_constructor
-		, session_flags_t const flags)
+	session_impl::session_impl(io_context& ioc,
+		settings_pack const& pack,
+		disk_io_constructor_type disk_io_constructor,
+		session_flags_t const flags)
 		: m_settings(pack)
 		, m_io_context(ioc)
 #if TORRENT_USE_SSL
-		, m_ssl_ctx(ssl::context::tls_client)
+		, m_ssl_ctx(std::make_shared<ssl::context>(ssl::context::tls_client))
 #ifdef TORRENT_SSL_PEERS
 		, m_peer_ssl_ctx(ssl::context::tls)
 #endif
 #endif // TORRENT_USE_SSL
-		, m_alerts(m_settings.get_int(settings_pack::alert_queue_size)
-			, alert_category_t{static_cast<unsigned int>(m_settings.get_int(settings_pack::alert_mask))})
-		, m_disk_thread((disk_io_constructor ? disk_io_constructor : default_disk_io_constructor)
-			(m_io_context, m_settings, m_stats_counters))
+		, m_alerts(m_settings.get_int(settings_pack::alert_queue_size),
+			  alert_category_t{
+				  static_cast<unsigned int>(m_settings.get_int(settings_pack::alert_mask))})
+		, m_disk_thread((disk_io_constructor ? disk_io_constructor : default_disk_io_constructor)(
+			  m_io_context, m_settings, m_stats_counters))
 		, m_download_rate(peer_connection::download_channel)
 		, m_upload_rate(peer_connection::upload_channel)
 		, m_host_resolver(m_io_context)
 		, m_tracker_manager(
-			std::bind(&session_impl::send_udp_packet_listen, this, _1, _2, _3, _4, _5)
-			, std::bind(&session_impl::send_udp_packet_hostname_listen, this, _1, _2, _3, _4, _5, _6)
-			, m_stats_counters
-			, m_host_resolver
-			, m_settings
+			  std::bind(&session_impl::send_udp_packet_listen, this, _1, _2, _3, _4, _5),
+			  std::bind(
+				  &session_impl::send_udp_packet_hostname_listen, this, _1, _2, _3, _4, _5, _6),
+			  m_stats_counters,
+			  m_host_resolver,
+			  m_settings
 #if !defined TORRENT_DISABLE_LOGGING || TORRENT_USE_ASSERTS
-			, *this
+			  ,
+			  *this
 #endif
-			)
+			  )
 		, m_work(make_work_guard(m_io_context))
 #if TORRENT_USE_I2P
 		, m_i2p_conn(m_io_context)
@@ -518,17 +522,20 @@ bool ssl_server_name_callback(ssl::stream_handle_type stream_handle, std::string
 		, m_dht_announce_timer(m_io_context)
 #endif
 		, m_utp_socket_manager(
-			std::bind(&session_impl::send_udp_packet, this, _1, _2, _3, _4, _5)
-			, [this](socket_type s) { this->incoming_connection(std::move(s)); }
-			, m_io_context
-			, m_settings, m_stats_counters, nullptr)
+			  std::bind(&session_impl::send_udp_packet, this, _1, _2, _3, _4, _5),
+			  [this](socket_type s) { this->incoming_connection(std::move(s)); },
+			  m_io_context,
+			  m_settings,
+			  m_stats_counters,
+			  nullptr)
 #ifdef TORRENT_SSL_PEERS
 		, m_ssl_utp_socket_manager(
-			std::bind(&session_impl::send_udp_packet, this, _1, _2, _3, _4, _5)
-			, std::bind(&session_impl::on_incoming_utp_ssl, this, _1)
-			, m_io_context
-			, m_settings, m_stats_counters
-			, &m_peer_ssl_ctx)
+			  std::bind(&session_impl::send_udp_packet, this, _1, _2, _3, _4, _5),
+			  std::bind(&session_impl::on_incoming_utp_ssl, this, _1),
+			  m_io_context,
+			  m_settings,
+			  m_stats_counters,
+			  &m_peer_ssl_ctx)
 #endif
 		, m_timer(m_io_context)
 		, m_lsd_announce_timer(m_io_context)
@@ -574,13 +581,13 @@ bool ssl_server_name_callback(ssl::stream_handle_type stream_handle, std::string
 
 #if TORRENT_USE_SSL
 		error_code ec;
-		m_ssl_ctx.set_options(ssl::no_legacy_tls_versions, ec);
+		m_ssl_ctx->set_options(ssl::no_legacy_tls_versions, ec);
 #ifndef TORRENT_DISABLE_LOGGING
 		if (ec)
 			session_log("SSL set_options failed: %s", ec.message().c_str());
 		ec.clear();
 #endif
-		m_ssl_ctx.set_default_verify_paths(ec);
+		m_ssl_ctx->set_default_verify_paths(ec);
 #ifndef TORRENT_DISABLE_LOGGING
 		if (ec) session_log("SSL set_default verify_paths failed: %s", ec.message().c_str());
 		ec.clear();
@@ -610,16 +617,16 @@ bool ssl_server_name_callback(ssl::stream_handle_type stream_handle, std::string
 			}
 		}
 
-		SSL_CTX* ssl_ctx = m_ssl_ctx.native_handle();
+		SSL_CTX* ssl_ctx = m_ssl_ctx->native_handle();
 		SSL_CTX_set_cert_store(ssl_ctx, store);
 #endif
 #ifdef __APPLE__
-		m_ssl_ctx.load_verify_file("/etc/ssl/cert.pem", ec);
+		m_ssl_ctx->load_verify_file("/etc/ssl/cert.pem", ec);
 #ifndef TORRENT_DISABLE_LOGGING
 		if (ec) session_log("SSL load_verify_file failed: %s", ec.message().c_str());
 #endif
 		ec.clear();
-		m_ssl_ctx.add_verify_path("/etc/ssl/certs", ec);
+		m_ssl_ctx->add_verify_path("/etc/ssl/certs", ec);
 #ifndef TORRENT_DISABLE_LOGGING
 		if (ec) session_log("SSL add_verify_path failed: %s", ec.message().c_str());
 #endif
@@ -627,13 +634,13 @@ bool ssl_server_name_callback(ssl::stream_handle_type stream_handle, std::string
 #endif // __APPLE__
 #ifdef __linux__
 		// Debian, Ubuntu, Alpine, openSUSE
-		m_ssl_ctx.load_verify_file("/etc/ssl/certs/ca-certificates.crt", ec);
+		m_ssl_ctx->load_verify_file("/etc/ssl/certs/ca-certificates.crt", ec);
 #ifndef TORRENT_DISABLE_LOGGING
 		if (ec) session_log("SSL load_verify_file failed: %s", ec.message().c_str());
 #endif
 		ec.clear();
 		// RHEL, Fedora, CentOS
-		m_ssl_ctx.load_verify_file("/etc/pki/tls/certs/ca-bundle.crt", ec);
+		m_ssl_ctx->load_verify_file("/etc/pki/tls/certs/ca-bundle.crt", ec);
 #ifndef TORRENT_DISABLE_LOGGING
 		if (ec) session_log("SSL load_verify_file failed: %s", ec.message().c_str());
 #endif
@@ -1263,7 +1270,12 @@ namespace {
 	{
 		req.listen_port = 0;
 #if TORRENT_USE_I2P
-		if (!m_settings.get_str(settings_pack::i2p_hostname).empty())
+		// only i2p trackers get the SAM connection, so a clearnet tracker
+		// redirecting to a .i2p URL fails with no_i2p_router. This is
+		// deliberate: the clearnet tracker picks the redirect target and can
+		// tag it, linking our IP to our i2p destination
+		if ((req.kind & tracker_request::i2p)
+			&& !m_settings.get_str(settings_pack::i2p_hostname).empty())
 		{
 			req.i2pconn = &m_i2p_conn;
 		}
@@ -1271,10 +1283,18 @@ namespace {
 
 #if TORRENT_USE_SSL
 #ifdef TORRENT_SSL_PEERS
-		bool const use_ssl = req.ssl_ctx != nullptr && req.ssl_ctx != &m_ssl_ctx;
+		bool const use_ssl = req.ssl_ctx != nullptr;
+#if TORRENT_USE_RTC
+		// websocket connections are shared across torrents, so they must use
+		// the session's context. SSL torrents don't use WebTorrent trackers
+		bool const websocket = is_websocket_tracker_url(req.url);
+		TORRENT_ASSERT(!use_ssl || !websocket);
+		if (!use_ssl || websocket)
+#else
 		if (!use_ssl)
 #endif
-			req.ssl_ctx = &m_ssl_ctx;
+#endif
+			req.ssl_ctx = m_ssl_ctx;
 #endif
 		if (const auto announce_port = std::uint16_t(m_settings.get_int(settings_pack::announce_port)))
 		{
@@ -2125,7 +2145,6 @@ retry:
 			listen_endpoint_t ep(address_v4::any(), port, {}
 				, transport::plaintext, listen_socket_t::proxy);
 			eps.emplace_back(ep);
-			++m_listen_socket_version;
 		}
 		else
 		{
@@ -2189,7 +2208,10 @@ retry:
 
 		auto remove_iter = partition_listen_sockets(eps, m_listen_sockets);
 
-		if (remove_iter != m_listen_sockets.end() || !eps.empty())
+		// bumped even when the set of sockets is unchanged, since torrents also
+		// re-enable failed tracker endpoints on a version change. 0 is skipped,
+		// it's the version of trackers that have never been refreshed
+		if (++m_listen_socket_version == 0)
 			++m_listen_socket_version;
 
 		while (remove_iter != m_listen_sockets.end())
@@ -2353,16 +2375,6 @@ retry:
 #if TORRENT_USE_I2P
 		open_new_incoming_i2p_connection();
 #endif
-
-		// trackers that were not reachable, may have become reachable now.
-		// so clear the "disabled" flags to let them be tried one more time
-		// TODO: it would probably be better to do this by having a
-		// listen-socket "version" number that gets bumped. And instead of
-		// setting a bool to disable a tracker, we set the version number that
-		// it was disabled at. This change would affect the ABI in 1.2, so
-		// should be done in 2.0 or later
-		for (auto& t : m_torrents)
-			t->enable_all_trackers();
 	}
 
 	void session_impl::reopen_network_sockets(reopen_network_flags_t const options)
@@ -4275,10 +4287,13 @@ retry:
 				, [](torrent const* lhs, torrent const* rhs)
 				{ return lhs->sequence_number() < rhs->sequence_number(); });
 
-			std::partial_sort(seeds.begin(), seeds.begin() +
-				std::min(hard_limit, int(seeds.size())), seeds.end()
-				, [this](torrent const* lhs, torrent const* rhs)
-				{ return lhs->seed_rank(m_settings) > rhs->seed_rank(m_settings); });
+			time_point32 const now = aux::time_now32();
+			std::partial_sort(seeds.begin(),
+				seeds.begin() + std::min(hard_limit, int(seeds.size())),
+				seeds.end(),
+				[this, now](torrent const* lhs, torrent const* rhs) {
+					return lhs->seed_rank(m_settings, now) > rhs->seed_rank(m_settings, now);
+				});
 		}
 
 		auto_manage_checking_torrents(checking, checking_limit);
@@ -5268,27 +5283,36 @@ retry:
 			return ret_t{ptr_t(), params.info_hashes, false};
 		}
 
-		if (params.ti
-			&& ((params.info_hashes.has_v1() && params.info_hashes.v1 != params.ti->info_hashes().v1)
-				|| (params.info_hashes.has_v2() && params.info_hashes.v2 != params.ti->info_hashes().v2)
-			))
+		if (params.ti && !params.ti->info_hashes().contains(params.info_hashes))
 		{
 			ec = errors::mismatching_info_hash;
 			return ret_t{ptr_t(), params.info_hashes, false};
 		}
 
 #ifndef TORRENT_DISABLE_DHT
-		// add params.dht_nodes to the DHT, if enabled
-		for (auto const& n : params.dht_nodes)
-			add_dht_node_name(n);
+		// pinging nodes supplied by the torrent's creator would reveal our
+		// IP to them, deanonymizing us when only i2p peers are allowed
+#if TORRENT_USE_I2P
+		bool const i2p_torrent = aux::is_i2p_torrent(params);
+#else
+		bool const i2p_torrent = false;
+#endif
+		bool const skip_dht_nodes = !aux::clearnet_peers_allowed(
+			params.flags, i2p_torrent, m_settings.get_bool(settings_pack::allow_i2p_mixed));
+		if (!skip_dht_nodes)
+		{
+			// add params.dht_nodes to the DHT, if enabled
+			for (auto const& n : params.dht_nodes)
+				add_dht_node_name(n);
 
 #if TORRENT_ABI_VERSION < 4
-		if (params.ti)
-		{
-			for (auto const& n : params.ti->nodes())
-				add_dht_node_name(n);
-		}
+			if (params.ti)
+			{
+				for (auto const& n : params.ti->nodes())
+					add_dht_node_name(n);
+			}
 #endif
+		}
 #endif
 
 		INVARIANT_CHECK;
@@ -5891,8 +5915,8 @@ retry:
 		std::shared_ptr<torrent> t = find_torrent(info_hash_t(ih)).lock();
 		if (!t) return;
 		// don't add peers from lsd to private torrents
-		if (t->torrent_file().priv() || (t->is_i2p()
-			&& !m_settings.get_bool(settings_pack::allow_i2p_mixed))) return;
+		if (t->torrent_file().priv() || !t->allow_clearnet_peers())
+			return;
 
 		protocol_version const v = ih == t->torrent_file().info_hashes().v1
 			? protocol_version::V1 : protocol_version::V2;
@@ -7009,7 +7033,7 @@ retry:
 				| ssl::context::verify_client_once
 			: ssl::context::verify_none;
 		error_code ec;
-		m_ssl_ctx.set_verify_mode(flags, ec);
+		m_ssl_ctx->set_verify_mode(flags, ec);
 
 #ifndef TORRENT_DISABLE_LOGGING
 		if (ec) session_log("SSL set_verify_mode failed: %s", ec.message().c_str());

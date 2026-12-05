@@ -293,6 +293,8 @@ impl TorrentHandle {
     /// sets and gets the torrent state flags. See torrent_flags_t. The `set_flags` overload that take a mask will affect all flags part of the mask, and set their values to what the `flags` argument is set to. This allows clearing and setting flags in a single function call. The `set_flags` overload that just takes flags, sets all the specified flags and leave any other flags unchanged. `unset_flags` clears the specified flags, while leaving any other flags unchanged.
     ///
     /// The `seed_mode` flag is special, it can only be cleared once the torrent has been added, and it can only be set as part of the add_torrent_params flags, when adding the torrent.
+    ///
+    /// The `disable_v1_hashes`, `allow_i2p_peers` and `allow_clearnet_peers` flags can only be set in add_torrent_params when adding the torrent. `set_flags()` and `unset_flags()` leave them unchanged.
     pub fn flags(&self) -> Result<TorrentFlags> {
         self.ensure_valid()?;
         // SAFETY: raw is live.

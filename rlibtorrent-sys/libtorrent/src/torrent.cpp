@@ -102,6 +102,7 @@ see LICENSE file.
 #include "libtorrent/mmap_disk_io.hpp" // for hasher_thread_divisor
 #include "libtorrent/aux_/numeric_cast.hpp"
 #include "libtorrent/aux_/path.hpp"
+#include "libtorrent/aux_/string_util.hpp" // for is_i2p_url
 #include "libtorrent/aux_/generate_peer_id.hpp"
 #include "libtorrent/aux_/announce_entry.hpp"
 #include "libtorrent/aux_/ssl.hpp"
@@ -189,6 +190,21 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 }
 } // anonymous namespace
 
+bool is_i2p_torrent(add_torrent_params const& p)
+{
+	if (p.flags & torrent_flags::i2p_torrent)
+		return true;
+#if TORRENT_USE_I2P
+	if (p.ti && p.ti->is_i2p())
+		return true;
+	return std::any_of(p.trackers.begin(), p.trackers.end(), [](std::string const& url) {
+		return is_i2p_url(url);
+	});
+#else
+	return false;
+#endif
+}
+
 	web_seed_t::web_seed_t(web_seed_entry const& wse)
 		: web_seed_entry(wse)
 	{
@@ -259,7 +275,9 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 		, m_stop_when_ready(p.flags & torrent_flags::stop_when_ready)
 		, m_enable_dht(!bool(p.flags & torrent_flags::disable_dht))
 		, m_enable_lsd(!bool(p.flags & torrent_flags::disable_lsd))
-		, m_i2p(bool(p.flags & torrent_flags::i2p_torrent))
+		, m_i2p(is_i2p_torrent(p))
+		, m_allow_i2p_peers_flag(bool(p.flags & torrent_flags::allow_i2p_peers))
+		, m_allow_clearnet_peers_flag(bool(p.flags & torrent_flags::allow_clearnet_peers))
 		, m_disable_v1_hashes(false)
 		, m_disable_hash_checks(false)
 		, m_max_uploads((1 << 24) - 1)
@@ -323,11 +341,6 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 			std::lock_guard<std::mutex> l(m_torrent_file_mutex);
 			m_torrent_file_external = m_torrent_file;
 		}
-
-#if TORRENT_USE_I2P
-		if (m_torrent_file->is_i2p())
-			m_i2p = true;
-#endif
 
 		if (m_torrent_file->is_valid())
 		{
@@ -764,12 +777,8 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 		if (!m_enable_dht) return false;
 		if (!m_ses.announce_dht()) return false;
 
-#if TORRENT_USE_I2P
-		// i2p torrents don't announced on the DHT
-		// unless we allow mixed swarms
-		if (is_i2p() && !settings().get_bool(settings_pack::allow_i2p_mixed))
+		if (!allow_clearnet_peers())
 			return false;
-#endif
 
 		if (!m_ses.dht()) return false;
 		if (m_torrent_file->is_valid() && !m_files_checked) return false;
@@ -979,6 +988,10 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 			ret |= torrent_flags::disable_pex;
 		if (m_i2p)
 			ret |= torrent_flags::i2p_torrent;
+		if (m_allow_i2p_peers_flag)
+			ret |= torrent_flags::allow_i2p_peers;
+		if (m_allow_clearnet_peers_flag)
+			ret |= torrent_flags::allow_clearnet_peers;
 		if (m_disable_v1_hashes)
 			ret |= torrent_flags::disable_v1_hashes;
 		return ret;
@@ -1489,7 +1502,8 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 		int const piece_size = piece_size_for_req(piece);
 		int const blocks_in_piece = aux::ceil_div(piece_size, block_size());
 
-		if (m_deleted) return;
+		if (m_abort || m_deleted)
+			return;
 
 		// avoid crash trying to access the picker when there is none
 		if (m_have_all && !has_picker()) return;
@@ -1885,7 +1899,7 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 		// create the SSL context for this torrent. We need to
 		// inject the root certificate, and no other, to
 		// verify other peers against
-		std::unique_ptr<ssl::context> ctx(std::make_unique<ssl::context>(ssl::context::tls));
+		auto ctx = std::make_shared<ssl::context>(ssl::context::tls);
 
 		ctx->set_options(ssl::context::default_workarounds | ssl::context::single_dh_use
 			| ssl::no_legacy_tls_versions);
@@ -2516,6 +2530,8 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 	{
 		INVARIANT_CHECK;
 
+		if (m_abort)
+			return;
 		if (!valid_metadata()) return;
 
 		// if the torrent is already queued to check its files
@@ -2791,9 +2807,16 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 
 			// if the v1 hash failed the check, don't add the v2 hashes to the
 			// merkle tree. They are most likely invalid.
-			if (torrent_file().info_hashes().has_v2() && !bool(hash_passed[0] == false))
+			// Unless the piece hash is already known, then nothing is stored on
+			// failure. A v2 pass means the v1 and v2 hashes are inconsistent,
+			// which is an error, not a missing piece
+			if (torrent_file().info_hashes().has_v2())
 			{
-				hash_passed[1] = on_blocks_hashed(piece, block_hashes);
+				need_hash_picker();
+				if (!bool(hash_passed[0] == false) || get_hash_picker().have_hash(piece))
+				{
+					hash_passed[1] = on_blocks_hashed(piece, block_hashes);
+				}
 			}
 		}
 		else
@@ -2975,12 +2998,8 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 		// private torrents are never announced on LSD
 		if (m_torrent_file->is_valid() && m_torrent_file->priv()) return;
 
-#if TORRENT_USE_I2P
-		// i2p torrents are also never announced on LSD
-		// unless we allow mixed swarms
-		if (is_i2p() && !settings().get_bool(settings_pack::allow_i2p_mixed))
+		if (!allow_clearnet_peers())
 			return;
-#endif
 
 		if (is_paused()) return;
 
@@ -3019,10 +3038,8 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 #ifndef TORRENT_DISABLE_LOGGING
 			if (should_log())
 			{
-#if TORRENT_USE_I2P
-				if (is_i2p() && !settings().get_bool(settings_pack::allow_i2p_mixed))
-					debug_log("DHT: i2p torrent (and mixed peers not allowed)");
-#endif
+				if (!allow_clearnet_peers())
+					debug_log("DHT: clearnet peers not allowed");
 				if (!m_ses.announce_dht())
 					debug_log("DHT: no listen sockets");
 
@@ -3115,9 +3132,8 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 				get_handle(), int(peers.size()));
 		}
 
-#if TORRENT_USE_I2P
-		if (is_i2p() && !settings().get_bool(settings_pack::allow_i2p_mixed)) return;
-#endif
+		if (!allow_clearnet_peers())
+			return;
 
 		if (torrent_file().priv()) return;
 
@@ -3147,28 +3163,72 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 
 #endif
 
-#if TORRENT_USE_I2P
-	bool torrent::i2p_compatible_tracker(aux::announce_entry const& ae) const
+	namespace {
+	torrent_flags_t peer_network_flags(bool const allow_i2p, bool const allow_clearnet)
 	{
-		return ae.i2p || !is_i2p() || settings().get_bool(settings_pack::allow_i2p_mixed);
+		torrent_flags_t ret{};
+		if (allow_i2p)
+			ret |= torrent_flags::allow_i2p_peers;
+		if (allow_clearnet)
+			ret |= torrent_flags::allow_clearnet_peers;
+		return ret;
 	}
-#endif
+	}
+
+	bool torrent::allow_i2p_peers() const
+	{
+		return aux::i2p_peers_allowed(
+			peer_network_flags(m_allow_i2p_peers_flag, m_allow_clearnet_peers_flag));
+	}
+
+	bool torrent::allow_clearnet_peers() const
+	{
+		return aux::clearnet_peers_allowed(
+			peer_network_flags(m_allow_i2p_peers_flag, m_allow_clearnet_peers_flag),
+			is_i2p(),
+			settings().get_bool(settings_pack::allow_i2p_mixed));
+	}
 
 	bool torrent::tracker_supported(aux::announce_entry const& ae) const
 	{
 #if TORRENT_USE_I2P
-		if (!i2p_compatible_tracker(ae))
+		bool const i2p = ae.i2p;
+#else
+		bool const i2p = false;
+#endif
+		if (!(i2p ? allow_i2p_peers() : allow_clearnet_peers()))
 			return false;
+#if TORRENT_USE_RTC
+		if (aux::is_websocket_tracker_url(ae.url))
+		{
+			if (!rtc_allowed())
+				return false;
+#if TORRENT_USE_I2P
+			// WebRTC can't be carried over i2p
+			if (ae.i2p)
+				return false;
+#endif
+		}
 #endif
 		return aux::is_tracker_protocol_supported(ae.url);
 	}
 
 	namespace {
-		void refresh_endpoint_list(aux::session_interface& ses,
-			bool const is_ssl,
-			bool const complete_sent,
-			aux::announce_entry& ae)
-		{
+	void refresh_endpoint_list(aux::session_interface& ses,
+		std::uint32_t const ver,
+		bool const is_ssl,
+		bool const complete_sent,
+		aux::announce_entry& ae)
+	{
+		if (ver == ae.listen_socket_version)
+			return;
+		ae.listen_socket_version = ver;
+
+		// endpoints that failed may be reachable with the new set of listen
+		// sockets, give them one more chance
+		for (auto& aep : ae.endpoints)
+			aep.enabled = true;
+
 #if TORRENT_USE_I2P
 		if (ae.i2p)
 		{
@@ -3183,10 +3243,6 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 			return;
 		}
 #endif
-
-		auto const ver = ses.listen_socket_version();
-		if (ver == ae.listen_socket_version)
-			return;
 
 		// update the endpoint list by adding entries for new listen sockets
 		// and removing entries for non-existent ones
@@ -3221,8 +3277,7 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 
 		TORRENT_ASSERT(valid_endpoints <= ae.endpoints.size());
 		ae.endpoints.erase(ae.endpoints.begin() + int(valid_endpoints), ae.endpoints.end());
-		ae.listen_socket_version = ver;
-		}
+	}
 	}
 
 	namespace
@@ -3342,12 +3397,13 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 
 		// TODO: it would be nice to raise the abstraction level of the
 		// tracker_list or trackers a bit here
+		auto const listen_ver = m_ses.listen_socket_version();
 		for (auto& ae : m_trackers)
 		{
 #ifndef TORRENT_DISABLE_LOGGING
 			++idx;
 #endif
-			refresh_endpoint_list(m_ses, is_ssl_torrent(), bool(m_complete_sent), ae);
+			refresh_endpoint_list(m_ses, listen_ver, is_ssl_torrent(), bool(m_complete_sent), ae);
 
 			// if trackerid is not specified for tracker use default one, probably set explicitly
 			req.trackerid = ae.trackerid.empty() ? m_trackerid : ae.trackerid;
@@ -3480,7 +3536,7 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 #ifdef TORRENT_SSL_PEERS
 		// if this torrent contains an SSL certificate, make sure
 		// any SSL tracker presents a certificate signed by it
-		req.ssl_ctx = m_ssl_ctx.get();
+		req.ssl_ctx = m_ssl_ctx;
 #endif
 
 		req.redundant = m_total_redundant_bytes;
@@ -3585,7 +3641,7 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 				m_abort
 #ifdef TORRENT_SSL_PEERS
 				,
-				static_cast<void*>(req.ssl_ctx)
+				static_cast<void*>(m_ssl_ctx.get())
 #else
 				,
 				static_cast<void*>(nullptr)
@@ -3639,7 +3695,8 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 		tracker_request req = build_tracker_request(e);
 		time_point32 const now = aux::time_now32();
 
-		refresh_endpoint_list(m_ses, is_ssl_torrent(), bool(m_complete_sent), ae);
+		refresh_endpoint_list(
+			m_ses, m_ses.listen_socket_version(), is_ssl_torrent(), bool(m_complete_sent), ae);
 		req.trackerid = ae.trackerid.empty() ? m_trackerid : ae.trackerid;
 		req.url = ae.url;
 
@@ -3722,7 +3779,8 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 #if TORRENT_USE_I2P
 		if (ae.i2p) req.kind |= tracker_request::i2p;
 #endif
-		refresh_endpoint_list(m_ses, is_ssl_torrent(), bool(m_complete_sent), ae);
+		refresh_endpoint_list(
+			m_ses, m_ses.listen_socket_version(), is_ssl_torrent(), bool(m_complete_sent), ae);
 		req.url = ae.url;
 		req.private_torrent = m_torrent_file && m_torrent_file->priv();
 #if TORRENT_ABI_VERSION == 1
@@ -3970,15 +4028,24 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 				continue;
 
 #if TORRENT_USE_I2P
-			if (r.i2pconn)
+			if (r.kind & tracker_request::i2p)
 			{
+				if (!allow_i2p_peers() || r.i2pconn == nullptr)
+					continue;
 				// this is an i2p name, we need to use the SAM connection
 				// to do the name lookup
 				if (string_ends_with(i.hostname, ".i2p"))
 				{
 					ADD_OUTSTANDING_ASYNC("torrent::on_i2p_resolve");
 					r.i2pconn->async_name_lookup(i.hostname.c_str(),
-						[self = shared_from_this(), flags](error_code const& ec, char const* dest) {
+						[weak_self = weak_from_this(), flags](
+							error_code const& ec, char const* dest) {
+							auto const self = weak_self.lock();
+							if (!self)
+							{
+								COMPLETE_ASYNC("torrent::on_i2p_resolve");
+								return;
+							}
 							self->torrent::on_i2p_resolve(ec, dest, peer_info::tracker, flags);
 						});
 				}
@@ -4012,14 +4079,22 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 					ADD_OUTSTANDING_ASYNC("torrent::on_peer_name_lookup");
 					m_ses.get_resolver().async_resolve(i.hostname,
 						aux::resolver_interface::abort_on_shutdown,
-						std::bind(
-							&torrent::on_peer_name_lookup, shared_from_this(), _1, _2, i.port, v));
+						[weak_self = weak_from_this(), port = i.port, v](
+							error_code const& e, std::vector<address> const& addrs) {
+							auto const self = weak_self.lock();
+							if (!self)
+							{
+								COMPLETE_ASYNC("torrent::on_peer_name_lookup");
+								return;
+							}
+							self->on_peer_name_lookup(e, addrs, port, v);
+						});
 				}
 			}
 		}
 
 #if TORRENT_USE_I2P
-		if (r.i2pconn)
+		if (r.kind & tracker_request::i2p)
 		{
 			for (auto const& i : resp.i2p_peers)
 			{
@@ -4179,37 +4254,38 @@ aux::vector<download_priority_t, piece_index_t> file_to_piece_prio(
 
 namespace {
 
-	bool trigger_announce(aux::session_interface& ses
-		, bool const is_ssl
-		, bool const complete_sent
-		, reannounce_flags_t const flags
-		, time_point const t
-		, aux::announce_entry& e)
+bool trigger_announce(aux::session_interface& ses,
+	std::uint32_t const listen_ver,
+	bool const is_ssl,
+	bool const complete_sent,
+	reannounce_flags_t const flags,
+	time_point const t,
+	aux::announce_entry& e)
+{
+	bool ret = false;
+	// make sure we check for new endpoints from the listen sockets
+	refresh_endpoint_list(ses, listen_ver, is_ssl, complete_sent, e);
+	for (auto& aep : e.endpoints)
 	{
-		bool ret = false;
-		// make sure we check for new endpoints from the listen sockets
-		refresh_endpoint_list(ses, is_ssl, complete_sent, e);
-		for (auto& aep : e.endpoints)
+		for (auto& a : aep.info_hashes)
 		{
-			for (auto& a : aep.info_hashes)
-			{
-				a.next_announce = (flags & torrent_handle::ignore_min_interval)
-					? time_point_cast<seconds32>(t) + seconds32(1)
-					: std::max(time_point_cast<seconds32>(t), a.min_announce) + seconds32(1);
-				// ignore_min_interval means the caller explicitly wants to
-				// bypass the tracker's requested minimum interval, so clear
-				// it. Otherwise leave it as-is (e.g. reflecting a real
-				// interval requested by the tracker) rather than pushing it
-				// a second into the future, which would make can_announce()
-				// falsely report this endpoint as not yet eligible.
-				if (flags & torrent_handle::ignore_min_interval)
-					a.min_announce = (time_point32::min)();
-				a.triggered_manually = true;
-				ret = true;
-			}
+			a.next_announce = (flags & torrent_handle::ignore_min_interval)
+				? time_point_cast<seconds32>(t) + seconds32(1)
+				: std::max(time_point_cast<seconds32>(t), a.min_announce) + seconds32(1);
+			// ignore_min_interval means the caller explicitly wants to
+			// bypass the tracker's requested minimum interval, so clear
+			// it. Otherwise leave it as-is (e.g. reflecting a real
+			// interval requested by the tracker) rather than pushing it
+			// a second into the future, which would make can_announce()
+			// falsely report this endpoint as not yet eligible.
+			if (flags & torrent_handle::ignore_min_interval)
+				a.min_announce = (time_point32::min)();
+			a.triggered_manually = true;
+			ret = true;
 		}
-		return ret;
 	}
+	return ret;
+}
 }
 
 	// this is the entry point for the client to force a re-announce. It's
@@ -4227,11 +4303,11 @@ namespace {
 		if (tracker_idx == -1)
 		{
 			bool found_one = false;
+			auto const listen_ver = m_ses.listen_socket_version();
 			for (auto& e : m_trackers)
 			{
-				// make sure we check for new endpoints from the listen sockets
-				refresh_endpoint_list(m_ses, is_ssl_torrent(), bool(m_complete_sent), e);
-				found_one |= trigger_announce(m_ses, is_ssl_torrent(), bool(m_complete_sent), flags, t, e);
+				found_one |= trigger_announce(
+					m_ses, listen_ver, is_ssl_torrent(), bool(m_complete_sent), flags, t, e);
 			}
 
 #ifndef TORRENT_DISABLE_LOGGING
@@ -4257,8 +4333,13 @@ namespace {
 		if (tracker_idx < 0 || tracker_idx >= int(m_trackers.size())) return;
 		auto* e = m_trackers.find(tracker_idx);
 		if (e == nullptr) return;
-		bool const found_one =
-			trigger_announce(m_ses, is_ssl_torrent(), bool(m_complete_sent), flags, t, *e);
+		bool const found_one = trigger_announce(m_ses,
+			m_ses.listen_socket_version(),
+			is_ssl_torrent(),
+			bool(m_complete_sent),
+			flags,
+			t,
+			*e);
 
 #ifndef TORRENT_DISABLE_LOGGING
 		if (!found_one)
@@ -4292,7 +4373,13 @@ namespace {
 			return;
 		}
 
-		bool const found = trigger_announce(m_ses, is_ssl_torrent(), bool(m_complete_sent), flags, t, *e);
+		bool const found = trigger_announce(m_ses,
+			m_ses.listen_socket_version(),
+			is_ssl_torrent(),
+			bool(m_complete_sent),
+			flags,
+			t,
+			*e);
 
 		// see the comment in force_tracker_request() above: this must reach
 		// this specific tracker regardless of the state of any other one,
@@ -4327,6 +4414,9 @@ namespace {
 		// destination. We should keep the full destination as a cache in the
 		// i2p_peer object still.
 
+		if (!allow_i2p_peers())
+			return;
+
 		// i2p_connection queues lookups until the SAM session is up
 		if (settings().get_str(settings_pack::i2p_hostname).empty())
 			return;
@@ -4337,7 +4427,13 @@ namespace {
 
 		ADD_OUTSTANDING_ASYNC("torrent::on_i2p_resolve");
 		i2pconn.async_name_lookup(destination.c_str(),
-			[self = shared_from_this(), source, flags](error_code const& ec, char const* d) {
+			[weak_self = weak_from_this(), source, flags](error_code const& ec, char const* d) {
+				auto const self = weak_self.lock();
+				if (!self)
+				{
+					COMPLETE_ASYNC("torrent::on_i2p_resolve");
+					return;
+				}
 				self->torrent::on_i2p_resolve(ec, d, source, flags);
 			});
 	}
@@ -4356,6 +4452,11 @@ namespace {
 			debug_log("i2p_resolve error: %s", ec.message().c_str());
 #endif
 		if (ec || m_abort || m_ses.is_aborted()) return;
+		// add_i2p_peer() filters on this, and the flags are fixed when the
+		// torrent is added
+		TORRENT_ASSERT(allow_i2p_peers());
+		if (!allow_i2p_peers())
+			return;
 
 		// a v2-only torrent has no v1 info hash to connect with
 		if (!torrent_file().info_hashes().has_v1())
@@ -5474,7 +5575,8 @@ namespace {
 			catch (std::exception const& e)
 			{
 				TORRENT_UNUSED(e);
-				m_storage.reset();
+				// m_storage is kept until the torrent is destructed, since there
+				// may still be outstanding jobs referring to its index
 #ifndef TORRENT_DISABLE_LOGGING
 				debug_log("Failed to flush disk cache: %s", e.what());
 #endif
@@ -5504,8 +5606,11 @@ namespace {
 		}
 
 #if TORRENT_USE_RTC
-		if(m_rtc_signaling)
+		if (m_rtc_signaling)
+		{
 			m_rtc_signaling->close();
+			m_rtc_signaling.reset();
+		}
 #endif
 	}
 
@@ -6374,6 +6479,8 @@ namespace {
 		m_ses.alerts().emplace_alert<tracker_list_alert>(get_handle(), std::move(t));
 	}
 
+	// TODO: the endpoints may be stale if the listen sockets have changed
+	// since the last announce
 	std::vector<lt::announce_entry> torrent::trackers() const
 	{
 		std::vector<lt::announce_entry> ret;
@@ -6617,6 +6724,19 @@ namespace {
 	void torrent::generate_rtc_offers(int const count
 		, std::function<void(error_code const&, std::vector<aux::rtc_offer>)> handler)
 	{
+		if (!rtc_allowed())
+		{
+			handler(boost::asio::error::operation_not_supported, {});
+			return;
+		}
+
+		// abort() released m_rtc_signaling, don't recreate it
+		if (m_abort)
+		{
+			handler(boost::asio::error::operation_aborted, {});
+			return;
+		}
+
 		// rtc_signaling is created lazily
 		if (!m_rtc_signaling)
 		{
@@ -6629,20 +6749,45 @@ namespace {
 		m_rtc_signaling->generate_offers(count, std::move(handler));
 	}
 
+	bool torrent::rtc_allowed() const
+	{
+		if (!aux::webrtc_allowed(settings()))
+			return false;
+		// peers of SSL torrents must authenticate with the torrent's
+		// certificate, which WebRTC data channels can't
+		if (is_ssl_torrent())
+			return false;
+		return allow_clearnet_peers();
+	}
+
 	void torrent::on_rtc_offer(aux::rtc_offer const& offer)
 	{
+		if (!rtc_allowed())
+			return;
+		if (m_abort)
+			return;
 		TORRENT_ASSERT(m_rtc_signaling);
 		if(m_rtc_signaling) m_rtc_signaling->process_offer(offer);
 	}
 
 	void torrent::on_rtc_answer(aux::rtc_answer const& answer)
 	{
+		if (!rtc_allowed())
+			return;
+		if (m_abort)
+			return;
 		TORRENT_ASSERT(m_rtc_signaling);
 		if(m_rtc_signaling) m_rtc_signaling->process_answer(answer);
 	}
 
 	void torrent::on_rtc_stream(aux::rtc_stream_init stream_init)
 	{
+		// the torrent may have become an SSL torrent while the data channel
+		// was negotiated
+		if (!rtc_allowed())
+			return;
+		if (m_abort)
+			return;
 		aux::socket_type s(aux::rtc_stream(m_ses.get_context(), stream_init));
 
 		error_code ec;
@@ -6653,6 +6798,17 @@ namespace {
 #ifndef TORRENT_DISABLE_LOGGING
 			debug_log("failed to get RTC stream remote endpoint: %s", ec.message().c_str());
 #endif
+			return;
+		}
+
+		// WebRTC peers don't pass through incoming_connection(), attach_peer()
+		// or add_peer(), so the IP filter has to be applied here
+		if (m_apply_ip_filter && m_ip_filter
+			&& m_ip_filter->access(endpoint.address()) & ip_filter::blocked)
+		{
+			if (alerts().should_post<peer_blocked_alert>())
+				alerts().emplace_alert<peer_blocked_alert>(
+					get_handle(), endpoint, peer_blocked_alert::ip_filter);
 			return;
 		}
 
@@ -7005,9 +7161,13 @@ namespace {
 
 			// use proxy
 			web->resolving = true;
-			m_ses.get_resolver().async_resolve(ps.hostname, aux::resolver_interface::abort_on_shutdown
-				, [self = shared_from_this(), web, proxy_port](error_code const& e, std::vector<address> const& addrs)
-				{ self->wrap(&torrent::on_proxy_name_lookup, e, addrs, web, proxy_port); });
+			m_ses.get_resolver().async_resolve(ps.hostname,
+				aux::resolver_interface::abort_on_shutdown,
+				[weak_self = weak_from_this(), web, proxy_port](
+					error_code const& e, std::vector<address> const& addrs) {
+					if (auto const self = weak_self.lock())
+						self->wrap(&torrent::on_proxy_name_lookup, e, addrs, web, proxy_port);
+				});
 		}
 		else if (web_seed_hostname_via_proxy(ps, hostname))
 		{
@@ -7021,13 +7181,14 @@ namespace {
 			debug_log("resolving web seed: \"%s\" %s", hostname.c_str(), web->url.c_str());
 #endif
 
-			auto self = shared_from_this();
 			web->resolving = true;
 
-			m_ses.get_resolver().async_resolve(hostname, aux::resolver_interface::abort_on_shutdown
-				, [self, web, port](error_code const& e, std::vector<address> const& addrs)
-				{
-					self->wrap(&torrent::on_name_lookup, e, addrs, port, web);
+			m_ses.get_resolver().async_resolve(hostname,
+				aux::resolver_interface::abort_on_shutdown,
+				[weak_self = weak_from_this(), web, port](
+					error_code const& e, std::vector<address> const& addrs) {
+					if (auto const self = weak_self.lock())
+						self->wrap(&torrent::on_name_lookup, e, addrs, port, web);
 				});
 		}
 	}
@@ -7116,12 +7277,13 @@ namespace {
 			return;
 		}
 
-		auto self = shared_from_this();
 		web->resolving = true;
-		m_ses.get_resolver().async_resolve(hostname, aux::resolver_interface::abort_on_shutdown
-			, [self, web, port](error_code const& err, std::vector<address> const& addr)
-			{
-				self->wrap(&torrent::on_name_lookup, err, addr, port, web);
+		m_ses.get_resolver().async_resolve(hostname,
+			aux::resolver_interface::abort_on_shutdown,
+			[weak_self = weak_from_this(), web, port](
+				error_code const& err, std::vector<address> const& addr) {
+				if (auto const self = weak_self.lock())
+					self->wrap(&torrent::on_name_lookup, err, addr, port, web);
 			});
 	}
 	catch (...) { handle_exception(); }
@@ -7174,6 +7336,13 @@ namespace {
 			// if this is set, we don't allow this web seed to have resolved to a
 			// local IP
 			if (web->no_local_ips && !aux::is_global(addr)) continue;
+
+			// connecting to the unspecified address reaches the local host on
+			// Linux and some other systems, and connect_web_seed() would
+			// mistake it for the placeholder used for hostnames resolved by the
+			// proxy, skipping the IP filter and the SSRF mitigation
+			if (aux::normalize_address(addr).is_unspecified())
+				continue;
 
 			// fill in the peer struct's address field
 			web->endpoints.emplace_back(addr, std::uint16_t(port));
@@ -7593,11 +7762,6 @@ namespace {
 		for (auto const& tree : m_merkle_trees)
 			ret.emplace_back(tree.get_piece_layer());
 		return ret;
-	}
-
-	void torrent::enable_all_trackers()
-	{
-		m_trackers.enable_all();
 	}
 
 	void torrent::write_resume_data(resume_data_flags_t const flags, add_torrent_params& ret) const
@@ -8065,6 +8229,12 @@ namespace {
 
 	bool torrent::connect_to_peer(torrent_peer* peerinfo, bool const ignore_limit)
 	{
+		return connect_to_peer(peerinfo, peerinfo->ip(), ignore_limit);
+	}
+
+	bool torrent::connect_to_peer(
+		torrent_peer* peerinfo, tcp::endpoint const& target, bool const ignore_limit)
+	{
 		TORRENT_ASSERT(is_single_thread());
 		INVARIANT_CHECK;
 		TORRENT_UNUSED(ignore_limit);
@@ -8081,6 +8251,17 @@ namespace {
 		}
 #endif
 
+#if TORRENT_USE_I2P
+		bool const i2p = peerinfo->is_i2p_addr;
+#else
+		bool const i2p = false;
+#endif
+		// the peer_list may hold peers added before the i2p_torrent flag or
+		// allow_i2p_mixed changed
+		bool const allowed = i2p ? allow_i2p_peers() : allow_clearnet_peers();
+		if (!allowed)
+			return false;
+
 		if (m_abort) return false;
 
 		peerinfo->last_connected = m_ses.session_time();
@@ -8092,10 +8273,9 @@ namespace {
 		)
 		{
 			// this asserts that we don't have duplicates in the peer_list's peer list
-			peer_iterator i_ = std::find_if(m_connections.begin(), m_connections.end()
-				, [peerinfo] (peer_connection const* p)
-				{
-					return !p->is_disconnecting() && p->remote() == peerinfo->ip();
+			peer_iterator i_ = std::find_if(
+				m_connections.begin(), m_connections.end(), [&target](peer_connection const* p) {
+					return !p->is_disconnecting() && p->remote() == target;
 				});
 
 			TORRENT_ASSERT(i_ == m_connections.end()
@@ -8107,7 +8287,7 @@ namespace {
 		TORRENT_ASSERT(m_ses.num_connections()
 			< settings().get_int(settings_pack::connections_limit) || ignore_limit);
 
-		tcp::endpoint a(peerinfo->ip());
+		TORRENT_ASSERT(target.address() == peerinfo->address());
 		TORRENT_ASSERT(!m_apply_ip_filter
 			|| !m_ip_filter
 			|| (m_ip_filter->access(peerinfo->address()) & ip_filter::blocked) == 0);
@@ -8212,7 +8392,7 @@ namespace {
 		}
 		}();
 
-		if(!create_peer_connection(peerinfo, std::move(s), std::move(a)))
+		if (!create_peer_connection(peerinfo, std::move(s), target))
 			return false;
 
 		return peerinfo->connection != nullptr;
@@ -8345,31 +8525,16 @@ namespace {
 
 		if (m_torrent_file->is_valid()) return false;
 
-		if (m_torrent_file->info_hashes().has_v1())
 		{
-			sha1_hash const info_hash = hasher(metadata_buf).final();
-			if (info_hash != m_torrent_file->info_hashes().v1)
-			{
-				// check if the v1 hash is a truncated v2 hash
-				sha256_hash const info_hash2 = hasher256(metadata_buf).final();
-				if (sha1_hash(info_hash2.data()) != m_torrent_file->info_hashes().v1)
-				{
-					if (alerts().should_post<metadata_failed_alert>())
-					{
-						alerts().emplace_alert<metadata_failed_alert>(get_handle()
-							, errors::mismatching_info_hash);
-					}
-					return false;
-				}
-			}
-		}
-		if (m_torrent_file->info_hashes().has_v2())
-		{
-			// we don't have to worry about computing the v2 hash twice because
-			// if the v1 hash was a truncated v2 hash then the torrent_file should
-			// not have a v2 hash and we shouldn't get here
-			sha256_hash const info_hash = hasher256(metadata_buf).final();
-			if (info_hash != m_torrent_file->info_hashes().v2)
+			info_hash_t const& ih = m_torrent_file->info_hashes();
+			info_hash_t buf_ih;
+			if (ih.has_v1())
+				buf_ih.v1 = hasher(metadata_buf).final();
+			// the v1 hash may be a truncated v2 hash
+			if (ih.has_v2() || buf_ih.v1 != ih.v1)
+				buf_ih.v2 = hasher256(metadata_buf).final();
+
+			if (!buf_ih.contains(ih))
 			{
 				if (alerts().should_post<metadata_failed_alert>())
 				{
@@ -8390,6 +8555,12 @@ namespace {
 		auto const& sett = settings();
 		bdecode_node const metadata = bdecode(metadata_buf, ec, &pos, 200
 			, sett.get_int(settings_pack::metadata_token_limit));
+
+		// bdecode() stops at the end of the top-level item. Trailing bytes
+		// are covered by the hash we verified, but not by the info dict, so
+		// that hash isn't the info-hash of this metadata
+		if (!ec && metadata.data_section().size() != metadata_buf.size())
+			ec = errors::mismatching_info_hash;
 
 		std::shared_ptr<torrent_info> info;
 		std::map<file_index_t, std::string> renamed_files;
@@ -8416,12 +8587,16 @@ namespace {
 			}
 		}
 
+		if (!ec && !info->info_hashes().contains(old_ih))
+			ec = errors::mismatching_info_hash;
+
 		if (ec)
 		{
 			update_gauge();
 			// this means the metadata is correct, since we
 			// verified it against the info-hash, but we
-			// failed to parse it. Pause the torrent
+			// failed to parse it (or it's not a torrent with
+			// the info-hash we were added with). Pause the torrent
 			if (alerts().should_post<metadata_failed_alert>())
 			{
 				alerts().emplace_alert<metadata_failed_alert>(get_handle(), ec);
@@ -9206,6 +9381,12 @@ namespace {
 		update_state_timers();
 
 		if (!m_announcing) return;
+
+		// completed() skips disabled endpoints, refreshing re-enables the ones
+		// that failed before the listen sockets changed
+		auto const listen_ver = m_ses.listen_socket_version();
+		for (auto& t : m_trackers)
+			refresh_endpoint_list(m_ses, listen_ver, is_ssl_torrent(), bool(m_complete_sent), t);
 
 		m_trackers.completed(aux::time_now32());
 		announce_with_tracker();
@@ -10092,7 +10273,7 @@ namespace {
 	}
 
 	// the higher seed rank, the more important to seed
-	int torrent::seed_rank(aux::session_settings const& s) const
+	int torrent::seed_rank(aux::session_settings const& s, time_point32 const now) const
 	{
 		TORRENT_ASSERT(is_single_thread());
 		enum flags
@@ -10110,7 +10291,6 @@ namespace {
 
 		int ret = 0;
 
-		time_point32 const now = aux::time_now32();
 		seconds32 const act_time = active_time(now);
 		seconds32 const fin_time = finished_time(now);
 		seconds32 const download_time = act_time - fin_time;
@@ -10668,11 +10848,18 @@ namespace {
 				, int(m_trackers.size()));
 		}
 #endif
-		for (auto const& t : m_trackers)
+		auto const listen_ver = m_ses.listen_socket_version();
+		for (auto& t : m_trackers)
 		{
 #ifndef TORRENT_DISABLE_LOGGING
 			++idx;
 #endif
+			// announce_with_tracker() stops at the first tracker that satisfies
+			// every listen socket, so the ones after it may still have
+			// endpoints for closed sockets. Scheduling those would fire
+			// announces that are never sent
+			refresh_endpoint_list(m_ses, listen_ver, is_ssl_torrent(), bool(m_complete_sent), t);
+
 			// Skip trackers that announce_with_tracker() will skip too.
 			// Without this, those trackers' default next_announce
 			// (time_point32::min()) drives the timer to fire immediately,
@@ -10726,18 +10913,19 @@ namespace {
 						// only stop at a higher tier once this one has a
 						// working tracker, the same as announce_with_tracker()
 						if (!announce_to_all_tiers && state.found_working)
-							break;
+							continue;
 						state.found_working = false;
 					}
 					state.tier = t.tier;
 					if (a.fails >= t.fail_limit && t.fail_limit != 0) continue;
 					if (!a.updating && a.next_announce != time_point32::min())
 					{
-						// defensive: announce_with_tracker() always
-						// advances next_announce for trackers it would
-						// actually contact, so a leftover min() means
-						// something filtered this tracker upstream. Don't let
-						// it snap the timer to "now" and re-fire endlessly.
+						// min() means either an endpoint that has not been
+						// announced on yet (e.g. created for a new listen
+						// socket) or a tracker announce_with_tracker()
+						// filtered out. The latter would never advance
+						// next_announce, so letting min() snap the timer to
+						// "now" would re-fire it endlessly.
 						time_point32 const next_tracker_announce = std::max(a.next_announce, a.min_announce);
 						if (next_tracker_announce < next_announce)
 							next_announce = next_tracker_announce;
@@ -11095,6 +11283,10 @@ namespace {
 		{
 			return;
 		}
+
+		// web seeds don't support i2p
+		if (!allow_clearnet_peers())
+			return;
 
 		// when set to unlimited, use 100 as the limit
 		int limit = zero_or(settings().get_int(settings_pack::max_web_seed_connections)
@@ -11946,17 +12138,13 @@ namespace {
 			return nullptr;
 		}
 
-#if TORRENT_USE_I2P
-		// if this is an i2p torrent, and we don't allow mixed mode
-		// no regular peers should ever be added!
-		if (!settings().get_bool(settings_pack::allow_i2p_mixed) && is_i2p())
+		if (!allow_clearnet_peers())
 		{
 			if (alerts().should_post<peer_blocked_alert>())
 				alerts().emplace_alert<peer_blocked_alert>(get_handle()
 					, adr, peer_blocked_alert::i2p_mixed);
 			return nullptr;
 		}
-#endif
 
 		if (settings().get_bool(settings_pack::no_connect_privileged_ports) && adr.port() < 1024)
 		{
@@ -12628,7 +12816,7 @@ namespace {
 		st->list_seeds = m_peer_list ? m_peer_list->num_seeds() : 0;
 		st->connect_candidates = m_peer_list ? m_peer_list->num_connect_candidates() : 0;
 		TORRENT_ASSERT(st->connect_candidates >= 0);
-		st->seed_rank = seed_rank(settings());
+		st->seed_rank = seed_rank(settings(), now);
 
 		st->all_time_upload = m_total_uploaded;
 		st->all_time_download = m_total_downloaded;

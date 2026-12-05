@@ -425,6 +425,10 @@
    "kind": "field",
    "md": "if this tracker has returned scrape data, these fields are filled in with valid numbers. Otherwise they are set to -1. `incomplete` counts the number of current downloaders. `complete` counts the number of current peers completed the download, or \"seeds\". `downloaded` is the cumulative number of completed downloads."
   },
+  "aux::addr_less": {
+   "kind": "method",
+   "md": "orders addresses the same way as comparing the arrays, since they are in network byte order. Comparing std::arrays of bytes is an out-of-line call to memcmp() with GCC, which is expensive relative to a lookup"
+  },
   "aux::bdecode": {
    "kind": "method",
    "md": "This function decodes/parses bdecoded data (for example a .torrent file). The data structure is returned in the `ret` argument. the buffer to parse is specified by the `start` of the buffer as well as the `end`, i.e. one byte past the end. If the buffer fails to parse, the function returns a non-zero value and fills in `ec` with the error code. The optional argument `error_pos`, if set to non-nullptr, will be set to the byte offset into the buffer where the parse failure occurred.\n\n`depth_limit` specifies the max number of nested lists or dictionaries are allowed in the data structure. (This affects the stack usage of the function, be careful not to set it too high).\n\n`token_limit` is the max number of tokens allowed to be parsed from the buffer. This is simply a sanity check to not have unbounded memory usage.\n\nThe resulting `bdecode_node` is an *owning* node. That means it will be holding the whole parsed tree. When iterating lists and dictionaries, those `bdecode_node` objects will simply have references to the root or owning `bdecode_node`. If the root node is destructed, all other nodes that refer to anything in that tree become invalid.\n\nHowever, the underlying buffer passed in to this function (`start`, `end`) must also remain valid while the bdecoded tree is used. The parsed tree produced by this function does not copy any data out of the buffer, but simply produces references back into it."
@@ -683,7 +687,7 @@
   },
   "bool_types::allow_i2p_mixed": {
    "kind": "enum_value",
-   "md": "if this is true, i2p torrents are allowed to also get peers from other sources than the tracker, and connect to regular IPs, not providing any anonymization. This may be useful if the user is not interested in the anonymization of i2p, but still wants to be able to connect to i2p peers."
+   "md": "if this is true, i2p torrents (see torrent_flags::i2p_torrent) are allowed to also get peers from other sources than i2p trackers, and connect to regular IPs, not providing any anonymization. This may be useful if the user is not interested in the anonymization of i2p, but still wants to be able to connect to i2p peers.\n\nThis setting only applies to torrents that have neither the torrent_flags::allow_i2p_peers nor the torrent_flags::allow_clearnet_peers flag set. Prefer setting those flags to control which peers each torrent may use. Disabling this setting does not disconnect clearnet peers that are already connected."
   },
   "bool_types::allow_idna": {
    "kind": "enum_value",
@@ -3489,6 +3493,10 @@
    "kind": "field",
    "md": "send and receive buffer"
   },
+  "i2p_stream::max_line_length": {
+   "kind": "constant",
+   "md": "a NAMING REPLY or an incoming connection's destination line carries a whole destination, plus some protocol text"
+  },
   "incoming_connection_alert": {
    "kind": "struct",
    "md": "The incoming connection alert is posted every time we successfully accept an incoming connection, through any mean. The most straight-forward ways of accepting incoming connections are through the TCP listen socket and the UDP listen socket for uTP sockets. However, connections may also be accepted through a Socks5 or i2p listen socket, or via an SSL listen socket."
@@ -3512,6 +3520,10 @@
   "info_hash_t": {
    "kind": "struct",
    "md": "class holding the info-hash of a torrent. It can hold a v1 info-hash (SHA-1) or a v2 info-hash (SHA-256) or both.\n\n.. note::\n\nIf `has_v2()` is false then the v1 hash might actually be a truncated v2 hash"
+  },
+  "info_hash_t::contains": {
+   "kind": "method",
+   "md": "returns true if every hash present in `ih` is also present, and equal, in this object. The v1 hash of `ih` is also considered present if it matches this object's truncated v2 hash."
   },
   "info_hash_t::for_each": {
    "kind": "method",
@@ -4147,7 +4159,7 @@
   },
   "libtorrent::create_i2p_pex_plugin": {
    "kind": "method",
-   "md": "The i2p_pex extension gossips i2p peer addresses, only on i2p torrents. The extension will not activate for non-i2p torrents.\n\nThis can either be passed in the add_torrent_params::extensions field, or via torrent_handle::add_extension()."
+   "md": "The i2p_pex extension gossips i2p peer addresses with i2p peers. It activates for non-private torrents that allow i2p peers (see torrent_flags::allow_i2p_peers), which includes torrents that allow both i2p and clearnet peers. Only i2p connections take part in the exchange.\n\nThis can either be passed in the add_torrent_params::extensions field, or via torrent_handle::add_extension()."
   },
   "libtorrent::create_smart_ban_plugin": {
    "kind": "method",
@@ -8205,7 +8217,7 @@
   },
   "storage_holder::reset": {
    "kind": "method",
-   "md": "release ownership of the storage, removing the torrent from the disk subsystem. After this call the holder is empty and `operator bool()` returns false."
+   "md": "release ownership of the storage, removing the torrent from the disk subsystem. After this call the holder is empty and `operator bool()` returns false. The index it converts to no longer refers to any storage."
   },
   "storage_holder::storage_holder": {
    "kind": "method",
@@ -8415,6 +8427,10 @@
    "kind": "constant",
    "md": "all torrent flags combined. Can conveniently be used when creating masks for flags"
   },
+  "torrent_flags::allow_i2p_peers": {
+   "kind": "constant",
+   "md": "allow_i2p_peers and allow_clearnet_peers select which networks the torrent may use to find and connect to peers. Clearnet covers everything that isn't i2p: TCP, uTP, WebRTC, web seeds, the DHT, local service discovery and non-i2p trackers.\n\n========= ============== ============================================ i2p       clearnet       peers ========= ============== ============================================ not set   not set        determined by i2p_torrent and allow_i2p_mixed set       not set        i2p only not set   set            clearnet only set       set            both i2p and clearnet (mixed) ========= ============== ============================================\n\nWhen neither flag is set (the default), an i2p torrent (see i2p_torrent) only uses i2p peers, unless the allow_i2p_mixed setting is enabled. Other torrents use both i2p and clearnet peers. When either flag is set, the flags take precedence over i2p_torrent and allow_i2p_mixed. Mixing i2p and clearnet peers requires setting both flags.\n\nThese flags cannot be changed after the torrent is added. To change them, remove the torrent and add it back with the new flags (and its resume data)."
+  },
   "torrent_flags::apply_ip_filter": {
    "kind": "constant",
    "md": "determines if the IP filter should apply to this torrent or not. By default all torrents are subject to filtering by the IP filter (i.e. this flag is set by default). This is useful if certain torrents needs to be exempt for some reason, being an auto-update torrent for instance."
@@ -8449,7 +8465,7 @@
   },
   "torrent_flags::i2p_torrent": {
    "kind": "constant",
-   "md": "this flag makes the torrent be considered an \"i2p torrent\" for purposes of the allow_i2p_mixed setting. When mixing regular peers and i2p peers is disabled, i2p torrents won't add normal peers to its peer list. Note that non i2p torrents may still allow i2p peers (on the off-chance that a tracker return them and the session is configured with a SAM connection). This flag is set automatically when adding a torrent that has at least one tracker whose hostname ends with .i2p. It's also set by parse_magnet_uri() if the tracker list contains such URL."
+   "md": "marks the torrent as an \"i2p torrent\". It is used to decide which peers are allowed when neither allow_i2p_peers nor allow_clearnet_peers is set. In that case, an i2p torrent only uses i2p peers, unless the allow_i2p_mixed setting is enabled, and a torrent without this flag uses both i2p and clearnet peers (i2p peers on the off-chance that a tracker returns them and the session is configured with a SAM connection).\n\nTo control which peers a torrent may use, prefer setting allow_i2p_peers and allow_clearnet_peers, which take precedence over this flag and allow_i2p_mixed.\n\nChanging this flag on a running torrent does not disconnect or remove peers that are already connected or in the peer list. Whether the ut_pex and i2p_pex extensions are enabled, and whether the DHT nodes from the .torrent file are pinged, is decided when the torrent is added.\n\nThis flag is set automatically when adding a torrent that has at least one tracker whose hostname ends with .i2p. It's also set by parse_magnet_uri(), load_torrent_file() and friends, and read_resume_data() if the tracker list contains such URL."
   },
   "torrent_flags::need_save_resume": {
    "kind": "constant",
@@ -8545,7 +8561,7 @@
   },
   "torrent_handle::flags": {
    "kind": "method",
-   "md": "sets and gets the torrent state flags. See torrent_flags_t. The `set_flags` overload that take a mask will affect all flags part of the mask, and set their values to what the `flags` argument is set to. This allows clearing and setting flags in a single function call. The `set_flags` overload that just takes flags, sets all the specified flags and leave any other flags unchanged. `unset_flags` clears the specified flags, while leaving any other flags unchanged.\n\nThe `seed_mode` flag is special, it can only be cleared once the torrent has been added, and it can only be set as part of the add_torrent_params flags, when adding the torrent."
+   "md": "sets and gets the torrent state flags. See torrent_flags_t. The `set_flags` overload that take a mask will affect all flags part of the mask, and set their values to what the `flags` argument is set to. This allows clearing and setting flags in a single function call. The `set_flags` overload that just takes flags, sets all the specified flags and leave any other flags unchanged. `unset_flags` clears the specified flags, while leaving any other flags unchanged.\n\nThe `seed_mode` flag is special, it can only be cleared once the torrent has been added, and it can only be set as part of the add_torrent_params flags, when adding the torrent.\n\nThe `disable_v1_hashes`, `allow_i2p_peers` and `allow_clearnet_peers` flags can only be set in add_torrent_params when adding the torrent. `set_flags()` and `unset_flags()` leave them unchanged."
   },
   "torrent_handle::flush_cache": {
    "kind": "method",
@@ -8749,7 +8765,7 @@
   },
   "torrent_handle::set_metadata": {
    "kind": "method",
-   "md": "`set_metadata` expects the *info* section of metadata. i.e. The buffer passed in will be hashed and verified against the info-hash. If it fails, a `metadata_failed_alert` will be generated. If it passes, a `metadata_received_alert` is generated. The function returns true if the metadata is successfully set on the torrent, and false otherwise. If the torrent already has metadata, this function will not affect the torrent, and false will be returned."
+   "md": "`set_metadata` expects the *info* section of metadata. i.e. The buffer passed in will be hashed and verified against the info-hash. If it fails, a `metadata_failed_alert` will be generated. If it passes, a `metadata_received_alert` is generated. The function returns true if the metadata is successfully set on the torrent, and false otherwise. If the torrent already has metadata, this function will not affect the torrent, and false will be returned. If the buffer matches the info-hash but isn't valid metadata for the torrent, the torrent is put in an error state and paused."
   },
   "torrent_handle::set_piece_deadline": {
    "kind": "method",

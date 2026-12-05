@@ -25,6 +25,7 @@ wrapper.AddTorrentParams.peerNetworks(PeerNetworks)	class	member	todo
 wrapper.AddTorrentParams.peers()	class	member	ported	rlibtorrent::AddTorrentParams::add_peer
 wrapper.AddTorrentParams.peers(List<TcpEndpoint>)	class	member	ported	rlibtorrent::AddTorrentParams::add_peer
 wrapper.AddTorrentParams.piecePriorities(Priority[])	class	member	ported	rlibtorrent::AddTorrentParams::set_piece_priorities
+wrapper.AddTorrentParams.readResumeData(byte[])	class	member	todo	
 wrapper.AddTorrentParams.savePath()	class	member	ported	rlibtorrent::AddTorrentParams::save_path / set_save_path
 wrapper.AddTorrentParams.savePath(String)	class	member	ported	rlibtorrent::AddTorrentParams::save_path / set_save_path
 wrapper.AddTorrentParams.setInfoHashes(InfoHash)	class	member	ported	rlibtorrent::AddTorrentParams::from_info_hash

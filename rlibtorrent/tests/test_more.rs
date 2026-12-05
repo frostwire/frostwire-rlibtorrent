@@ -161,7 +161,7 @@ fn test_stats_metric_names_exist_in_this_libtorrent() {
 fn test_build_info_reports_the_pinned_libtorrent() {
     assert_eq!(
         rlibtorrent::libtorrent_revision(),
-        "2fdc87690889d1d150e66d7c929585b5699c7498"
+        "5a3b1433d5201c06b03593309858d35d9356a847"
     );
     assert!(rlibtorrent::libtorrent_version_num() >= 20102);
     assert!(rlibtorrent::boost_version().contains('_'));

@@ -53,7 +53,7 @@ CMake found it (shared on macOS and Linux by default); the C++ standard library 
 
 ## Pinned libtorrent
 
-`vendor/libtorrent` is pinned to `2fdc87690` (libtorrent 2.1.2 plus fixes, RC_2_1), the same revision as
+`vendor/libtorrent` is pinned to `5a3b1433d` (libtorrent 2.1.3 plus fixes, RC_2_1), the same revision as
 `LIBTORRENT_REVISION` in jlibtorrent's `swig/build-utils.shinc`. libtorrent is built with
 `deprecated-functions=off`, which selects ABI version 100 (>= 4): the 2.1 API where the `.torrent` fields
 outside the info dictionary (trackers, comment, creator, DHT nodes, web seeds) live on `add_torrent_params`,

@@ -202,7 +202,13 @@ flag_type! {
         /// An I2P torrent: its peers are reached through the I2P network.
         ///
         /// <!-- libtorrent:torrent_flags::i2p_torrent -->
-        /// this flag makes the torrent be considered an "i2p torrent" for purposes of the allow_i2p_mixed setting. When mixing regular peers and i2p peers is disabled, i2p torrents won't add normal peers to its peer list. Note that non i2p torrents may still allow i2p peers (on the off-chance that a tracker return them and the session is configured with a SAM connection). This flag is set automatically when adding a torrent that has at least one tracker whose hostname ends with .i2p. It's also set by parse_magnet_uri() if the tracker list contains such URL.
+        /// marks the torrent as an "i2p torrent". It is used to decide which peers are allowed when neither allow_i2p_peers nor allow_clearnet_peers is set. In that case, an i2p torrent only uses i2p peers, unless the allow_i2p_mixed setting is enabled, and a torrent without this flag uses both i2p and clearnet peers (i2p peers on the off-chance that a tracker returns them and the session is configured with a SAM connection).
+        ///
+        /// To control which peers a torrent may use, prefer setting allow_i2p_peers and allow_clearnet_peers, which take precedence over this flag and allow_i2p_mixed.
+        ///
+        /// Changing this flag on a running torrent does not disconnect or remove peers that are already connected or in the peer list. Whether the ut_pex and i2p_pex extensions are enabled, and whether the DHT nodes from the .torrent file are pinged, is decided when the torrent is added.
+        ///
+        /// This flag is set automatically when adding a torrent that has at least one tracker whose hostname ends with .i2p. It's also set by parse_magnet_uri(), load_torrent_file() and friends, and read_resume_data() if the tracker list contains such URL.
         I2P_TORRENT = 24,
         /// Disable v1 hashes of a hybrid torrent (behave as a v2 torrent).
         ///

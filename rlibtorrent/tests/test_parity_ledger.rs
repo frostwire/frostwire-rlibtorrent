@@ -126,6 +126,7 @@ fn check_member(src: &str, java: &str, member: &str) {
         src.contains(&format!("fn {member}"))
             || src.contains(&format!("struct {member}"))
             || src.contains(&format!("enum {member}"))
+            || src.contains(&format!("type {member}"))
             || src.contains(&format!("    {member}, "))
             || src.contains(&format!("    {member} {{"))
             || src.contains(&format!("    {member},\n"))

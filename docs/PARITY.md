@@ -8,8 +8,8 @@ Statuses come from `tools/parity_status.tsv`. Regenerate with
 |---|---|
 | ported | 1316 |
 | n/a | 280 |
-| todo | 62 |
-| total | 1658 |
+| todo | 63 |
+| total | 1659 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
 
@@ -42,6 +42,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.AddTorrentParams.peers()` | class | ported | rlibtorrent::AddTorrentParams::add_peer |
 | `wrapper.AddTorrentParams.peers(List<TcpEndpoint>)` | class | ported | rlibtorrent::AddTorrentParams::add_peer |
 | `wrapper.AddTorrentParams.piecePriorities(Priority[])` | class | ported | rlibtorrent::AddTorrentParams::set_piece_priorities |
+| `wrapper.AddTorrentParams.readResumeData(byte[])` | class | todo |  |
 | `wrapper.AddTorrentParams.savePath()` | class | ported | rlibtorrent::AddTorrentParams::save_path / set_save_path |
 | `wrapper.AddTorrentParams.savePath(String)` | class | ported | rlibtorrent::AddTorrentParams::save_path / set_save_path |
 | `wrapper.AddTorrentParams.setInfoHashes(InfoHash)` | class | ported | rlibtorrent::AddTorrentParams::from_info_hash |

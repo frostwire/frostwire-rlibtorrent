@@ -927,7 +927,7 @@ namespace aux {
 
 #if TORRENT_USE_SSL
 			// this is a generic SSL context used when talking to HTTPS servers
-			ssl::context m_ssl_ctx;
+			std::shared_ptr<ssl::context> m_ssl_ctx;
 #endif
 
 #ifdef TORRENT_SSL_PEERS
@@ -1061,8 +1061,9 @@ namespace aux {
 			// peer connection; only as fresh as the last reopen_listen_sockets().
 			std::vector<ip_interface> m_cached_interfaces;
 
-			// increment every time we change which sockets we're listening on
-			std::uint32_t m_listen_socket_version = 0;
+			// incremented every time listen sockets are reopened. Starts at 1
+			// so it never matches a tracker that has not been refreshed yet
+			std::uint32_t m_listen_socket_version = 1;
 
 #if TORRENT_USE_I2P
 			i2p_connection m_i2p_conn;
@@ -1077,7 +1078,7 @@ namespace aux {
 #endif
 
 #if TORRENT_USE_SSL
-			ssl::context* ssl_ctx() override { return &m_ssl_ctx; }
+			ssl::context* ssl_ctx() override { return m_ssl_ctx.get(); }
 #endif
 #ifdef TORRENT_SSL_PEERS
 			void on_incoming_utp_ssl(socket_type s);

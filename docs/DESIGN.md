@@ -14,7 +14,7 @@ Two crates over a small C ABI that we write and own.
 rlibtorrent          safe, idiomatic Rust API (SessionManager, TorrentHandle, Alert, SettingsPack, ...)
   `-- rlibtorrent-sys   unsafe FFI: extern "C" declarations + build.rs
         `-- native/rlt.h, native/rlt.cpp   the C ABI shim (this is what SWIG was for jlibtorrent)
-              `-- libtorrent/               bundled subset of the vendor/libtorrent submodule (pinned 2fdc87690, RC_2_1)
+              `-- libtorrent/               bundled subset of the vendor/libtorrent submodule (pinned 5a3b1433d, RC_2_1)
 ```
 
 libtorrent is C++ with templates, `shared_ptr`, virtual alert classes, `std::function` callbacks and
