@@ -4,7 +4,7 @@
 # clean, and `make gates` is what CI runs. libtorrent is built from the subset bundled in rlibtorrent-sys/libtorrent (copied from the vendor/libtorrent submodule) by
 # rlibtorrent-sys/build.rs (see docs/BUILD.md for Boost and OpenSSL).
 .PHONY: lt-docs help build check test doc fmt fmt-check lint clippy coverage gates generate generate-check parity \
-	parity-check examples run-examples bench fuzz-build vendor-subset vendor-subset-check package-check clean
+	parity-check examples run-examples deny doc-coverage bench fuzz-build vendor-subset vendor-subset-check package-check clean
 
 default: help
 
@@ -86,6 +86,13 @@ run-examples: ## Run the offline examples (loopback only)
 	@for e in $(OFFLINE_EXAMPLES); do \
 		echo "== $$e"; $(CARGO) run -q -p frostwire-rlibtorrent --example $$e $(CARGO_FLAGS) || exit 1; \
 	done
+
+deny: ## Check dependencies against deny.toml (advisories, licenses, bans, sources); needs cargo-deny
+	cargo deny --locked check
+
+doc-coverage: ## Fail unless every public item of rlibtorrent is documented (needs a nightly toolchain, rustdoc --show-coverage)
+	$(CARGO) +nightly rustdoc -p frostwire-rlibtorrent --lib $(CARGO_FLAGS) -- -Z unstable-options --show-coverage --output-format json
+	python3 tools/doc_coverage.py target/doc/rlibtorrent.json
 
 gates: fmt-check lint test examples doc generate-check vendor-subset-check parity-check coverage ## What CI runs
 

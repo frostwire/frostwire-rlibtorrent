@@ -2,6 +2,10 @@
 
 # rlibtorrent
 
+[![docs](https://docs.frostwire.com/badges/rlibtorrent.svg)](https://docs.frostwire.com/rlibtorrent/coverage/)
+[![ci](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/ci.yml)
+[![audit](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/audit.yml/badge.svg?branch=main)](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/audit.yml)
+
 A Rust port of [jlibtorrent](https://github.com/frostwire/frostwire-jlibtorrent): the same
 BitTorrent engine API that FrostWire is built on, for Rust programs. The port aims at full
 functionality parity with jlibtorrent (session management, torrent handles, alerts, settings,

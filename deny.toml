@@ -1,0 +1,43 @@
+# cargo-deny policy for frostwire-rlibtorrent. Run locally with `make deny`; CI runs the same command in
+# .github/workflows/audit.yml (on every push and pull request, and daily because an advisory can land against
+# a dependency that has not changed).
+
+[graph]
+# Check every platform and every feature: a dependency that only builds on macOS, or only behind the
+# `webtorrent` feature, still ships.
+all-features = true
+
+[advisories]
+# RustSec database, fetched at run time. A new advisory against a locked dependency fails the job, which is
+# the point of the daily schedule.
+version = 2
+yanked = "deny"
+# Unmaintained crates are reported for every dependency, direct or transitive.
+unmaintained = "all"
+# Each ignore carries the advisory ID and the reason it cannot hurt us. Remove an entry the day the dependency
+# is upgraded past the advisory.
+ignore = []
+
+[licenses]
+version = 2
+# Everything the Cargo dependency tree uses today (only the two crates of this workspace, both MIT), nothing more.
+# Adding a license is a decision for a human: copyleft needs a look at what linking it implies. The bundled
+# libtorrent (BSD-3-Clause) and Boost are not Cargo dependencies; THIRD_PARTY.md lists them.
+allow = [
+    "MIT",
+]
+confidence-threshold = 0.9
+
+[bans]
+# Two versions of one crate bloat the binary and double the audit surface, but most are forced by upstream
+# pins. Warn, so a new duplicate is visible in the job log without blocking.
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+
+[sources]
+# Crates come from crates.io only. A git or alternate-registry dependency has to be added here on purpose.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
