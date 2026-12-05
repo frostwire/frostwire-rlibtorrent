@@ -1,4 +1,4 @@
-//! A handle to a torrent inside a session (jlibtorrent `TorrentHandle`).
+//! A handle to a torrent inside a session: [`TorrentHandle`], the equivalent of jlibtorrent's `TorrentHandle`.
 
 use crate::error::{Error, Result};
 use crate::ffi_util::{check, check_ptr, cstring, take_bytes, take_string};

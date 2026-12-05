@@ -1,4 +1,6 @@
-//! Bit flags: torrent flags, alert categories, pause/remove/resume-data flags.
+//! Bit flags: [`TorrentFlags`] (jlibtorrent's `torrent_flags_t`), [`AlertCategory`] (`alert_category_t`),
+//! [`PauseFlags`], [`RemoveFlags`] (`remove_flags_t`), [`ResumeDataFlags`], [`SaveStateFlags`] and the other flag
+//! sets, each the equivalent of the jlibtorrent type of the same name.
 
 use std::ops::{BitAnd, BitOr, BitOrAssign, Not};
 

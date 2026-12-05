@@ -1,4 +1,5 @@
-//! [`SessionManager`]: a session plus an alert dispatcher thread (jlibtorrent `SessionManager`).
+//! [`SessionManager`]: a session plus an alert dispatcher thread, the equivalent of jlibtorrent's `SessionManager`
+//! (its listeners, `download`, `fetchMagnet` and statistics; the session calls live on [`crate::Session`]).
 //!
 //! libtorrent's alert queue has one consumer: whoever pops an alert removes it for everybody else. The
 //! manager owns that consumer, a thread that pops alerts and hands each one to every registered

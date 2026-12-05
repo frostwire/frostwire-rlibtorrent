@@ -1,4 +1,5 @@
-//! Fixed-size hashes (jlibtorrent `Sha1Hash`, `Sha256Hash`): value types with hex conversion and ordering.
+//! Fixed-size hashes: [`Sha1Hash`] and [`Sha256Hash`], the equivalents of jlibtorrent's `Sha1Hash` and
+//! `Sha256Hash`: value types with hex conversion and ordering.
 //!
 //! ```
 //! use rlibtorrent::hash::Sha1Hash;

@@ -1,5 +1,5 @@
-//! Bencode values (jlibtorrent `Entry` and `BDecodeNode`): the data format of `.torrent` files, resume
-//! data and DHT items.
+//! Bencode values: [`Entry`], the equivalent of jlibtorrent's `Entry` (and `BDecodeNode`, which decodes into an
+//! [`Entry`] here). Bencode is the data format of `.torrent` files, resume data and DHT items.
 //!
 //! This module is plain safe Rust, no libtorrent involved. The decoder takes untrusted input (DHT
 //! replies, torrent files), so it never panics, limits nesting depth and rejects non-canonical numbers;

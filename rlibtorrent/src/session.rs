@@ -1,5 +1,6 @@
-//! The session: the engine instance that owns torrents, sockets, the DHT and the alert queue
-//! (jlibtorrent `SessionManager` and `SessionHandle`).
+//! The session: [`Session`] is the engine instance that owns torrents, sockets, the DHT and the alert queue. It
+//! is the equivalent of jlibtorrent's `SessionHandle` together with the session-level methods of `SessionManager`
+//! (`SessionParams` becomes the [`SettingsPack`] passed to `Session::new`, or saved state).
 
 use crate::add_torrent_params::AddTorrentParams;
 use crate::alert::{self, Alert};

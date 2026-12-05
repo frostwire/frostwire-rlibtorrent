@@ -1,4 +1,5 @@
-//! The one error type of the crate.
+//! The one error type of the crate: [`Error`] replaces the Java exceptions that jlibtorrent throws
+//! (`IllegalArgumentException`, `LibTorrentException`, `IOException` from the wrappers).
 
 use std::fmt;
 

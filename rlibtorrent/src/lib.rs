@@ -14,6 +14,38 @@
 //! println!("{:.1}%", handle.status()?.progress * 100.0);
 //! # Ok::<(), rlibtorrent::Error>(())
 //! ```
+//! ## Which type mirrors which jlibtorrent class
+//!
+//! | rlibtorrent | jlibtorrent | notes |
+//! |---|---|---|
+//! | [`SessionManager`] | `SessionManager` | start/stop, alert listeners, `download`, `fetch_magnet`, statistics |
+//! | [`Session`] | `SessionHandle` and the session calls of `SessionManager` | add/remove/find torrents, DHT put/get/announce, save state |
+//! | [`SettingsPack`] | `SettingsPack`, `SessionParams` | typed setting names in [`settings`]; `Session::from_state` restores saved state |
+//! | [`AddTorrentParams`] | `AddTorrentParams` | from a file, a magnet link, an info hash or resume data |
+//! | [`TorrentHandle`] | `TorrentHandle` | priorities, trackers, peers, web seeds, resume data, I2P flag |
+//! | [`TorrentInfo`] | `TorrentInfo` | metadata of a `.torrent`; the file layout is [`files::FileStorage`] |
+//! | [`TorrentStatus`], [`TorrentState`] | `TorrentStatus`, `TorrentStatus.State` | snapshot of a torrent |
+//! | [`CreateTorrent`] | `TorrentBuilder` | v1, v2 or hybrid `.torrent` files |
+//! | [`Entry`] | `Entry`, `BDecodeNode` | bencode values |
+//! | [`Sha1Hash`], [`Sha256Hash`], [`InfoHash`] | `Sha1Hash`, `Sha256Hash`, `InfoHash` | v1, v2 and hybrid identities |
+//! | [`ed25519`] (functions) | `Ed25519` (static methods) | keys and signatures for mutable DHT items |
+//! | [`Alert`], [`AlertKind`] | `Alert` and the `alerts` package | one enum variant per jlibtorrent alert subclass |
+//! | [`AlertListener`] | `AlertListener` | a trait; closures are not needed |
+//! | [`SessionStats`] | the rate and total getters of `SessionManager` | a snapshot struct instead of many getters |
+//! | [`stats::StatsMetric`] | `StatsMetric` | the metric table of `SessionStats` alerts |
+//! | [`series::IntSeries`], [`series::TorrentStats`] | `IntSeries`, `TorrentStats` | rolling windows |
+//! | [`AnnounceEntry`], [`AnnounceEndpoint`], [`AnnounceInfohash`] | same names | tracker state |
+//! | [`TorrentFlags`], [`AlertCategory`], [`PauseFlags`], [`RemoveFlags`], ... | `torrent_flags_t`, `alert_category_t`, ... | bit sets, combined with `\|` |
+//! | [`Error`] | the exceptions jlibtorrent throws | every fallible call returns [`Result`] |
+//!
+//! Method names are the `snake_case` of jlibtorrent's `camelCase` (`TorrentHandle.prioritizeFiles` is
+//! [`TorrentHandle::prioritize_files`], `SessionManager.dhtGetItem` is `Session::dht_get_immutable`), with these
+//! differences: getters and setters that share a name in Java (`savePath()` / `savePath(String)`) are `save_path()`
+//! and `set_save_path()`; overloads become distinct names or optional arguments; the settings getters and setters
+//! of `SessionManager` (`downloadRateLimit`, `maxConnections`, ...) go through [`SettingsPack`] and
+//! [`Session::apply_settings`]; Java `File` is [`std::path::Path`]; Java listeners are traits. Every public
+//! jlibtorrent method is listed with its Rust equivalent, or the reason there is none, in `docs/PARITY.md`.
+//!
 //! ## Documentation from libtorrent
 //!
 //! Much of this documentation is adapted from libtorrent's own documentation (BSD-3-Clause, Copyright (c)

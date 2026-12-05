@@ -1,5 +1,5 @@
-//! Rolling statistics (jlibtorrent `IntSeries`, `TorrentStats`): a fixed window of samples per torrent,
-//! fed by `StateUpdate` alerts.
+//! Rolling statistics: [`IntSeries`] and [`TorrentStats`], the equivalents of jlibtorrent's `IntSeries` and
+//! `TorrentStats`: a fixed window of samples per torrent, fed by `StateUpdate` alerts.
 //!
 //! ```
 //! use rlibtorrent::series::IntSeries;

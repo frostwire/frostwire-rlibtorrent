@@ -1,4 +1,6 @@
-//! Alerts: libtorrent's event stream (jlibtorrent `Alert` and the `alerts` package).
+//! Alerts: libtorrent's event stream. [`Alert`] is the equivalent of jlibtorrent's `Alert`, and the typed
+//! payload [`AlertKind`] replaces the ~100 subclasses of jlibtorrent's `alerts` package (`TorrentFinishedAlert`
+//! becomes `AlertKind::TorrentFinished`, and so on).
 //!
 //! Poll them with [`Session::pop_alerts`](crate::Session::pop_alerts). Every alert is an owned value with
 //! the common fields (type id, category, timestamp, message, torrent handle) and a typed payload in

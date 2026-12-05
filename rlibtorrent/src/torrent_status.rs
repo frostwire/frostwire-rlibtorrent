@@ -1,4 +1,5 @@
-//! A snapshot of a torrent's state (jlibtorrent `TorrentStatus`).
+//! A snapshot of a torrent's state: [`TorrentStatus`], the equivalent of jlibtorrent's `TorrentStatus`, with its
+//! [`TorrentState`] (jlibtorrent's `TorrentStatus.State`).
 
 use crate::flags::TorrentFlags;
 use crate::info_hash::InfoHash;

@@ -1,4 +1,5 @@
-//! Tracker state of a torrent (jlibtorrent `AnnounceEntry`, `AnnounceEndpoint`, `AnnounceInfohash`).
+//! Tracker state of a torrent: [`AnnounceEntry`], [`AnnounceEndpoint`] and [`AnnounceInfohash`], the equivalents
+//! of jlibtorrent's `AnnounceEntry`, `AnnounceEndpoint` and `AnnounceInfohash`.
 
 use crate::ffi_util::borrow_string;
 use rlibtorrent_sys as sys;

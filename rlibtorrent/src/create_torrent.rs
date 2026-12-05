@@ -1,4 +1,5 @@
-//! Building `.torrent` files (jlibtorrent `TorrentBuilder`).
+//! Building `.torrent` files (v1, v2 or hybrid): [`CreateTorrent`], the equivalent of jlibtorrent's
+//! `TorrentBuilder` (libtorrent's `create_torrent`).
 
 use crate::error::{Error, Result};
 use crate::ffi_util::{cstring, lt_error, take_bytes};

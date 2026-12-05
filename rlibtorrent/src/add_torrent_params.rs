@@ -1,4 +1,4 @@
-//! Parameters for adding a torrent (jlibtorrent `AddTorrentParams`).
+//! Parameters for adding a torrent: [`AddTorrentParams`], the equivalent of jlibtorrent's `AddTorrentParams`.
 
 use crate::error::{Error, Result};
 use crate::ffi_util::{check_ptr, cstring, take_bytes, take_string};

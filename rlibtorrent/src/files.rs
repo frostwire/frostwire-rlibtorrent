@@ -1,5 +1,6 @@
-//! File layout views (jlibtorrent `FileStorage`, `FileSlice`, `PeerRequest`) and a piece bitfield
-//! (`PieceIndexBitfield`).
+//! File layout views: [`FileStorage`], [`FileSlice`] and [`PeerRequest`], the equivalents of jlibtorrent's
+//! `FileStorage`, `FileSlice` and `PeerRequest`, plus [`PieceBitfield`] (jlibtorrent's `PieceIndexBitfield`) and
+//! [`PiecesTracker`].
 
 use crate::error::{Error, Result};
 use crate::torrent_info::{FileEntry, TorrentInfo};

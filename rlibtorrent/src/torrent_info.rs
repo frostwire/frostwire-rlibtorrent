@@ -1,4 +1,5 @@
-//! Immutable torrent metadata (jlibtorrent `TorrentInfo`, `FileStorage`).
+//! Immutable torrent metadata: [`TorrentInfo`], the equivalent of jlibtorrent's `TorrentInfo` (with [`FileEntry`] and
+//! [`Tracker`] for its files and announce URLs; the file layout is a [`crate::files::FileStorage`]).
 
 use crate::error::{Error, Result};
 use crate::ffi_util::{check_ptr, cstring, take_bytes, take_string};

@@ -1,4 +1,4 @@
-//! Session settings (jlibtorrent `SettingsPack`).
+//! Session settings: [`SettingsPack`], the equivalent of jlibtorrent's `SettingsPack`.
 //!
 //! A [`SettingsPack`] holds the settings you want to change; everything not set keeps libtorrent's
 //! default. Settings are addressed by name, with generated constants in [`strings`], [`ints`] and

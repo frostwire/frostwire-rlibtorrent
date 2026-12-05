@@ -1,4 +1,5 @@
-//! Session statistics metrics (jlibtorrent `StatsMetric`, `LibTorrent.sessionStatsMetrics`).
+//! Session statistics metrics: [`StatsMetric`] and [`MetricType`], the equivalents of jlibtorrent's `StatsMetric`
+//! and the list returned by `LibTorrent.sessionStatsMetrics`, via [`metrics`] and [`find_idx`].
 //!
 //! A `SessionStats` alert carries the counters in an array; metric `m` lives at `counters[m.value_index]`.
 //!

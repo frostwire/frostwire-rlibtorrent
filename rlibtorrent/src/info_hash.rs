@@ -1,4 +1,5 @@
-//! Torrent identities: BitTorrent v1 (SHA-1), v2 (SHA-256) and hybrid info hashes.
+//! Torrent identities: [`InfoHash`], the equivalent of jlibtorrent's `InfoHash`, holds the BitTorrent v1 (SHA-1)
+//! and/or v2 (SHA-256) info hashes of a torrent (both for a hybrid torrent).
 
 use rlibtorrent_sys as sys;
 use std::fmt;

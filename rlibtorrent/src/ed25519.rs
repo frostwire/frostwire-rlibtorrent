@@ -1,4 +1,5 @@
-//! Ed25519 keys for signing mutable DHT items (jlibtorrent `Ed25519`).
+//! Ed25519 keys for signing mutable DHT items: the free functions [`create_seed`], [`create_keypair`], [`sign`]
+//! and [`verify`] are the equivalent of the static methods of jlibtorrent's `Ed25519` class.
 //!
 //! ```
 //! use rlibtorrent::ed25519::{create_keypair, create_seed, sign, verify};

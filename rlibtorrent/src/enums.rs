@@ -1,4 +1,6 @@
-//! Small enums mirrored from libtorrent: priorities, storage modes, operations, socket types.
+//! Small enums mirrored from libtorrent: [`Priority`] (jlibtorrent's `Priority`), [`StorageMode`]
+//! (`StorageMode`), [`MoveFlags`], [`SocketType`], [`Operation`], [`PortmapTransport`] and
+//! [`CloseReason`], each the equivalent of the jlibtorrent enum or SWIG enum of the same name.
 
 use std::fmt;
 
