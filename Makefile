@@ -90,8 +90,10 @@ run-examples: ## Run the offline examples (loopback only)
 deny: ## Check dependencies against deny.toml (advisories, licenses, bans, sources); needs cargo-deny
 	cargo deny --locked check
 
+NIGHTLY ?= nightly
+
 doc-coverage: ## Fail unless every public item of rlibtorrent is documented (needs a nightly toolchain, rustdoc --show-coverage)
-	$(CARGO) +nightly rustdoc -p frostwire-rlibtorrent --lib $(CARGO_FLAGS) -- -Z unstable-options --show-coverage --output-format json
+	$(CARGO) +$(NIGHTLY) rustdoc -p frostwire-rlibtorrent --lib $(CARGO_FLAGS) -- -Z unstable-options --show-coverage --output-format json
 	python3 tools/doc_coverage.py target/doc/rlibtorrent.json
 
 gates: fmt-check lint test examples doc generate-check vendor-subset-check parity-check coverage ## What CI runs
