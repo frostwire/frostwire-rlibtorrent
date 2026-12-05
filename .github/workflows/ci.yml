@@ -42,7 +42,7 @@ jobs:
         run: make package-check
       - name: Documentation coverage (rustdoc --show-coverage needs nightly)
         run: |
-          rustup toolchain install nightly --profile minimal
+          rustup toolchain install nightly --profile minimal --component rustdoc
           make doc-coverage CARGO_FLAGS="$CARGO_FLAGS"
 
   # The same build and tests on the other platforms we ship (macOS arm64, Linux arm64). macOS x86_64 and
