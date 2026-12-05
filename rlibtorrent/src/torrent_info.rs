@@ -421,6 +421,9 @@ impl TorrentInfo {
 
     /// The info hashes of torrents with identical content (BEP 38, mutable torrents); jlibtorrent
     /// `similarTorrents()`.
+    ///
+    /// <!-- libtorrent:torrent_info::similar_torrents -->
+    /// These two functions are related to BEP 38 (mutable torrents). The vectors returned from these correspond to the "similar" and "collections" keys in the .torrent file. Both info-hashes and collections from within the info-dict and from outside of it are included.
     pub fn similar_torrents(&self) -> Vec<Sha1Hash> {
         // SAFETY: raw is live for &self, the index stays below the count and out has the 20 bytes the call fills.
         unsafe {

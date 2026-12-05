@@ -473,7 +473,14 @@ extern "C" {
         out: *mut rlt_tracker_info,
     ) -> c_int;
     pub fn rlt_tracker_info_clear(t: *mut rlt_tracker_info);
-    pub fn rlt_session_new_ex(s: *const rlt_settings, disk_io: i32) -> *mut rlt_session;
+    pub fn rlt_session_new_ex(s: *const rlt_settings, disk_io: i32, flags: u32)
+        -> *mut rlt_session;
+    pub fn rlt_enum_interfaces() -> rlt_bytes;
+    pub fn rlt_enum_routes() -> rlt_bytes;
+    pub fn rlt_get_gateway(
+        interface_line: *const c_char,
+        routes_text: *const c_char,
+    ) -> *mut c_char;
     pub fn rlt_libtorrent_version_num() -> i32;
     pub fn rlt_libtorrent_revision() -> *const c_char;
     pub fn rlt_boost_version() -> *const c_char;

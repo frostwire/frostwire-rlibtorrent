@@ -893,3 +893,13 @@ TorrentInfo#similarTorrents	ported	rlibtorrent::TorrentInfo::similar_torrents
 swig.load_torrent_limits	ported	rlibtorrent::LoadTorrentLimits
 AddTorrentParams#bannedPeers	ported	rlibtorrent::AddTorrentParams::add_banned_peer / banned_peers
 AddTorrentParams#get_verified_leaf_hashes	ported	rlibtorrent::AddTorrentParams::verified_leaf_hashes
+EnumNet	ported	rlibtorrent::enum_net
+EnumNet#enumInterfaces	ported	rlibtorrent::enum_net::enum_interfaces
+EnumNet#enumRoutes	ported	rlibtorrent::enum_net::enum_routes
+EnumNet#getGateway	ported	rlibtorrent::enum_net::get_gateway
+SessionHandle#PAUSED	ported	rlibtorrent::SessionFlags::PAUSED
+SessionParams#setMMapDiskIO	ported	rlibtorrent::DiskIo
+swig.bloom_filter_128	ported	rlibtorrent::bloom_filter::BloomFilter128
+swig.bloom_filter_256	ported	rlibtorrent::bloom_filter::BloomFilter256
+swig.ip_interface	ported	rlibtorrent::enum_net::IpInterface
+swig.ip_route	ported	rlibtorrent::enum_net::IpRoute

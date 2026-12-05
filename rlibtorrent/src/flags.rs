@@ -381,6 +381,15 @@ flag_type! {
 }
 
 flag_type! {
+    /// Flags for starting a session (`session_flags_t`, jlibtorrent `SessionHandle.PAUSED`).
+    SessionFlags(u32) {
+        /// The session starts paused; call [`Session::resume`](crate::Session::resume) to start. libtorrent 2.1
+        /// removed the constructor flag, so the session is paused as soon as it exists, before the caller gets it.
+        PAUSED = 2,
+    }
+}
+
+flag_type! {
     /// Flags for [`TorrentHandle::pause`](crate::TorrentHandle::pause).
     PauseFlags(u8) {
         /// Wait for outstanding requests before pausing.

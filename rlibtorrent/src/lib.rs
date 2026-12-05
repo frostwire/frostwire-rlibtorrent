@@ -28,6 +28,8 @@
 //! | [`CreateTorrent`] | `TorrentBuilder` | v1, v2 or hybrid `.torrent` files |
 //! | [`Entry`] | `Entry`, `BDecodeNode` | bencode values |
 //! | [`Sha1Hash`], [`Sha256Hash`], [`InfoHash`] | `Sha1Hash`, `Sha256Hash`, `InfoHash` | v1, v2 and hybrid identities |
+//! | [`bloom_filter::BloomFilter128`], [`bloom_filter::BloomFilter256`] | `bloom_filter_128`, `bloom_filter_256` | BEP 33 scrape filters |
+//! | [`enum_net`] (functions, [`enum_net::IpInterface`], [`enum_net::IpRoute`]) | `EnumNet`, `IpInterface`, `IpRoute` | no session needed |
 //! | [`ed25519`] (functions) | `Ed25519` (static methods) | keys and signatures for mutable DHT items |
 //! | [`Alert`], [`AlertKind`] | `Alert` and the `alerts` package | one enum variant per jlibtorrent alert subclass |
 //! | [`AlertListener`] | `AlertListener` | a trait; closures are not needed |
@@ -58,9 +60,11 @@
 pub mod add_torrent_params;
 pub mod alert;
 pub mod announce;
+pub mod bloom_filter;
 pub mod create_torrent;
 pub mod ed25519;
 pub mod entry;
+pub mod enum_net;
 pub mod enums;
 pub mod error;
 mod ffi_util;
@@ -88,7 +92,7 @@ pub use entry::Entry;
 pub use error::{Error, Result};
 pub use flags::{
     AlertCategory, CreateFlags, PauseFlags, PickerFlags, RemoveFlags, ResumeDataFlags,
-    SaveStateFlags, StatusFlags, TorrentFlags,
+    SaveStateFlags, SessionFlags, StatusFlags, TorrentFlags,
 };
 pub use hash::{Sha1Hash, Sha256Hash};
 pub use info_hash::InfoHash;

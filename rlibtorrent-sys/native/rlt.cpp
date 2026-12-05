@@ -24,6 +24,9 @@
 #include "libtorrent/posix_disk_io.hpp"
 #include "libtorrent/pread_disk_io.hpp"
 #include "libtorrent/announce_entry.hpp"
+#include "libtorrent/aux_/enum_net.hpp"
+#include <boost/asio/io_context.hpp>
+#include <sstream>
 #include "libtorrent/error_code.hpp"
 #include "libtorrent/entry.hpp"
 #include "libtorrent/ip_filter.hpp"
@@ -1924,7 +1927,7 @@ void rlt_tracker_info_clear(rlt_tracker_info* t)
     std::memset(t, 0, sizeof(*t));
 }
 
-rlt_session* rlt_session_new_ex(const rlt_settings* s, int32_t disk_io)
+rlt_session* rlt_session_new_ex(const rlt_settings* s, int32_t disk_io, uint32_t flags)
 {
     RLT_TRY
     lt::session_params params = s != nullptr ? lt::session_params(s->p) : lt::session_params();
@@ -1935,7 +1938,102 @@ rlt_session* rlt_session_new_ex(const rlt_settings* s, int32_t disk_io)
         case 4: params.disk_io_constructor = lt::disabled_disk_io_constructor; break;
         default: break;
     }
-    return new rlt_session(lt::session(std::move(params)));
+    auto session = std::make_unique<rlt_session>(lt::session(std::move(params)));
+    // The constructor flag was removed in libtorrent 2.1 (ABI 4); pausing before the pointer is returned has the
+    // same effect, as nothing can be added to the session before the caller has it.
+    if (flags & 4u) session->s.pause();
+    return session.release();
+    RLT_CATCH(nullptr)
+}
+
+namespace {
+std::string clean_field(std::string s)
+{
+    for (auto& ch : s) if (ch == '\t' || ch == '\n' || ch == '\r') ch = ' ';
+    return s;
+}
+std::vector<std::string> split_tabs(std::string const& line)
+{
+    std::vector<std::string> out;
+    std::string cur;
+    for (char ch : line) {
+        if (ch == '\t') { out.push_back(cur); cur.clear(); } else cur.push_back(ch);
+    }
+    out.push_back(cur);
+    return out;
+}
+void copy_name(char* dst, size_t cap, std::string const& s)
+{
+    std::memset(dst, 0, cap);
+    std::memcpy(dst, s.data(), std::min(s.size(), cap - 1));
+}
+} // namespace
+
+rlt_bytes rlt_enum_interfaces(void)
+{
+    RLT_TRY
+    boost::asio::io_context ios;
+    lt::error_code ec;
+    auto const v = lt::aux::enum_net_interfaces(ios, ec);
+    if (ec) { set_error(ec.message()); return rlt_bytes{nullptr, 0}; }
+    std::ostringstream o;
+    for (auto const& i : v) {
+        o << i.interface_address.to_string() << '\t' << i.netmask.to_string() << '\t' << clean_field(i.name) << '\t'
+          << clean_field(i.friendly_name) << '\t' << clean_field(i.description) << '\t' << (i.preferred ? 1 : 0) << '\n';
+    }
+    std::string const s = o.str();
+    return make_bytes(s.data(), s.size());
+    RLT_CATCH((rlt_bytes{nullptr, 0}))
+}
+
+rlt_bytes rlt_enum_routes(void)
+{
+    RLT_TRY
+    boost::asio::io_context ios;
+    lt::error_code ec;
+    auto const v = lt::aux::enum_routes(ios, ec);
+    if (ec) { set_error(ec.message()); return rlt_bytes{nullptr, 0}; }
+    std::ostringstream o;
+    for (auto const& r : v) {
+        o << r.destination.to_string() << '\t' << r.netmask.to_string() << '\t' << r.gateway.to_string() << '\t'
+          << r.source_hint.to_string() << '\t' << clean_field(r.name) << '\t' << r.mtu << '\n';
+    }
+    std::string const s = o.str();
+    return make_bytes(s.data(), s.size());
+    RLT_CATCH((rlt_bytes{nullptr, 0}))
+}
+
+char* rlt_get_gateway(const char* interface_line, const char* routes_text)
+{
+    RLT_TRY
+    auto const f = split_tabs(interface_line);
+    if (f.size() < 6) throw std::runtime_error("bad interface line");
+    lt::aux::ip_interface iface;
+    iface.interface_address = lt::make_address(f[0]);
+    iface.netmask = lt::make_address(f[1]);
+    copy_name(iface.name, sizeof(iface.name), f[2]);
+    copy_name(iface.friendly_name, sizeof(iface.friendly_name), f[3]);
+    copy_name(iface.description, sizeof(iface.description), f[4]);
+    iface.preferred = f[5] == "1";
+    std::vector<lt::aux::ip_route> routes;
+    std::istringstream in(routes_text);
+    std::string line;
+    while (std::getline(in, line)) {
+        if (line.empty()) continue;
+        auto const r = split_tabs(line);
+        if (r.size() < 6) throw std::runtime_error("bad route line");
+        lt::aux::ip_route route;
+        route.destination = lt::make_address(r[0]);
+        route.netmask = lt::make_address(r[1]);
+        route.gateway = lt::make_address(r[2]);
+        route.source_hint = lt::make_address(r[3]);
+        copy_name(route.name, sizeof(route.name), r[4]);
+        route.mtu = std::stoi(r[5]);
+        routes.push_back(route);
+    }
+    auto const gw = lt::aux::get_gateway(iface, routes);
+    if (!gw) return nullptr;
+    return dup_str(gw->to_string());
     RLT_CATCH(nullptr)
 }
 

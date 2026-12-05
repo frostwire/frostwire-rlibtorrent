@@ -525,7 +525,23 @@ int rlt_torrent_tracker_info(const rlt_torrent* t, int32_t i, rlt_tracker_info* 
 void rlt_tracker_info_clear(rlt_tracker_info* t);
 
 /** disk_io: 0 default, 1 posix, 2 pread, 3 mmap, 4 disabled. */
-rlt_session* rlt_session_new_ex(const rlt_settings* s, int32_t disk_io);
+/** Like rlt_session_new with a disk I/O backend (0 default, 1 posix, 2 pread, 3 mmap, 4 disabled) and session_flags_t. */
+rlt_session* rlt_session_new_ex(const rlt_settings* s, int32_t disk_io, uint32_t flags);
+
+/* ---- network enumeration (libtorrent's enum_net, no session needed) ---------------------------------- */
+
+/**
+ * The local interfaces as text, one per line, tab separated: address, netmask, name, friendly name, description,
+ * preferred (1 or 0). Empty on failure (rlt_last_error), which is also what a machine without interfaces yields.
+ */
+rlt_bytes rlt_enum_interfaces(void);
+/** The routing table as text, one route per line, tab separated: destination, netmask, gateway, source hint, name, mtu. */
+rlt_bytes rlt_enum_routes(void);
+/**
+ * The gateway of an interface (one line in the rlt_enum_interfaces format) given routes (lines in the
+ * rlt_enum_routes format), as an address string malloc'd (rlt_string_free); NULL when there is none.
+ */
+char* rlt_get_gateway(const char* interface_line, const char* routes_text);
 
 int32_t rlt_libtorrent_version_num(void);
 const char* rlt_libtorrent_revision(void);

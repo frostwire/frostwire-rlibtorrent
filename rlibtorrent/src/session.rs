@@ -8,7 +8,7 @@ use crate::ed25519::{PublicKey, SecretKey};
 use crate::entry::Entry;
 use crate::error::Result;
 use crate::ffi_util::{check, check_ptr, cstring, take_bytes};
-use crate::flags::{RemoveFlags, SaveStateFlags, StatusFlags};
+use crate::flags::{RemoveFlags, SaveStateFlags, SessionFlags, StatusFlags};
 use crate::info_hash::InfoHash;
 use crate::settings::SettingsPack;
 use crate::torrent_handle::TorrentHandle;
@@ -133,9 +133,30 @@ impl Session {
 
     /// Starts a session with a specific disk I/O backend.
     pub fn with_disk_io(settings: &SettingsPack, disk_io: DiskIo) -> Result<Self> {
+        Self::with_options(settings, disk_io, SessionFlags::NONE)
+    }
+
+    /// Starts a session with a disk I/O backend and [`SessionFlags`], for example one that starts paused
+    /// (jlibtorrent `SessionHandle.PAUSED`).
+    ///
+    /// ```no_run
+    /// use rlibtorrent::{DiskIo, Session, SessionFlags, SettingsPack};
+    ///
+    /// let session = Session::with_options(&SettingsPack::new(), DiskIo::Default, SessionFlags::PAUSED)?;
+    /// assert!(session.is_paused());
+    /// session.resume()?;
+    /// # Ok::<(), rlibtorrent::Error>(())
+    /// ```
+    pub fn with_options(
+        settings: &SettingsPack,
+        disk_io: DiskIo,
+        flags: SessionFlags,
+    ) -> Result<Self> {
         // SAFETY: settings is live for the call; the shim copies it.
-        check_ptr(unsafe { sys::rlt_session_new_ex(settings.as_ptr(), disk_io as i32) })
-            .map(|raw| Session { raw })
+        check_ptr(unsafe {
+            sys::rlt_session_new_ex(settings.as_ptr(), disk_io as i32, flags.bits())
+        })
+        .map(|raw| Session { raw })
     }
 
     /// Restores a session from bytes produced by [`Session::save_state`]. `overrides`, when given, replaces

@@ -400,3 +400,22 @@ fn test_pieces_tracker_follows_completion_per_file() {
     assert!(!tr.is_complete(99));
     assert_eq!(tr.sequential_downloaded_pieces(7), 0);
 }
+
+/// A session started with `SessionFlags::PAUSED` is paused until `resume` is called (jlibtorrent
+/// `SessionHandle.PAUSED`), while a plain session is not.
+#[test]
+fn test_session_can_start_paused() {
+    use rlibtorrent::SessionFlags;
+    let s =
+        Session::with_options(&loopback_settings(), DiskIo::Default, SessionFlags::PAUSED).unwrap();
+    assert!(s.is_paused());
+    s.resume().unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while s.is_paused() && std::time::Instant::now() < deadline {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    assert!(!s.is_paused());
+    let plain =
+        Session::with_options(&loopback_settings(), DiskIo::Default, SessionFlags::NONE).unwrap();
+    assert!(!plain.is_paused());
+}

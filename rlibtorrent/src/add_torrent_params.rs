@@ -250,6 +250,9 @@ impl AddTorrentParams {
     }
 
     /// The banned peers as (address, port) pairs (jlibtorrent `bannedPeers()`).
+    ///
+    /// <!-- libtorrent:add_torrent_params::banned_peers -->
+    /// peers banned from this torrent. They will not be connected to
     pub fn banned_peers(&self) -> Vec<(String, u16)> {
         // SAFETY: raw is live; each index is below the count and `port` is a valid out pointer.
         unsafe {
