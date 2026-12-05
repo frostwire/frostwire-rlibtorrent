@@ -30,7 +30,7 @@ jobs:
       - name: Cache key (libtorrent revision)
         id: lt
         run: echo "rev=$(git rev-parse HEAD:vendor/libtorrent)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: target
           key: target-v2-linux-x86_64-${{ steps.lt.outputs.rev }}-${{ hashFiles('Cargo.lock', 'rlibtorrent-sys/build.rs', 'rlibtorrent-sys/native/**') }}
@@ -73,7 +73,7 @@ jobs:
       - name: Cache key (libtorrent revision)
         id: lt
         run: echo "rev=$(git rev-parse HEAD:vendor/libtorrent)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: target
           key: target-v2-${{ matrix.name }}-${{ steps.lt.outputs.rev }}-${{ hashFiles('Cargo.lock', 'rlibtorrent-sys/build.rs', 'rlibtorrent-sys/native/**') }}
