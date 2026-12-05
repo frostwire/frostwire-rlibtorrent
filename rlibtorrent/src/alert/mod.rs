@@ -700,9 +700,12 @@ pub enum AlertKind {
     /// identify it.
     ///
     /// <!-- libtorrent:dht_put_alert -->
-    /// This is posted when a DHT put operation completes. This is useful if the client is waiting for a put to complete before shutting down for instance.
+    /// this is posted when a DHT put operation completes. This is useful if the client is waiting for a put to complete before shutting down for instance.
     DhtPut {
         /// The target hash of an immutable item (hex).
+        ///
+        /// <!-- libtorrent:dht_put_alert::target -->
+        /// the target hash the item was stored under if this was an *immutable* item.
         target: String,
         /// The public key of a mutable item (hex), all zeros for an immutable one.
         public_key: String,
@@ -713,6 +716,9 @@ pub enum AlertKind {
         /// The sequence number of a mutable item.
         seq: i64,
         /// How many nodes stored the item.
+        ///
+        /// <!-- libtorrent:dht_put_alert::num_success -->
+        /// DHT put operation usually writes item to k nodes, maybe the node is stale so no response, or the node doesn't support 'put', or the token for write is out of date, etc. num_success is the number of successful responses we got from the puts.
         num_success: i32,
     },
     /// `dht_immutable_item_alert`: an immutable item (BEP 44) was fetched.

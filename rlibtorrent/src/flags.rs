@@ -222,6 +222,15 @@ flag_type! {
         /// none means automatic (see [`I2P_TORRENT`](Self::I2P_TORRENT)). When either is set they take
         /// precedence over `I2P_TORRENT` and the `allow_i2p_mixed` setting. It can only be set when the torrent
         /// is added; prefer [`PeerNetworks`](crate::PeerNetworks) to combining the flags by hand.
+        ///
+        /// <!-- libtorrent:torrent_flags::allow_i2p_peers -->
+        /// allow_i2p_peers and allow_clearnet_peers select which networks the torrent may use to find and connect to peers. Clearnet covers everything that isn't i2p: TCP, uTP, WebRTC, web seeds, the DHT, local service discovery and non-i2p trackers.
+        ///
+        /// ========= ============== ============================================ i2p       clearnet       peers ========= ============== ============================================ not set   not set        determined by i2p_torrent and allow_i2p_mixed set       not set        i2p only not set   set            clearnet only set       set            both i2p and clearnet (mixed) ========= ============== ============================================
+        ///
+        /// When neither flag is set (the default), an i2p torrent (see i2p_torrent) only uses i2p peers, unless the allow_i2p_mixed setting is enabled. Other torrents use both i2p and clearnet peers. When either flag is set, the flags take precedence over i2p_torrent and allow_i2p_mixed. Mixing i2p and clearnet peers requires setting both flags.
+        ///
+        /// These flags cannot be changed after the torrent is added. To change them, remove the torrent and add it back with the new flags (and its resume data).
         ALLOW_I2P_PEERS = 26,
         /// The torrent may use clearnet peers: everything that is not I2P (TCP, uTP, WebRTC, web seeds, the DHT,
         /// local service discovery and non-I2P trackers). See [`ALLOW_I2P_PEERS`](Self::ALLOW_I2P_PEERS); like

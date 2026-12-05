@@ -1015,6 +1015,9 @@ impl TorrentHandle {
 
     /// A number that identifies the torrent in its session for as long as it is in it, the same for every
     /// handle to it; 0 for an invalid handle (jlibtorrent `id`). It is what equality and hashing use.
+    ///
+    /// <!-- libtorrent:torrent_handle::id -->
+    /// returns a unique identifier for this torrent. It's not a dense index. It's not preserved across sessions.
     pub fn id(&self) -> u32 {
         // SAFETY: raw is live.
         unsafe { sys::rlt_torrent_id(self.raw) }

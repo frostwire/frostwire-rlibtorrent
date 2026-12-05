@@ -526,6 +526,11 @@ impl Session {
     }
 
     /// Replaces the session's IP filter with a copy of `filter` (jlibtorrent `ipFilter(IpFilter)`).
+    ///
+    /// <!-- libtorrent:session_handle::set_ip_filter -->
+    /// Sets a filter that will be used to reject and accept incoming as well as outgoing connections based on their originating ip address. The default filter will allow connections to any ip address. To build a set of rules for which addresses are accepted and not, see ip_filter.
+    ///
+    /// Each time a peer is blocked because of the IP filter, a peer_blocked_alert is generated. `get_ip_filter()` Returns the ip_filter currently in the session. See ip_filter.
     pub fn set_ip_filter(&self, filter: &IpFilter) -> Result<()> {
         // SAFETY: raw is live; the filter is valid for the call and copied.
         check(unsafe { sys::rlt_session_set_ip_filter(self.raw, filter.as_ptr()) })
