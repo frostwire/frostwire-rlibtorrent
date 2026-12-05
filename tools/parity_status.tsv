@@ -891,3 +891,5 @@ TorrentHandle#torrentFileWithHashes	ported	rlibtorrent::TorrentHandle::torrent_f
 TorrentInfo#collections	ported	rlibtorrent::TorrentInfo::collections
 TorrentInfo#similarTorrents	ported	rlibtorrent::TorrentInfo::similar_torrents
 swig.load_torrent_limits	ported	rlibtorrent::LoadTorrentLimits
+AddTorrentParams#bannedPeers	ported	rlibtorrent::AddTorrentParams::add_banned_peer / banned_peers
+AddTorrentParams#get_verified_leaf_hashes	ported	rlibtorrent::AddTorrentParams::verified_leaf_hashes

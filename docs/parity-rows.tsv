@@ -1,8 +1,8 @@
 wrapper.AddTorrentParams	class	type	ported	rlibtorrent::AddTorrentParams
 wrapper.AddTorrentParams.AddTorrentParams()	class	member	ported	rlibtorrent::AddTorrentParams::new
 wrapper.AddTorrentParams.AddTorrentParams(add_torrent_params)	class	member	ported	rlibtorrent::AddTorrentParams::new
-wrapper.AddTorrentParams.bannedPeers()	class	member	todo	
-wrapper.AddTorrentParams.bannedPeers(List<TcpEndpoint>)	class	member	todo	
+wrapper.AddTorrentParams.bannedPeers()	class	member	ported	rlibtorrent::AddTorrentParams::add_banned_peer / banned_peers
+wrapper.AddTorrentParams.bannedPeers(List<TcpEndpoint>)	class	member	ported	rlibtorrent::AddTorrentParams::add_banned_peer / banned_peers
 wrapper.AddTorrentParams.createInstance()	class	member	ported	rlibtorrent::AddTorrentParams::new
 wrapper.AddTorrentParams.dhtNodes()	class	member	ported	rlibtorrent::AddTorrentParams::dht_nodes
 wrapper.AddTorrentParams.dhtNodes(List<Pair<String,Integer>>)	class	member	ported	rlibtorrent::AddTorrentParams::dht_nodes
@@ -12,7 +12,7 @@ wrapper.AddTorrentParams.filePriorities(Priority[])	class	member	ported	rlibtorr
 wrapper.AddTorrentParams.flags()	class	member	ported	rlibtorrent::AddTorrentParams::flags / set_flags
 wrapper.AddTorrentParams.flags(torrent_flags_t)	class	member	ported	rlibtorrent::AddTorrentParams::flags / set_flags
 wrapper.AddTorrentParams.getInfoHashes()	class	member	ported	rlibtorrent::AddTorrentParams::info_hash
-wrapper.AddTorrentParams.get_verified_leaf_hashes()	class	member	todo	
+wrapper.AddTorrentParams.get_verified_leaf_hashes()	class	member	ported	rlibtorrent::AddTorrentParams::verified_leaf_hashes
 wrapper.AddTorrentParams.maxConnections()	class	member	ported	rlibtorrent::AddTorrentParams::set_limits
 wrapper.AddTorrentParams.maxConnections(int)	class	member	ported	rlibtorrent::AddTorrentParams::set_limits
 wrapper.AddTorrentParams.maxUploads()	class	member	ported	rlibtorrent::AddTorrentParams::set_limits

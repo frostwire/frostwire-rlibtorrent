@@ -6,9 +6,9 @@ Statuses come from `tools/parity_status.tsv`. Regenerate with
 
 | status | rows |
 |---|---|
-| ported | 1262 |
+| ported | 1265 |
 | n/a | 276 |
-| todo | 13 |
+| todo | 10 |
 | total | 1551 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
@@ -18,8 +18,8 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.AddTorrentParams` | class | ported | rlibtorrent::AddTorrentParams |
 | `wrapper.AddTorrentParams.AddTorrentParams()` | class | ported | rlibtorrent::AddTorrentParams::new |
 | `wrapper.AddTorrentParams.AddTorrentParams(add_torrent_params)` | class | ported | rlibtorrent::AddTorrentParams::new |
-| `wrapper.AddTorrentParams.bannedPeers()` | class | todo |  |
-| `wrapper.AddTorrentParams.bannedPeers(List<TcpEndpoint>)` | class | todo |  |
+| `wrapper.AddTorrentParams.bannedPeers()` | class | ported | rlibtorrent::AddTorrentParams::add_banned_peer / banned_peers |
+| `wrapper.AddTorrentParams.bannedPeers(List<TcpEndpoint>)` | class | ported | rlibtorrent::AddTorrentParams::add_banned_peer / banned_peers |
 | `wrapper.AddTorrentParams.createInstance()` | class | ported | rlibtorrent::AddTorrentParams::new |
 | `wrapper.AddTorrentParams.dhtNodes()` | class | ported | rlibtorrent::AddTorrentParams::dht_nodes |
 | `wrapper.AddTorrentParams.dhtNodes(List<Pair<String,Integer>>)` | class | ported | rlibtorrent::AddTorrentParams::dht_nodes |
@@ -29,7 +29,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.AddTorrentParams.flags()` | class | ported | rlibtorrent::AddTorrentParams::flags / set_flags |
 | `wrapper.AddTorrentParams.flags(torrent_flags_t)` | class | ported | rlibtorrent::AddTorrentParams::flags / set_flags |
 | `wrapper.AddTorrentParams.getInfoHashes()` | class | ported | rlibtorrent::AddTorrentParams::info_hash |
-| `wrapper.AddTorrentParams.get_verified_leaf_hashes()` | class | todo |  |
+| `wrapper.AddTorrentParams.get_verified_leaf_hashes()` | class | ported | rlibtorrent::AddTorrentParams::verified_leaf_hashes |
 | `wrapper.AddTorrentParams.maxConnections()` | class | ported | rlibtorrent::AddTorrentParams::set_limits |
 | `wrapper.AddTorrentParams.maxConnections(int)` | class | ported | rlibtorrent::AddTorrentParams::set_limits |
 | `wrapper.AddTorrentParams.maxUploads()` | class | ported | rlibtorrent::AddTorrentParams::set_limits |

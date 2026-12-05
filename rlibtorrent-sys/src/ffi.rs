@@ -113,6 +113,16 @@ extern "C" {
     pub fn rlt_atp_num_url_seeds(a: *const rlt_atp) -> i32;
     pub fn rlt_atp_url_seed(a: *const rlt_atp, i: i32) -> *mut c_char;
     pub fn rlt_atp_add_peer(a: *mut rlt_atp, host: *const c_char, port: i32);
+    pub fn rlt_atp_add_banned_peer(a: *mut rlt_atp, host: *const c_char, port: i32) -> c_int;
+    pub fn rlt_atp_num_banned_peers(a: *const rlt_atp) -> usize;
+    pub fn rlt_atp_banned_peer(a: *const rlt_atp, i: usize, port: *mut i32) -> *mut c_char;
+    pub fn rlt_atp_num_verified_leaf_files(a: *const rlt_atp) -> usize;
+    pub fn rlt_atp_verified_leaf_hashes(
+        a: *const rlt_atp,
+        file: usize,
+        out: *mut u8,
+        cap: usize,
+    ) -> usize;
     pub fn rlt_atp_set_limits(
         a: *mut rlt_atp,
         upload: i32,

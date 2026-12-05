@@ -1,7 +1,7 @@
 //! Parameters for adding a torrent: [`AddTorrentParams`], the equivalent of jlibtorrent's `AddTorrentParams`.
 
 use crate::error::{Error, Result};
-use crate::ffi_util::{check_ptr, cstring, take_bytes, take_string};
+use crate::ffi_util::{check, check_ptr, cstring, take_bytes, take_string};
 use crate::flags::TorrentFlags;
 use crate::info_hash::InfoHash;
 use crate::torrent_info::TorrentInfo;
@@ -226,6 +226,59 @@ impl AddTorrentParams {
         // SAFETY: raw is live; c is valid for the call.
         unsafe { sys::rlt_atp_add_peer(self.raw, c.as_ptr(), i32::from(port)) };
         Ok(self)
+    }
+
+    /// Bans a peer from this torrent: it will never be connected to (jlibtorrent `bannedPeers(List)`).
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidArgument`] when `host` is not an IP address.
+    ///
+    /// ```
+    /// let mut p = rlibtorrent::AddTorrentParams::new();
+    /// p.add_banned_peer("192.0.2.7", 6881)?;
+    /// assert_eq!(p.banned_peers(), vec![("192.0.2.7".to_string(), 6881)]);
+    /// assert!(p.add_banned_peer("not an ip", 1).is_err());
+    /// # Ok::<(), rlibtorrent::Error>(())
+    /// ```
+    pub fn add_banned_peer(&mut self, host: &str, port: u16) -> Result<&mut Self> {
+        let c = cstring(host)?;
+        // SAFETY: raw is live; c is valid for the call.
+        check(unsafe { sys::rlt_atp_add_banned_peer(self.raw, c.as_ptr(), i32::from(port)) })
+            .map_err(|_| Error::InvalidArgument(format!("not an IP address: {host}")))?;
+        Ok(self)
+    }
+
+    /// The banned peers as (address, port) pairs (jlibtorrent `bannedPeers()`).
+    pub fn banned_peers(&self) -> Vec<(String, u16)> {
+        // SAFETY: raw is live; each index is below the count and `port` is a valid out pointer.
+        unsafe {
+            (0..sys::rlt_atp_num_banned_peers(self.raw))
+                .filter_map(|i| {
+                    let mut port = 0i32;
+                    let p = sys::rlt_atp_banned_peer(self.raw, i, &mut port);
+                    (!p.is_null()).then(|| (take_string(p), port as u16))
+                })
+                .collect()
+        }
+    }
+
+    /// The v2 leaf hashes that were verified against the root hash, one `Vec<bool>` per file, from resume
+    /// data (jlibtorrent `get_verified_leaf_hashes()`). Empty when the params carry none, which for a v2
+    /// torrent with merkle trees means every leaf hash is verified.
+    pub fn verified_leaf_hashes(&self) -> Vec<Vec<bool>> {
+        // SAFETY: raw is live; the buffer passed has exactly the capacity reported to the call.
+        unsafe {
+            (0..sys::rlt_atp_num_verified_leaf_files(self.raw))
+                .map(|file| {
+                    let n =
+                        sys::rlt_atp_verified_leaf_hashes(self.raw, file, std::ptr::null_mut(), 0);
+                    let mut bits = vec![0u8; n];
+                    sys::rlt_atp_verified_leaf_hashes(self.raw, file, bits.as_mut_ptr(), n);
+                    bits.into_iter().map(|b| b != 0).collect()
+                })
+                .collect()
+        }
     }
 
     /// Per-torrent limits: upload and download rate in bytes/s (-1 unlimited), connections, upload slots.

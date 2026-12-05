@@ -155,6 +155,15 @@ void rlt_atp_add_url_seed(rlt_atp* a, const char* url);
 int32_t rlt_atp_num_url_seeds(const rlt_atp* a);
 char* rlt_atp_url_seed(const rlt_atp* a, int32_t i);
 void rlt_atp_add_peer(rlt_atp* a, const char* host, int32_t port);
+/** Adds a peer that must never be connected to; 0 on success, -1 (rlt_last_error) for a bad address. */
+int rlt_atp_add_banned_peer(rlt_atp* a, const char* host, int32_t port);
+size_t rlt_atp_num_banned_peers(const rlt_atp* a);
+/** Address of the i-th banned peer (malloc'd, rlt_string_free) and its port in *port; NULL past the end. */
+char* rlt_atp_banned_peer(const rlt_atp* a, size_t i, int32_t* port);
+/** Number of files that have a verified-leaf-hashes bitfield (v2 resume data); 0 when none. */
+size_t rlt_atp_num_verified_leaf_files(const rlt_atp* a);
+/** Writes the bits (one byte, 0 or 1, per leaf) of a file's bitfield into out (up to cap); returns the bit count. */
+size_t rlt_atp_verified_leaf_hashes(const rlt_atp* a, size_t file, uint8_t* out, size_t cap);
 void rlt_atp_set_limits(rlt_atp* a, int32_t upload, int32_t download, int32_t max_conn, int32_t max_uploads);
 void rlt_atp_set_file_priorities(rlt_atp* a, const uint8_t* prios, size_t n);
 int64_t rlt_atp_total_downloaded(const rlt_atp* a);

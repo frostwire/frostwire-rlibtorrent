@@ -543,6 +543,27 @@ void rlt_atp_add_peer(rlt_atp* a, const char* host, int32_t port)
 {
     try { a->p.peers.push_back(make_endpoint(host, port)); } catch (std::exception const& e) { set_error(e.what()); }
 }
+int rlt_atp_add_banned_peer(rlt_atp* a, const char* host, int32_t port)
+{
+    RLT_TRY a->p.banned_peers.push_back(make_endpoint(host, port)); return 0; RLT_CATCH(-1)
+}
+size_t rlt_atp_num_banned_peers(const rlt_atp* a) { return a->p.banned_peers.size(); }
+char* rlt_atp_banned_peer(const rlt_atp* a, size_t i, int32_t* port)
+{
+    if (i >= a->p.banned_peers.size()) return nullptr;
+    auto const& ep = a->p.banned_peers[i];
+    *port = ep.port();
+    return dup_str(ep.address().to_string());
+}
+size_t rlt_atp_num_verified_leaf_files(const rlt_atp* a) { return a->p.verified_leaf_hashes.size(); }
+size_t rlt_atp_verified_leaf_hashes(const rlt_atp* a, size_t file, uint8_t* out, size_t cap)
+{
+    if (file >= a->p.verified_leaf_hashes.size()) return 0;
+    auto const& bits = a->p.verified_leaf_hashes[lt::file_index_t(static_cast<int>(file))];
+    size_t const n = static_cast<size_t>(bits.size());
+    for (size_t i = 0; i < n && i < cap; ++i) out[i] = bits[static_cast<int>(i)] ? 1 : 0;
+    return n;
+}
 void rlt_atp_set_limits(rlt_atp* a, int32_t upload, int32_t download, int32_t max_conn, int32_t max_uploads)
 {
     a->p.upload_limit = upload;
