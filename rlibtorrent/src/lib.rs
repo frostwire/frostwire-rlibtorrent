@@ -101,7 +101,7 @@ pub use flags::{
 pub use hash::{Sha1Hash, Sha256Hash};
 pub use info_hash::InfoHash;
 pub use ip_filter::IpFilter;
-pub use manager::{AlertListener, SessionManager, SessionStats};
+pub use manager::{AlertListener, MutableItem, SessionManager, SessionStats};
 pub use peer_networks::PeerNetworks;
 pub use session::{
     DiskIo, PeerClassInfo, PeerClassSocket, PortmapProtocol, Session, DHT_ANNOUNCE_IMPLIED_PORT,

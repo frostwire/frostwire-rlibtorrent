@@ -333,13 +333,13 @@ swig.sha256_hash	ported	rlibtorrent::InfoHash
 swig.ip_filter	ported	rlibtorrent::Session::ip_filter_add_rule
 swig.port_filter	ported	rlibtorrent::Session::port_filter_add_rule
 swig.portmap_protocol	ported	rlibtorrent::PortmapProtocol
-SessionManager#dhtGetPeers	ported	rlibtorrent::Session::dht_get_peers
+SessionManager#dhtGetPeers	ported	rlibtorrent::SessionManager::dht_get_peers
 SessionHandle#dhtGetPeers	ported	rlibtorrent::Session::dht_get_peers
 SessionManager#dhtAnnounce	ported	rlibtorrent::Session::dht_announce
 SessionHandle#dhtAnnounce	ported	rlibtorrent::Session::dht_announce
-SessionManager#dhtGetItem	ported	rlibtorrent::Session::dht_get_immutable
+SessionManager#dhtGetItem	ported	rlibtorrent::SessionManager::dht_get_item / dht_get_mutable_item
 SessionHandle#dhtGetItem	ported	rlibtorrent::Session::dht_get_immutable
-SessionManager#dhtPutItem	ported	rlibtorrent::Session::dht_put_immutable
+SessionManager#dhtPutItem	ported	rlibtorrent::SessionManager::dht_put_item / dht_put_mutable_item
 SessionHandle#dhtPutItem	ported	rlibtorrent::Session::dht_put_immutable
 SessionManager#dhtDirectRequest	ported	rlibtorrent::Session::dht_direct_request
 SessionHandle#dhtDirectRequest	ported	rlibtorrent::Session::dht_direct_request

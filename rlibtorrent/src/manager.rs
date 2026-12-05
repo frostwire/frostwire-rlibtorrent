@@ -27,8 +27,11 @@
 
 use crate::add_torrent_params::AddTorrentParams;
 use crate::alert::{Alert, AlertKind};
+use crate::ed25519::{PublicKey, SecretKey};
+use crate::entry::Entry;
 use crate::error::{Error, Result};
 use crate::flags::{RemoveFlags, TorrentFlags};
+use crate::hash::Sha1Hash;
 use crate::info_hash::InfoHash;
 use crate::session::Session;
 use crate::settings::SettingsPack;
@@ -381,6 +384,197 @@ impl SessionManager {
         result
     }
 
+    /// Stores an immutable item in the DHT and waits until the put finished (jlibtorrent `dhtPutItem(Entry)`
+    /// starts it without waiting). Returns the item's target hash and the number of nodes that stored it.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Libtorrent`] when the DHT is not running or the put does not finish within `timeout`.
+    pub fn dht_put_item(&self, item: &Entry, timeout: Duration) -> Result<(Sha1Hash, i32)> {
+        let target = self.session.dht_put_immutable(item)?;
+        let hex = Sha1Hash(target).to_hex();
+        let stored = self.wait_for_alert(
+            &["dht_put_alert"],
+            timeout,
+            || Ok(()),
+            move |alert| match &alert.kind {
+                AlertKind::DhtPut {
+                    target: t,
+                    num_success,
+                    ..
+                } if *t == hex => Some(*num_success),
+                _ => None,
+            },
+        )?;
+        Ok((Sha1Hash(target), stored))
+    }
+
+    /// Stores a signed mutable item (BEP 44) in the DHT and waits until the put finished, returning how many
+    /// nodes stored it (jlibtorrent `dhtPutItem(byte[], byte[], Entry, byte[])` starts it without waiting).
+    /// A newer value must use a higher `seq` than the one stored.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Libtorrent`] when the DHT is not running or the put does not finish within `timeout`.
+    pub fn dht_put_mutable_item(
+        &self,
+        public: &PublicKey,
+        secret: &SecretKey,
+        salt: &[u8],
+        seq: i64,
+        item: &Entry,
+        timeout: Duration,
+    ) -> Result<i32> {
+        let key_hex: String = public.iter().map(|b| format!("{b:02x}")).collect();
+        let wanted_salt = salt.to_vec();
+        self.wait_for_alert(
+            &["dht_put_alert"],
+            timeout,
+            || {
+                self.session
+                    .dht_put_mutable(public, secret, salt, seq, item)
+            },
+            move |alert| match &alert.kind {
+                AlertKind::DhtPut {
+                    public_key,
+                    salt: s,
+                    seq: n,
+                    num_success,
+                    ..
+                } if *public_key == key_hex
+                    && s.as_bytes() == wanted_salt.as_slice()
+                    && *n == seq =>
+                {
+                    Some(*num_success)
+                }
+                _ => None,
+            },
+        )
+    }
+
+    /// Looks an immutable item up in the DHT and waits for the answer (jlibtorrent
+    /// `dhtGetItem(Sha1Hash, int)`). `Ok(None)` means the lookup finished and nobody has the item.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Libtorrent`] when the DHT is not running or no answer arrives within `timeout`.
+    ///
+    /// ```no_run
+    /// use rlibtorrent::{settings, Entry, SessionManager, SettingsPack};
+    /// use std::time::Duration;
+    ///
+    /// let mut pack = SettingsPack::new();
+    /// pack.set_bool(settings::bools::ENABLE_DHT, true)?;
+    /// let manager = SessionManager::start(&pack)?;
+    /// let target = manager.session().dht_put_immutable(&Entry::string("hello"))?;
+    /// let item = manager.dht_get_item(&rlibtorrent::Sha1Hash(target), Duration::from_secs(30))?;
+    /// println!("{item:?}");
+    /// # Ok::<(), rlibtorrent::Error>(())
+    /// ```
+    pub fn dht_get_item(&self, target: &Sha1Hash, timeout: Duration) -> Result<Option<Entry>> {
+        let hex = target.to_hex();
+        let found = self.wait_for_alert(
+            &["dht_immutable_item_alert"],
+            timeout,
+            || self.session.dht_get_immutable(&target.0),
+            move |alert| match &alert.kind {
+                AlertKind::DhtImmutableItem { target: t, item } if *t == hex => Some(item.clone()),
+                _ => None,
+            },
+        )?;
+        Ok(found)
+    }
+
+    /// Looks a mutable item (BEP 44) up in the DHT and waits for the answer (jlibtorrent
+    /// `dhtGetItem(byte[], byte[], int)`). `Ok(None)` means nobody has it.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Libtorrent`] when the DHT is not running or no answer arrives within `timeout`.
+    pub fn dht_get_mutable_item(
+        &self,
+        public: &PublicKey,
+        salt: &[u8],
+        timeout: Duration,
+    ) -> Result<Option<MutableItem>> {
+        let key_hex: String = public.iter().map(|b| format!("{b:02x}")).collect();
+        let wanted_salt = salt.to_vec();
+        let found = self.wait_for_alert(
+            &["dht_mutable_item_alert"],
+            timeout,
+            || self.session.dht_get_mutable(public, salt),
+            move |alert| match &alert.kind {
+                AlertKind::DhtMutableItem {
+                    key,
+                    signature,
+                    seq,
+                    salt: s,
+                    item,
+                    ..
+                } if *key == key_hex && s.as_bytes() == wanted_salt.as_slice() => {
+                    Some(item.clone().map(|item| MutableItem {
+                        item,
+                        signature: signature.clone(),
+                        seq: *seq,
+                    }))
+                }
+                _ => None,
+            },
+        )?;
+        Ok(found)
+    }
+
+    /// Asks the DHT for the peers of an info hash and waits for the first reply (jlibtorrent
+    /// `dhtGetPeers(Sha1Hash, int)`). The list can be empty.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Libtorrent`] when the DHT is not running or no reply arrives within `timeout`.
+    pub fn dht_get_peers(
+        &self,
+        info_hash: &Sha1Hash,
+        timeout: Duration,
+    ) -> Result<Vec<(String, u16)>> {
+        self.wait_for_alert(
+            &["dht_get_peers_reply_alert"],
+            timeout,
+            || self.session.dht_get_peers(&info_hash.0),
+            |alert| match &alert.kind {
+                AlertKind::DhtGetPeersReply { peers } => Some(peers.clone()),
+                _ => None,
+            },
+        )
+    }
+
+    /// Runs `start` after registering a listener for the alert classes `names`, then waits until `pick` accepts
+    /// an alert. The listener is always removed again.
+    fn wait_for_alert<T: Send + 'static>(
+        &self,
+        names: &[&str],
+        timeout: Duration,
+        start: impl FnOnce() -> Result<()>,
+        pick: impl Fn(&Alert) -> Option<T> + Send + Sync + 'static,
+    ) -> Result<T> {
+        let (tx, rx) = mpsc::channel();
+        let ids = crate::alert::ALERT_TYPES
+            .iter()
+            .filter(|(_, n)| names.contains(n))
+            .map(|(i, _)| *i)
+            .collect();
+        let waiter: Arc<dyn AlertListener> = Arc::new(PickListener {
+            ids,
+            pick,
+            tx: Mutex::new(tx),
+        });
+        self.add_listener(Arc::clone(&waiter));
+        let outcome = start().and_then(|()| {
+            rx.recv_timeout(timeout)
+                .map_err(|_| Error::Libtorrent("timed out waiting for the DHT answer".into()))
+        });
+        self.remove_listener(&waiter);
+        outcome
+    }
+
     /// Finds a torrent by info hash.
     pub fn find(&self, hash: InfoHash) -> Option<TorrentHandle> {
         self.session.find_torrent(hash)
@@ -415,6 +609,36 @@ impl std::fmt::Debug for SessionManager {
 
 fn lock(l: &Listeners) -> std::sync::MutexGuard<'_, Vec<Arc<dyn AlertListener>>> {
     l.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// A listener that forwards the first value `pick` extracts from the alerts of the wanted types.
+struct PickListener<T, F> {
+    ids: Vec<i32>,
+    pick: F,
+    tx: Mutex<mpsc::Sender<T>>,
+}
+
+impl<T: Send, F: Fn(&Alert) -> Option<T> + Send + Sync> AlertListener for PickListener<T, F> {
+    fn alert(&self, alert: &Alert) {
+        if let Some(v) = (self.pick)(alert) {
+            let _ = self.tx.lock().map(|tx| tx.send(v));
+        }
+    }
+
+    fn types(&self) -> Option<Vec<i32>> {
+        Some(self.ids.clone())
+    }
+}
+
+/// A mutable DHT item as returned by [`SessionManager::dht_get_mutable_item`] (jlibtorrent `MutableItem`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MutableItem {
+    /// The stored value.
+    pub item: Entry,
+    /// The publisher's signature, hex.
+    pub signature: String,
+    /// The sequence number; a newer value must use a higher one.
+    pub seq: i64,
 }
 
 struct MetadataWaiter {

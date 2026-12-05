@@ -195,3 +195,126 @@ fn test_network_facts_listener_panics_and_settings_helpers() {
     let dir = TempDir::new("mgr-move");
     mgr.move_storage(dir.path()).unwrap();
 }
+
+fn dht_manager() -> SessionManager {
+    use rlibtorrent::settings;
+    let mut p = loopback_settings();
+    p.set_bool(settings::bools::ENABLE_DHT, true).unwrap();
+    p.set_str(settings::strings::DHT_BOOTSTRAP_NODES, "")
+        .unwrap();
+    for b in [
+        settings::bools::DHT_RESTRICT_ROUTING_IPS,
+        settings::bools::DHT_RESTRICT_SEARCH_IPS,
+        settings::bools::DHT_IGNORE_DARK_INTERNET,
+    ] {
+        p.set_bool(b, false).unwrap();
+    }
+    SessionManager::start(&p).unwrap()
+}
+
+fn dht_pair() -> (SessionManager, SessionManager) {
+    let (a, b) = (dht_manager(), dht_manager());
+    let deadline = std::time::Instant::now() + Duration::from_secs(10);
+    while (a.session().listen_port() == 0 || b.session().listen_port() == 0)
+        && std::time::Instant::now() < deadline
+    {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    a.session()
+        .add_dht_node("127.0.0.1", b.session().listen_port())
+        .unwrap();
+    b.session()
+        .add_dht_node("127.0.0.1", a.session().listen_port())
+        .unwrap();
+    std::thread::sleep(Duration::from_secs(2));
+    (a, b)
+}
+
+/// The blocking DHT helpers (jlibtorrent `dhtGetItem`): an immutable item put by one node is returned to
+/// the other, and an unknown target is a clean `None`.
+#[test]
+fn test_manager_gets_immutable_items_and_missing_ones_are_none() {
+    let (a, _b) = dht_pair();
+    let value = rlibtorrent::Entry::string("blocking get");
+    let (target, stored) = a.dht_put_item(&value, Duration::from_secs(20)).unwrap();
+    assert!(stored >= 1);
+    // With two nodes the item lives on the other one, so the putter asks the network for it.
+    let got = a.dht_get_item(&target, Duration::from_secs(20)).unwrap();
+    assert_eq!(got, Some(value));
+    let missing = a
+        .dht_get_item(&Sha1Hash([0x42; 20]), Duration::from_secs(20))
+        .unwrap();
+    assert_eq!(missing, None);
+}
+
+/// A mutable item comes back with its sequence number and signature, a wrong salt finds nothing, and a
+/// newer sequence replaces the value.
+#[test]
+fn test_manager_gets_mutable_items_by_key_and_salt() {
+    use rlibtorrent::ed25519::{create_keypair, create_seed};
+    use rlibtorrent::Entry;
+    let (a, _b) = dht_pair();
+    let (public, secret) = create_keypair(&create_seed());
+    let stored = a
+        .dht_put_mutable_item(
+            &public,
+            &secret,
+            b"s",
+            1,
+            &Entry::string("one"),
+            Duration::from_secs(20),
+        )
+        .unwrap();
+    assert!(stored >= 1);
+    let first = a
+        .dht_get_mutable_item(&public, b"s", Duration::from_secs(20))
+        .unwrap()
+        .expect("the item");
+    assert_eq!((first.item, first.seq), (Entry::string("one"), 1));
+    assert_eq!(first.signature.len(), 128);
+    a.dht_put_mutable_item(
+        &public,
+        &secret,
+        b"s",
+        2,
+        &Entry::string("two"),
+        Duration::from_secs(20),
+    )
+    .unwrap();
+    let second = a
+        .dht_get_mutable_item(&public, b"s", Duration::from_secs(20))
+        .unwrap()
+        .expect("the newer item");
+    assert_eq!((second.item, second.seq), (Entry::string("two"), 2));
+    let other_salt = a
+        .dht_get_mutable_item(&public, b"other", Duration::from_secs(20))
+        .unwrap();
+    assert!(other_salt.is_none());
+}
+
+/// Peers announced to the DHT are returned by a blocking `dht_get_peers`.
+#[test]
+fn test_manager_gets_peers_announced_to_the_dht() {
+    let (a, _b) = dht_pair();
+    let hash = Sha1Hash([0x77; 20]);
+    a.session().dht_announce(&hash.0, 4242, 0).unwrap();
+    std::thread::sleep(Duration::from_secs(2));
+    let peers = a.dht_get_peers(&hash, Duration::from_secs(20)).unwrap();
+    assert!(
+        peers.iter().any(|(_, port)| *port == 4242),
+        "peers: {peers:?}"
+    );
+}
+
+/// With the DHT off nothing answers: the helper reports the timeout instead of hanging.
+#[test]
+fn test_manager_dht_lookup_times_out_without_a_dht() {
+    let m = SessionManager::start(&loopback_settings()).unwrap();
+    let r = m.dht_get_item(&Sha1Hash([1; 20]), Duration::from_millis(500));
+    assert!(r.is_err());
+    let put = m.dht_put_item(&rlibtorrent::Entry::string("x"), Duration::from_millis(500));
+    assert!(put.is_err());
+    assert!(m
+        .dht_get_peers(&Sha1Hash([1; 20]), Duration::from_millis(500))
+        .is_err());
+}

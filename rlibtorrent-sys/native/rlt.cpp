@@ -1209,6 +1209,8 @@ void extra_fields(rlt_alerts& b, std::vector<rlt_field>& fv, lt::alert const* a)
         std::vector<char> buf;
         lt::bencode(std::back_inserter(buf), e);
         b.add_str(fv, name, hex_of(buf.data(), buf.size()));
+        // libtorrent bencodes an undefined entry (the "nothing found" answer of a DHT get) as an empty string
+        b.add_int(fv, b.keep(std::string(name) + "_defined"), e.type() != lt::entry::undefined_t ? 1 : 0);
     };
     auto request_fields = [&](std::string const& base, lt::peer_request const& r) {
         b.add_int(fv, b.keep(base + ".piece"), static_cast<int>(r.piece));

@@ -428,12 +428,12 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionManager.applySettings(SettingsPack)` | class | ported | rlibtorrent::Session::apply_settings |
 | `wrapper.SessionManager.dhtAnnounce(Sha1Hash)` | class | ported | rlibtorrent::Session::dht_announce |
 | `wrapper.SessionManager.dhtAnnounce(Sha1Hash,int,int)` | class | ported | rlibtorrent::Session::dht_announce |
-| `wrapper.SessionManager.dhtGetItem(Sha1Hash,int)` | class | ported | rlibtorrent::Session::dht_get_immutable |
-| `wrapper.SessionManager.dhtGetItem(final byte[],final byte[],int)` | class | ported | rlibtorrent::Session::dht_get_immutable |
-| `wrapper.SessionManager.dhtGetPeers(Sha1Hash,int)` | class | ported | rlibtorrent::Session::dht_get_peers |
+| `wrapper.SessionManager.dhtGetItem(Sha1Hash,int)` | class | ported | rlibtorrent::SessionManager::dht_get_item / dht_get_mutable_item |
+| `wrapper.SessionManager.dhtGetItem(final byte[],final byte[],int)` | class | ported | rlibtorrent::SessionManager::dht_get_item / dht_get_mutable_item |
+| `wrapper.SessionManager.dhtGetPeers(Sha1Hash,int)` | class | ported | rlibtorrent::SessionManager::dht_get_peers |
 | `wrapper.SessionManager.dhtNodes()` | class | ported | rlibtorrent::SessionStats::dht_nodes |
-| `wrapper.SessionManager.dhtPutItem(Entry)` | class | ported | rlibtorrent::Session::dht_put_immutable |
-| `wrapper.SessionManager.dhtPutItem(byte[],byte[],Entry,byte[])` | class | ported | rlibtorrent::Session::dht_put_immutable |
+| `wrapper.SessionManager.dhtPutItem(Entry)` | class | ported | rlibtorrent::SessionManager::dht_put_item / dht_put_mutable_item |
+| `wrapper.SessionManager.dhtPutItem(byte[],byte[],Entry,byte[])` | class | ported | rlibtorrent::SessionManager::dht_put_item / dht_put_mutable_item |
 | `wrapper.SessionManager.download(String,File,torrent_flags_t)` | class | ported | rlibtorrent::SessionManager::download |
 | `wrapper.SessionManager.download(TorrentInfo,File)` | class | ported | rlibtorrent::SessionManager::download |
 | `wrapper.SessionManager.download(TorrentInfo,File,File,Priority[],List<TcpEndpoint>,torrent_flags_t)` | class | ported | rlibtorrent::SessionManager::download |

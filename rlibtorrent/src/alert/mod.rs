@@ -695,6 +695,26 @@ pub enum AlertKind {
         /// the download priority of each file in the torrent
         priorities: Vec<u8>,
     },
+    /// `dht_put_alert` (jlibtorrent `DhtPutAlert`): a DHT put finished. For an immutable item `target` is its
+    /// hash and `public_key` is all zeros; for a mutable one `public_key`, `signature`, `salt` and `seq`
+    /// identify it.
+    ///
+    /// <!-- libtorrent:dht_put_alert -->
+    /// This is posted when a DHT put operation completes. This is useful if the client is waiting for a put to complete before shutting down for instance.
+    DhtPut {
+        /// The target hash of an immutable item (hex).
+        target: String,
+        /// The public key of a mutable item (hex), all zeros for an immutable one.
+        public_key: String,
+        /// The signature of a mutable item (hex).
+        signature: String,
+        /// The salt of a mutable item.
+        salt: String,
+        /// The sequence number of a mutable item.
+        seq: i64,
+        /// How many nodes stored the item.
+        num_success: i32,
+    },
     /// `dht_immutable_item_alert`: an immutable item (BEP 44) was fetched.
     ///
     /// <!-- libtorrent:dht_immutable_item_alert -->
@@ -1252,6 +1272,18 @@ pub(crate) unsafe fn decode(a: &sys::rlt_alert) -> Alert {
             let fields = unsafe { decode_fields(a) };
             item_alert(&what, &fields)
         }
+        "dht_put" => {
+            // SAFETY: fields/n_fields describe an array of the batch.
+            let fields = unsafe { decode_fields(a) };
+            AlertKind::DhtPut {
+                target: field_s(&fields, "target"),
+                public_key: field_s(&fields, "public_key"),
+                signature: field_s(&fields, "signature"),
+                salt: field_s(&fields, "salt"),
+                seq: field_i(&fields, "seq"),
+                num_success: field_i(&fields, "num_success") as i32,
+            }
+        }
         "piece_info" => {
             // SAFETY: fields/n_fields describe an array of the batch.
             let fields = unsafe { decode_fields(a) };
@@ -1508,6 +1540,11 @@ fn unhex(s: &str) -> Option<Vec<u8>> {
 }
 
 fn entry_field(fields: &[AlertField], name: &str) -> Option<Entry> {
+    // An entry the shim marked as not defined is the "nothing found" answer of a DHT get, not an empty string.
+    let defined = format!("{name}_defined");
+    if fields.iter().any(|f| f.name == defined) && field_i(fields, &defined) == 0 {
+        return None;
+    }
     unhex(&field_s(fields, name)).and_then(|b| Entry::decode(&b).ok())
 }
 

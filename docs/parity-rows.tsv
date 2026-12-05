@@ -411,12 +411,12 @@ wrapper.SessionManager.addListener(AlertListener)	class	member	ported	rlibtorren
 wrapper.SessionManager.applySettings(SettingsPack)	class	member	ported	rlibtorrent::Session::apply_settings
 wrapper.SessionManager.dhtAnnounce(Sha1Hash)	class	member	ported	rlibtorrent::Session::dht_announce
 wrapper.SessionManager.dhtAnnounce(Sha1Hash,int,int)	class	member	ported	rlibtorrent::Session::dht_announce
-wrapper.SessionManager.dhtGetItem(Sha1Hash,int)	class	member	ported	rlibtorrent::Session::dht_get_immutable
-wrapper.SessionManager.dhtGetItem(final byte[],final byte[],int)	class	member	ported	rlibtorrent::Session::dht_get_immutable
-wrapper.SessionManager.dhtGetPeers(Sha1Hash,int)	class	member	ported	rlibtorrent::Session::dht_get_peers
+wrapper.SessionManager.dhtGetItem(Sha1Hash,int)	class	member	ported	rlibtorrent::SessionManager::dht_get_item / dht_get_mutable_item
+wrapper.SessionManager.dhtGetItem(final byte[],final byte[],int)	class	member	ported	rlibtorrent::SessionManager::dht_get_item / dht_get_mutable_item
+wrapper.SessionManager.dhtGetPeers(Sha1Hash,int)	class	member	ported	rlibtorrent::SessionManager::dht_get_peers
 wrapper.SessionManager.dhtNodes()	class	member	ported	rlibtorrent::SessionStats::dht_nodes
-wrapper.SessionManager.dhtPutItem(Entry)	class	member	ported	rlibtorrent::Session::dht_put_immutable
-wrapper.SessionManager.dhtPutItem(byte[],byte[],Entry,byte[])	class	member	ported	rlibtorrent::Session::dht_put_immutable
+wrapper.SessionManager.dhtPutItem(Entry)	class	member	ported	rlibtorrent::SessionManager::dht_put_item / dht_put_mutable_item
+wrapper.SessionManager.dhtPutItem(byte[],byte[],Entry,byte[])	class	member	ported	rlibtorrent::SessionManager::dht_put_item / dht_put_mutable_item
 wrapper.SessionManager.download(String,File,torrent_flags_t)	class	member	ported	rlibtorrent::SessionManager::download
 wrapper.SessionManager.download(TorrentInfo,File)	class	member	ported	rlibtorrent::SessionManager::download
 wrapper.SessionManager.download(TorrentInfo,File,File,Priority[],List<TcpEndpoint>,torrent_flags_t)	class	member	ported	rlibtorrent::SessionManager::download
