@@ -313,6 +313,7 @@ swig.remove_flags_t	ported	rlibtorrent::RemoveFlags
 swig.resume_data_flags_t	ported	rlibtorrent::ResumeDataFlags
 swig.status_flags_t	ported	rlibtorrent::StatusFlags
 swig.torrent_info	ported	rlibtorrent::TorrentInfo
+swig.torrent_info_ref	n/a	SWIG/JNI shared_ptr holder; Rust TorrentInfo owns its shared_ptr directly without a raw pointer wrapper
 swig.torrent_handle	ported	rlibtorrent::TorrentHandle
 swig.torrent_status	ported	rlibtorrent::TorrentStatus
 swig.add_torrent_params	ported	rlibtorrent::AddTorrentParams
@@ -768,7 +769,11 @@ swig.session_stats_alert	ported	rlibtorrent::AlertKind::SessionStats
 swig.session_stats_header_alert	ported	rlibtorrent::stats::metrics
 SessionManager#externalAddress	ported	rlibtorrent::SessionManager::external_address
 SessionManager#isFirewalled	ported	rlibtorrent::SessionManager::is_firewalled
+SessionManager#alertsLoopFailures	ported	rlibtorrent::SessionManager::alerts_loop_failures
+SessionManager#isAlertsLoopAlive	ported	rlibtorrent::SessionManager::is_alerts_loop_alive
 SessionManager#lastAlertError	ported	rlibtorrent::SessionManager::last_alert_error
+SessionManager#lastAlertsLoopFailure	ported	rlibtorrent::SessionManager::last_alerts_loop_failure
+SessionManager#restartAlertsLoop	ported	rlibtorrent::SessionManager::restart_alerts_loop
 SessionManager#listenEndpoints	ported	rlibtorrent::SessionManager::listen_endpoints
 SessionManager#magnetPeers	ported	rlibtorrent::SessionManager::magnet_peers
 SessionManager#maxPeers	ported	rlibtorrent::SessionManager::max_peers

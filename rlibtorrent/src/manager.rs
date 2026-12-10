@@ -38,7 +38,7 @@ use crate::settings::SettingsPack;
 use crate::stats;
 use crate::torrent_handle::TorrentHandle;
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -87,6 +87,7 @@ pub struct SessionStats {
     pub dht_nodes: i64,
 }
 
+#[derive(Clone, Copy)]
 struct Indexes {
     recv: usize,
     sent: usize,
@@ -104,6 +105,8 @@ struct NetState {
     external_port: AtomicI64,
     endpoints: Mutex<std::collections::BTreeMap<String, String>>,
     last_listener_panic: Mutex<Option<String>>,
+    last_loop_failure: Mutex<Option<String>>,
+    loop_failures: AtomicU64,
 }
 
 impl NetState {
@@ -114,6 +117,8 @@ impl NetState {
             external_port: AtomicI64::new(0),
             endpoints: Mutex::new(std::collections::BTreeMap::new()),
             last_listener_panic: Mutex::new(None),
+            last_loop_failure: Mutex::new(None),
+            loop_failures: AtomicU64::new(0),
         }
     }
 
@@ -161,7 +166,8 @@ pub struct SessionManager {
     stop: Arc<AtomicBool>,
     counters: Arc<Counters>,
     net: Arc<NetState>,
-    worker: Option<JoinHandle<()>>,
+    idx: Indexes,
+    worker: Mutex<Option<JoinHandle<()>>>,
 }
 
 impl SessionManager {
@@ -203,26 +209,22 @@ impl SessionManager {
             sent_payload: stats::find_idx("net.sent_payload_bytes").unwrap_or(0),
             dht_nodes: stats::find_idx("dht.dht_nodes").unwrap_or(0),
         };
-        let worker = {
-            let (session, listeners, stop, counters, net) = (
-                Arc::clone(&session),
-                Arc::clone(&listeners),
-                Arc::clone(&stop),
-                Arc::clone(&counters),
-                Arc::clone(&net),
-            );
-            std::thread::Builder::new()
-                .name("rlibtorrent-alerts".into())
-                .spawn(move || dispatch_loop(&session, &listeners, &stop, &counters, &net, &idx))
-                .map_err(|e| Error::Io(e.to_string()))?
-        };
+        let worker = spawn_dispatch_thread(
+            Arc::clone(&session),
+            Arc::clone(&listeners),
+            Arc::clone(&stop),
+            Arc::clone(&counters),
+            Arc::clone(&net),
+            idx,
+        )?;
         Ok(SessionManager {
             session,
             listeners,
             stop,
             counters,
             net,
-            worker: Some(worker),
+            idx,
+            worker: Mutex::new(Some(worker)),
         })
     }
 
@@ -288,6 +290,51 @@ impl SessionManager {
     /// The message of the last panic of an [`AlertListener`], if one panicked.
     pub fn last_alert_error(&self) -> Option<String> {
         plock(&self.net.last_listener_panic).clone()
+    }
+
+    /// True while the background thread that drains and dispatches libtorrent alerts is still running
+    /// (jlibtorrent `SessionManager.isAlertsLoopAlive`).
+    pub fn is_alerts_loop_alive(&self) -> bool {
+        plock(&self.worker)
+            .as_ref()
+            .is_some_and(|w| !w.is_finished())
+    }
+
+    /// Starts a new alerts dispatcher thread if the session is still running and the previous thread
+    /// is no longer alive (jlibtorrent `SessionManager.restartAlertsLoop`).
+    ///
+    /// Returns `Ok(true)` when a new dispatcher thread was spawned, or `Ok(false)` when the current
+    /// thread is already alive or the manager is stopping.
+    pub fn restart_alerts_loop(&self) -> Result<bool> {
+        let mut guard = plock(&self.worker);
+        if self.stop.load(Ordering::SeqCst) || guard.as_ref().is_some_and(|w| !w.is_finished()) {
+            return Ok(false);
+        }
+        if let Some(old) = guard.take() {
+            let _ = old.join();
+        }
+        let worker = spawn_dispatch_thread(
+            Arc::clone(&self.session),
+            Arc::clone(&self.listeners),
+            Arc::clone(&self.stop),
+            Arc::clone(&self.counters),
+            Arc::clone(&self.net),
+            self.idx,
+        )?;
+        *guard = Some(worker);
+        Ok(true)
+    }
+
+    /// The message of the last panic survived by the alerts loop iteration guard, if any
+    /// (jlibtorrent `SessionManager.lastAlertsLoopFailure`).
+    pub fn last_alerts_loop_failure(&self) -> Option<String> {
+        plock(&self.net.last_loop_failure).clone()
+    }
+
+    /// How many panics the alerts loop survived across iterations
+    /// (jlibtorrent `SessionManager.alertsLoopFailures`).
+    pub fn alerts_loop_failures(&self) -> u64 {
+        self.net.loop_failures.load(Ordering::Relaxed)
     }
 
     /// The `max_peerlist_size` setting.
@@ -587,7 +634,7 @@ impl SessionManager {
 
     fn shutdown(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
-        if let Some(w) = self.worker.take() {
+        if let Some(w) = plock(&self.worker).take() {
             let _ = w.join();
         }
     }
@@ -661,6 +708,29 @@ impl AlertListener for MetadataWaiter {
     }
 }
 
+const ALERTS_LOOP_FAILURE_BACKOFF: Duration = Duration::from_millis(100);
+
+fn spawn_dispatch_thread(
+    session: Arc<Session>,
+    listeners: Arc<Listeners>,
+    stop: Arc<AtomicBool>,
+    counters: Arc<Counters>,
+    net: Arc<NetState>,
+    idx: Indexes,
+) -> Result<JoinHandle<()>> {
+    std::thread::Builder::new()
+        .name("rlibtorrent-alerts".into())
+        .spawn(move || dispatch_loop(&session, &listeners, &stop, &counters, &net, &idx))
+        .map_err(|e| Error::Io(e.to_string()))
+}
+
+fn panic_message(p: Box<dyn std::any::Any + Send>, default_msg: &str) -> String {
+    p.downcast_ref::<&str>()
+        .map(|s| (*s).to_string())
+        .or_else(|| p.downcast_ref::<String>().cloned())
+        .unwrap_or_else(|| default_msg.to_string())
+}
+
 fn dispatch_loop(
     session: &Session,
     listeners: &Listeners,
@@ -672,57 +742,62 @@ fn dispatch_loop(
     let mut last_stats = Instant::now() - Duration::from_secs(10);
     let mut last_total = (0i64, 0i64, Instant::now());
     while !stop.load(Ordering::SeqCst) {
-        if last_stats.elapsed() >= Duration::from_secs(1) {
-            let _ = session.post_session_stats();
-            last_stats = Instant::now();
-        }
-        if !session.wait_for_alert(Duration::from_millis(100)) {
-            continue;
-        }
-        let snapshot: Vec<Arc<dyn AlertListener>> = lock(listeners).clone();
-        for alert in session.pop_alerts() {
-            if let AlertKind::SessionStats { counters: c } = &alert.kind {
-                let get = |i: usize| c.get(i).copied().unwrap_or(0);
-                let (recv, sent) = (get(idx.recv), get(idx.sent));
-                let dt = last_total.2.elapsed().as_secs_f64().max(0.001);
-                counters.download_rate.store(
-                    ((recv - last_total.0) as f64 / dt) as i64,
-                    Ordering::Relaxed,
-                );
-                counters.upload_rate.store(
-                    ((sent - last_total.1) as f64 / dt) as i64,
-                    Ordering::Relaxed,
-                );
-                last_total = (recv, sent, Instant::now());
-                counters.recv.store(recv, Ordering::Relaxed);
-                counters.sent.store(sent, Ordering::Relaxed);
-                counters
-                    .recv_payload
-                    .store(get(idx.recv_payload), Ordering::Relaxed);
-                counters
-                    .sent_payload
-                    .store(get(idx.sent_payload), Ordering::Relaxed);
-                counters
-                    .dht_nodes
-                    .store(get(idx.dht_nodes), Ordering::Relaxed);
+        let step = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            if last_stats.elapsed() >= Duration::from_secs(1) {
+                let _ = session.post_session_stats();
+                last_stats = Instant::now();
             }
-            net.observe(&alert);
-            for l in &snapshot {
-                if l.types().is_none_or(|t| t.contains(&alert.type_id)) {
-                    // A panicking listener must not kill the dispatcher; its message is kept for
-                    // `SessionManager::last_alert_error`.
-                    if let Err(p) =
-                        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| l.alert(&alert)))
-                    {
-                        let msg = p
-                            .downcast_ref::<&str>()
-                            .map(|s| (*s).to_string())
-                            .or_else(|| p.downcast_ref::<String>().cloned())
-                            .unwrap_or_else(|| "alert listener panicked".to_string());
-                        *plock(&net.last_listener_panic) = Some(msg);
+            if !session.wait_for_alert(Duration::from_millis(100)) {
+                return;
+            }
+            let snapshot: Vec<Arc<dyn AlertListener>> = lock(listeners).clone();
+            for alert in session.pop_alerts() {
+                if let AlertKind::SessionStats { counters: c } = &alert.kind {
+                    let get = |i: usize| c.get(i).copied().unwrap_or(0);
+                    let (recv, sent) = (get(idx.recv), get(idx.sent));
+                    let dt = last_total.2.elapsed().as_secs_f64().max(0.001);
+                    counters.download_rate.store(
+                        ((recv - last_total.0) as f64 / dt) as i64,
+                        Ordering::Relaxed,
+                    );
+                    counters.upload_rate.store(
+                        ((sent - last_total.1) as f64 / dt) as i64,
+                        Ordering::Relaxed,
+                    );
+                    last_total = (recv, sent, Instant::now());
+                    counters.recv.store(recv, Ordering::Relaxed);
+                    counters.sent.store(sent, Ordering::Relaxed);
+                    counters
+                        .recv_payload
+                        .store(get(idx.recv_payload), Ordering::Relaxed);
+                    counters
+                        .sent_payload
+                        .store(get(idx.sent_payload), Ordering::Relaxed);
+                    counters
+                        .dht_nodes
+                        .store(get(idx.dht_nodes), Ordering::Relaxed);
+                }
+                net.observe(&alert);
+                for l in &snapshot {
+                    if l.types().is_none_or(|t| t.contains(&alert.type_id)) {
+                        // A panicking listener must not kill the dispatcher; its message is kept for
+                        // `SessionManager::last_alert_error`.
+                        if let Err(p) =
+                            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                l.alert(&alert)
+                            }))
+                        {
+                            *plock(&net.last_listener_panic) =
+                                Some(panic_message(p, "alert listener panicked"));
+                        }
                     }
                 }
             }
+        }));
+        if let Err(p) = step {
+            net.loop_failures.fetch_add(1, Ordering::Relaxed);
+            *plock(&net.last_loop_failure) = Some(panic_message(p, "alerts loop panicked"));
+            std::thread::sleep(ALERTS_LOOP_FAILURE_BACKOFF);
         }
     }
 }

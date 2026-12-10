@@ -408,6 +408,7 @@ wrapper.SessionManager	class	type	ported	rlibtorrent::Session
 wrapper.SessionManager.SessionManager()	class	member	ported	rlibtorrent::Session::new
 wrapper.SessionManager.SessionManager(boolean)	class	member	ported	rlibtorrent::Session::new
 wrapper.SessionManager.addListener(AlertListener)	class	member	ported	rlibtorrent::SessionManager::add_listener
+wrapper.SessionManager.alertsLoopFailures()	class	member	ported	rlibtorrent::SessionManager::alerts_loop_failures
 wrapper.SessionManager.applySettings(SettingsPack)	class	member	ported	rlibtorrent::Session::apply_settings
 wrapper.SessionManager.dhtAnnounce(Sha1Hash)	class	member	ported	rlibtorrent::Session::dht_announce
 wrapper.SessionManager.dhtAnnounce(Sha1Hash,int,int)	class	member	ported	rlibtorrent::Session::dht_announce
@@ -431,11 +432,13 @@ wrapper.SessionManager.find(TorrentInfo)	class	member	ported	rlibtorrent::Sessio
 wrapper.SessionManager.getTorrentHandles()	class	member	ported	rlibtorrent::Session::torrents
 wrapper.SessionManager.ipFilter()	class	member	ported	rlibtorrent::Session::ip_filter / set_ip_filter
 wrapper.SessionManager.ipFilter(IpFilter)	class	member	ported	rlibtorrent::Session::ip_filter / set_ip_filter
+wrapper.SessionManager.isAlertsLoopAlive()	class	member	ported	rlibtorrent::SessionManager::is_alerts_loop_alive
 wrapper.SessionManager.isDhtRunning()	class	member	ported	rlibtorrent::Session::is_dht_running
 wrapper.SessionManager.isFirewalled()	class	member	ported	rlibtorrent::SessionManager::is_firewalled
 wrapper.SessionManager.isPaused()	class	member	ported	rlibtorrent::Session::is_paused
 wrapper.SessionManager.isRunning()	class	member	ported	rlibtorrent::SessionManager (a manager is running from start() until it is dropped or stopped)
 wrapper.SessionManager.lastAlertError()	class	member	ported	rlibtorrent::SessionManager::last_alert_error
+wrapper.SessionManager.lastAlertsLoopFailure()	class	member	ported	rlibtorrent::SessionManager::last_alerts_loop_failure
 wrapper.SessionManager.listenEndpoints()	class	member	ported	rlibtorrent::SessionManager::listen_endpoints
 wrapper.SessionManager.listenInterfaces()	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES
 wrapper.SessionManager.listenInterfaces(String)	class	member	ported	rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES
@@ -460,6 +463,7 @@ wrapper.SessionManager.remove(TorrentHandle,remove_flags_t)	class	member	ported	
 wrapper.SessionManager.removeListener(AlertListener)	class	member	ported	rlibtorrent::SessionManager::remove_listener
 wrapper.SessionManager.reopenNetworkSockets()	class	member	ported	rlibtorrent::Session::reopen_network_sockets
 wrapper.SessionManager.restart()	class	member	ported	rlibtorrent::SessionManager::start after stop
+wrapper.SessionManager.restartAlertsLoop()	class	member	ported	rlibtorrent::SessionManager::restart_alerts_loop
 wrapper.SessionManager.resume()	class	member	ported	rlibtorrent::Session::resume
 wrapper.SessionManager.saveState()	class	member	ported	rlibtorrent::Session::save_state
 wrapper.SessionManager.saveStateEntry()	class	member	ported	rlibtorrent::Session::save_state_entry
@@ -1639,6 +1643,7 @@ swig.torrent_flags_t	swig	type	ported	rlibtorrent::TorrentFlags
 swig.torrent_handle	swig	type	ported	rlibtorrent::TorrentHandle
 swig.torrent_handle_vector	swig	type	n/a	SWIG std::vector wrapper; Rust uses Vec
 swig.torrent_info	swig	type	ported	rlibtorrent::TorrentInfo
+swig.torrent_info_ref	swig	type	n/a	SWIG/JNI shared_ptr holder; Rust TorrentInfo owns its shared_ptr directly without a raw pointer wrapper
 swig.torrent_log_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.torrent_need_cert_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 swig.torrent_paused_alert	swig	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)

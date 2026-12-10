@@ -14,10 +14,10 @@ table; a ledger with no `todo` rows has full parity of the public high-level API
 
 | status | rows |
 |---|---|
-| ported | 1377 |
-| n/a | 284 |
+| ported | 1381 |
+| n/a | 285 |
 | todo | 0 |
-| total | 1661 |
+| total | 1666 |
 
 Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).
 
@@ -433,6 +433,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionManager.SessionManager()` | class | ported | rlibtorrent::Session::new |
 | `wrapper.SessionManager.SessionManager(boolean)` | class | ported | rlibtorrent::Session::new |
 | `wrapper.SessionManager.addListener(AlertListener)` | class | ported | rlibtorrent::SessionManager::add_listener |
+| `wrapper.SessionManager.alertsLoopFailures()` | class | ported | rlibtorrent::SessionManager::alerts_loop_failures |
 | `wrapper.SessionManager.applySettings(SettingsPack)` | class | ported | rlibtorrent::Session::apply_settings |
 | `wrapper.SessionManager.dhtAnnounce(Sha1Hash)` | class | ported | rlibtorrent::Session::dht_announce |
 | `wrapper.SessionManager.dhtAnnounce(Sha1Hash,int,int)` | class | ported | rlibtorrent::Session::dht_announce |
@@ -456,11 +457,13 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionManager.getTorrentHandles()` | class | ported | rlibtorrent::Session::torrents |
 | `wrapper.SessionManager.ipFilter()` | class | ported | rlibtorrent::Session::ip_filter / set_ip_filter |
 | `wrapper.SessionManager.ipFilter(IpFilter)` | class | ported | rlibtorrent::Session::ip_filter / set_ip_filter |
+| `wrapper.SessionManager.isAlertsLoopAlive()` | class | ported | rlibtorrent::SessionManager::is_alerts_loop_alive |
 | `wrapper.SessionManager.isDhtRunning()` | class | ported | rlibtorrent::Session::is_dht_running |
 | `wrapper.SessionManager.isFirewalled()` | class | ported | rlibtorrent::SessionManager::is_firewalled |
 | `wrapper.SessionManager.isPaused()` | class | ported | rlibtorrent::Session::is_paused |
 | `wrapper.SessionManager.isRunning()` | class | ported | rlibtorrent::SessionManager (a manager is running from start() until it is dropped or stopped) |
 | `wrapper.SessionManager.lastAlertError()` | class | ported | rlibtorrent::SessionManager::last_alert_error |
+| `wrapper.SessionManager.lastAlertsLoopFailure()` | class | ported | rlibtorrent::SessionManager::last_alerts_loop_failure |
 | `wrapper.SessionManager.listenEndpoints()` | class | ported | rlibtorrent::SessionManager::listen_endpoints |
 | `wrapper.SessionManager.listenInterfaces()` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES |
 | `wrapper.SessionManager.listenInterfaces(String)` | class | ported | rlibtorrent::SettingsPack::set_str with settings::strings::LISTEN_INTERFACES |
@@ -485,6 +488,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `wrapper.SessionManager.removeListener(AlertListener)` | class | ported | rlibtorrent::SessionManager::remove_listener |
 | `wrapper.SessionManager.reopenNetworkSockets()` | class | ported | rlibtorrent::Session::reopen_network_sockets |
 | `wrapper.SessionManager.restart()` | class | ported | rlibtorrent::SessionManager::start after stop |
+| `wrapper.SessionManager.restartAlertsLoop()` | class | ported | rlibtorrent::SessionManager::restart_alerts_loop |
 | `wrapper.SessionManager.resume()` | class | ported | rlibtorrent::Session::resume |
 | `wrapper.SessionManager.saveState()` | class | ported | rlibtorrent::Session::save_state |
 | `wrapper.SessionManager.saveStateEntry()` | class | ported | rlibtorrent::Session::save_state_entry |
@@ -1664,6 +1668,7 @@ Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`
 | `swig.torrent_handle` | swig | ported | rlibtorrent::TorrentHandle |
 | `swig.torrent_handle_vector` | swig | n/a | SWIG std::vector wrapper; Rust uses Vec |
 | `swig.torrent_info` | swig | ported | rlibtorrent::TorrentInfo |
+| `swig.torrent_info_ref` | swig | n/a | SWIG/JNI shared_ptr holder; Rust TorrentInfo owns its shared_ptr directly without a raw pointer wrapper |
 | `swig.torrent_log_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.torrent_need_cert_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |
 | `swig.torrent_paused_alert` | swig | ported | rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields) |

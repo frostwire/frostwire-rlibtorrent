@@ -318,3 +318,63 @@ fn test_manager_dht_lookup_times_out_without_a_dht() {
         .dht_get_peers(&Sha1Hash([1; 20]), Duration::from_millis(500))
         .is_err());
 }
+
+/// The alerts loop reports itself alive, survives a panic inside an iteration (recording the count and
+/// message), keeps delivering subsequent alerts, and `restart_alerts_loop` is a no-op while alive.
+#[test]
+fn test_alerts_loop_survives_iteration_failure_and_reports_health() {
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+    struct PanicTypesOnce {
+        tripped: AtomicBool,
+    }
+    impl AlertListener for PanicTypesOnce {
+        fn alert(&self, _alert: &Alert) {}
+        fn types(&self) -> Option<Vec<i32>> {
+            if !self.tripped.swap(true, Ordering::SeqCst) {
+                panic!("simulated alerts-loop iteration failure");
+            }
+            None
+        }
+    }
+
+    struct Counter(AtomicUsize);
+    impl AlertListener for Counter {
+        fn alert(&self, _alert: &Alert) {
+            self.0.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    let m = SessionManager::start(&loopback_settings()).unwrap();
+    assert!(m.is_alerts_loop_alive());
+    assert_eq!(m.alerts_loop_failures(), 0);
+    assert!(m.last_alerts_loop_failure().is_none());
+    assert!(!m.restart_alerts_loop().unwrap());
+
+    let bad = Arc::new(PanicTypesOnce {
+        tripped: AtomicBool::new(false),
+    });
+    let counter = Arc::new(Counter(AtomicUsize::new(0)));
+    m.add_listener(bad.clone());
+    m.add_listener(counter.clone());
+
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    while m.alerts_loop_failures() == 0 && std::time::Instant::now() < deadline {
+        let _ = m.session().post_session_stats();
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    assert!(m.alerts_loop_failures() >= 1);
+    assert!(m
+        .last_alerts_loop_failure()
+        .as_deref()
+        .is_some_and(|s| s.contains("simulated alerts-loop iteration failure")));
+    assert!(m.is_alerts_loop_alive());
+
+    let before = counter.0.load(Ordering::SeqCst);
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    while counter.0.load(Ordering::SeqCst) == before && std::time::Instant::now() < deadline {
+        let _ = m.session().post_session_stats();
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    assert!(counter.0.load(Ordering::SeqCst) > before);
+}
