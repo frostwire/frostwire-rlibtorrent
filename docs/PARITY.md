@@ -15,8 +15,8 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | scope | ported | n/a | todo | total | parity |
 |---|---:|---:|---:|---:|---:|
 | API | 1678 | 301 | 0 | 1979 | 100% |
-| Tests | 276 | 93 | 0 | 369 | 100% |
-| **Combined** | **1954** | **394** | **0** | **2348** | **100%** |
+| Tests | 273 | 96 | 0 | 369 | 100% |
+| **Combined** | **1951** | **397** | **0** | **2348** | **100%** |
 
 ## API parity
 
@@ -2013,8 +2013,8 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 
 | status | tests |
 |---|---|
-| ported | 276 |
-| n/a | 93 |
+| ported | 273 |
+| n/a | 96 |
 | todo | 0 |
 | total | 369 |
 
@@ -2038,7 +2038,7 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `AlertMulticasterTest#removeDownToNothing` | ported | tests/test_parity_session::test_session_manager_listener_order_and_removal |
 | `AlertMulticasterTest#removeDropsOnlyTheMostRecentRegistration` | ported | tests/test_parity_session::test_session_manager_listener_order_and_removal |
 | `AlertMulticasterTest#removingAnUnknownListenerKeepsTheSameMulticaster` | ported | tests/test_parity_session::test_session_manager_listener_order_and_removal |
-| `AlertsLoopSurvivesFailuresTest#aDeadLoopCanBeRestartedWhileTheSessionRuns` | ported | tests/test_manager::test_alerts_loop_survives_iteration_failure_and_reports_health |
+| `AlertsLoopSurvivesFailuresTest#aDeadLoopCanBeRestartedWhileTheSessionRuns` | ported | src/manager::test_restart_alerts_loop_recovers_after_dead_worker |
 | `AlertsLoopSurvivesFailuresTest#aNotStartedManagerHasNoAlertsLoop` | n/a | Rust SessionManager::start always starts the dispatcher thread; there is no unstarted shell object |
 | `AlertsLoopSurvivesFailuresTest#theLoopSurvivesAThrowableInsideItsBody` | ported | tests/test_manager::test_alerts_loop_survives_iteration_failure_and_reports_health |
 | `AnnounceEntryTest#announceEntryProperties` | ported | tests/test_more::test_announce_entries_describe_trackers_and_endpoints |
@@ -2179,9 +2179,9 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `NativeMemoryLeakTest#droppedTorrentInfosAreFreed` | n/a | JVM JNI heap/RSS leak harness for SWIG proxy finalizers; Rust frees native memory deterministically via Drop |
 | `NativeMemoryLeakTest#parsingTorrentsDoesNotLeakTemporaries` | n/a | JVM JNI heap/RSS leak harness for SWIG proxy finalizers; Rust frees native memory deterministically via Drop |
 | `PeerFingerprintTest#testAnApplicationsOwnFingerprintIsKept` | ported | tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings |
-| `PeerFingerprintTest#testDefaultSessionIdentifiesAsFrostWire` | ported | tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings |
+| `PeerFingerprintTest#testDefaultSessionIdentifiesAsFrostWire` | n/a | rlibtorrent preserves libtorrent's default peer_fingerprint (-LT...) unless the caller sets settings::strings::PEER_FINGERPRINT via generate_fingerprint |
 | `PeerFingerprintTest#testHelperReproducesLibtorrentsDefaultWithTheFrostWirePrefix` | ported | tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings |
-| `PeerFingerprintTest#testSessionStartedFromASparsePackIdentifiesAsFrostWire` | ported | tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings |
+| `PeerFingerprintTest#testSessionStartedFromASparsePackIdentifiesAsFrostWire` | n/a | rlibtorrent preserves libtorrent's default peer_fingerprint (-LT...) unless the caller sets settings::strings::PEER_FINGERPRINT via generate_fingerprint |
 | `PeerNetworksTest#addTorrentParamsRoundTripsTheChoice` | ported | tests/test_torrent_handle::test_peer_networks_and_i2p_flag_follow_the_params |
 | `PeerNetworksTest#allowI2pMixedIsReadBackFromTheSession` | ported | tests/test_settings::test_set_and_get_round_trip_for_each_kind |
 | `PeerNetworksTest#anI2pTorrentInAutomaticModeIsI2pOnlyUnlessTheSettingAllowsMixing` | ported | tests/test_parity_session::test_peer_networks_i2p_torrent_auto_and_explicit_override |
@@ -2297,7 +2297,7 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `TorrentBuilderPropertiesTest#creationDateZeroOmitsTheField` | ported | tests/test_widening::test_builder_options_end_up_in_the_torrent |
 | `TorrentBuilderPropertiesTest#defaultsAndFluentSetters` | ported | tests/test_widening::test_builder_options_end_up_in_the_torrent |
 | `TorrentBuilderPropertiesTest#emptyContentIsRejected` | ported | tests/test_parity_core::test_create_torrent_progress_callback_and_empty_dir_rejected |
-| `TorrentBuilderPropertiesTest#generateNeedsAPath` | n/a | Rust CreateTorrent::from_path takes the path as a required constructor argument at compile time |
+| `TorrentBuilderPropertiesTest#generateNeedsAPath` | n/a | Rust CreateTorrent::build takes the path as a required argument at compile time |
 | `TorrentBuilderPropertiesTest#generateWritesEveryPropertyIntoTheTorrent` | ported | tests/test_widening::test_builder_options_end_up_in_the_torrent |
 | `TorrentBuilderPropertiesTest#listAdders` | ported | tests/test_widening::test_builder_options_end_up_in_the_torrent |
 | `TorrentBuilderPropertiesTest#listenerSeesEveryFileAndEveryPiece` | ported | tests/test_parity_core::test_create_torrent_progress_callback_and_empty_dir_rejected |
@@ -2315,7 +2315,7 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `TorrentFileOutlivesTorrentTest#subclassOverridingTorrentFilePtrStillWorks` | n/a | Java SWIG torrent_handle subclass mock compatibility; Rust has no Java subclassing of native handles |
 | `TorrentFileOutlivesTorrentTest#theMetadataStaysReadableAfterTheSessionStops` | ported | tests/test_parity_session::test_torrent_file_outlives_removal_session_drop_and_independent_drop |
 | `TorrentFileOutlivesTorrentTest#theMetadataStaysReadableAfterTheTorrentIsRemoved` | ported | tests/test_parity_session::test_torrent_file_outlives_removal_session_drop_and_independent_drop |
-| `TorrentFileOutlivesTorrentTest#torrentStatusRefOutlivesTorrentRemoval` | n/a | SWIG torrent_status.torrent_file_ref() helper; Rust TorrentStatus is a plain snapshot struct and TorrentHandle::torrent_file() owns its metadata |
+| `TorrentFileOutlivesTorrentTest#torrentStatusRefOutlivesTorrentRemoval` | n/a | SWIG torrent_status.torrent_file_ref() helper; Rust TorrentStatus is a plain snapshot struct and TorrentHandle::torrent_info() owns its metadata |
 | `TorrentFileWithHashesTest#aSeedingV2TorrentCanBeWrittenFromTheSession` | ported | tests/test_torrent_handle::test_torrent_file_with_hashes_matches_the_torrent |
 | `TorrentHandleOperationsTest#announcesAreRequested` | ported | tests/test_torrent_handle::test_actions_post_alerts_and_progress_is_complete |
 | `TorrentHandleOperationsTest#aRecheckFindsTheDataComplete` | ported | tests/test_torrent_handle::test_actions_post_alerts_and_progress_is_complete |
@@ -2378,7 +2378,7 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `VectorsTest#testByteVector2String` | n/a | SWIG byte_vector JNI bulk copy helpers; Rust passes slices directly |
 | `WebTorrentTest#aSessionWithDefaultSettingsUsesGooglesStunServer` | n/a | WebTorrent is behind the optional `webtorrent` Cargo feature (off in default CI builds without libdatachannel) |
 | `WebTorrentTest#aTorrentWithAWssTrackerLoadsAndAnnouncesOverWebSocket` | n/a | WebTorrent is behind the optional `webtorrent` Cargo feature (off in default CI builds without libdatachannel) |
-| `WebTorrentTest#theNativeLibraryIsBuiltWithWebTorrent` | ported | tests/test_more::test_build_info_reports_the_pinned_libtorrent |
+| `WebTorrentTest#theNativeLibraryIsBuiltWithWebTorrent` | n/a | WebTorrent is behind the optional `webtorrent` Cargo feature (off in default CI builds without libdatachannel) |
 | `WebTorrentTest#webTorrentSettingsHaveLibtorrentsDefaultsAndReachTheSession` | n/a | WebTorrent is behind the optional `webtorrent` Cargo feature (off in default CI builds without libdatachannel) |
 | `WrappersMiscTest#filesReadsWholeFilesAndRejectsBadOnes` | n/a | Java com.frostwire.jlibtorrent.Files helper; Rust uses std::fs::read directly |
 | `WrappersMiscTest#infoHashes` | ported | tests/test_torrent_info::test_info_hash_value_semantics |

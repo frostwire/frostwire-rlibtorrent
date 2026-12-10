@@ -36,8 +36,8 @@ Parity with [jlibtorrent](https://github.com/frostwire/frostwire-jlibtorrent) is
 | Scope | Ported | N/A (justified) | Todo | Total | Parity |
 |---|---:|---:|---:|---:|---:|
 | API (types, methods, enums, SWIG) | 1678 | 301 | 0 | 1979 | 100% |
-| Tests (`@Test` -> `#[test]`) | 276 | 93 | 0 | 369 | 100% |
-| **Combined** | **1954** | **394** | **0** | **2348** | **100%** |
+| Tests (`@Test` -> `#[test]`) | 273 | 96 | 0 | 369 | 100% |
+| **Combined** | **1951** | **397** | **0** | **2348** | **100%** |
 
 Missing (`todo`): none. Full row-by-row ledger in [docs/PARITY.md](docs/PARITY.md).
 <!-- PARITY-REPORT:END -->

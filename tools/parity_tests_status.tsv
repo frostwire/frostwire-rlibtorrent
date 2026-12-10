@@ -31,7 +31,7 @@ AlertMulticasterTest#removingAnUnknownListenerKeepsTheSameMulticaster	ported	tes
 # --- AlertsLoopSurvivesFailuresTest (3) ---
 AlertsLoopSurvivesFailuresTest#aNotStartedManagerHasNoAlertsLoop	n/a	Rust SessionManager::start always starts the dispatcher thread; there is no unstarted shell object
 AlertsLoopSurvivesFailuresTest#theLoopSurvivesAThrowableInsideItsBody	ported	tests/test_manager::test_alerts_loop_survives_iteration_failure_and_reports_health
-AlertsLoopSurvivesFailuresTest#aDeadLoopCanBeRestartedWhileTheSessionRuns	ported	tests/test_manager::test_alerts_loop_survives_iteration_failure_and_reports_health
+AlertsLoopSurvivesFailuresTest#aDeadLoopCanBeRestartedWhileTheSessionRuns	ported	src/manager::test_restart_alerts_loop_recovers_after_dead_worker
 
 # --- AnnounceEntryTest (3) ---
 AnnounceEntryTest#announceEntryProperties	ported	tests/test_more::test_announce_entries_describe_trackers_and_endpoints
@@ -196,8 +196,8 @@ NativeMemoryLeakTest#*	n/a	JVM JNI heap/RSS leak harness for SWIG proxy finalize
 
 # --- PeerFingerprintTest (4) ---
 PeerFingerprintTest#testHelperReproducesLibtorrentsDefaultWithTheFrostWirePrefix	ported	tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings
-PeerFingerprintTest#testDefaultSessionIdentifiesAsFrostWire	ported	tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings
-PeerFingerprintTest#testSessionStartedFromASparsePackIdentifiesAsFrostWire	ported	tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings
+PeerFingerprintTest#testDefaultSessionIdentifiesAsFrostWire	n/a	rlibtorrent preserves libtorrent's default peer_fingerprint (-LT...) unless the caller sets settings::strings::PEER_FINGERPRINT via generate_fingerprint
+PeerFingerprintTest#testSessionStartedFromASparsePackIdentifiesAsFrostWire	n/a	rlibtorrent preserves libtorrent's default peer_fingerprint (-LT...) unless the caller sets settings::strings::PEER_FINGERPRINT via generate_fingerprint
 PeerFingerprintTest#testAnApplicationsOwnFingerprintIsKept	ported	tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings
 
 # --- PeerNetworksTest (17) ---
@@ -338,7 +338,7 @@ TorrentBuilderPropertiesTest#generateWritesEveryPropertyIntoTheTorrent	ported	te
 TorrentBuilderPropertiesTest#listenerSeesEveryFileAndEveryPiece	ported	tests/test_parity_core::test_create_torrent_progress_callback_and_empty_dir_rejected
 TorrentBuilderPropertiesTest#v1OnlyAndV2OnlyFlags	ported	tests/test_widening::test_v2_only_and_private_torrents
 TorrentBuilderPropertiesTest#modificationTimeAndCanonicalFilesFlagsAreAccepted	ported	tests/test_widening::test_builder_options_end_up_in_the_torrent
-TorrentBuilderPropertiesTest#generateNeedsAPath	n/a	Rust CreateTorrent::from_path takes the path as a required constructor argument at compile time
+TorrentBuilderPropertiesTest#generateNeedsAPath	n/a	Rust CreateTorrent::build takes the path as a required argument at compile time
 TorrentBuilderPropertiesTest#emptyContentIsRejected	ported	tests/test_parity_core::test_create_torrent_progress_callback_and_empty_dir_rejected
 TorrentBuilderPropertiesTest#unreadableContentFailsHashing	ported	tests/test_torrent_info::test_create_torrent_of_a_missing_path_fails
 
@@ -355,7 +355,7 @@ TorrentFileMetadataTest#theAlertsLibtorrent21AddedAreNumberedAndDispatched	porte
 TorrentFileOutlivesTorrentTest#theMetadataStaysReadableAfterTheTorrentIsRemoved	ported	tests/test_parity_session::test_torrent_file_outlives_removal_session_drop_and_independent_drop
 TorrentFileOutlivesTorrentTest#theMetadataStaysReadableAfterTheSessionStops	ported	tests/test_parity_session::test_torrent_file_outlives_removal_session_drop_and_independent_drop
 TorrentFileOutlivesTorrentTest#closingTorrentFileDropsOnlyThisReferenceWhileTorrentStaysLive	ported	tests/test_parity_session::test_torrent_file_outlives_removal_session_drop_and_independent_drop
-TorrentFileOutlivesTorrentTest#torrentStatusRefOutlivesTorrentRemoval	n/a	SWIG torrent_status.torrent_file_ref() helper; Rust TorrentStatus is a plain snapshot struct and TorrentHandle::torrent_file() owns its metadata
+TorrentFileOutlivesTorrentTest#torrentStatusRefOutlivesTorrentRemoval	n/a	SWIG torrent_status.torrent_file_ref() helper; Rust TorrentStatus is a plain snapshot struct and TorrentHandle::torrent_info() owns its metadata
 TorrentFileOutlivesTorrentTest#subclassOverridingTorrentFilePtrStillWorks	n/a	Java SWIG torrent_handle subclass mock compatibility; Rust has no Java subclassing of native handles
 
 # --- TorrentFileWithHashesTest (1) ---
@@ -423,7 +423,7 @@ VectorsConversionTest#*	n/a	SWIG byte_vector/int_vector/string_vector JNI conver
 VectorsTest#*	n/a	SWIG byte_vector JNI bulk copy helpers; Rust passes slices directly
 
 # --- WebTorrentTest (4) ---
-WebTorrentTest#theNativeLibraryIsBuiltWithWebTorrent	ported	tests/test_more::test_build_info_reports_the_pinned_libtorrent
+WebTorrentTest#theNativeLibraryIsBuiltWithWebTorrent	n/a	WebTorrent is behind the optional `webtorrent` Cargo feature (off in default CI builds without libdatachannel)
 WebTorrentTest#webTorrentSettingsHaveLibtorrentsDefaultsAndReachTheSession	n/a	WebTorrent is behind the optional `webtorrent` Cargo feature (off in default CI builds without libdatachannel)
 WebTorrentTest#aSessionWithDefaultSettingsUsesGooglesStunServer	n/a	WebTorrent is behind the optional `webtorrent` Cargo feature (off in default CI builds without libdatachannel)
 WebTorrentTest#aTorrentWithAWssTrackerLoadsAndAnnouncesOverWebSocket	n/a	WebTorrent is behind the optional `webtorrent` Cargo feature (off in default CI builds without libdatachannel)

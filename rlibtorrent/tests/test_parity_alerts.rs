@@ -8,7 +8,7 @@ use common::{bytes, loopback_session, loopback_settings, wait_for_alert, TempDir
 use rlibtorrent::enums::ProxyType;
 use rlibtorrent::{
     settings, AddTorrentParams, AlertKind, CreateFlags, CreateTorrent, Entry, RemoveFlags,
-    ResumeDataFlags, Session, SessionManager, StatusFlags, TorrentInfo,
+    ResumeDataFlags, Session, SessionManager, StatusFlags, TorrentFlags, TorrentInfo,
 };
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -43,9 +43,21 @@ fn test_listen_failed_and_storage_move_failed_alerts() {
     });
     assert!(failed, "expected listen_failed_alert for unassignable IP");
 
-    // 2. Moving storage into a path blocked by a regular file triggers storage_moved_failed_alert.
+    // 2. Renaming file 1 onto file 0 triggers file_rename_failed_alert, and moving storage into
+    // a path blocked by a regular file triggers storage_moved_failed_alert.
     let dir = TempDir::new("move-fail");
-    let (raw, _) = make_v1_torrent(&dir, "pkg", "a.bin", &bytes(16384, 201));
+    let root = dir.path().join("pkg");
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("a.bin"), bytes(16384, 201)).unwrap();
+    std::fs::write(root.join("b.bin"), bytes(16384, 202)).unwrap();
+    let raw = CreateTorrent::new()
+        .piece_size(16384)
+        .flags(CreateFlags::V1_ONLY)
+        .build(&root)
+        .unwrap();
+    let info = TorrentInfo::from_bytes(&raw).unwrap();
+    let first_file = info.files()[0].path.clone();
+
     let s2 = loopback_session();
     let mut p = AddTorrentParams::from_bytes(&raw).unwrap();
     p.set_save_path(&dir.path().to_string_lossy()).unwrap();
@@ -54,6 +66,12 @@ fn test_listen_failed_and_storage_move_failed_alerts() {
         matches!(a.kind, AlertKind::TorrentChecked)
     });
     assert!(checked);
+
+    h.rename_file(1, &first_file).unwrap();
+    let (rename_failed, _) = wait_for_alert(&s2, Duration::from_secs(10), |a| {
+        a.type_name() == Some("file_rename_failed_alert")
+    });
+    assert!(rename_failed, "expected file_rename_failed_alert");
 
     let blocker = dir.path().join("not-a-directory");
     std::fs::write(&blocker, b"file").unwrap();
@@ -82,6 +100,15 @@ fn test_fastresume_rejected_and_only_if_modified() {
             matches!(a.kind, AlertKind::TorrentChecked)
         });
         assert!(checked);
+
+        // Pause the torrent (and disable auto-managed) so libtorrent's 1-second active-time tick
+        // cannot mark counters dirty between the two save_resume_data calls.
+        h.unset_flags(TorrentFlags::AUTO_MANAGED).unwrap();
+        h.pause().unwrap();
+        let (paused, _) = wait_for_alert(&s, Duration::from_secs(10), |a| {
+            a.type_name() == Some("torrent_paused_alert")
+        });
+        assert!(paused);
 
         // First save succeeds; immediate second save with ONLY_IF_MODIFIED posts SaveResumeDataFailed.
         h.save_resume_data(ResumeDataFlags::SAVE_INFO_DICT).unwrap();
@@ -342,17 +369,31 @@ fn test_loopback_http_tracker_reply_warning_trackerid_scrape_and_external_ip() {
     let params = AddTorrentParams::from_bytes(&raw).unwrap();
     let h = m.download(&params, dir.path()).unwrap();
     h.force_reannounce(0, -1).unwrap();
+
+    // Wait for the announce to resolve tracker endpoints before scraping so libtorrent does not
+    // drop scrape_tracker(-1) when listen endpoints are not yet open.
+    let announce_deadline = Instant::now() + Duration::from_secs(10);
+    while Instant::now() < announce_deadline {
+        let got = seen.lock().unwrap();
+        if got.contains("tracker_reply_alert")
+            && got.contains("tracker_warning_alert")
+            && got.contains("trackerid_alert")
+            && m.session().listen_port() != 0
+            && m.external_address().as_deref() == Some("203.0.113.9")
+            && !m.magnet_peers().is_empty()
+        {
+            break;
+        }
+        drop(got);
+        std::thread::sleep(Duration::from_millis(50));
+    }
+
     h.scrape_tracker(-1).unwrap();
 
     let deadline = Instant::now() + Duration::from_secs(10);
     while Instant::now() < deadline {
         let got = seen.lock().unwrap();
-        if got.contains("tracker_reply_alert")
-            && got.contains("tracker_warning_alert")
-            && got.contains("trackerid_alert")
-            && got.contains("scrape_reply_alert")
-            && m.external_address().as_deref() == Some("203.0.113.9")
-        {
+        if got.contains("scrape_reply_alert") {
             break;
         }
         drop(got);
@@ -417,7 +458,10 @@ fn test_refusing_tracker_and_failing_web_seed_alerts() {
         }
     });
 
-    let s = loopback_session();
+    let mut cfg = loopback_settings();
+    cfg.set_bool(settings::bools::SSRF_MITIGATION, false)
+        .unwrap();
+    let s = Session::new(&cfg).unwrap();
     let mut p = AddTorrentParams::from_bytes(&raw).unwrap();
     p.set_save_path(&ws_dir.path().to_string_lossy()).unwrap();
     p.add_url_seed(&format!("http://127.0.0.1:{ws_port}/err.bin"))
@@ -426,22 +470,29 @@ fn test_refusing_tracker_and_failing_web_seed_alerts() {
     h.force_reannounce(0, -1).unwrap();
 
     let mut saw_tracker_err = false;
+    let mut saw_scrape_fail = false;
     let mut saw_url_seed = false;
+    let mut scraped = false;
     let deadline = Instant::now() + Duration::from_secs(15);
-    while (!saw_tracker_err || !saw_url_seed) && Instant::now() < deadline {
+    while (!saw_tracker_err || !saw_scrape_fail || !saw_url_seed) && Instant::now() < deadline {
+        if !scraped && s.listen_port() != 0 && saw_tracker_err {
+            let _ = h.scrape_tracker(-1);
+            scraped = true;
+        }
         s.wait_for_alert(Duration::from_millis(100));
         for a in s.pop_alerts() {
-            if a.type_name() == Some("tracker_error_alert") {
-                saw_tracker_err = true;
-            }
-            if a.type_name() == Some("url_seed_alert") {
-                saw_url_seed = true;
+            match a.type_name() {
+                Some("tracker_error_alert") => saw_tracker_err = true,
+                Some("scrape_failed_alert") => saw_scrape_fail = true,
+                Some("url_seed_alert") => saw_url_seed = true,
+                _ => {}
             }
         }
     }
     ws_stop.store(true, Ordering::Relaxed);
     let _ = ws_srv.join();
     assert!(saw_tracker_err, "expected tracker_error_alert");
+    assert!(saw_scrape_fail, "expected scrape_failed_alert");
     assert!(saw_url_seed, "expected url_seed_alert");
 }
 
@@ -567,6 +618,28 @@ fn test_misbehaving_peer_invalid_request_and_protocol_error() {
     assert!(saw_err, "expected peer_error_alert");
 }
 
+fn accept_with_stop(
+    listener: &TcpListener,
+    stop: &AtomicBool,
+    timeout: Duration,
+) -> Option<TcpStream> {
+    let _ = listener.set_nonblocking(true);
+    let deadline = Instant::now() + timeout;
+    while !stop.load(Ordering::Relaxed) && Instant::now() < deadline {
+        match listener.accept() {
+            Ok((sock, _)) => {
+                let _ = sock.set_nonblocking(false);
+                return Some(sock);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                std::thread::sleep(Duration::from_millis(15));
+            }
+            Err(_) => return None,
+        }
+    }
+    None
+}
+
 /// A raw peer sending an unsolicited piece followed by corrupt zero blocks triggers
 /// `unwanted_block_alert`, `hash_failed_alert`, and `peer_ban_alert`.
 #[test]
@@ -578,22 +651,29 @@ fn test_misbehaving_peer_garbage_unwanted_block_and_ban() {
 
     let server = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = server.local_addr().unwrap().port();
+    let stop_srv = Arc::new(AtomicBool::new(false));
+    let stop_flag = Arc::clone(&stop_srv);
 
     let peer_thread = std::thread::spawn(move || {
-        if let Ok((sock, _)) = server.accept() {
+        if let Some(sock) = accept_with_stop(&server, &stop_flag, Duration::from_secs(20)) {
             let mut peer = RawPeer::wrap(sock);
             if peer.read_handshake().is_ok() && peer.send_handshake(&ih).is_ok() {
                 let _ = peer.send_piece(0, 0, &vec![0u8; 16384]);
                 let _ = peer.send_msg(RawPeer::BITFIELD, &[0xe0]);
                 let _ = peer.send_msg(RawPeer::UNCHOKE, &[]);
-                while let Ok(Some((id, payload))) = peer.read_msg() {
-                    if id == RawPeer::REQUEST && payload.len() == 12 {
-                        let piece = u32::from_be_bytes(payload[0..4].try_into().unwrap());
-                        let begin = u32::from_be_bytes(payload[4..8].try_into().unwrap());
-                        let len = u32::from_be_bytes(payload[8..12].try_into().unwrap()) as usize;
-                        if peer.send_piece(piece, begin, &vec![0u8; len]).is_err() {
-                            break;
+                while !stop_flag.load(Ordering::Relaxed) {
+                    match peer.read_msg() {
+                        Ok(Some((RawPeer::REQUEST, payload))) if payload.len() == 12 => {
+                            let piece = u32::from_be_bytes(payload[0..4].try_into().unwrap());
+                            let begin = u32::from_be_bytes(payload[4..8].try_into().unwrap());
+                            let len =
+                                u32::from_be_bytes(payload[8..12].try_into().unwrap()) as usize;
+                            if peer.send_piece(piece, begin, &vec![0u8; len]).is_err() {
+                                break;
+                            }
                         }
+                        Ok(Some(_)) => {}
+                        _ => break,
                     }
                 }
             }
@@ -623,6 +703,7 @@ fn test_misbehaving_peer_garbage_unwanted_block_and_ban() {
             }
         }
     }
+    stop_srv.store(true, Ordering::Relaxed);
     drop(leecher);
     let _ = peer_thread.join();
 
@@ -649,7 +730,7 @@ fn test_misbehaving_peer_silent_snubbed_and_block_timeout() {
     let stop_flag = Arc::clone(&stop_srv);
 
     let peer_thread = std::thread::spawn(move || {
-        if let Ok((sock, _)) = server.accept() {
+        if let Some(sock) = accept_with_stop(&server, &stop_flag, Duration::from_secs(20)) {
             let mut peer = RawPeer::wrap(sock);
             if peer.read_handshake().is_ok() && peer.send_handshake(&ih).is_ok() {
                 let _ = peer.send_msg(RawPeer::BITFIELD, &[0xe0]);

@@ -56,38 +56,40 @@ fn test_session_manager_listener_order_and_removal() {
         log: Arc::clone(&log),
     });
 
+    // Register a, b, and a second copy of a: each SessionStats alert delivers ["a", "b", "a"].
     m.add_listener(Arc::clone(&a));
     m.add_listener(Arc::clone(&b));
+    m.add_listener(Arc::clone(&a));
     // Removing an unregistered listener must be a no-op.
     m.remove_listener(&unknown);
 
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while log.lock().unwrap().len() < 2 && Instant::now() < deadline {
-        let _ = m.session().post_session_stats();
-        std::thread::sleep(Duration::from_millis(40));
-    }
-    {
-        let entries = log.lock().unwrap();
-        assert!(entries.len() >= 2, "entries: {entries:?}");
-        // Every stats batch sees "a" immediately before "b".
-        let pos_a = entries.iter().position(|&x| x == "a").unwrap();
-        assert_eq!(entries[pos_a + 1], "b");
-    }
+    let wait_for_tail = |expected: &[&'static str]| {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while Instant::now() < deadline {
+            let _ = m.session().post_session_stats();
+            std::thread::sleep(Duration::from_millis(40));
+            let entries = log.lock().unwrap();
+            if entries.len() >= expected.len()
+                && entries[entries.len() - expected.len()..] == *expected
+            {
+                return;
+            }
+        }
+        panic!(
+            "timed out waiting for listener sequence {expected:?}; got {:?}",
+            log.lock().unwrap()
+        );
+    };
 
-    // Remove "a": only "b" sees subsequent stats alerts.
+    wait_for_tail(&["a", "b", "a"]);
+
+    // Removing "a" once drops only the most recent registration -> ["a", "b"].
     m.remove_listener(&a);
-    std::thread::sleep(Duration::from_millis(120));
-    log.lock().unwrap().clear();
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while log.lock().unwrap().is_empty() && Instant::now() < deadline {
-        let _ = m.session().post_session_stats();
-        std::thread::sleep(Duration::from_millis(40));
-    }
-    {
-        let entries = log.lock().unwrap();
-        assert!(!entries.is_empty());
-        assert!(entries.iter().all(|&x| x == "b"));
-    }
+    wait_for_tail(&["a", "b", "a", "b"]);
+
+    // Removing "a" a second time leaves only "b".
+    m.remove_listener(&a);
+    wait_for_tail(&["b", "b", "b"]);
 
     // Remove "b" down to zero listeners: session keeps running cleanly.
     m.remove_listener(&b);
