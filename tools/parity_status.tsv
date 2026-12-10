@@ -961,3 +961,28 @@ TorrentInfo#close	n/a	Rust frees the native metadata when the TorrentInfo is dro
 TorrentInfo#infoHashes	ported	rlibtorrent::TorrentInfo::info_hash
 AlertType#codes	n/a	Rust has no AlertType enum: alert type ids are plain i32 (Alert::type_id, alert::ALERT_TYPES), so an id list is an ordinary array
 SessionManager#listenPort	ported	rlibtorrent::Session::listen_port
+BlockInfo.BlockState	ported	rlibtorrent::BlockInfo::state
+BlockInfo.BlockState#*	ported	rlibtorrent::BlockInfo::state
+BlockInfo.BlockState#UNKNOWN	n/a	Rust BlockInfo::state exposes the raw libtorrent block_state_t u8 without a Java UNKNOWN sentinel
+PeerInfo.ConnectionType	ported	rlibtorrent::PeerInfo::connection_type
+PeerInfo.ConnectionType#*	ported	rlibtorrent::PeerInfo::connection_type
+PeerInfo.ConnectionType#UNKNOWN	n/a	Rust PeerInfo::connection_type exposes the raw libtorrent connection_type_t u8 without a Java UNKNOWN sentinel
+DhtLogAlert.DhtModule	ported	rlibtorrent::Alert::field_int
+DhtLogAlert.DhtModule#*	ported	rlibtorrent::Alert::field_int
+DhtLogAlert.DhtModule#UNKNOWN	n/a	Rust Alert::field_int exposes the raw libtorrent dht_log_alert::dht_module_t integer without a Java UNKNOWN sentinel
+DhtPktAlert.Direction	ported	rlibtorrent::AlertKind::DhtPkt
+DhtPktAlert.Direction#INCOMING	ported	rlibtorrent::AlertKind::DhtPkt
+DhtPktAlert.Direction#OUTGOING	ported	rlibtorrent::AlertKind::DhtPkt
+DhtPktAlert.Direction#UNKNOWN	n/a	Rust AlertKind::DhtPkt uses a bool incoming field so there is no UNKNOWN sentinel
+PeerBlockedAlert.Reason	ported	rlibtorrent::Alert::field_int
+PeerBlockedAlert.Reason#*	ported	rlibtorrent::Alert::field_int
+PeerBlockedAlert.Reason#UNKNOWN	n/a	Rust Alert::field_int exposes the raw libtorrent peer_blocked_alert::reason_t integer without a Java UNKNOWN sentinel
+PeerLogAlert.Direction	ported	rlibtorrent::Alert::field_int
+PeerLogAlert.Direction#*	ported	rlibtorrent::Alert::field_int
+PeerLogAlert.Direction#UNKNOWN	n/a	Rust Alert::field_int exposes the raw libtorrent peer_log_alert::direction_t integer without a Java UNKNOWN sentinel
+PerformanceAlert.PerformanceWarning	ported	rlibtorrent::Alert::field_int
+PerformanceAlert.PerformanceWarning#*	ported	rlibtorrent::Alert::field_int
+PerformanceAlert.PerformanceWarning#UNKNOWN	n/a	Rust Alert::field_int exposes the raw libtorrent performance_alert::performance_warning_t integer without a Java UNKNOWN sentinel
+TrackerAnnounceAlert.TrackerAnnounceEvent	ported	rlibtorrent::Alert::field_int
+TrackerAnnounceAlert.TrackerAnnounceEvent#*	ported	rlibtorrent::Alert::field_int
+TrackerAnnounceAlert.TrackerAnnounceEvent#UNKNOWN	n/a	Rust Alert::field_int exposes the raw libtorrent event_t integer without a Java UNKNOWN sentinel

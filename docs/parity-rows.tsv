@@ -119,6 +119,12 @@ wrapper.BlockInfo.numPeers()	class	member	ported	rlibtorrent::BlockInfo::num_pee
 wrapper.BlockInfo.peer()	class	member	ported	rlibtorrent::BlockInfo::peer
 wrapper.BlockInfo.state()	class	member	ported	rlibtorrent::BlockInfo::state
 wrapper.BlockInfo.swig()	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.BlockInfo.BlockState	enum	type	ported	rlibtorrent::BlockInfo::state
+wrapper.BlockInfo.BlockState.NONE	enum	const	ported	rlibtorrent::BlockInfo::state
+wrapper.BlockInfo.BlockState.REQUESTED	enum	const	ported	rlibtorrent::BlockInfo::state
+wrapper.BlockInfo.BlockState.WRITING	enum	const	ported	rlibtorrent::BlockInfo::state
+wrapper.BlockInfo.BlockState.FINISHED	enum	const	ported	rlibtorrent::BlockInfo::state
+wrapper.BlockInfo.BlockState.UNKNOWN	enum	const	n/a	Rust BlockInfo::state exposes the raw libtorrent block_state_t u8 without a Java UNKNOWN sentinel
 wrapper.DhtLookup	class	type	ported	rlibtorrent::DhtLookup
 wrapper.DhtLookup.DhtLookup(dht_lookup)	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.DhtLookup.branchFactor()	class	member	ported	rlibtorrent::DhtLookup::branch_factor
@@ -258,6 +264,9 @@ wrapper.LibTorrent.versionNum()	class	member	ported	rlibtorrent::libtorrent_vers
 wrapper.MoveFlags	enum	type	ported	rlibtorrent::enums::MoveFlags
 wrapper.MoveFlags.fromSwig(move_flags_t)	enum	member	ported	rlibtorrent::enums::MoveFlags
 wrapper.MoveFlags.swig()	enum	member	ported	rlibtorrent::enums::MoveFlags::to_raw
+wrapper.MoveFlags.ALWAYS_REPLACE_FILES	enum	const	ported	rlibtorrent::enums::MoveFlags::AlwaysReplaceFiles
+wrapper.MoveFlags.FAIL_IF_EXIST	enum	const	ported	rlibtorrent::enums::MoveFlags::FailIfExist
+wrapper.MoveFlags.DONT_REPLACE	enum	const	ported	rlibtorrent::enums::MoveFlags::DontReplace
 wrapper.NativeLibraryLoader	class	type	n/a	libtorrent is statically linked; there is no JNI library to load
 wrapper.NativeLibraryLoader.checkNativeVersion(String,String)	class	member	n/a	libtorrent is statically linked; there is no JNI library to load
 wrapper.NativeLibraryLoader.load(String,ClassLoader)	class	member	n/a	libtorrent is statically linked; there is no JNI library to load
@@ -267,6 +276,45 @@ wrapper.Operation.fromSwig(int)	enum	member	ported	rlibtorrent::enums::Operation
 wrapper.Operation.fromSwig(operation_t)	enum	member	ported	rlibtorrent::enums::Operation::from_raw
 wrapper.Operation.nativeName()	enum	member	ported	rlibtorrent::enums::Operation::native_name
 wrapper.Operation.swig()	enum	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.Operation.UNKNOWN	enum	const	ported	rlibtorrent::enums::Operation::Unknown
+wrapper.Operation.BITTORRENT	enum	const	ported	rlibtorrent::enums::Operation::Bittorrent
+wrapper.Operation.IOCONTROL	enum	const	ported	rlibtorrent::enums::Operation::Iocontrol
+wrapper.Operation.GETPEERNAME	enum	const	ported	rlibtorrent::enums::Operation::Getpeername
+wrapper.Operation.GETNAME	enum	const	ported	rlibtorrent::enums::Operation::Getname
+wrapper.Operation.ALLOC_RECVBUF	enum	const	ported	rlibtorrent::enums::Operation::AllocRecvbuf
+wrapper.Operation.ALLOC_SNDBUF	enum	const	ported	rlibtorrent::enums::Operation::AllocSndbuf
+wrapper.Operation.FILE_WRITE	enum	const	ported	rlibtorrent::enums::Operation::FileWrite
+wrapper.Operation.FILE_READ	enum	const	ported	rlibtorrent::enums::Operation::FileRead
+wrapper.Operation.FILE	enum	const	ported	rlibtorrent::enums::Operation::File
+wrapper.Operation.SOCK_WRITE	enum	const	ported	rlibtorrent::enums::Operation::SockWrite
+wrapper.Operation.SOCK_READ	enum	const	ported	rlibtorrent::enums::Operation::SockRead
+wrapper.Operation.SOCK_OPEN	enum	const	ported	rlibtorrent::enums::Operation::SockOpen
+wrapper.Operation.SOCK_BIND	enum	const	ported	rlibtorrent::enums::Operation::SockBind
+wrapper.Operation.AVAILABLE	enum	const	ported	rlibtorrent::enums::Operation::Available
+wrapper.Operation.ENCRYPTION	enum	const	ported	rlibtorrent::enums::Operation::Encryption
+wrapper.Operation.CONNECT	enum	const	ported	rlibtorrent::enums::Operation::Connect
+wrapper.Operation.SSL_HANDSHAKE	enum	const	ported	rlibtorrent::enums::Operation::SslHandshake
+wrapper.Operation.GET_INTERFACE	enum	const	ported	rlibtorrent::enums::Operation::GetInterface
+wrapper.Operation.SOCK_LISTEN	enum	const	ported	rlibtorrent::enums::Operation::SockListen
+wrapper.Operation.SOCK_BIND_TO_DEVICE	enum	const	ported	rlibtorrent::enums::Operation::SockBindToDevice
+wrapper.Operation.SOCK_ACCEPT	enum	const	ported	rlibtorrent::enums::Operation::SockAccept
+wrapper.Operation.PARSE_ADDRESS	enum	const	ported	rlibtorrent::enums::Operation::ParseAddress
+wrapper.Operation.ENUM_IF	enum	const	ported	rlibtorrent::enums::Operation::EnumIf
+wrapper.Operation.FILE_STAT	enum	const	ported	rlibtorrent::enums::Operation::FileStat
+wrapper.Operation.FILE_COPY	enum	const	ported	rlibtorrent::enums::Operation::FileCopy
+wrapper.Operation.FILE_FALLOCATE	enum	const	ported	rlibtorrent::enums::Operation::FileFallocate
+wrapper.Operation.FILE_HARD_LINK	enum	const	ported	rlibtorrent::enums::Operation::FileHardLink
+wrapper.Operation.FILE_REMOVE	enum	const	ported	rlibtorrent::enums::Operation::FileRemove
+wrapper.Operation.FILE_RENAME	enum	const	ported	rlibtorrent::enums::Operation::FileRename
+wrapper.Operation.FILE_OPEN	enum	const	ported	rlibtorrent::enums::Operation::FileOpen
+wrapper.Operation.MKDIR	enum	const	ported	rlibtorrent::enums::Operation::Mkdir
+wrapper.Operation.CHECK_RESUME	enum	const	ported	rlibtorrent::enums::Operation::CheckResume
+wrapper.Operation.EXCEPTION	enum	const	ported	rlibtorrent::enums::Operation::Exception
+wrapper.Operation.ALLOC_CACHE_PIECE	enum	const	ported	rlibtorrent::enums::Operation::AllocCachePiece
+wrapper.Operation.PARTFILE_MOVE	enum	const	ported	rlibtorrent::enums::Operation::PartfileMove
+wrapper.Operation.PARTFILE_READ	enum	const	ported	rlibtorrent::enums::Operation::PartfileRead
+wrapper.Operation.PARTFILE_WRITE	enum	const	ported	rlibtorrent::enums::Operation::PartfileWrite
+wrapper.Operation.HOSTNAME_LOOKUP	enum	const	ported	rlibtorrent::enums::Operation::HostnameLookup
 wrapper.Pair	class	type	n/a	Rust uses tuples
 wrapper.Pair.Pair(T1,T2)	class	member	n/a	Rust uses tuples
 wrapper.PartialPieceInfo	class	type	ported	rlibtorrent::PartialPieceInfo
@@ -293,6 +341,11 @@ wrapper.PeerInfo.source()	class	member	ported	rlibtorrent::PeerInfo::source
 wrapper.PeerInfo.totalDownload()	class	member	ported	rlibtorrent::PeerInfo::total_download
 wrapper.PeerInfo.totalUpload()	class	member	ported	rlibtorrent::PeerInfo::total_upload
 wrapper.PeerInfo.upSpeed()	class	member	ported	rlibtorrent::PeerInfo::up_speed
+wrapper.PeerInfo.ConnectionType	enum	type	ported	rlibtorrent::PeerInfo::connection_type
+wrapper.PeerInfo.ConnectionType.STANDARD_BITTORRENT	enum	const	ported	rlibtorrent::PeerInfo::connection_type
+wrapper.PeerInfo.ConnectionType.WEB_SEED	enum	const	ported	rlibtorrent::PeerInfo::connection_type
+wrapper.PeerInfo.ConnectionType.HTTP_SEED	enum	const	ported	rlibtorrent::PeerInfo::connection_type
+wrapper.PeerInfo.ConnectionType.UNKNOWN	enum	const	n/a	Rust PeerInfo::connection_type exposes the raw libtorrent connection_type_t u8 without a Java UNKNOWN sentinel
 wrapper.PeerNetworks	enum	type	ported	rlibtorrent::PeerNetworks
 wrapper.PeerNetworks.allowsClearnet()	enum	member	ported	rlibtorrent::PeerNetworks
 wrapper.PeerNetworks.allowsI2p()	enum	member	ported	rlibtorrent::PeerNetworks
@@ -300,6 +353,10 @@ wrapper.PeerNetworks.applyTo(torrent_flags_t)	enum	member	ported	rlibtorrent::Pe
 wrapper.PeerNetworks.flags()	enum	member	ported	rlibtorrent::PeerNetworks
 wrapper.PeerNetworks.fromFlags(torrent_flags_t)	enum	member	ported	rlibtorrent::PeerNetworks
 wrapper.PeerNetworks.of(boolean,boolean)	enum	member	ported	rlibtorrent::PeerNetworks
+wrapper.PeerNetworks.AUTO	enum	const	ported	rlibtorrent::PeerNetworks::Auto
+wrapper.PeerNetworks.I2P_ONLY	enum	const	ported	rlibtorrent::PeerNetworks::I2pOnly
+wrapper.PeerNetworks.CLEARNET_ONLY	enum	const	ported	rlibtorrent::PeerNetworks::ClearnetOnly
+wrapper.PeerNetworks.MIXED	enum	const	ported	rlibtorrent::PeerNetworks::Mixed
 wrapper.PeerRequest	class	type	ported	rlibtorrent::files::PeerRequest
 wrapper.PeerRequest.PeerRequest(peer_request)	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.PeerRequest.length()	class	member	ported	rlibtorrent::files::PeerRequest::length
@@ -337,19 +394,38 @@ wrapper.PiecesTracker.setComplete(int,boolean)	class	member	ported	rlibtorrent::
 wrapper.PortmapProtocol	enum	type	ported	rlibtorrent::PortmapProtocol
 wrapper.PortmapProtocol.fromSwig(int)	enum	member	ported	rlibtorrent::PortmapProtocol
 wrapper.PortmapProtocol.swig()	enum	member	ported	rlibtorrent::PortmapProtocol
+wrapper.PortmapProtocol.NONE	enum	const	ported	rlibtorrent::PortmapProtocol::None
+wrapper.PortmapProtocol.TCP	enum	const	ported	rlibtorrent::PortmapProtocol::Tcp
+wrapper.PortmapProtocol.UDP	enum	const	ported	rlibtorrent::PortmapProtocol::Udp
 wrapper.PortmapTransport	enum	type	ported	rlibtorrent::enums::PortmapTransport
 wrapper.PortmapTransport.fromSwig(int)	enum	member	ported	rlibtorrent::enums::PortmapTransport::from_raw
 wrapper.PortmapTransport.swig()	enum	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.PortmapTransport.NAT_PMP	enum	const	ported	rlibtorrent::enums::PortmapTransport::NatPmp
+wrapper.PortmapTransport.UPNP	enum	const	ported	rlibtorrent::enums::PortmapTransport::Upnp
 wrapper.Priority	enum	type	ported	rlibtorrent::enums::Priority
 wrapper.Priority.array(Priority,int)	enum	member	ported	rlibtorrent::enums::Priority::array
 wrapper.Priority.fromSwig(int)	enum	member	ported	rlibtorrent::enums::Priority::from_raw
 wrapper.Priority.fromValue(int)	enum	member	ported	rlibtorrent::enums::Priority::from_value
 wrapper.Priority.swig()	enum	member	ported	rlibtorrent::enums::Priority::to_raw
 wrapper.Priority.value()	enum	member	ported	rlibtorrent::enums::Priority::value
+wrapper.Priority.IGNORE	enum	const	ported	rlibtorrent::enums::Priority::Ignore
+wrapper.Priority.NORMAL	enum	const	ported	rlibtorrent::enums::Priority::Low
+wrapper.Priority.TWO	enum	const	ported	rlibtorrent::enums::Priority::Priority2
+wrapper.Priority.THREE	enum	const	ported	rlibtorrent::enums::Priority::Priority3
+wrapper.Priority.FOUR	enum	const	ported	rlibtorrent::enums::Priority::Normal
+wrapper.Priority.FIVE	enum	const	ported	rlibtorrent::enums::Priority::Priority5
+wrapper.Priority.SIX	enum	const	ported	rlibtorrent::enums::Priority::Priority6
+wrapper.Priority.SEVEN	enum	const	ported	rlibtorrent::enums::Priority::Top
 wrapper.ProxyType	enum	type	ported	rlibtorrent::enums::ProxyType
 wrapper.ProxyType.fromValue(int)	enum	member	ported	rlibtorrent::enums::ProxyType::from_value
 wrapper.ProxyType.needsAuthentication()	enum	member	ported	rlibtorrent::enums::ProxyType::needs_authentication
 wrapper.ProxyType.value()	enum	member	ported	rlibtorrent::enums::ProxyType::value
+wrapper.ProxyType.NONE	enum	const	ported	rlibtorrent::enums::ProxyType::None
+wrapper.ProxyType.SOCKS4	enum	const	ported	rlibtorrent::enums::ProxyType::Socks4
+wrapper.ProxyType.SOCKS5	enum	const	ported	rlibtorrent::enums::ProxyType::Socks5
+wrapper.ProxyType.SOCKS5_PW	enum	const	ported	rlibtorrent::enums::ProxyType::Socks5Pw
+wrapper.ProxyType.HTTP	enum	const	ported	rlibtorrent::enums::ProxyType::Http
+wrapper.ProxyType.HTTP_PW	enum	const	ported	rlibtorrent::enums::ProxyType::HttpPw
 wrapper.SessionHandle	class	type	ported	rlibtorrent::Session
 wrapper.SessionHandle.DELETE_FILES	class	member	ported	rlibtorrent::RemoveFlags::DELETE_FILES
 wrapper.SessionHandle.DELETE_PARTFILE	class	member	ported	rlibtorrent::RemoveFlags::DELETE_PARTFILE
@@ -696,6 +772,9 @@ wrapper.StatsMetric.toString()	class	member	ported	rlibtorrent::stats::StatsMetr
 wrapper.StorageMode	enum	type	ported	rlibtorrent::enums::StorageMode
 wrapper.StorageMode.fromSwig(int)	enum	member	ported	rlibtorrent::enums::StorageMode::from_raw
 wrapper.StorageMode.swig()	enum	member	ported	rlibtorrent::enums::StorageMode::to_raw
+wrapper.StorageMode.STORAGE_MODE_ALLOCATE	enum	const	ported	rlibtorrent::enums::StorageMode::Allocate
+wrapper.StorageMode.STORAGE_MODE_SPARSE	enum	const	ported	rlibtorrent::enums::StorageMode::Sparse
+wrapper.StorageMode.UNKNOWN	enum	const	n/a	Rust StorageMode::from_raw returns Option::None for unknown values instead of an UNKNOWN sentinel
 wrapper.TcpEndpoint	class	type	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.TcpEndpoint.TcpEndpoint()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.TcpEndpoint.TcpEndpoint(Address,int)	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
@@ -953,6 +1032,10 @@ wrapper.TorrentStats.totalWantedDone()	class	member	ported	rlibtorrent::series::
 wrapper.TorrentStats.update(TorrentStatus)	class	member	ported	rlibtorrent::series::TorrentStats::update
 wrapper.TorrentStats.uploadPayloadRate()	class	member	ported	rlibtorrent::series::TorrentStats::upload_payload_rate
 wrapper.TorrentStats.uploadRate()	class	member	ported	rlibtorrent::series::TorrentStats::upload_rate
+wrapper.TorrentStats.SeriesMetric	enum	type	ported	rlibtorrent::series::SeriesMetric
+wrapper.TorrentStats.SeriesMetric.TIME	enum	const	ported	rlibtorrent::series::SeriesMetric::Time
+wrapper.TorrentStats.SeriesMetric.DOWNLOAD_RATE	enum	const	ported	rlibtorrent::series::SeriesMetric::DownloadRate
+wrapper.TorrentStats.SeriesMetric.UPLOAD_RATE	enum	const	ported	rlibtorrent::series::SeriesMetric::UploadRate
 wrapper.TorrentStatus	class	type	ported	rlibtorrent::TorrentStatus
 wrapper.TorrentStatus.TorrentStatus(torrent_status)	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.TorrentStatus.activeDuration()	class	member	ported	rlibtorrent::TorrentStatus::active_duration
@@ -1023,6 +1106,14 @@ wrapper.TorrentStatus.uploadPayloadRate()	class	member	ported	rlibtorrent::Torre
 wrapper.TorrentStatus.uploadRate()	class	member	ported	rlibtorrent::TorrentStatus::upload_rate
 wrapper.TorrentStatus.uploadsLimit()	class	member	ported	rlibtorrent::TorrentStatus::uploads_limit
 wrapper.TorrentStatus.verifiedPieces()	class	member	ported	rlibtorrent::TorrentStatus::verified_pieces
+wrapper.TorrentStatus.State	enum	type	ported	rlibtorrent::TorrentState
+wrapper.TorrentStatus.State.CHECKING_FILES	enum	const	ported	rlibtorrent::TorrentState::CheckingFiles
+wrapper.TorrentStatus.State.DOWNLOADING_METADATA	enum	const	ported	rlibtorrent::TorrentState::DownloadingMetadata
+wrapper.TorrentStatus.State.DOWNLOADING	enum	const	ported	rlibtorrent::TorrentState::Downloading
+wrapper.TorrentStatus.State.FINISHED	enum	const	ported	rlibtorrent::TorrentState::Finished
+wrapper.TorrentStatus.State.SEEDING	enum	const	ported	rlibtorrent::TorrentState::Seeding
+wrapper.TorrentStatus.State.CHECKING_RESUME_DATA	enum	const	ported	rlibtorrent::TorrentState::CheckingResumeData
+wrapper.TorrentStatus.State.UNKNOWN	enum	const	ported	rlibtorrent::TorrentState::Unknown
 wrapper.UdpEndpoint	class	type	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.UdpEndpoint.UdpEndpoint()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.UdpEndpoint.UdpEndpoint(Address,int)	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
@@ -1062,6 +1153,10 @@ wrapper.WebSeedEntry.hashCode()	class	member	n/a	libtorrent 2.1 (ABI 4) exposes 
 wrapper.WebSeedEntry.toString()	class	member	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
 wrapper.WebSeedEntry.type()	class	member	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
 wrapper.WebSeedEntry.url()	class	member	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
+wrapper.WebSeedEntry.Type	enum	type	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
+wrapper.WebSeedEntry.Type.URL_SEED	enum	const	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
+wrapper.WebSeedEntry.Type.HTTP_SEED	enum	const	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
+wrapper.WebSeedEntry.Type.UNKNOWN	enum	const	n/a	libtorrent 2.1 (ABI 4) exposes web seeds as URL strings (TorrentInfo::web_seeds, TorrentHandle::url_seeds, AddTorrentParams::url_seeds); auth and extra headers are not part of that API
 wrapper.alerts.AbstractAlert	class	type	ported	rlibtorrent::Alert
 wrapper.alerts.AbstractAlert.category()	class	member	ported	rlibtorrent::Alert::category
 wrapper.alerts.AbstractAlert.message()	class	member	ported	rlibtorrent::Alert::message
@@ -1078,6 +1173,105 @@ wrapper.alerts.AlertType	enum	type	ported	rlibtorrent::alert::ALERT_TYPES
 wrapper.alerts.AlertType.codes(AlertType...)	enum	member	n/a	Rust has no AlertType enum: alert type ids are plain i32 (Alert::type_id, alert::ALERT_TYPES), so an id list is an ordinary array
 wrapper.alerts.AlertType.fromSwig(int)	enum	member	ported	rlibtorrent::alert::type_name
 wrapper.alerts.AlertType.swig()	enum	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.alerts.AlertType.TORRENT_FINISHED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "torrent_finished_alert")
+wrapper.alerts.AlertType.TORRENT_REMOVED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "torrent_removed_alert")
+wrapper.alerts.AlertType.TORRENT_DELETED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "torrent_deleted_alert")
+wrapper.alerts.AlertType.TORRENT_PAUSED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "torrent_paused_alert")
+wrapper.alerts.AlertType.TORRENT_RESUMED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "torrent_resumed_alert")
+wrapper.alerts.AlertType.TORRENT_CHECKED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "torrent_checked_alert")
+wrapper.alerts.AlertType.TORRENT_ERROR	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "torrent_error_alert")
+wrapper.alerts.AlertType.TORRENT_NEED_CERT	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "torrent_need_cert_alert")
+wrapper.alerts.AlertType.INCOMING_CONNECTION	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "incoming_connection_alert")
+wrapper.alerts.AlertType.ADD_TORRENT	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "add_torrent_alert")
+wrapper.alerts.AlertType.SAVE_RESUME_DATA	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "save_resume_data_alert")
+wrapper.alerts.AlertType.FASTRESUME_REJECTED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "fastresume_rejected_alert")
+wrapper.alerts.AlertType.BLOCK_FINISHED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "block_finished_alert")
+wrapper.alerts.AlertType.METADATA_RECEIVED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "metadata_received_alert")
+wrapper.alerts.AlertType.METADATA_FAILED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "metadata_failed_alert")
+wrapper.alerts.AlertType.FILE_COMPLETED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "file_completed_alert")
+wrapper.alerts.AlertType.FILE_RENAMED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "file_renamed_alert")
+wrapper.alerts.AlertType.FILE_RENAME_FAILED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "file_rename_failed_alert")
+wrapper.alerts.AlertType.FILE_ERROR	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "file_error_alert")
+wrapper.alerts.AlertType.HASH_FAILED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "hash_failed_alert")
+wrapper.alerts.AlertType.PORTMAP	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "portmap_alert")
+wrapper.alerts.AlertType.PORTMAP_ERROR	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "portmap_error_alert")
+wrapper.alerts.AlertType.PORTMAP_LOG	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "portmap_log_alert")
+wrapper.alerts.AlertType.TRACKER_ANNOUNCE	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "tracker_announce_alert")
+wrapper.alerts.AlertType.TRACKER_REPLY	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "tracker_reply_alert")
+wrapper.alerts.AlertType.TRACKER_WARNING	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "tracker_warning_alert")
+wrapper.alerts.AlertType.TRACKER_ERROR	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "tracker_error_alert")
+wrapper.alerts.AlertType.READ_PIECE	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "read_piece_alert")
+wrapper.alerts.AlertType.STATE_CHANGED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "state_changed_alert")
+wrapper.alerts.AlertType.DHT_REPLY	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_reply_alert")
+wrapper.alerts.AlertType.DHT_BOOTSTRAP	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_bootstrap_alert")
+wrapper.alerts.AlertType.DHT_GET_PEERS	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_get_peers_alert")
+wrapper.alerts.AlertType.EXTERNAL_IP	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "external_ip_alert")
+wrapper.alerts.AlertType.LISTEN_SUCCEEDED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "listen_succeeded_alert")
+wrapper.alerts.AlertType.STATE_UPDATE	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "state_update_alert")
+wrapper.alerts.AlertType.SESSION_STATS	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "session_stats_alert")
+wrapper.alerts.AlertType.SCRAPE_REPLY	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "scrape_reply_alert")
+wrapper.alerts.AlertType.SCRAPE_FAILED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "scrape_failed_alert")
+wrapper.alerts.AlertType.LSD_PEER	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "lsd_peer_alert")
+wrapper.alerts.AlertType.PEER_BLOCKED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "peer_blocked_alert")
+wrapper.alerts.AlertType.PERFORMANCE	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "performance_alert")
+wrapper.alerts.AlertType.PIECE_FINISHED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "piece_finished_alert")
+wrapper.alerts.AlertType.SAVE_RESUME_DATA_FAILED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "save_resume_data_failed_alert")
+wrapper.alerts.AlertType.STORAGE_MOVED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "storage_moved_alert")
+wrapper.alerts.AlertType.TORRENT_DELETE_FAILED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "torrent_delete_failed_alert")
+wrapper.alerts.AlertType.URL_SEED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "url_seed_alert")
+wrapper.alerts.AlertType.INVALID_REQUEST	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "invalid_request_alert")
+wrapper.alerts.AlertType.LISTEN_FAILED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "listen_failed_alert")
+wrapper.alerts.AlertType.PEER_BAN	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "peer_ban_alert")
+wrapper.alerts.AlertType.PEER_CONNECT	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "peer_connect_alert")
+wrapper.alerts.AlertType.PEER_DISCONNECTED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "peer_disconnected_alert")
+wrapper.alerts.AlertType.PEER_ERROR	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "peer_error_alert")
+wrapper.alerts.AlertType.PEER_SNUBBED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "peer_snubbed_alert")
+wrapper.alerts.AlertType.PEER_UNSNUBBED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "peer_unsnubbed_alert")
+wrapper.alerts.AlertType.REQUEST_DROPPED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "request_dropped_alert")
+wrapper.alerts.AlertType.UDP_ERROR	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "udp_error_alert")
+wrapper.alerts.AlertType.BLOCK_DOWNLOADING	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "block_downloading_alert")
+wrapper.alerts.AlertType.BLOCK_TIMEOUT	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "block_timeout_alert")
+wrapper.alerts.AlertType.CACHE_FLUSHED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "cache_flushed_alert")
+wrapper.alerts.AlertType.DHT_ANNOUNCE	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_announce_alert")
+wrapper.alerts.AlertType.STORAGE_MOVED_FAILED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "storage_moved_failed_alert")
+wrapper.alerts.AlertType.TRACKERID	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "trackerid_alert")
+wrapper.alerts.AlertType.UNWANTED_BLOCK	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "unwanted_block_alert")
+wrapper.alerts.AlertType.DHT_ERROR	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_error_alert")
+wrapper.alerts.AlertType.DHT_PUT	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_put_alert")
+wrapper.alerts.AlertType.DHT_MUTABLE_ITEM	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_mutable_item_alert")
+wrapper.alerts.AlertType.DHT_IMMUTABLE_ITEM	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_immutable_item_alert")
+wrapper.alerts.AlertType.I2P	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "i2p_alert")
+wrapper.alerts.AlertType.DHT_OUTGOING_GET_PEERS	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_outgoing_get_peers_alert")
+wrapper.alerts.AlertType.LOG	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "log_alert")
+wrapper.alerts.AlertType.TORRENT_LOG	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "torrent_log_alert")
+wrapper.alerts.AlertType.PEER_LOG	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "peer_log_alert")
+wrapper.alerts.AlertType.LSD_ERROR	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "lsd_error_alert")
+wrapper.alerts.AlertType.DHT_STATS	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_stats_alert")
+wrapper.alerts.AlertType.INCOMING_REQUEST	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "incoming_request_alert")
+wrapper.alerts.AlertType.DHT_LOG	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_log_alert")
+wrapper.alerts.AlertType.DHT_PKT	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_pkt_alert")
+wrapper.alerts.AlertType.DHT_GET_PEERS_REPLY	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_get_peers_reply_alert")
+wrapper.alerts.AlertType.DHT_DIRECT_RESPONSE	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_direct_response_alert")
+wrapper.alerts.AlertType.PICKER_LOG	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "picker_log_alert")
+wrapper.alerts.AlertType.SESSION_ERROR	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "session_error_alert")
+wrapper.alerts.AlertType.DHT_LIVE_NODES	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_live_nodes_alert")
+wrapper.alerts.AlertType.SESSION_STATS_HEADER	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "session_stats_header_alert")
+wrapper.alerts.AlertType.DHT_SAMPLE_INFOHASHES	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "dht_sample_infohashes_alert")
+wrapper.alerts.AlertType.BLOCK_UPLOADED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "block_uploaded_alert")
+wrapper.alerts.AlertType.ALERTS_DROPPED	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "alerts_dropped_alert")
+wrapper.alerts.AlertType.SOCKS5_ALERT	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "socks5_alert")
+wrapper.alerts.AlertType.FILE_PRIO	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "file_prio_alert")
+wrapper.alerts.AlertType.OVERSIZED_FILE	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "oversized_file_alert")
+wrapper.alerts.AlertType.TORRENT_CONFLICT	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "torrent_conflict_alert")
+wrapper.alerts.AlertType.PEER_INFO	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "peer_info_alert")
+wrapper.alerts.AlertType.FILE_PROGRESS	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "file_progress_alert")
+wrapper.alerts.AlertType.PIECE_INFO	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "piece_info_alert")
+wrapper.alerts.AlertType.PIECE_AVAILABILITY	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "piece_availability_alert")
+wrapper.alerts.AlertType.TRACKER_LIST	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "tracker_list_alert")
+wrapper.alerts.AlertType.FILE_PRIORITIES	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "file_priorities_alert")
+wrapper.alerts.AlertType.FILE_STATUS	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "file_status_alert")
+wrapper.alerts.AlertType.IP_BAN	enum	const	ported	rlibtorrent::alert::ALERT_TYPES (entry "ip_ban_alert")
+wrapper.alerts.AlertType.UNKNOWN	enum	const	n/a	Rust alert::type_name returns Option::None for unknown alert ids instead of an UNKNOWN sentinel
 wrapper.alerts.Alerts	class	type	ported	rlibtorrent::alert::native_num_alert_types
 wrapper.alerts.Alerts.NUM_ALERT_TYPES	class	member	ported	rlibtorrent::alert::native_num_alert_types
 wrapper.alerts.Alerts.cast(alert)	class	member	n/a	Alert is one concrete Rust type; match on Alert::kind instead of casting
@@ -1098,6 +1292,57 @@ wrapper.alerts.CacheFlushedAlert	class	type	ported	rlibtorrent::Alert (type id f
 wrapper.alerts.CloseReason	enum	type	ported	rlibtorrent::enums::CloseReason
 wrapper.alerts.CloseReason.fromSwig(int)	enum	member	ported	rlibtorrent::enums::CloseReason::from_raw
 wrapper.alerts.CloseReason.swig()	enum	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.alerts.CloseReason.NONE	enum	const	ported	rlibtorrent::enums::CloseReason::None
+wrapper.alerts.CloseReason.DUPLICATE_PEER_ID	enum	const	ported	rlibtorrent::enums::CloseReason::DuplicatePeerId
+wrapper.alerts.CloseReason.TORRENT_REMOVED	enum	const	ported	rlibtorrent::enums::CloseReason::TorrentRemoved
+wrapper.alerts.CloseReason.NO_MEMORY	enum	const	ported	rlibtorrent::enums::CloseReason::NoMemory
+wrapper.alerts.CloseReason.PORT_BLOCKED	enum	const	ported	rlibtorrent::enums::CloseReason::PortBlocked
+wrapper.alerts.CloseReason.BLOCKED	enum	const	ported	rlibtorrent::enums::CloseReason::Blocked
+wrapper.alerts.CloseReason.UPLOAD_TO_UPLOAD	enum	const	ported	rlibtorrent::enums::CloseReason::UploadToUpload
+wrapper.alerts.CloseReason.NOT_INTERESTED_UPLOAD_ONLY	enum	const	ported	rlibtorrent::enums::CloseReason::NotInterestedUploadOnly
+wrapper.alerts.CloseReason.TIMEOUT	enum	const	ported	rlibtorrent::enums::CloseReason::Timeout
+wrapper.alerts.CloseReason.TIMED_OUT_INTEREST	enum	const	ported	rlibtorrent::enums::CloseReason::TimedOutInterest
+wrapper.alerts.CloseReason.TIMED_OUT_ACTIVITY	enum	const	ported	rlibtorrent::enums::CloseReason::TimedOutActivity
+wrapper.alerts.CloseReason.TIMED_OUT_HANDSHAKE	enum	const	ported	rlibtorrent::enums::CloseReason::TimedOutHandshake
+wrapper.alerts.CloseReason.TIMED_OUT_REQUEST	enum	const	ported	rlibtorrent::enums::CloseReason::TimedOutRequest
+wrapper.alerts.CloseReason.PROTOCOL_BLOCKED	enum	const	ported	rlibtorrent::enums::CloseReason::ProtocolBlocked
+wrapper.alerts.CloseReason.PEER_CHURN	enum	const	ported	rlibtorrent::enums::CloseReason::PeerChurn
+wrapper.alerts.CloseReason.TOO_MANY_CONNECTIONS	enum	const	ported	rlibtorrent::enums::CloseReason::TooManyConnections
+wrapper.alerts.CloseReason.TOO_MANY_FILES	enum	const	ported	rlibtorrent::enums::CloseReason::TooManyFiles
+wrapper.alerts.CloseReason.ENCRYPTION_ERROR	enum	const	ported	rlibtorrent::enums::CloseReason::EncryptionError
+wrapper.alerts.CloseReason.INVALID_INFO_HASH	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidInfoHash
+wrapper.alerts.CloseReason.SELF_CONNECTION	enum	const	ported	rlibtorrent::enums::CloseReason::SelfConnection
+wrapper.alerts.CloseReason.INVALID_METADATA	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidMetadata
+wrapper.alerts.CloseReason.METADATA_TOO_BIG	enum	const	ported	rlibtorrent::enums::CloseReason::MetadataTooBig
+wrapper.alerts.CloseReason.MESSAGE_TOO_BIG	enum	const	ported	rlibtorrent::enums::CloseReason::MessageTooBig
+wrapper.alerts.CloseReason.INVALID_MESSAGE_ID	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidMessageId
+wrapper.alerts.CloseReason.INVALID_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidMessage
+wrapper.alerts.CloseReason.INVALID_PIECE_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidPieceMessage
+wrapper.alerts.CloseReason.INVALID_HAVE_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidHaveMessage
+wrapper.alerts.CloseReason.INVALID_BITFIELD_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidBitfieldMessage
+wrapper.alerts.CloseReason.INVALID_CHOKE_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidChokeMessage
+wrapper.alerts.CloseReason.INVALID_UNCHOKE_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidUnchokeMessage
+wrapper.alerts.CloseReason.INVALID_INTERESTED_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidInterestedMessage
+wrapper.alerts.CloseReason.INVALID_NOT_INTERESTED_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidNotInterestedMessage
+wrapper.alerts.CloseReason.INVALID_REQUEST_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidRequestMessage
+wrapper.alerts.CloseReason.INVALID_REJECT_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidRejectMessage
+wrapper.alerts.CloseReason.INVALID_ALLOW_FAST_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidAllowFastMessage
+wrapper.alerts.CloseReason.NVALID_EXTENDED_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidExtendedMessage
+wrapper.alerts.CloseReason.INVALID_CANCEL_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidCancelMessage
+wrapper.alerts.CloseReason.INVALID_DHT_PORT_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidDhtPortMessage
+wrapper.alerts.CloseReason.INVALID_SUGGEST_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidSuggestMessage
+wrapper.alerts.CloseReason.INVALID_HAVE_ALL_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidHaveAllMessage
+wrapper.alerts.CloseReason.INVALID_DONT_HAVE_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidDontHaveMessage
+wrapper.alerts.CloseReason.INVALID_HAVE_NONE_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidHaveNoneMessage
+wrapper.alerts.CloseReason.INVALID_PEX_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidPexMessage
+wrapper.alerts.CloseReason.INVALID_METADATA_REQUEST_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidMetadataRequestMessage
+wrapper.alerts.CloseReason.INVALID_METADATA_MESSAGE	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidMetadataMessage
+wrapper.alerts.CloseReason.INVALID_METADATA_OFFSET	enum	const	ported	rlibtorrent::enums::CloseReason::InvalidMetadataOffset
+wrapper.alerts.CloseReason.REQUEST_WHEN_CHOKED	enum	const	ported	rlibtorrent::enums::CloseReason::RequestWhenChoked
+wrapper.alerts.CloseReason.CORRUPT_PIECES	enum	const	ported	rlibtorrent::enums::CloseReason::CorruptPieces
+wrapper.alerts.CloseReason.PEX_MESSAGE_TOO_BIG	enum	const	ported	rlibtorrent::enums::CloseReason::PexMessageTooBig
+wrapper.alerts.CloseReason.PEX_TOO_FREQUENT	enum	const	ported	rlibtorrent::enums::CloseReason::PexTooFrequent
+wrapper.alerts.CloseReason.UNKNOWN	enum	const	ported	rlibtorrent::enums::CloseReason::Unknown
 wrapper.alerts.DhtAnnounceAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtAnnounceAlert.infoHash()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "info_hash")
 wrapper.alerts.DhtAnnounceAlert.ip()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "ip")
@@ -1126,6 +1371,13 @@ wrapper.alerts.DhtLiveNodesAlert.numNodes()	class	member	ported	rlibtorrent::Ale
 wrapper.alerts.DhtLogAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtLogAlert.logMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "log_message")
 wrapper.alerts.DhtLogAlert.module()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "module")
+wrapper.alerts.DhtLogAlert.DhtModule	enum	type	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.DhtLogAlert.DhtModule.TRACKER	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.DhtLogAlert.DhtModule.NODE	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.DhtLogAlert.DhtModule.ROUTING_TABLE	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.DhtLogAlert.DhtModule.RPC_MANAGER	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.DhtLogAlert.DhtModule.TRAVERSAL	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.DhtLogAlert.DhtModule.UNKNOWN	enum	const	n/a	Rust Alert::field_int exposes the raw libtorrent dht_log_alert::dht_module_t integer without a Java UNKNOWN sentinel
 wrapper.alerts.DhtMutableItemAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtMutableItemAlert.item()	class	member	ported	rlibtorrent::AlertKind::DhtMutableItem
 wrapper.alerts.DhtMutableItemAlert.key()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "key")
@@ -1140,6 +1392,10 @@ wrapper.alerts.DhtPktAlert	class	type	ported	rlibtorrent::Alert (type id from al
 wrapper.alerts.DhtPktAlert.direction()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "direction")
 wrapper.alerts.DhtPktAlert.node()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "node")
 wrapper.alerts.DhtPktAlert.pktBuf()	class	member	ported	rlibtorrent::AlertKind::DhtPkt
+wrapper.alerts.DhtPktAlert.Direction	enum	type	ported	rlibtorrent::AlertKind::DhtPkt
+wrapper.alerts.DhtPktAlert.Direction.INCOMING	enum	const	ported	rlibtorrent::AlertKind::DhtPkt
+wrapper.alerts.DhtPktAlert.Direction.OUTGOING	enum	const	ported	rlibtorrent::AlertKind::DhtPkt
+wrapper.alerts.DhtPktAlert.Direction.UNKNOWN	enum	const	n/a	Rust AlertKind::DhtPkt uses a bool incoming field so there is no UNKNOWN sentinel
 wrapper.alerts.DhtPutAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.DhtPutAlert.publicKey()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "public_key")
 wrapper.alerts.DhtPutAlert.salt()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "salt")
@@ -1197,6 +1453,18 @@ wrapper.alerts.I2pAlert.getError()	class	member	ported	rlibtorrent::Alert::field
 wrapper.alerts.IncomingConnectionAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.IncomingConnectionAlert.endpoint()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "endpoint")
 wrapper.alerts.IncomingConnectionAlert.socketType()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "socket_type")
+wrapper.alerts.IncomingConnectionAlert.SocketType	enum	type	ported	rlibtorrent::enums::SocketType
+wrapper.alerts.IncomingConnectionAlert.SocketType.NONE	enum	const	n/a	Rust SocketType::from_raw returns Option::None for raw 0 (no socket)
+wrapper.alerts.IncomingConnectionAlert.SocketType.TCP	enum	const	ported	rlibtorrent::enums::SocketType::Tcp
+wrapper.alerts.IncomingConnectionAlert.SocketType.SOCKS5	enum	const	ported	rlibtorrent::enums::SocketType::Socks5
+wrapper.alerts.IncomingConnectionAlert.SocketType.HTTP	enum	const	ported	rlibtorrent::enums::SocketType::Http
+wrapper.alerts.IncomingConnectionAlert.SocketType.UTP	enum	const	ported	rlibtorrent::enums::SocketType::Utp
+wrapper.alerts.IncomingConnectionAlert.SocketType.I2P	enum	const	ported	rlibtorrent::enums::SocketType::I2p
+wrapper.alerts.IncomingConnectionAlert.SocketType.SSL_TCP	enum	const	ported	rlibtorrent::enums::SocketType::TcpSsl
+wrapper.alerts.IncomingConnectionAlert.SocketType.SSL_SOCKS5	enum	const	ported	rlibtorrent::enums::SocketType::Socks5Ssl
+wrapper.alerts.IncomingConnectionAlert.SocketType.HTTPS	enum	const	ported	rlibtorrent::enums::SocketType::HttpSsl
+wrapper.alerts.IncomingConnectionAlert.SocketType.SSL_UTP	enum	const	ported	rlibtorrent::enums::SocketType::UtpSsl
+wrapper.alerts.IncomingConnectionAlert.SocketType.UNKNOWN	enum	const	n/a	Rust SocketType::from_raw returns Option::None for unknown values instead of an UNKNOWN sentinel
 wrapper.alerts.IncomingRequestAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.IncomingRequestAlert.IncomingRequestAlert(incoming_request_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.IncomingRequestAlert.request()	class	member	ported	rlibtorrent::files::PeerRequest
@@ -1232,6 +1500,15 @@ wrapper.alerts.PeerBanAlert	class	type	ported	rlibtorrent::Alert (type id from a
 wrapper.alerts.PeerBanAlert.PeerBanAlert(peer_ban_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.PeerBlockedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PeerBlockedAlert.reason()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "reason")
+wrapper.alerts.PeerBlockedAlert.Reason	enum	type	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PeerBlockedAlert.Reason.IP_FILTER	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PeerBlockedAlert.Reason.PORT_FILTER	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PeerBlockedAlert.Reason.I2P_MIXED	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PeerBlockedAlert.Reason.PRIVILEGED_PORTS	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PeerBlockedAlert.Reason.UTP_DISABLED	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PeerBlockedAlert.Reason.TCP_DISABLED	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PeerBlockedAlert.Reason.INVALID_LOCAL_INTERFACE	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PeerBlockedAlert.Reason.UNKNOWN	enum	const	n/a	Rust Alert::field_int exposes the raw libtorrent peer_blocked_alert::reason_t integer without a Java UNKNOWN sentinel
 wrapper.alerts.PeerConnectAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PeerConnectAlert.socketType()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "socket_type")
 wrapper.alerts.PeerDisconnectedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
@@ -1249,6 +1526,13 @@ wrapper.alerts.PeerLogAlert.direction()	class	member	ported	rlibtorrent::Alert::
 wrapper.alerts.PeerLogAlert.event()	class	member	ported	rlibtorrent::Alert::field_int
 wrapper.alerts.PeerLogAlert.eventType()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "event_type")
 wrapper.alerts.PeerLogAlert.logMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "log_message")
+wrapper.alerts.PeerLogAlert.Direction	enum	type	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PeerLogAlert.Direction.INCOMING_MESSAGE	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PeerLogAlert.Direction.OUTGOING_MESSAGE	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PeerLogAlert.Direction.INCOMING	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PeerLogAlert.Direction.OUTGOING	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PeerLogAlert.Direction.INFO	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PeerLogAlert.Direction.UNKNOWN	enum	const	n/a	Rust Alert::field_int exposes the raw libtorrent peer_log_alert::direction_t integer without a Java UNKNOWN sentinel
 wrapper.alerts.PeerSnubbedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PeerSnubbedAlert.PeerSnubbedAlert(peer_snubbed_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.PeerUnsnubbedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
@@ -1256,6 +1540,18 @@ wrapper.alerts.PeerUnsnubbedAlert.PeerUnsnubbedAlert(peer_unsnubbed_alert)	class
 wrapper.alerts.PerformanceAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PerformanceAlert.PerformanceAlert(performance_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.PerformanceAlert.getWarningCode()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "warning_code")
+wrapper.alerts.PerformanceAlert.PerformanceWarning	enum	type	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PerformanceAlert.PerformanceWarning.OUTSTANDING_DISK_BUFFER_LIMIT_REACHED	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PerformanceAlert.PerformanceWarning.OUTSTANDING_REQUEST_LIMIT_REACHED	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PerformanceAlert.PerformanceWarning.UPLOAD_LIMIT_TOO_LOW	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PerformanceAlert.PerformanceWarning.DOWNLOAD_LIMIT_TOO_LOW	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PerformanceAlert.PerformanceWarning.SEND_BUFFER_WATERMARK_TOO_LOW	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PerformanceAlert.PerformanceWarning.TOO_MANY_OPTIMISTIC_UNCHOKE_SLOTS	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PerformanceAlert.PerformanceWarning.TOO_HIGH_DISK_QUEUE_LIMIT	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PerformanceAlert.PerformanceWarning.TOO_FEW_OUTGOING_PORTS	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PerformanceAlert.PerformanceWarning.TOO_FEW_FILE_DESCRIPTORS	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PerformanceAlert.PerformanceWarning.NUM_WARNINGS	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.PerformanceAlert.PerformanceWarning.UNKNOWN	enum	const	n/a	Rust Alert::field_int exposes the raw libtorrent performance_alert::performance_warning_t integer without a Java UNKNOWN sentinel
 wrapper.alerts.PickerLogAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.PickerLogAlert.BACKUP1	class	member	ported	rlibtorrent::PickerFlags::BACKUP1
 wrapper.alerts.PickerLogAlert.BACKUP2	class	member	ported	rlibtorrent::PickerFlags::BACKUP2
@@ -1323,6 +1619,17 @@ wrapper.alerts.SessionStatsHeaderAlert	class	type	ported	rlibtorrent::Alert (typ
 wrapper.alerts.SocketType	enum	type	ported	rlibtorrent::enums::SocketType
 wrapper.alerts.SocketType.fromSwig(int)	enum	member	ported	rlibtorrent::enums::SocketType::from_raw
 wrapper.alerts.SocketType.swig()	enum	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
+wrapper.alerts.SocketType.TCP	enum	const	ported	rlibtorrent::enums::SocketType::Tcp
+wrapper.alerts.SocketType.SOCKS5	enum	const	ported	rlibtorrent::enums::SocketType::Socks5
+wrapper.alerts.SocketType.HTTP	enum	const	ported	rlibtorrent::enums::SocketType::Http
+wrapper.alerts.SocketType.UTP	enum	const	ported	rlibtorrent::enums::SocketType::Utp
+wrapper.alerts.SocketType.I2P	enum	const	ported	rlibtorrent::enums::SocketType::I2p
+wrapper.alerts.SocketType.TCP_SSL	enum	const	ported	rlibtorrent::enums::SocketType::TcpSsl
+wrapper.alerts.SocketType.SOCKS5_SSL	enum	const	ported	rlibtorrent::enums::SocketType::Socks5Ssl
+wrapper.alerts.SocketType.HTTP_SSL	enum	const	ported	rlibtorrent::enums::SocketType::HttpSsl
+wrapper.alerts.SocketType.UTP_SSL	enum	const	ported	rlibtorrent::enums::SocketType::UtpSsl
+wrapper.alerts.SocketType.RTC	enum	const	ported	rlibtorrent::enums::SocketType::Rtc
+wrapper.alerts.SocketType.UNKNOWN	enum	const	n/a	Rust SocketType::from_raw returns Option::None for unknown values instead of an UNKNOWN sentinel
 wrapper.alerts.Socks5Alert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.StateChangedAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.StateChangedAlert.StateChangedAlert(state_changed_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
@@ -1371,6 +1678,12 @@ wrapper.alerts.TrackerAlert.trackerUrl()	class	member	ported	rlibtorrent::Alert:
 wrapper.alerts.TrackerAnnounceAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TrackerAnnounceAlert.TrackerAnnounceAlert(tracker_announce_alert)	class	member	n/a	SWIG wrapper plumbing: Rust alerts are built by the shim, not constructed from a native alert
 wrapper.alerts.TrackerAnnounceAlert.getEvent()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "event")
+wrapper.alerts.TrackerAnnounceAlert.TrackerAnnounceEvent	enum	type	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.TrackerAnnounceAlert.TrackerAnnounceEvent.NONE	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.TrackerAnnounceAlert.TrackerAnnounceEvent.COMPLETED	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.TrackerAnnounceAlert.TrackerAnnounceEvent.STARTED	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.TrackerAnnounceAlert.TrackerAnnounceEvent.STOPPED	enum	const	ported	rlibtorrent::Alert::field_int
+wrapper.alerts.TrackerAnnounceAlert.TrackerAnnounceEvent.UNKNOWN	enum	const	n/a	Rust Alert::field_int exposes the raw libtorrent event_t integer without a Java UNKNOWN sentinel
 wrapper.alerts.TrackerErrorAlert	class	type	ported	rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)
 wrapper.alerts.TrackerErrorAlert.error()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error")
 wrapper.alerts.TrackerErrorAlert.errorMessage()	class	member	ported	rlibtorrent::Alert::field_int / field_str (member "error_message")

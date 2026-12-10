@@ -2,14 +2,16 @@
 """Generate docs/PARITY.md, the parity ledger between jlibtorrent (Java) and rlibtorrent (Rust).
 
 Rows come from the jlibtorrent sources: every public type of the hand-written wrapper API
-(`com.frostwire.jlibtorrent` and `.alerts`) with each public method, constructor and constant, and every
-SWIG type users can reach (type level). The status of a row is not guessed: it comes from
-`tools/parity_status.tsv`, a hand-maintained table with lines
+(`com.frostwire.jlibtorrent` and `.alerts`) with each public method, constructor, constant,
+nested public enum, and enum constant, plus every SWIG type users can reach (type level).
+The status of a row is not guessed: it comes from `tools/parity_status.tsv`, a hand-maintained
+table with lines
 
     KEY <TAB> STATUS <TAB> RUST PATH or REASON
 
-where KEY is `Type`, `Type#member` or the wildcard `Type#*`, and STATUS is `ported`, `n/a` or `todo`.
-Rows with no entry are `todo`. A few classes of SWIG plumbing are `n/a` by rule (see SWIG_PLUMBING).
+where KEY is `Type`, `Type#member`, `Type.NestedEnum`, `Type.NestedEnum#CONST`, or the wildcard
+`Type#*`, and STATUS is `ported`, `n/a` or `todo`. Rows with no entry are `todo`. A few classes
+of SWIG plumbing are `n/a` by rule (see SWIG_PLUMBING).
 
 Usage:
     gen_parity.py --jlibtorrent DIR [--out docs/PARITY.md]   regenerate the ledger
@@ -46,11 +48,51 @@ MEMBER_RE = re.compile(
     r"(?:<[^>]+>\s+)?(?P<ret>[\w.<>\[\], ?]+?\s+)?(?P<name>\w+)\s*\((?P<args>[^)]*)"
 )
 CONST_RE = re.compile(r"^    public\s+static\s+final\s+[\w.<>\[\]]+\s+(\w+)\s*=")
+ENUM_DECL_RE = re.compile(r"public\s+(?:static\s+)?enum\s+(\w+)\s*\{")
 
 
 def strip_comments(text):
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     return re.sub(r"//[^\n]*", "", text)
+
+
+def extract_enum_constants(src, open_brace_end):
+    """Extract constant names declared in a Java enum body starting right after `{`."""
+    i = open_brace_end
+    depth = 0
+    buf = []
+    while i < len(src):
+        ch = src[i]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            if depth == 0:
+                break
+            depth -= 1
+        elif ch == ";" and depth == 0:
+            break
+        if depth == 0:
+            buf.append(ch)
+        i += 1
+    header = "".join(buf)
+    clean = []
+    pd = 0
+    for ch in header:
+        if ch == "(":
+            pd += 1
+        elif ch == ")":
+            pd -= 1
+        elif pd == 0:
+            clean.append(ch)
+    out = []
+    for raw in "".join(clean).split(","):
+        s = re.sub(r"@\w+(?:\([^)]*\))?\s*", "", raw).strip()
+        if not s:
+            continue
+        name = s.split()[0]
+        if re.match(r"^[A-Z][A-Z0-9_]*$", name):
+            out.append(name)
+    return out
 
 
 def java_rows(jdir, pkg):
@@ -81,7 +123,18 @@ def java_rows(jdir, pkg):
                 members.append("%s(%s)" % (name, argtypes))
         if tname is None:
             continue
-        rows.append(("%s.%s" % (pkg, tname), kind, tname, sorted(set(members))))
+
+        top_enum_consts = []
+        nested_enums = []
+        for em in ENUM_DECL_RE.finditer(src):
+            ename = em.group(1)
+            consts = extract_enum_constants(src, em.end())
+            if ename == tname and kind == "enum":
+                top_enum_consts = consts
+            else:
+                nested_enums.append((ename, consts))
+
+        rows.append(("%s.%s" % (pkg, tname), kind, tname, sorted(set(members)), top_enum_consts, nested_enums))
     return rows
 
 
@@ -144,6 +197,10 @@ def snake(name):
     return re.sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", name).lower()
 
 
+def pascal(const_name):
+    return "".join(p.capitalize() for p in const_name.lower().split("_"))
+
+
 def alert_fields():
     """alert class -> {field: kind}, from docs/alert-fields.tsv (written by gen_alert_fields.py)."""
     out = {}
@@ -170,6 +227,108 @@ def setting_names():
             if m and group:
                 out[m.group(2)] = group
     return out
+
+
+def rust_enum_variants():
+    """Return {EnumName: (rust_path, set_of_variants)} parsed from rlibtorrent/src."""
+    rsrc = os.path.join(ROOT, "rlibtorrent", "src")
+    path_prefix = {
+        "enums.rs": "rlibtorrent::enums",
+        "peer_networks.rs": "rlibtorrent",
+        "session.rs": "rlibtorrent",
+        "torrent_status.rs": "rlibtorrent",
+        "series.rs": "rlibtorrent::series",
+    }
+    out = {}
+    for fn, mod_path in path_prefix.items():
+        p = os.path.join(rsrc, fn)
+        if not os.path.exists(p):
+            continue
+        txt = open(p, encoding="utf-8").read()
+        for m in re.finditer(r"pub\s+enum\s+(\w+)\s*\{", txt):
+            ename = m.group(1)
+            i = m.end()
+            depth = 0
+            buf = []
+            while i < len(txt):
+                ch = txt[i]
+                if ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    if depth == 0:
+                        break
+                    depth -= 1
+                if depth == 0:
+                    buf.append(ch)
+                i += 1
+            vs = set(re.findall(r"^\s+([A-Z][A-Za-z0-9_]*)\b", "".join(buf), flags=re.M))
+            out[ename] = ("%s::%s" % (mod_path, ename), vs)
+    return out
+
+
+# Mapping from Java enum key ("MoveFlags", "TorrentStatus.State", ...) -> (RustEnumName, {JAVA_CONST: RustVariant})
+ENUM_MAP = {
+    "MoveFlags": ("MoveFlags", {}),
+    "Operation": ("Operation", {}),
+    "PeerNetworks": ("PeerNetworks", {}),
+    "PortmapProtocol": ("PortmapProtocol", {}),
+    "PortmapTransport": ("PortmapTransport", {}),
+    "Priority": (
+        "Priority",
+        {
+            "NORMAL": "Low",
+            "TWO": "Priority2",
+            "THREE": "Priority3",
+            "FOUR": "Normal",
+            "FIVE": "Priority5",
+            "SIX": "Priority6",
+            "SEVEN": "Top",
+            "DEFAULT": "Normal",
+        },
+    ),
+    "ProxyType": ("ProxyType", {}),
+    "StorageMode": (
+        "StorageMode",
+        {"STORAGE_MODE_ALLOCATE": "Allocate", "STORAGE_MODE_SPARSE": "Sparse"},
+    ),
+    "TorrentStats.SeriesMetric": ("SeriesMetric", {}),
+    "TorrentStatus.State": ("TorrentState", {}),
+    "CloseReason": ("CloseReason", {"NVALID_EXTENDED_MESSAGE": "InvalidExtendedMessage"}),
+    "SocketType": ("SocketType", {}),
+    "IncomingConnectionAlert.SocketType": (
+        "SocketType",
+        {
+            "SSL_TCP": "TcpSsl",
+            "SSL_SOCKS5": "Socks5Ssl",
+            "HTTPS": "HttpSsl",
+            "SSL_UTP": "UtpSsl",
+        },
+    ),
+}
+
+
+def enum_const_status(enum_key, const_name, r_enums, a_classes):
+    """Resolve a Java enum constant to its exact Rust variant or justified n/a."""
+    if enum_key == "AlertType":
+        if const_name == "UNKNOWN":
+            return ("n/a", "Rust alert::type_name returns Option::None for unknown alert ids instead of an UNKNOWN sentinel")
+        low = const_name.lower()
+        lt_name = low if low.endswith("_alert") else low + "_alert"
+        if lt_name in a_classes:
+            return ("ported", 'rlibtorrent::alert::ALERT_TYPES (entry "%s")' % lt_name)
+        return None
+    if enum_key in ENUM_MAP:
+        rust_enum, overrides = ENUM_MAP[enum_key]
+        if const_name == "UNKNOWN" and rust_enum in ("StorageMode", "SocketType"):
+            return ("n/a", "Rust %s::from_raw returns Option::None for unknown values instead of an UNKNOWN sentinel" % rust_enum)
+        if enum_key == "IncomingConnectionAlert.SocketType" and const_name == "NONE":
+            return ("n/a", "Rust SocketType::from_raw returns Option::None for raw 0 (no socket)")
+        if rust_enum in r_enums:
+            rust_path, variants = r_enums[rust_enum]
+            cand = overrides.get(const_name, pascal(const_name))
+            if cand in variants:
+                return ("ported", "%s::%s" % (rust_path, cand))
+    return None
 
 
 def settings_status(member, names):
@@ -209,11 +368,14 @@ def alert_status(tname, member, fields):
 def build_rows(jroot):
     exact, wild = load_status()
     fields = alert_fields()
+    a_classes = alert_classes()
+    s_names = setting_names()
+    r_enums = rust_enum_variants()
     rows = []
     for jdir, pkg in ((os.path.join(jroot, JAVA_SUBDIR), "wrapper"), (os.path.join(jroot, JAVA_SUBDIR, "alerts"), "wrapper.alerts")):
-        for fq, kind, tname, members in java_rows(jdir, pkg):
+        for fq, kind, tname, members, top_enum_consts, nested_enums in java_rows(jdir, pkg):
             st = lookup(tname, tname, exact, wild)
-            if st is None and pkg == "wrapper.alerts" and (snake(tname) in fields or snake(tname) in alert_classes()):
+            if st is None and pkg == "wrapper.alerts" and (snake(tname) in fields or snake(tname) in a_classes):
                 st = ("ported", "rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)")
             st = st or ("todo", "")
             rows.append((fq, kind, "type", st[0], st[1]))
@@ -226,13 +388,40 @@ def build_rows(jroot):
                 if st is None and pkg == "wrapper.alerts":
                     st = alert_status(tname, mem, fields)
                 if st is None and tname == "SettingsPack":
-                    st = settings_status(mem, setting_names())
+                    st = settings_status(mem, s_names)
                 st = st or ("todo", "")
                 rows.append(("%s.%s" % (fq, mem), kind, "member", st[0], st[1]))
-    fields = alert_fields()
+            for ec in top_enum_consts:
+                key = "%s#%s" % (tname, ec)
+                st = exact.get(key) or enum_const_status(tname, ec, r_enums, a_classes)
+                if st is None and tname in wild:
+                    st = wild[tname]
+                if st is None and exact.get(tname, ("", ""))[0] == "n/a":
+                    st = ("n/a", exact[tname][1])
+                st = st or ("todo", "")
+                rows.append(("%s.%s" % (fq, ec), "enum", "const", st[0], st[1]))
+            for ne_name, ne_consts in nested_enums:
+                ne_key = "%s.%s" % (tname, ne_name)
+                ne_fq = "%s.%s" % (fq, ne_name)
+                ne_st = exact.get(ne_key)
+                if ne_st is None and ne_key in ENUM_MAP and ENUM_MAP[ne_key][0] in r_enums:
+                    ne_st = ("ported", r_enums[ENUM_MAP[ne_key][0]][0])
+                if ne_st is None and exact.get(tname, ("", ""))[0] == "n/a":
+                    ne_st = ("n/a", exact[tname][1])
+                ne_st = ne_st or ("todo", "")
+                rows.append((ne_fq, "enum", "type", ne_st[0], ne_st[1]))
+                for ec in ne_consts:
+                    ec_key = "%s#%s" % (ne_key, ec)
+                    st = exact.get(ec_key) or enum_const_status(ne_key, ec, r_enums, a_classes)
+                    if st is None and ne_key in wild:
+                        st = wild[ne_key]
+                    if st is None and ne_st[0] == "n/a":
+                        st = ("n/a", ne_st[1])
+                    st = st or ("todo", "")
+                    rows.append(("%s.%s" % (ne_fq, ec), "enum", "const", st[0], st[1]))
     for t in swig_rows(os.path.join(jroot, JAVA_SUBDIR, "swig")):
         st = exact.get("swig." + t)
-        if st is None and (t in fields or t in alert_classes()):
+        if st is None and (t in fields or t in a_classes):
             st = ("ported", "rlibtorrent::Alert (type id from alert::ALERT_TYPES, members as fields)")
         if st is None:
             for rx, why in SWIG_PLUMBING:
@@ -255,13 +444,14 @@ def render(rows):
         "Statuses come from `tools/parity_status.tsv`. Regenerate with",
         "`python3 tools/gen_parity.py --jlibtorrent ~/workspace/frostwire-jlibtorrent`.",
         "",
-        "How to read it: each row is a public jlibtorrent class or member (`wrapper.*`, the hand-written API)",
-        "or a SWIG type users can reach (`swig.*`). `ported` names the Rust item that mirrors it (method names",
-        "are the snake_case of the Java camelCase; getter/setter pairs become `x()` and `set_x()`).",
-        "`n/a` is a deliberate difference with its reason (Java plumbing such as `swig()` or `close()`, which",
-        "Rust's ownership replaces). `todo` is MISSING: not mirrored yet, with the reason in the status",
-        "table; a ledger with no `todo` rows has full parity of the public high-level API. A test",
-        "(`tests/test_parity_ledger.rs`) checks that every Rust item named here exists.",
+        "How to read it: each row is a public jlibtorrent class, method, constant, enum, or enum",
+        "constant (`wrapper.*`, the hand-written API) or a SWIG type users can reach (`swig.*`).",
+        "`ported` names the Rust item that mirrors it (method names are the snake_case of the Java",
+        "camelCase; getter/setter pairs become `x()` and `set_x()`). `n/a` is a deliberate difference",
+        "with its reason (Java plumbing such as `swig()` or `close()`, which Rust's ownership replaces).",
+        "`todo` is MISSING: not mirrored yet, with the reason in the status table; a ledger with no",
+        "`todo` rows has full parity of the public high-level API. A test (`tests/test_parity_ledger.rs`)",
+        "checks that every Rust item named here exists.",
         "",
         "| status | rows |",
         "|---|---|",
@@ -270,7 +460,7 @@ def render(rows):
         "| todo | %d |" % counts["todo"],
         "| total | %d |" % len(rows),
         "",
-        "Rows: wrapper API types and members (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).",
+        "Rows: wrapper API types, members, constants, and enum values (`wrapper.*`), and SWIG types users reach (`swig.*`, type level).",
         "",
         "| jlibtorrent | kind | status | rust path or reason |",
         "|---|---|---|---|",
@@ -292,6 +482,47 @@ def summary(path):
     return counts
 
 
+def reapply_status(rows):
+    """Re-apply tools/parity_status.tsv onto committed parity-rows.tsv without Java sources."""
+    exact, wild = load_status()
+    a_classes = alert_classes()
+    r_enums = rust_enum_variants()
+    fixed = []
+    for fq, kind, level, status, detail in rows:
+        if fq.startswith("swig."):
+            key, typ = fq, fq
+        else:
+            parts = fq.split(".")
+            tname_idx = next(i for i, p in enumerate(parts) if p[:1].isupper())
+            upper_tail = parts[tname_idx:]
+            if level == "type":
+                typ = ".".join(upper_tail)
+                key = typ
+            elif len(upper_tail) >= 3 and upper_tail[1][:1].isupper() and kind == "enum":
+                typ = "%s.%s" % (upper_tail[0], upper_tail[1])
+                key = "%s#%s" % (typ, ".".join(upper_tail[2:]))
+            else:
+                typ = upper_tail[0]
+                key = "%s#%s" % (typ, ".".join(upper_tail[1:]))
+        if level == "const":
+            const_name = key.split("#", 1)[1]
+            st = exact.get(key) or enum_const_status(typ, const_name, r_enums, a_classes)
+            if st is None and typ in wild:
+                st = wild[typ]
+            if st is None and exact.get(typ, ("", ""))[0] == "n/a":
+                st = ("n/a", exact[typ][1])
+        else:
+            st = lookup(key, typ, exact, wild)
+            if st is None and level == "member" and "#" in key:
+                st = lookup("%s#%s" % (typ, key.split("#")[1].split("(")[0]), typ, exact, wild)
+            if st is None and level == "member" and exact.get(typ, ("", ""))[0] == "n/a":
+                st = ("n/a", exact[typ][1])
+        if st is not None:
+            status, detail = st
+        fixed.append((fq, kind, level, status, detail))
+    return fixed
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--jlibtorrent")
@@ -306,27 +537,7 @@ def main():
         rows = build_rows(a.jlibtorrent)
     else:
         rows = [tuple(l.rstrip("\n").split("\t")) for l in open(ROWS_FILE, encoding="utf-8")]
-        # Re-apply the status table on the stored rows, so edits to it are checked without Java sources.
-        exact, wild = load_status()
-        fixed = []
-        for fq, kind, level, status, detail in rows:
-            if fq.startswith("swig."):
-                key, typ = fq, fq
-            else:
-                head, _, mem = fq.partition("#")
-                parts = fq.split(".")
-                tname_idx = next(i for i, p in enumerate(parts) if p[:1].isupper())
-                typ = parts[tname_idx]
-                key = typ if level == "type" else "%s#%s" % (typ, ".".join(parts[tname_idx + 1:]))
-            st = lookup(key, typ, exact, wild)
-            if st is None and level == "member":
-                st = lookup("%s#%s" % (typ, key.split("#")[1].split("(")[0]), typ, exact, wild)
-            if st is None and level == "member" and exact.get(typ, ("", ""))[0] == "n/a":
-                st = ("n/a", exact[typ][1])
-            if st is not None:
-                status, detail = st
-            fixed.append((fq, kind, level, status, detail))
-        rows = fixed
+        rows = reapply_status(rows)
     if a.check:
         if render(rows) != open(a.out, encoding="utf-8").read() or rows_tsv(rows) != open(ROWS_FILE, encoding="utf-8").read():
             print("docs/PARITY.md is stale: run tools/gen_parity.py --jlibtorrent <dir>", file=sys.stderr)
