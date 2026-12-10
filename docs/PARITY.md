@@ -15,8 +15,8 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | scope | ported | n/a | todo | total | parity |
 |---|---:|---:|---:|---:|---:|
 | API | 1677 | 302 | 0 | 1979 | 100% |
-| Tests | 203 | 91 | 75 | 369 | 73.0% |
-| **Combined** | **1880** | **393** | **75** | **2348** | **96.2%** |
+| Tests | 236 | 91 | 42 | 369 | 84.9% |
+| **Combined** | **1913** | **393** | **42** | **2348** | **97.9%** |
 
 ## API parity
 
@@ -2013,9 +2013,9 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 
 | status | tests |
 |---|---|
-| ported | 203 |
+| ported | 236 |
 | n/a | 91 |
-| todo | 75 |
+| todo | 42 |
 | total | 369 |
 
 | jlibtorrent test | status | rust test or reason |
@@ -2032,7 +2032,7 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `AddTorrentParamsTest#resumeDataOfAParamsObjectIsABencodedDictionary` | ported | tests/test_add_torrent_params::test_resume_data_round_trips_through_bytes |
 | `AddTorrentParamsTest#scalarPropertiesRoundTrip` | ported | tests/test_add_torrent_params::test_builders_round_trip |
 | `AddTorrentParamsTest#torrentInfoIsNullUntilOneIsSet` | ported | tests/test_add_torrent_params::test_magnet_and_info_hash_sources_have_no_metadata |
-| `AlertConstantsTest#everyCategoryIsAFlagContainedInAllCategories` | todo | Port AlertCategory bitflag coverage check against AlertCategory::ALL |
+| `AlertConstantsTest#everyCategoryIsAFlagContainedInAllCategories` | ported | tests/test_parity_core::test_every_alert_category_is_in_all |
 | `AlertMulticasterTest#deliversInRegistrationOrder` | todo | Port listener registration ordering test on SessionManager |
 | `AlertMulticasterTest#handlesHundredsOfThousandsOfListeners` | n/a | Java AlertMulticaster recursive-tree StackOverflow regression; Rust SessionManager stores listeners in a flat Vec |
 | `AlertMulticasterTest#removeDownToNothing` | todo | Port removing all listeners down to empty Vec on SessionManager |
@@ -2051,10 +2051,10 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `BDecodeNodeTest#nodesWithoutAValueAnswerNegatively` | ported | tests/test_entry::test_with_on_a_non_dictionary_is_a_no_op |
 | `BDecodeReadTest#testRead` | ported | tests/test_entry::test_round_trip_of_every_kind |
 | `BDecodeReadTest#testReadNone` | ported | tests/test_entry::test_rejects_malformed_input_without_panicking |
-| `ChangeTrackersTest#testChangeTrackersAndBencode` | todo | Port changing trackers on TorrentInfo and re-encoding bencode test |
+| `ChangeTrackersTest#testChangeTrackersAndBencode` | ported | tests/test_parity_core::test_torrent_info_trackers_tiers_clear_and_bencode |
 | `ChangeTrackersTest#testChangeTrackersLowLevel` | ported | tests/test_torrent_handle::test_trackers_and_web_seeds |
-| `ChangeTrackersTest#testChangeTrackersWithTorrentInfo` | todo | Port adding/clearing trackers on TorrentInfo test |
-| `CreateTorrentTest#testBuilderListener` | todo | Port CreateTorrent piece-hashing progress callback test |
+| `ChangeTrackersTest#testChangeTrackersWithTorrentInfo` | ported | tests/test_parity_core::test_torrent_info_trackers_tiers_clear_and_bencode |
+| `CreateTorrentTest#testBuilderListener` | ported | tests/test_parity_core::test_create_torrent_progress_callback_and_empty_dir_rejected |
 | `CreateTorrentTest#testFromDir` | ported | tests/test_torrent_info::test_multi_file_torrent_exposes_its_metadata |
 | `CreateTorrentTest#testFromFile` | ported | tests/test_widening::test_builder_options_end_up_in_the_torrent |
 | `CreateTorrentTest#testUsingBuilder` | ported | tests/test_widening::test_builder_options_end_up_in_the_torrent |
@@ -2076,7 +2076,7 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `EntryBdecodeTest#malformedDataIsRejectedWithIllegalArgumentException` | ported | tests/test_entry::test_rejects_malformed_input_without_panicking |
 | `EntryBdecodeTest#nestingBeyondTheDepthLimitIsRejected` | ported | tests/test_entry::test_nesting_depth_is_limited |
 | `EntryBdecodeTest#validDataStillDecodes` | ported | tests/test_entry::test_round_trip_of_every_kind |
-| `EntryCollectionsTest#bdecodeFromAFile` | todo | Port Entry::from_file / bdecode from disk file test |
+| `EntryCollectionsTest#bdecodeFromAFile` | ported | tests/test_parity_core::test_entry_from_file_and_binary_keys |
 | `EntryCollectionsTest#dictionaryEntrySetIterates` | ported | tests/test_entry::test_dictionary_keys_are_sorted_when_encoding |
 | `EntryCollectionsTest#dictionaryKeysAndLookupByBytes` | ported | tests/test_entry::test_round_trip_of_every_kind |
 | `EntryCollectionsTest#dictionaryViewIsLiveAndSortedByKeyBytes` | ported | tests/test_entry::test_dictionary_keys_are_sorted_when_encoding |
@@ -2088,7 +2088,7 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `EntryCollectionsTest#scalarEntries` | ported | tests/test_entry::test_round_trip_of_every_kind |
 | `EntryMapTest#equalDataGivesEqualEntriesAndMaps` | ported | tests/test_entry::test_round_trip_of_every_kind |
 | `EntryMapTest#everyMapViewWorks` | ported | tests/test_entry::test_dictionary_keys_are_sorted_when_encoding |
-| `EntryMapTest#keysThatAreNotUtf8StillReachTheirValues` | todo | Port non-UTF-8 byte keys and values in Entry::Dict test |
+| `EntryMapTest#keysThatAreNotUtf8StillReachTheirValues` | ported | tests/test_parity_core::test_entry_from_file_and_binary_keys |
 | `EntryMapTest#setValueAndRemoveWriteThroughToTheNativeDictionary` | n/a | Java EntryMap view writing through to SWIG std::map; Rust Entry::Dict is a native Rust BTreeMap |
 | `EntryTest#testCreation1` | ported | tests/test_entry::test_display_renders_nested_entries_readably |
 | `EntryTest#testSimpleCreation` | ported | tests/test_entry::test_round_trip_of_every_kind |
@@ -2111,12 +2111,12 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `HexTest#hexRoundTripsInEitherCase` | ported | tests/test_manager::test_sha_hash_types |
 | `HexTest#illegalDigitsAreRejectedWithIllegalArgumentException` | ported | tests/test_manager::test_sha_hash_types |
 | `HexTest#oddLengthIsRejectedWithIllegalArgumentException` | ported | tests/test_manager::test_sha_hash_types |
-| `HybridTorrentSiblingNameTest#aFileNamedLikeASiblingFolderLoadsBack` | todo | Port hybrid torrent creation with Stems/a.mp3 and Stems.zip sibling name (#1550) |
-| `IntSeriesBoundsTest#bufferMustExistAndHoldSomething` | todo | Port IntSeries edge cases (capacity 1, empty series last() == 0, wrap-around at index 0) |
-| `IntSeriesBoundsTest#lastIsCorrectWhenTheNewestValueSitsAtIndexZero` | todo | Port IntSeries exact wrap-around boundary when newest sits at index 0 |
+| `HybridTorrentSiblingNameTest#aFileNamedLikeASiblingFolderLoadsBack` | ported | tests/test_parity_core::test_hybrid_torrent_file_named_like_sibling_folder |
+| `IntSeriesBoundsTest#bufferMustExistAndHoldSomething` | ported | tests/test_parity_core::test_int_series_bounds_empty_wrap_and_formatting |
+| `IntSeriesBoundsTest#lastIsCorrectWhenTheNewestValueSitsAtIndexZero` | ported | tests/test_parity_core::test_int_series_bounds_empty_wrap_and_formatting |
 | `IntSeriesBoundsTest#lastIsTheMostRecentValue` | ported | tests/test_series_and_enums::test_int_series_keeps_the_newest_samples_in_order |
-| `IntSeriesBoundsTest#lastOfAnEmptySeriesIsZero` | todo | Port IntSeries empty last() returns 0 |
-| `IntSeriesBoundsTest#toStringDescribesTheRing` | todo | Port IntSeries Debug/Display formatting test |
+| `IntSeriesBoundsTest#lastOfAnEmptySeriesIsZero` | ported | tests/test_parity_core::test_int_series_bounds_empty_wrap_and_formatting |
+| `IntSeriesBoundsTest#toStringDescribesTheRing` | ported | tests/test_parity_core::test_int_series_bounds_empty_wrap_and_formatting |
 | `IntSeriesTest#addAndGetTest` | ported | tests/test_series_and_enums::test_int_series_keeps_the_newest_samples_in_order |
 | `InvalidHandlesAndEdgesTest#aHandleOfARemovedTorrentAnswersWithNeutralValues` | ported | tests/test_torrent_handle::test_removed_torrent_handles_fail_cleanly_and_threads_can_share_handles |
 | `InvalidHandlesAndEdgesTest#aMappedBufferThatIsNotATorrentIsRejected` | n/a | Java MappedByteBuffer constructor is n/a in Rust; byte slice rejection is covered by test_garbage_is_a_libtorrent_error |
@@ -2140,9 +2140,9 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `JavaFriendlyApiTest#priorityValues` | ported | tests/test_series_and_enums::test_priority_round_trip_and_array |
 | `JavaFriendlyApiTest#proxySettingsRoundTrip` | ported | tests/test_settings::test_set_and_get_round_trip_for_each_kind |
 | `JavaFriendlyApiTest#sessionHandleExposesTheFilterToo` | ported | tests/test_dht_and_filters::test_session_installs_and_reports_an_ip_filter |
-| `JavaFriendlyApiTest#theFingerprintCanBeSetFromText` | todo | Port SettingsPack::set_peer_fingerprint string helper round-trip test |
+| `JavaFriendlyApiTest#theFingerprintCanBeSetFromText` | ported | tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings |
 | `JavaFriendlyApiTest#theListenPortIsKnownWhileRunning` | ported | tests/test_torrent_handle::test_session_lookup_state_and_settings |
-| `JavaFriendlyApiTest#thePeerFingerprintHelperIsPublic` | todo | Port SessionManager::peer_fingerprint prefix and format test |
+| `JavaFriendlyApiTest#thePeerFingerprintHelperIsPublic` | ported | tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings |
 | `JavaFriendlyApiTest#theSessionKeepsItsOwnCopyOfTheFilter` | ported | tests/test_dht_and_filters::test_session_installs_and_reports_an_ip_filter |
 | `JavaFriendlyApiTest#theSessionStateIsAnEntryTheApplicationCanExtend` | ported | tests/test_widening::test_save_state_entry_matches_the_saved_bytes |
 | `JavaFriendlyApiTest#torrentBuilderCanOmitFileAttributes` | ported | tests/test_widening::test_builder_options_end_up_in_the_torrent |
@@ -2178,10 +2178,10 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `NativeMemoryLeakTest#droppedOwnersOfBorrowedViewsAreFreed` | n/a | JVM JNI heap/RSS leak harness for SWIG proxy finalizers; Rust frees native memory deterministically via Drop |
 | `NativeMemoryLeakTest#droppedTorrentInfosAreFreed` | n/a | JVM JNI heap/RSS leak harness for SWIG proxy finalizers; Rust frees native memory deterministically via Drop |
 | `NativeMemoryLeakTest#parsingTorrentsDoesNotLeakTemporaries` | n/a | JVM JNI heap/RSS leak harness for SWIG proxy finalizers; Rust frees native memory deterministically via Drop |
-| `PeerFingerprintTest#testAnApplicationsOwnFingerprintIsKept` | todo | Port custom application peer_fingerprint preserved on session start |
-| `PeerFingerprintTest#testDefaultSessionIdentifiesAsFrostWire` | todo | Port session peer_fingerprint setting applied and read back |
-| `PeerFingerprintTest#testHelperReproducesLibtorrentsDefaultWithTheFrostWirePrefix` | todo | Port SessionManager::peer_fingerprint matching libtorrent version digits |
-| `PeerFingerprintTest#testSessionStartedFromASparsePackIdentifiesAsFrostWire` | todo | Port sparse SettingsPack with peer_fingerprint applied to session |
+| `PeerFingerprintTest#testAnApplicationsOwnFingerprintIsKept` | ported | tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings |
+| `PeerFingerprintTest#testDefaultSessionIdentifiesAsFrostWire` | ported | tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings |
+| `PeerFingerprintTest#testHelperReproducesLibtorrentsDefaultWithTheFrostWirePrefix` | ported | tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings |
+| `PeerFingerprintTest#testSessionStartedFromASparsePackIdentifiesAsFrostWire` | ported | tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings |
 | `PeerNetworksTest#addTorrentParamsRoundTripsTheChoice` | ported | tests/test_torrent_handle::test_peer_networks_and_i2p_flag_follow_the_params |
 | `PeerNetworksTest#allowI2pMixedIsReadBackFromTheSession` | ported | tests/test_settings::test_set_and_get_round_trip_for_each_kind |
 | `PeerNetworksTest#anI2pTorrentInAutomaticModeIsI2pOnlyUnlessTheSettingAllowsMixing` | todo | Port i2p_torrent in Auto mode obeying allow_i2p_mixed setting |
@@ -2237,32 +2237,32 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `SessionManagerTorrentsTest#torrentsAreFoundByEveryHash` | ported | tests/test_torrent_handle::test_handle_identity_id_and_hash_agree |
 | `SessionParamsTest#aMissingFileIsRejected` | n/a | Rust Session::from_state takes &[u8]; file I/O errors are standard std::fs::read errors |
 | `SessionParamsTest#diskIoConstructorsCanBeSelected` | ported | tests/test_more::test_every_disk_io_backend_starts_a_session |
-| `SessionParamsTest#garbageIsRejected` | todo | Port Session::from_state rejecting malformed state bytes |
+| `SessionParamsTest#garbageIsRejected` | ported | tests/test_parity_core::test_session_from_state_rejects_garbage |
 | `SessionParamsTest#savedStateIsReadBackFromBytesAndFromAFile` | ported | tests/test_widening::test_save_state_entry_matches_the_saved_bytes |
 | `SessionParamsTest#settingsRoundTripThroughTheNativeParams` | ported | tests/test_settings::test_set_and_get_round_trip_for_each_kind |
 | `SessionTransferTest#aLeecherDownloadsFromASeederOverLoopback` | ported | tests/test_vertical_slice::test_download_from_a_torrent_file_over_loopback |
 | `SettingsPackAccessorsTest#booleanProperties` | ported | tests/test_settings::test_set_and_get_round_trip_for_each_kind |
 | `SettingsPackAccessorsTest#integerProperties` | ported | tests/test_settings::test_set_and_get_round_trip_for_each_kind |
-| `SettingsPackAccessorsTest#peerFingerprintIsStoredAsBytes` | todo | Port SettingsPack::set_peer_fingerprint / get_str peer_fingerprint round-trip |
+| `SettingsPackAccessorsTest#peerFingerprintIsStoredAsBytes` | ported | tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings |
 | `SettingsPackAccessorsTest#rawAccessorsAndHasValue` | ported | tests/test_widening::test_settings_clear_and_save_state_flags |
 | `SettingsPackAccessorsTest#settersAreFluent` | ported | tests/test_settings::test_set_and_get_round_trip_for_each_kind |
 | `SettingsPackAccessorsTest#stringProperties` | ported | tests/test_settings::test_set_and_get_round_trip_for_each_kind |
 | `SettingsPackTest#testAllowMultipleConnectionsPerPidDefaultValue` | ported | tests/test_settings::test_every_generated_constant_names_a_real_setting_of_the_right_kind |
 | `SettingsPackTest#testAllowMultipleConnectionsPerPidFluentApi` | n/a | Rust SettingsPack setters return Result<()>; Java fluent chaining is n/a |
-| `SettingsPackTest#testAllowMultipleConnectionsPerPidSwigRoundTrip` | todo | Port SettingsPack allow_multiple_connections_per_pid round-trip test |
+| `SettingsPackTest#testAllowMultipleConnectionsPerPidSwigRoundTrip` | ported | tests/test_parity_core::test_settings_pack_cow_natpmp_and_multi_pid_round_trip |
 | `SettingsPackTest#testDiskDisableCopyOnWriteDefaultValue` | ported | tests/test_settings::test_every_generated_constant_names_a_real_setting_of_the_right_kind |
 | `SettingsPackTest#testDiskDisableCopyOnWriteFluentApi` | n/a | Rust SettingsPack setters take &mut self and return Result<()>; Rust does not chain fallible setters like Java fluent builders |
-| `SettingsPackTest#testDiskDisableCopyOnWriteSetTrue` | todo | Port SettingsPack disk_disable_copy_on_write / natpmp_gateway / allow_multiple_connections_per_pid / natpmp_lease_duration tests |
-| `SettingsPackTest#testDiskDisableCopyOnWriteToggle` | todo | Port SettingsPack disk_disable_copy_on_write toggle test |
+| `SettingsPackTest#testDiskDisableCopyOnWriteSetTrue` | ported | tests/test_parity_core::test_settings_pack_cow_natpmp_and_multi_pid_round_trip |
+| `SettingsPackTest#testDiskDisableCopyOnWriteToggle` | ported | tests/test_parity_core::test_settings_pack_cow_natpmp_and_multi_pid_round_trip |
 | `SettingsPackTest#testFluentApiChaining` | n/a | Rust SettingsPack setters take &mut self and return Result<()>; Java fluent chaining is n/a |
-| `SettingsPackTest#testNatpmpGatewayBoundaryValues` | todo | Port SettingsPack natpmp_gateway values test |
+| `SettingsPackTest#testNatpmpGatewayBoundaryValues` | ported | tests/test_parity_core::test_settings_pack_cow_natpmp_and_multi_pid_round_trip |
 | `SettingsPackTest#testNatpmpGatewayDefaultValue` | ported | tests/test_settings::test_every_generated_constant_names_a_real_setting_of_the_right_kind |
 | `SettingsPackTest#testNatpmpGatewayFluentApi` | n/a | Rust SettingsPack setters return Result<()>; Java fluent chaining is n/a |
-| `SettingsPackTest#testNatpmpGatewaySwigRoundTrip` | todo | Port SettingsPack natpmp_gateway round-trip test |
-| `SettingsPackTest#testNatpmpLeaseDurationBoundaryValues` | todo | Port SettingsPack natpmp_lease_duration boundary values test |
+| `SettingsPackTest#testNatpmpGatewaySwigRoundTrip` | ported | tests/test_parity_core::test_settings_pack_cow_natpmp_and_multi_pid_round_trip |
+| `SettingsPackTest#testNatpmpLeaseDurationBoundaryValues` | ported | tests/test_parity_core::test_settings_pack_cow_natpmp_and_multi_pid_round_trip |
 | `SettingsPackTest#testNatpmpLeaseDurationDefaultValue` | ported | tests/test_settings::test_every_generated_constant_names_a_real_setting_of_the_right_kind |
 | `SettingsPackTest#testNatpmpLeaseDurationFluentApi` | n/a | Rust SettingsPack setters return Result<()>; Java fluent chaining is n/a |
-| `SettingsPackTest#testNatpmpLeaseDurationSwigRoundTrip` | todo | Port SettingsPack natpmp_lease_duration round-trip test |
+| `SettingsPackTest#testNatpmpLeaseDurationSwigRoundTrip` | ported | tests/test_parity_core::test_settings_pack_cow_natpmp_and_multi_pid_round_trip |
 | `SettingsPackTest#testSwigAccessor` | n/a | SWIG wrapper plumbing: Rust owns the native settings_pack directly |
 | `SettingsPackTest#testSwigEnumOrdinals` | n/a | SWIG Java enum ordinal check; Rust verifies every setting constant name against libtorrent in test_every_generated_constant_names_a_real_setting_of_the_right_kind |
 | `Sha1HashTest#testHashCode` | ported | tests/test_manager::test_sha_hash_types |
@@ -2277,9 +2277,9 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `StatsMetricTest#testFilePoolMetricNamePrefixes` | ported | tests/test_more::test_stats_metric_names_exist_in_this_libtorrent |
 | `StatsMetricTest#testFilePoolSizeGaugeMetricIndex` | ported | tests/test_more::test_stats_metric_names_exist_in_this_libtorrent |
 | `StatsMetricTest#testListStatsMetric` | ported | tests/test_dht_and_filters::test_stats_metrics_are_named_and_findable |
-| `StringBoundaryTest#binaryKeysAndValuesAreReachableAsBytes` | todo | Port Entry::Bytes / binary dictionary keys round-tripping arbitrary non-UTF-8 byte slices |
-| `StringBoundaryTest#bytesThatAreNotUtf8BecomeReplacementCharactersNotGarbage` | todo | Port non-UTF-8 bytes in bencoded torrent name/comment lossy conversion without panicking |
-| `StringBoundaryTest#charactersOutsideTheBmpReachCppAsRealUtf8` | todo | Port non-BMP emoji UTF-8 filenames/comments crossing the C ABI into libtorrent and back |
+| `StringBoundaryTest#binaryKeysAndValuesAreReachableAsBytes` | ported | tests/test_parity_core::test_entry_from_file_and_binary_keys |
+| `StringBoundaryTest#bytesThatAreNotUtf8BecomeReplacementCharactersNotGarbage` | ported | tests/test_parity_core::test_utf8_emoji_and_invalid_utf8_boundaries |
+| `StringBoundaryTest#charactersOutsideTheBmpReachCppAsRealUtf8` | ported | tests/test_parity_core::test_utf8_emoji_and_invalid_utf8_boundaries |
 | `StringBoundaryTest#embeddedNulSurvivesBothDirections` | n/a | Rust C ABI shim rejects interior NUL bytes in C strings cleanly via Error::InvalidArgument; binary data uses &[u8] / Entry::Bytes |
 | `swig.NativeOwnershipTest#aBorrowedFileStorageKeepsItsTorrentInfoAlive` | n/a | SWIG Java proxy Cleaner / swigBorrowedFrom / swigRelease tests; Rust RAII Drop and borrow checker enforce ownership at compile time |
 | `swig.NativeOwnershipTest#borrowedEntryViewsKeepTheirEntryAlive` | n/a | SWIG Java proxy Cleaner / swigBorrowedFrom / swigRelease tests; Rust RAII Drop and borrow checker enforce ownership at compile time |
@@ -2296,11 +2296,11 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `TorrentBuilderPropertiesTest#creationDateDefaultsToNowAndIsAppliedByGenerate` | ported | tests/test_widening::test_builder_options_end_up_in_the_torrent |
 | `TorrentBuilderPropertiesTest#creationDateZeroOmitsTheField` | ported | tests/test_widening::test_builder_options_end_up_in_the_torrent |
 | `TorrentBuilderPropertiesTest#defaultsAndFluentSetters` | ported | tests/test_widening::test_builder_options_end_up_in_the_torrent |
-| `TorrentBuilderPropertiesTest#emptyContentIsRejected` | todo | Port CreateTorrent rejecting an empty directory |
+| `TorrentBuilderPropertiesTest#emptyContentIsRejected` | ported | tests/test_parity_core::test_create_torrent_progress_callback_and_empty_dir_rejected |
 | `TorrentBuilderPropertiesTest#generateNeedsAPath` | n/a | Rust CreateTorrent::from_path takes the path as a required constructor argument at compile time |
 | `TorrentBuilderPropertiesTest#generateWritesEveryPropertyIntoTheTorrent` | ported | tests/test_widening::test_builder_options_end_up_in_the_torrent |
 | `TorrentBuilderPropertiesTest#listAdders` | ported | tests/test_widening::test_builder_options_end_up_in_the_torrent |
-| `TorrentBuilderPropertiesTest#listenerSeesEveryFileAndEveryPiece` | todo | Port CreateTorrent piece-hashing progress listener seeing every piece |
+| `TorrentBuilderPropertiesTest#listenerSeesEveryFileAndEveryPiece` | ported | tests/test_parity_core::test_create_torrent_progress_callback_and_empty_dir_rejected |
 | `TorrentBuilderPropertiesTest#modificationTimeAndCanonicalFilesFlagsAreAccepted` | ported | tests/test_widening::test_builder_options_end_up_in_the_torrent |
 | `TorrentBuilderPropertiesTest#unreadableContentFailsHashing` | ported | tests/test_torrent_info::test_create_torrent_of_a_missing_path_fails |
 | `TorrentBuilderPropertiesTest#v1OnlyAndV2OnlyFlags` | ported | tests/test_widening::test_v2_only_and_private_torrents |
@@ -2344,7 +2344,7 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `TorrentInfoTest#testPieceSizeForReqHybridTorrent` | ported | tests/test_widening::test_file_and_block_mapping_and_piece_sizes |
 | `TorrentInfoTest#testPieceSizeForReqInvalidIndexDoesNotCrash` | ported | tests/test_torrent_info::test_out_of_range_indexes_are_errors_not_crashes |
 | `TorrentInfoTest#testPieceSizeForReqV1Torrent` | ported | tests/test_widening::test_file_and_block_mapping_and_piece_sizes |
-| `TorrentInfoTest#testPieceSizeForReqV2Torrent` | todo | Port piece_size_for_req on a v2-only torrent |
+| `TorrentInfoTest#testPieceSizeForReqV2Torrent` | ported | tests/test_parity_core::test_v2_only_torrent_piece_size_for_req |
 | `TorrentInfoTest#testPieceSizeForReqWithinBounds` | ported | tests/test_widening::test_file_and_block_mapping_and_piece_sizes |
 | `TorrentInfoWrapperTest#aV2OnlyTorrentHasNoV1Hash` | ported | tests/test_widening::test_v2_only_and_private_torrents |
 | `TorrentInfoWrapperTest#basicDescriptionOfAMultiFileTorrent` | ported | tests/test_torrent_info::test_multi_file_torrent_exposes_its_metadata |
@@ -2353,7 +2353,7 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `TorrentInfoWrapperTest#loadedFromAFileAndFromAMappedBuffer` | ported | tests/test_torrent_info::test_from_file_and_clone_agree_and_info_is_thread_safe |
 | `TorrentInfoWrapperTest#magnetUriCarriesTheInfoHashNameAndTrackers` | ported | tests/test_torrent_info::test_multi_file_torrent_exposes_its_metadata |
 | `TorrentInfoWrapperTest#torrentFileRoundTripsThroughEntryAndBytes` | ported | tests/test_torrent_info::test_multi_file_torrent_exposes_its_metadata |
-| `TorrentInfoWrapperTest#trackersTiersAndClear` | todo | Port TorrentInfo tracker tiers and clear_trackers test |
+| `TorrentInfoWrapperTest#trackersTiersAndClear` | ported | tests/test_parity_core::test_torrent_info_trackers_tiers_clear_and_bencode |
 | `TorrentInfoWrapperTest#webSeedsAndNodesAreEditable` | ported | tests/test_torrent_info::test_collections_and_similar_torrents_round_trip |
 | `TorrentInfoWrapperTest#wrappingANativeTorrentInfoHasNoEditableState` | n/a | Java bare SWIG torrent_info wrapper nuance; Rust TorrentInfo always wraps the full metadata |
 | `TorrentInfoWrapperTest#wrappingParamsWithoutATorrentIsRejected` | n/a | Rust TorrentInfo has no constructor taking an empty AddTorrentParams; Option<TorrentInfo> prevents invalid construction at compile time |
