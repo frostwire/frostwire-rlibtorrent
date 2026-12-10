@@ -64,11 +64,11 @@ vendor-subset-check: ## Fail when the bundled libtorrent subset differs from the
 package-check: ## Package both crates and build them from the tarballs (what crates.io users get; never publishes)
 	$(CARGO) package --workspace --allow-dirty
 
-parity: ## Regenerate docs/PARITY.md from the jlibtorrent sources (JLIBTORRENT=<checkout>)
+parity: ## Regenerate docs/PARITY.md and README parity badge/report from jlibtorrent (JLIBTORRENT=<checkout>)
 	python3 tools/gen_parity.py --jlibtorrent $(JLIBTORRENT)
 
-parity-check: ## Fail when docs/PARITY.md is stale against tools/parity_status.tsv
-	python3 tools/gen_parity.py --check
+parity-check: ## Fail when parity files/README are stale, any n/a is unjustified, or any todo remains
+	python3 tools/gen_parity.py --check --require-100
 
 coverage: ## Line coverage of the Rust code, fails below COVERAGE_FLOOR
 	$(CARGO) llvm-cov --workspace --summary-only --fail-under-lines $(COVERAGE_FLOOR) \

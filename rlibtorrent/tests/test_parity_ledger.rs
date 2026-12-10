@@ -736,3 +736,25 @@ fn test_readme_parity_badge_and_report_match_ledger() {
         "README.md parity report table is stale (expected `{expected_combined}`): run `make parity`"
     );
 }
+
+#[test]
+fn test_parity_is_100_percent() {
+    let api_todos: Vec<String> = rows()
+        .into_iter()
+        .filter(|r| r.status == "todo")
+        .map(|r| r.java)
+        .collect();
+    let test_todos: Vec<String> = test_rows()
+        .into_iter()
+        .filter(|r| r.status == "todo")
+        .map(|r| r.java)
+        .collect();
+    assert!(
+        api_todos.is_empty() && test_todos.is_empty(),
+        "JLibtorrent parity dropped below 100%: {} API todo ({:?}), {} test todo ({:?})",
+        api_todos.len(),
+        &api_todos[..api_todos.len().min(10)],
+        test_todos.len(),
+        &test_todos[..test_todos.len().min(10)],
+    );
+}
