@@ -563,4 +563,130 @@ fn test_committed_ledger_totals_match_the_rows() {
             "PARITY.md is stale ({line} missing): run `make parity`"
         );
     }
+
+    let trows = test_rows();
+    let tcount = |s: &str| trows.iter().filter(|r| r.status == s).count();
+    let summary_line = format!(
+        "| Tests | {} | {} | {} | {} |",
+        tcount("ported"),
+        tcount("n/a"),
+        tcount("todo"),
+        trows.len()
+    );
+    assert!(
+        md.contains(&summary_line),
+        "PARITY.md test summary is stale ({summary_line} missing): run `make parity`"
+    );
+}
+
+struct TestRow {
+    java: String,
+    status: String,
+    detail: String,
+}
+
+fn test_rows() -> Vec<TestRow> {
+    let text = std::fs::read_to_string(repo().join("docs/parity-tests.tsv"))
+        .expect("docs/parity-tests.tsv");
+    text.lines()
+        .map(|l| {
+            let f: Vec<&str> = l.split('\t').collect();
+            assert_eq!(f.len(), 4, "malformed test parity row: {l}");
+            TestRow {
+                java: f[0].to_string(),
+                status: f[2].to_string(),
+                detail: f[3].to_string(),
+            }
+        })
+        .collect()
+}
+
+fn collect_rust_test_fns() -> BTreeMap<String, BTreeSet<String>> {
+    let mut map: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let crate_root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for prefix in ["tests", "src"] {
+        let base = crate_root.join(prefix);
+        let mut stack = vec![base.clone()];
+        while let Some(dir) = stack.pop() {
+            for entry in std::fs::read_dir(&dir).unwrap() {
+                let p = entry.unwrap().path();
+                if p.is_dir() {
+                    stack.push(p);
+                } else if p.extension().is_some_and(|e| e == "rs") {
+                    let rel = p
+                        .strip_prefix(&base)
+                        .unwrap()
+                        .to_string_lossy()
+                        .replace('\\', "/");
+                    let key = format!("{prefix}/{}", rel.trim_end_matches(".rs"));
+                    let src = std::fs::read_to_string(&p).unwrap();
+                    let lines: Vec<&str> = src.lines().collect();
+                    let mut saw_test_attr = false;
+                    let set = map.entry(key).or_default();
+                    for line in &lines {
+                        let t = line.trim();
+                        if t == "#[test]" || t.starts_with("#[test]") {
+                            saw_test_attr = true;
+                            continue;
+                        }
+                        if saw_test_attr {
+                            if t.starts_with("#[") || t.is_empty() || t.starts_with("//") {
+                                continue;
+                            }
+                            if let Some(rest) =
+                                t.strip_prefix("fn ").or_else(|| t.strip_prefix("pub fn "))
+                            {
+                                let name = extract_ident(rest);
+                                if !name.is_empty() {
+                                    set.insert(name);
+                                }
+                            }
+                            saw_test_attr = false;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    map
+}
+
+#[test]
+fn test_every_test_parity_row_is_valid_and_verified() {
+    let trows = test_rows();
+    assert!(!trows.is_empty(), "docs/parity-tests.tsv must not be empty");
+    let rust_tests = collect_rust_test_fns();
+    for r in &trows {
+        assert!(
+            ["ported", "n/a", "todo"].contains(&r.status.as_str()),
+            "{}: bad test status {}",
+            r.java,
+            r.status
+        );
+        if r.status == "n/a" {
+            assert!(
+                !r.detail.trim().is_empty(),
+                "{}: n/a test row must have a justification",
+                r.java
+            );
+        } else if r.status == "ported" {
+            assert!(
+                !r.detail.trim().is_empty(),
+                "{}: ported test row must name a Rust test function",
+                r.java
+            );
+            for part in r.detail.split(" / ").map(str::trim) {
+                let (file_key, fn_name) = part.split_once("::").unwrap_or_else(|| {
+                    panic!(
+                        "{}: ported test path `{part}` must be `tests/<file>::<fn>` or `src/<mod>::<fn>`",
+                        r.java
+                    )
+                });
+                let found = rust_tests
+                    .get(file_key)
+                    .is_some_and(|fns| fns.contains(fn_name));
+                assert!(found, "{}: Rust #[test] `{part}` does not exist", r.java);
+            }
+        }
+    }
 }
