@@ -239,9 +239,13 @@ impl SessionManager {
         lock(&self.listeners).push(listener);
     }
 
-    /// Unregisters a listener (matched by identity).
+    /// Unregisters the most recent registration of `listener` (matched by identity, mirroring
+    /// jlibtorrent's `AlertMulticaster` removal semantics).
     pub fn remove_listener(&self, listener: &Arc<dyn AlertListener>) {
-        lock(&self.listeners).retain(|l| !Arc::ptr_eq(l, listener));
+        let mut list = lock(&self.listeners);
+        if let Some(pos) = list.iter().rposition(|l| Arc::ptr_eq(l, listener)) {
+            list.remove(pos);
+        }
     }
 
     /// Transfer statistics (updated about once a second).
@@ -334,7 +338,7 @@ impl SessionManager {
     /// How many panics the alerts loop survived across iterations
     /// (jlibtorrent `SessionManager.alertsLoopFailures`).
     pub fn alerts_loop_failures(&self) -> u64 {
-        self.net.loop_failures.load(Ordering::Relaxed)
+        self.net.loop_failures.load(Ordering::Acquire)
     }
 
     /// The `max_peerlist_size` setting.
@@ -390,57 +394,87 @@ impl SessionManager {
                 return Ok(info.to_torrent_bytes());
             }
         }
-        let tmp = std::env::temp_dir().join(format!("rlibtorrent-magnet-{}", std::process::id()));
-        std::fs::create_dir_all(&tmp)?;
-        params.set_save_path(&tmp.to_string_lossy())?;
-        params.set_flags(TorrentFlags::UPLOAD_MODE | TorrentFlags::DUPLICATE_IS_ERROR);
         let (tx, rx) = mpsc::channel();
         let waiter: Arc<dyn AlertListener> = Arc::new(MetadataWaiter {
             hash,
             tx: Mutex::new(tx),
         });
         self.add_listener(Arc::clone(&waiter));
+
+        let mut tmp_dir: Option<std::path::PathBuf> = None;
         let (handle, added) = if let Some(existing) = self.session.find_torrent(hash) {
             (Ok(existing), false)
         } else {
-            (self.session.add_torrent(&params), true)
-        };
-        let result = handle.and_then(|h| {
-            for (host, port) in peers {
-                h.connect_peer(host, *port, 0, 0)?;
+            static MAGNET_TMP_SEQ: AtomicU64 = AtomicU64::new(0);
+            let seq = MAGNET_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+            let tmp = std::env::temp_dir()
+                .join(format!("rlibtorrent-magnet-{}-{seq}", std::process::id()));
+            let prep = std::fs::create_dir_all(&tmp)
+                .map_err(Error::from)
+                .and_then(|()| params.set_save_path(&tmp.to_string_lossy()));
+            match prep {
+                Err(e) => {
+                    let _ = std::fs::remove_dir_all(&tmp);
+                    self.remove_listener(&waiter);
+                    return Err(e);
+                }
+                Ok(_) => {
+                    tmp_dir = Some(tmp);
+                    params.set_flags(TorrentFlags::UPLOAD_MODE | TorrentFlags::DUPLICATE_IS_ERROR);
+                    match self.session.add_torrent(&params) {
+                        Ok(h) => (Ok(h), true),
+                        Err(e) => {
+                            // Handle TOCTOU race if another thread added the same info-hash concurrently.
+                            if let Some(existing) = self.session.find_torrent(hash) {
+                                (Ok(existing), false)
+                            } else {
+                                (Err(e), false)
+                            }
+                        }
+                    }
+                }
             }
-            let deadline = Instant::now() + timeout;
-            let out =
+        };
+
+        let result = handle.and_then(|h| {
+            let out = (|| -> Result<Vec<u8>> {
+                for (host, port) in peers {
+                    h.connect_peer(host, *port, 0, 0)?;
+                }
+                let deadline = Instant::now() + timeout;
                 loop {
                     let left = deadline.saturating_duration_since(Instant::now());
                     if left.is_zero() {
-                        break Err(Error::Libtorrent(
+                        return Err(Error::Libtorrent(
                             "timed out waiting for the magnet metadata".into(),
                         ));
                     }
                     match rx.recv_timeout(left.min(Duration::from_millis(250))) {
                         Ok(()) => {
-                            break h.torrent_info()?.map(|i| i.to_torrent_bytes()).ok_or_else(
+                            return h.torrent_info()?.map(|i| i.to_torrent_bytes()).ok_or_else(
                                 || Error::Libtorrent("metadata alert without metadata".into()),
                             );
                         }
                         Err(mpsc::RecvTimeoutError::Timeout) => {
                             if let Ok(Some(info)) = h.torrent_info() {
-                                break Ok(info.to_torrent_bytes());
+                                return Ok(info.to_torrent_bytes());
                             }
                         }
                         Err(mpsc::RecvTimeoutError::Disconnected) => {
-                            break Err(Error::Libtorrent("alert loop stopped".into()))
+                            return Err(Error::Libtorrent("alert loop stopped".into()));
                         }
                     }
-                };
+                }
+            })();
             if added {
                 let _ = self.session.remove_torrent(&h, RemoveFlags::NONE);
             }
             out
         });
         self.remove_listener(&waiter);
-        let _ = std::fs::remove_dir_all(&tmp);
+        if let Some(tmp) = tmp_dir {
+            let _ = std::fs::remove_dir_all(tmp);
+        }
         result
     }
 
@@ -713,7 +747,10 @@ impl AlertListener for MetadataWaiter {
                 .torrent
                 .as_ref()
                 .and_then(|t| t.info_hash().ok())
-                .is_some_and(|h| h.v1() == self.hash.v1());
+                .is_some_and(|h| {
+                    (self.hash.v1().is_some() && h.v1() == self.hash.v1())
+                        || (self.hash.v2().is_some() && h.v2() == self.hash.v2())
+                });
             if same {
                 let _ = self.tx.lock().map(|tx| tx.send(()));
             }
@@ -752,13 +789,13 @@ fn dispatch_loop(
     net: &NetState,
     idx: &Indexes,
 ) {
-    let mut last_stats = Instant::now() - Duration::from_secs(10);
+    let mut last_stats: Option<Instant> = None;
     let mut last_total = (0i64, 0i64, Instant::now());
     while !stop.load(Ordering::SeqCst) {
         let step = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            if last_stats.elapsed() >= Duration::from_secs(1) {
+            if last_stats.is_none_or(|t| t.elapsed() >= Duration::from_secs(1)) {
                 let _ = session.post_session_stats();
-                last_stats = Instant::now();
+                last_stats = Some(Instant::now());
             }
             if !session.wait_for_alert(Duration::from_millis(100)) {
                 return;
@@ -808,8 +845,8 @@ fn dispatch_loop(
             }
         }));
         if let Err(p) = step {
-            net.loop_failures.fetch_add(1, Ordering::Relaxed);
             *plock(&net.last_loop_failure) = Some(panic_message(p, "alerts loop panicked"));
+            net.loop_failures.fetch_add(1, Ordering::Release);
             std::thread::sleep(ALERTS_LOOP_FAILURE_BACKOFF);
         }
     }
@@ -843,4 +880,63 @@ pub fn generate_fingerprint(name: &str, major: u32, minor: u32, revision: u32, t
         version_char(revision),
         version_char(tag)
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::settings;
+
+    #[test]
+    fn test_restart_alerts_loop_recovers_after_dead_worker() {
+        let mut cfg = SettingsPack::new();
+        cfg.set_str(settings::strings::LISTEN_INTERFACES, "127.0.0.1:0")
+            .unwrap();
+        cfg.set_bool(settings::bools::ENABLE_DHT, false).unwrap();
+        cfg.set_bool(settings::bools::ENABLE_LSD, false).unwrap();
+        cfg.set_bool(settings::bools::ENABLE_NATPMP, false).unwrap();
+        cfg.set_bool(settings::bools::ENABLE_UPNP, false).unwrap();
+
+        let m = SessionManager::start(&cfg).unwrap();
+        assert!(m.is_alerts_loop_alive());
+        assert!(!m.restart_alerts_loop().unwrap());
+
+        // Gracefully stop the original worker, swap in an exited JoinHandle to simulate a dead
+        // alerts loop while the session stays running, then restart it.
+        m.stop.store(true, Ordering::SeqCst);
+        if let Some(old) = plock(&m.worker).take() {
+            let _ = old.join();
+        }
+        m.stop.store(false, Ordering::SeqCst);
+        let dead = std::thread::spawn(|| {});
+        while !dead.is_finished() {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        *plock(&m.worker) = Some(dead);
+        assert!(!m.is_alerts_loop_alive());
+
+        assert!(
+            m.restart_alerts_loop().unwrap(),
+            "restart_alerts_loop must return Ok(true) when the previous loop exited"
+        );
+        assert!(m.is_alerts_loop_alive());
+
+        let saw_alert = Arc::new(AtomicBool::new(false));
+        struct Watch(Arc<AtomicBool>);
+        impl AlertListener for Watch {
+            fn alert(&self, _alert: &Alert) {
+                self.0.store(true, Ordering::Release);
+            }
+        }
+        m.add_listener(Arc::new(Watch(Arc::clone(&saw_alert))));
+        m.session().post_session_stats().unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !saw_alert.load(Ordering::Acquire) && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert!(
+            saw_alert.load(Ordering::Acquire),
+            "restarted alerts loop must deliver alerts"
+        );
+    }
 }
