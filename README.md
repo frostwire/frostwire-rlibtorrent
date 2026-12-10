@@ -4,7 +4,7 @@
 
 [![docs](https://docs.frostwire.com/badges/rlibtorrent.svg)](https://docs.frostwire.com/rlibtorrent/coverage/)
 [![ci](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/ci.yml)
-[![audit](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/audit.yml/badge.svg?branch=main)](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/audit.yml)
+[![audit](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/audit.yml/badge.svg?branch=main)](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/audit.yml) <!-- PARITY-BADGE:START -->[![JLibtorrent parity 100%](https://img.shields.io/badge/JLibtorrent_parity-100%25-brightgreen)](docs/PARITY.md)<!-- PARITY-BADGE:END -->
 
 A Rust port of [jlibtorrent](https://github.com/frostwire/frostwire-jlibtorrent): the same
 BitTorrent engine API that FrostWire is built on, for Rust programs. The port aims at full
@@ -27,6 +27,20 @@ revision as jlibtorrent) behind a small C ABI shim; the Rust API is safe, docume
 - Proven over loopback in tests (two sessions in one process, no internet).
 
 Version 0.2.0 matches jlibtorrent 2.1.3.2 (libtorrent `5a3b1433d`, per-torrent I2P control with `PeerNetworks`); see the [CHANGELOG](CHANGELOG.md).
+
+## JLibtorrent Parity
+
+<!-- PARITY-REPORT:START -->
+Parity with [jlibtorrent](https://github.com/frostwire/frostwire-jlibtorrent) is **100%** (`ported / (ported + todo)`, excluding justified `n/a` items) and enforced by CI (`make parity-check`).
+
+| Scope | Ported | N/A (justified) | Todo | Total | Parity |
+|---|---:|---:|---:|---:|---:|
+| API (types, methods, enums, SWIG) | 1677 | 302 | 0 | 1979 | 100% |
+| Tests (`@Test` -> `#[test]`) | 276 | 93 | 0 | 369 | 100% |
+| **Combined** | **1953** | **395** | **0** | **2348** | **100%** |
+
+Missing (`todo`): none. Full row-by-row ledger in [docs/PARITY.md](docs/PARITY.md).
+<!-- PARITY-REPORT:END -->
 
 Docs: [examples](rlibtorrent/examples/README.md) (runnable, documented, most of them offline), [DESIGN](docs/DESIGN.md) (binding decision), [BUILD](docs/BUILD.md) (Boost, OpenSSL, CMake),
 [PARITY](docs/PARITY.md) (every public jlibtorrent type and method: ported, not applicable, or todo).

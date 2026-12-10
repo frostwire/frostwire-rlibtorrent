@@ -690,3 +690,49 @@ fn test_every_test_parity_row_is_valid_and_verified() {
         }
     }
 }
+
+#[test]
+fn test_readme_parity_badge_and_report_match_ledger() {
+    let rows = rows();
+    let trows = test_rows();
+    let api_ported = rows.iter().filter(|r| r.status == "ported").count();
+    let api_na = rows.iter().filter(|r| r.status == "n/a").count();
+    let api_todo = rows.iter().filter(|r| r.status == "todo").count();
+    let test_ported = trows.iter().filter(|r| r.status == "ported").count();
+    let test_na = trows.iter().filter(|r| r.status == "n/a").count();
+    let test_todo = trows.iter().filter(|r| r.status == "todo").count();
+
+    let combined_ported = api_ported + test_ported;
+    let combined_na = api_na + test_na;
+    let combined_todo = api_todo + test_todo;
+    let denom = combined_ported + combined_todo;
+    let pct = if denom == 0 || combined_todo == 0 {
+        100
+    } else {
+        ((combined_ported * 100) / denom).min(99)
+    };
+    let color = match pct {
+        100 => "brightgreen",
+        90..=99 => "yellow",
+        75..=89 => "orange",
+        _ => "red",
+    };
+
+    let readme = std::fs::read_to_string(repo().join("README.md")).expect("README.md");
+    let expected_badge = format!(
+        "[![JLibtorrent parity {pct}%](https://img.shields.io/badge/JLibtorrent_parity-{pct}%25-{color})](docs/PARITY.md)"
+    );
+    assert!(
+        readme.contains(&expected_badge),
+        "README.md parity badge is stale (expected `{expected_badge}`): run `make parity`"
+    );
+
+    let expected_combined = format!(
+        "| **Combined** | **{combined_ported}** | **{combined_na}** | **{combined_todo}** | **{}** |",
+        rows.len() + trows.len()
+    );
+    assert!(
+        readme.contains(&expected_combined),
+        "README.md parity report table is stale (expected `{expected_combined}`): run `make parity`"
+    );
+}

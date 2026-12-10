@@ -14,12 +14,12 @@ where KEY is `Type`, `Type#member`, `Type.NestedEnum`, `Type.NestedEnum#CONST`, 
 of SWIG plumbing are `n/a` by rule (see SWIG_PLUMBING).
 
 Usage:
-    gen_parity.py --jlibtorrent DIR [--out docs/PARITY.md]   regenerate the ledger
-    gen_parity.py --check [--jlibtorrent DIR]                fail when the ledger is stale
+    gen_parity.py --jlibtorrent DIR [--out docs/PARITY.md]   regenerate the ledger and README report
+    gen_parity.py --check [--require-100] [--jlibtorrent DIR] fail when stale (or below 100%)
     gen_parity.py --summary                                  print the counts of the committed ledger
 
-The generator also writes `docs/parity-rows.tsv` (the machine-readable rows) so `--check` and the tests
-work without a jlibtorrent checkout.
+The generator also writes `docs/parity-rows.tsv`, `docs/parity-tests.tsv`, and updates the
+parity badge and report block in `README.md` so `--check` and the tests work without a jlibtorrent checkout.
 """
 import argparse
 import os
@@ -32,6 +32,11 @@ TEST_STATUS_FILE = os.path.join(ROOT, "tools", "parity_tests_status.tsv")
 ROWS_FILE = os.path.join(ROOT, "docs", "parity-rows.tsv")
 TEST_ROWS_FILE = os.path.join(ROOT, "docs", "parity-tests.tsv")
 LEDGER = os.path.join(ROOT, "docs", "PARITY.md")
+README_FILE = os.path.join(ROOT, "README.md")
+BADGE_START = "<!-- PARITY-BADGE:START -->"
+BADGE_END = "<!-- PARITY-BADGE:END -->"
+REPORT_START = "<!-- PARITY-REPORT:START -->"
+REPORT_END = "<!-- PARITY-REPORT:END -->"
 JAVA_SUBDIR = "src/main/java/com/frostwire/jlibtorrent"
 JAVA_TEST_SUBDIR = "src/test/java"
 
@@ -226,6 +231,114 @@ def parity_pct_str(ported, todo):
     if pct >= 99.95:
         pct = 99.9
     return "%.1f%%" % pct
+
+
+def parity_badge_color(pct):
+    """Shields.io badge color: green at 100%, yellow >= 90%, orange >= 75%, red below."""
+    if pct >= 100:
+        return "brightgreen"
+    if pct >= 90:
+        return "yellow"
+    if pct >= 75:
+        return "orange"
+    return "red"
+
+
+def count_rows(rows, test_rows):
+    api = {"ported": 0, "n/a": 0, "todo": 0}
+    for r in rows:
+        api[r[3]] += 1
+    tests = {"ported": 0, "n/a": 0, "todo": 0}
+    for r in test_rows:
+        tests[r[2]] += 1
+    return api, tests
+
+
+def render_readme_badge(rows, test_rows):
+    api, tests = count_rows(rows, test_rows)
+    pct = parity_pct_floor(api["ported"] + tests["ported"], api["todo"] + tests["todo"])
+    color = parity_badge_color(pct)
+    return "[![JLibtorrent parity %d%%](https://img.shields.io/badge/JLibtorrent_parity-%d%%25-%s)](docs/PARITY.md)" % (
+        pct,
+        pct,
+        color,
+    )
+
+
+def render_readme_report(rows, test_rows):
+    api, tests = count_rows(rows, test_rows)
+    total_ported = api["ported"] + tests["ported"]
+    total_na = api["n/a"] + tests["n/a"]
+    total_todo = api["todo"] + tests["todo"]
+    combined_pct = parity_pct_str(total_ported, total_todo)
+
+    lines = [
+        "Parity with [jlibtorrent](https://github.com/frostwire/frostwire-jlibtorrent) is **%s** "
+        "(`ported / (ported + todo)`, excluding justified `n/a` items) and enforced by CI (`make parity-check`)."
+        % combined_pct,
+        "",
+        "| Scope | Ported | N/A (justified) | Todo | Total | Parity |",
+        "|---|---:|---:|---:|---:|---:|",
+        "| API (types, methods, enums, SWIG) | %d | %d | %d | %d | %s |"
+        % (
+            api["ported"],
+            api["n/a"],
+            api["todo"],
+            len(rows),
+            parity_pct_str(api["ported"], api["todo"]),
+        ),
+        "| Tests (`@Test` -> `#[test]`) | %d | %d | %d | %d | %s |"
+        % (
+            tests["ported"],
+            tests["n/a"],
+            tests["todo"],
+            len(test_rows),
+            parity_pct_str(tests["ported"], tests["todo"]),
+        ),
+        "| **Combined** | **%d** | **%d** | **%d** | **%d** | **%s** |"
+        % (
+            total_ported,
+            total_na,
+            total_todo,
+            len(rows) + len(test_rows),
+            combined_pct,
+        ),
+        "",
+    ]
+    missing = [r[0] for r in rows if r[3] == "todo"] + [r[0] for r in test_rows if r[2] == "todo"]
+    if not missing:
+        lines.append("Missing (`todo`): none. Full row-by-row ledger in [docs/PARITY.md](docs/PARITY.md).")
+    else:
+        lines.append("Missing (`todo`): %d item(s) (see [docs/PARITY.md](docs/PARITY.md)):" % len(missing))
+        lines.append("")
+        for item in missing[:20]:
+            lines.append("- `%s`" % item)
+        if len(missing) > 20:
+            lines.append("- ... and %d more" % (len(missing) - 20))
+    return "\n".join(lines)
+
+
+def replace_block(text, start_marker, end_marker, replacement, inline=False):
+    pattern = re.compile(
+        re.escape(start_marker) + r".*?" + re.escape(end_marker),
+        flags=re.S,
+    )
+    if not pattern.search(text):
+        raise ValueError("README.md is missing %s ... %s markers" % (start_marker, end_marker))
+    block = (
+        "%s%s%s" % (start_marker, replacement, end_marker)
+        if inline
+        else "%s\n%s\n%s" % (start_marker, replacement, end_marker)
+    )
+    return pattern.sub(lambda _: block, text, count=1)
+
+
+def render_readme(readme_text, rows, test_rows):
+    updated = replace_block(
+        readme_text, BADGE_START, BADGE_END, render_readme_badge(rows, test_rows), inline=True
+    )
+    updated = replace_block(updated, REPORT_START, REPORT_END, render_readme_report(rows, test_rows))
+    return updated
 
 
 def lookup(key, typ, exact, wild):
@@ -671,15 +784,42 @@ def main():
             else []
         )
         test_rows = reapply_test_status(test_rows)
+    update_readme = os.path.abspath(a.out) == os.path.abspath(LEDGER) and os.path.exists(README_FILE)
     if a.check:
-        stale = (
-            render(rows, test_rows) != open(a.out, encoding="utf-8").read()
-            or rows_tsv(rows) != open(ROWS_FILE, encoding="utf-8").read()
-            or not os.path.exists(TEST_ROWS_FILE)
-            or rows_tsv(test_rows) != open(TEST_ROWS_FILE, encoding="utf-8").read()
+        unjustified_na = (
+            [r[0] for r in rows if r[3] == "n/a" and not r[4].strip()]
+            + [r[0] for r in test_rows if r[2] == "n/a" and not r[3].strip()]
         )
-        if stale:
-            print("docs/PARITY.md is stale: run tools/gen_parity.py --jlibtorrent <dir>", file=sys.stderr)
+        if unjustified_na:
+            print(
+                "unjustified n/a parity row(s): %d (every n/a must carry a reason)" % len(unjustified_na),
+                file=sys.stderr,
+            )
+            for item in unjustified_na[:20]:
+                print("  n/a without reason: %s" % item, file=sys.stderr)
+            return 1
+        stale_targets = []
+        if render(rows, test_rows) != open(a.out, encoding="utf-8").read():
+            stale_targets.append(a.out)
+        if rows_tsv(rows) != open(ROWS_FILE, encoding="utf-8").read():
+            stale_targets.append(ROWS_FILE)
+        if not os.path.exists(TEST_ROWS_FILE) or rows_tsv(test_rows) != open(TEST_ROWS_FILE, encoding="utf-8").read():
+            stale_targets.append(TEST_ROWS_FILE)
+        if update_readme:
+            readme_cur = open(README_FILE, encoding="utf-8").read()
+            try:
+                readme_exp = render_readme(readme_cur, rows, test_rows)
+            except ValueError as exc:
+                print(str(exc), file=sys.stderr)
+                return 1
+            if readme_exp != readme_cur:
+                stale_targets.append(README_FILE)
+        if stale_targets:
+            print(
+                "parity files are stale (%s): run tools/gen_parity.py --jlibtorrent <dir>"
+                % ", ".join(os.path.relpath(p, ROOT) for p in stale_targets),
+                file=sys.stderr,
+            )
             return 1
         if a.require_100:
             api_todos = [r[0] for r in rows if r[3] == "todo"]
@@ -697,16 +837,20 @@ def main():
     open(a.out, "w", encoding="utf-8").write(render(rows, test_rows))
     open(ROWS_FILE, "w", encoding="utf-8").write(rows_tsv(rows))
     open(TEST_ROWS_FILE, "w", encoding="utf-8").write(rows_tsv(test_rows))
-    api_c = {s: sum(1 for r in rows if r[3] == s) for s in ("ported", "n/a", "todo")}
-    test_c = {s: sum(1 for r in test_rows if r[2] == s) for s in ("ported", "n/a", "todo")}
+    if update_readme:
+        readme_cur = open(README_FILE, encoding="utf-8").read()
+        open(README_FILE, "w", encoding="utf-8").write(render_readme(readme_cur, rows, test_rows))
+    api_c, test_c = count_rows(rows, test_rows)
+    comb_pct = parity_pct_floor(api_c["ported"] + test_c["ported"], api_c["todo"] + test_c["todo"])
     print(
-        "wrote %s: api=%s (%s), tests=%s (%s)"
+        "wrote %s: api=%s (%s), tests=%s (%s), combined=%d%%"
         % (
             a.out,
             api_c,
             parity_pct_str(api_c["ported"], api_c["todo"]),
             test_c,
             parity_pct_str(test_c["ported"], test_c["todo"]),
+            comb_pct,
         )
     )
     return 0
