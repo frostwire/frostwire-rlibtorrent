@@ -15,8 +15,8 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | scope | ported | n/a | todo | total | parity |
 |---|---:|---:|---:|---:|---:|
 | API | 1677 | 302 | 0 | 1979 | 100% |
-| Tests | 260 | 91 | 18 | 369 | 93.5% |
-| **Combined** | **1937** | **393** | **18** | **2348** | **99.1%** |
+| Tests | 276 | 93 | 0 | 369 | 100% |
+| **Combined** | **1953** | **395** | **0** | **2348** | **100%** |
 
 ## API parity
 
@@ -2013,9 +2013,9 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 
 | status | tests |
 |---|---|
-| ported | 260 |
-| n/a | 91 |
-| todo | 18 |
+| ported | 276 |
+| n/a | 93 |
+| todo | 0 |
 | total | 369 |
 
 | jlibtorrent test | status | rust test or reason |
@@ -2097,15 +2097,15 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `EnumRoundTripTest#unknownNativeValuesFallBack` | ported | tests/test_series_and_enums::test_small_enums_map_libtorrent_numbers / tests/test_series_and_enums::test_close_reason_maps_numbers_and_names |
 | `EnumRoundTripTest#valueOfFindsEveryConstantByName` | ported | tests/test_series_and_enums::test_close_reason_maps_numbers_and_names / tests/test_series_and_enums::test_every_operation_and_close_reason_number_round_trips_to_a_name |
 | `ErrorAndPostedAlertsTest#anAddressInTheIpFilterIsBlocked` | ported | tests/test_dht_and_filters::test_ip_filter_blocks_and_allows_ranges |
-| `ErrorAndPostedAlertsTest#anAddressThatIsNotOurFailsToListen` | todo | Port ListenFailed alert when binding to an unassignable interface address |
-| `ErrorAndPostedAlertsTest#failedRenamesAndMovesAreReported` | todo | Port failed storage move / rename error alert test |
+| `ErrorAndPostedAlertsTest#anAddressThatIsNotOurFailsToListen` | ported | tests/test_parity_alerts::test_listen_failed_and_storage_move_failed_alerts |
+| `ErrorAndPostedAlertsTest#failedRenamesAndMovesAreReported` | ported | tests/test_parity_alerts::test_listen_failed_and_storage_move_failed_alerts |
 | `ErrorAndPostedAlertsTest#torrentsPostTheirStateOnRequest` | ported | tests/test_torrent_handle::test_actions_post_alerts_and_progress_is_complete |
 | `FetchMagnetUnknownTorrentTest#fetchingAMagnetTheSessionDoesNotHaveTimesOutWithoutCrashing` | ported | tests/test_parity_session::test_fetch_magnet_unknown_timeout_and_already_added_returns_torrent_file |
 | `FileStorageTest#testFileName` | ported | tests/test_more::test_file_storage_view_agrees_with_the_torrent |
 | `FileStorageTest#testPaths` | ported | tests/test_more::test_file_storage_view_agrees_with_the_torrent |
 | `FileStorageWrapperTest#accessorsOfAHandBuiltStorage` | ported | tests/test_more::test_file_storage_view_agrees_with_the_torrent |
-| `FileStorageWrapperTest#everyAddFileOverloadAddsAFile` | todo |  |
-| `FileStorageWrapperTest#filesTooLargeAreRejectedByEveryOverload` | todo |  |
+| `FileStorageWrapperTest#everyAddFileOverloadAddsAFile` | n/a | FileStorage is a read-only view in Rust; torrent layouts are authored with CreateTorrent |
+| `FileStorageWrapperTest#filesTooLargeAreRejectedByEveryOverload` | n/a | FileStorage is a read-only view in Rust; torrent layouts are authored with CreateTorrent |
 | `FileStorageWrapperTest#flagsAndMappings` | ported | tests/test_widening::test_file_and_block_mapping_and_piece_sizes |
 | `HexTest#hashConstructorsRejectBadHexWithIllegalArgumentException` | ported | tests/test_manager::test_sha_hash_types |
 | `HexTest#hexRoundTripsInEitherCase` | ported | tests/test_manager::test_sha_hash_types |
@@ -2148,15 +2148,15 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `JavaFriendlyApiTest#torrentBuilderCanOmitFileAttributes` | ported | tests/test_widening::test_builder_options_end_up_in_the_torrent |
 | `JavaFriendlyApiTest#torrentInfoHelpers` | ported | tests/test_torrent_info::test_info_hash_value_semantics / tests/test_torrent_info::test_multi_file_torrent_exposes_its_metadata |
 | `LoggerTest#everyLevelIsForwardedToJavaUtilLogging` | n/a | Java java.util.logging.Logger bridge; Rust library has no JUL wrapper |
-| `MisbehavingPeerAlertsTest#aPeerThatAsksForWhatDoesNotExistIsReportedAndDropped` | todo | Port loopback raw peer sending invalid piece request alert test |
-| `MisbehavingPeerAlertsTest#aPeerThatNeverAnswersIsSnubbedAndItsRequestsTimeOut` | todo | Port loopback silent peer request timeout / snubbed alert test |
-| `MisbehavingPeerAlertsTest#aPeerThatSendsGarbageIsReportedAndBanned` | todo | Port loopback raw peer sending invalid protocol bytes alert test |
-| `MoreAlertsTest#aFullAlertQueueDropsAlertsAndSaysSo` | todo | Port alerts_dropped alert when alert_queue_size is small and flooded |
-| `MoreAlertsTest#anUnreachableI2pRouterIsReported` | todo | Port unreachable I2P SAM bridge settings error alert test |
-| `MoreAlertsTest#anUnreachableProxyIsReported` | todo | Port unreachable proxy settings error alert test |
-| `MoreAlertsTest#filesThatCannotBeDeletedAreReported` | todo | Port torrent_delete_failed / file error alert test |
-| `MoreAlertsTest#resumeDataOfMissingFilesIsRejected` | todo | Port fastresume_rejected alert when resume data references missing files |
-| `MoreAlertsTest#resumeDataThatIsNotModifiedIsNotSavedAgain` | todo | Port save_resume_data only_if_modified flag behavior test |
+| `MisbehavingPeerAlertsTest#aPeerThatAsksForWhatDoesNotExistIsReportedAndDropped` | ported | tests/test_parity_alerts::test_misbehaving_peer_invalid_request_and_protocol_error |
+| `MisbehavingPeerAlertsTest#aPeerThatNeverAnswersIsSnubbedAndItsRequestsTimeOut` | ported | tests/test_parity_alerts::test_misbehaving_peer_silent_snubbed_and_block_timeout |
+| `MisbehavingPeerAlertsTest#aPeerThatSendsGarbageIsReportedAndBanned` | ported | tests/test_parity_alerts::test_misbehaving_peer_garbage_unwanted_block_and_ban |
+| `MoreAlertsTest#aFullAlertQueueDropsAlertsAndSaysSo` | ported | tests/test_parity_alerts::test_alerts_dropped_when_queue_is_tiny |
+| `MoreAlertsTest#anUnreachableI2pRouterIsReported` | ported | tests/test_parity_alerts::test_unreachable_proxy_and_i2p_router_error_alerts |
+| `MoreAlertsTest#anUnreachableProxyIsReported` | ported | tests/test_parity_alerts::test_unreachable_proxy_and_i2p_router_error_alerts |
+| `MoreAlertsTest#filesThatCannotBeDeletedAreReported` | ported | tests/test_parity_alerts::test_file_delete_error_and_unwritable_path_reported |
+| `MoreAlertsTest#resumeDataOfMissingFilesIsRejected` | ported | tests/test_parity_alerts::test_fastresume_rejected_and_only_if_modified |
+| `MoreAlertsTest#resumeDataThatIsNotModifiedIsNotSavedAgain` | ported | tests/test_parity_alerts::test_fastresume_rejected_and_only_if_modified |
 | `MoreAlertsTest#torrentsAnswerADhtLookupWithTheirPeers` | ported | tests/test_manager::test_manager_gets_peers_announced_to_the_dht |
 | `NativeLibraryLoaderProcessTest#aBadExplicitPathFallsBackToTheBundledLibrary` | n/a | JVM JNI dynamic library extraction and System.load subprocess tests; Rust links libtorrent statically |
 | `NativeLibraryLoaderProcessTest#androidOnlyUsesTheInstalledLibrary` | n/a | JVM JNI dynamic library extraction and System.load subprocess tests; Rust links libtorrent statically |
@@ -2358,11 +2358,11 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `TorrentInfoWrapperTest#wrappingANativeTorrentInfoHasNoEditableState` | n/a | Java bare SWIG torrent_info wrapper nuance; Rust TorrentInfo always wraps the full metadata |
 | `TorrentInfoWrapperTest#wrappingParamsWithoutATorrentIsRejected` | n/a | Rust TorrentInfo has no constructor taking an empty AddTorrentParams; Option<TorrentInfo> prevents invalid construction at compile time |
 | `TorrentStatsTest#aSeedsStatusIsCopiedAndSeriesGrow` | ported | tests/test_series_and_enums::test_torrent_stats_follow_state_updates_of_its_own_torrent_only |
-| `TrackerAndWebSeedAlertsTest#aFileThatCannotBeWrittenStopsTheTorrentWithAnError` | todo | Port unwritable save path producing file_error / torrent_error alert |
-| `TrackerAndWebSeedAlertsTest#anExternalAddressReportedByATrackerIsKnownAndAdvertisedInMagnets` | todo | Port loopback HTTP tracker reporting external IP -> ExternalIp alert + magnet_peers |
-| `TrackerAndWebSeedAlertsTest#aTrackerThatAnswersProducesReplyIdWarningAndScrapeAlerts` | todo | Port loopback HTTP tracker answering announce/warning/trackerid/scrape alerts |
-| `TrackerAndWebSeedAlertsTest#aTrackerThatRefusesProducesErrorAlerts` | todo | Port refusing loopback tracker producing tracker_error alert |
-| `TrackerAndWebSeedAlertsTest#aWebSeedThatFailsProducesAUrlSeedAlert` | todo | Port failing loopback HTTP web seed producing url_seed alert |
+| `TrackerAndWebSeedAlertsTest#aFileThatCannotBeWrittenStopsTheTorrentWithAnError` | ported | tests/test_parity_alerts::test_file_delete_error_and_unwritable_path_reported |
+| `TrackerAndWebSeedAlertsTest#anExternalAddressReportedByATrackerIsKnownAndAdvertisedInMagnets` | ported | tests/test_parity_alerts::test_loopback_http_tracker_reply_warning_trackerid_scrape_and_external_ip |
+| `TrackerAndWebSeedAlertsTest#aTrackerThatAnswersProducesReplyIdWarningAndScrapeAlerts` | ported | tests/test_parity_alerts::test_loopback_http_tracker_reply_warning_trackerid_scrape_and_external_ip |
+| `TrackerAndWebSeedAlertsTest#aTrackerThatRefusesProducesErrorAlerts` | ported | tests/test_parity_alerts::test_refusing_tracker_and_failing_web_seed_alerts |
+| `TrackerAndWebSeedAlertsTest#aWebSeedThatFailsProducesAUrlSeedAlert` | ported | tests/test_parity_alerts::test_refusing_tracker_and_failing_web_seed_alerts |
 | `UseAfterDeleteTest#aLiveObjectStillWorks` | n/a | SWIG Java proxy use-after-delete() guard; Rust borrow checker prevents use-after-move/drop at compile time |
 | `UseAfterDeleteTest#callingAMethodOfADeletedErrorCodeThrows` | n/a | SWIG Java proxy use-after-delete() guard; Rust borrow checker prevents use-after-move/drop at compile time |
 | `UseAfterDeleteTest#constMethodsAndFieldAccessorsThrowToo` | n/a | SWIG Java proxy use-after-delete() guard; Rust borrow checker prevents use-after-move/drop at compile time |

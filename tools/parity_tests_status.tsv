@@ -106,9 +106,9 @@ EnumRoundTripTest#alertTypeFromSwigAnswersUnknownOutOfRange	ported	tests/test_al
 
 # --- ErrorAndPostedAlertsTest (4) ---
 ErrorAndPostedAlertsTest#torrentsPostTheirStateOnRequest	ported	tests/test_torrent_handle::test_actions_post_alerts_and_progress_is_complete
-ErrorAndPostedAlertsTest#failedRenamesAndMovesAreReported	todo	Port failed storage move / rename error alert test
+ErrorAndPostedAlertsTest#failedRenamesAndMovesAreReported	ported	tests/test_parity_alerts::test_listen_failed_and_storage_move_failed_alerts
 ErrorAndPostedAlertsTest#anAddressInTheIpFilterIsBlocked	ported	tests/test_dht_and_filters::test_ip_filter_blocks_and_allows_ranges
-ErrorAndPostedAlertsTest#anAddressThatIsNotOurFailsToListen	todo	Port ListenFailed alert when binding to an unassignable interface address
+ErrorAndPostedAlertsTest#anAddressThatIsNotOurFailsToListen	ported	tests/test_parity_alerts::test_listen_failed_and_storage_move_failed_alerts
 
 # --- FetchMagnetUnknownTorrentTest (1) ---
 FetchMagnetUnknownTorrentTest#fetchingAMagnetTheSessionDoesNotHaveTimesOutWithoutCrashing	ported	tests/test_parity_session::test_fetch_magnet_unknown_timeout_and_already_added_returns_torrent_file
@@ -120,6 +120,8 @@ FileStorageWrapperTest#accessorsOfAHandBuiltStorage	ported	tests/test_more::test
 FileStorageWrapperTest#flagsAndMappings	ported	tests/test_widening::test_file_and_block_mapping_and_piece_sizes
 FileStorageWrapperTest#renamingAndSettingName	ported	tests/test_torrent_handle::test_actions_post_alerts_and_progress_is_complete
 FileStorageWrapperTest#invalidFileIndexThrows	ported	tests/test_torrent_info::test_out_of_range_indexes_are_errors_not_crashes
+FileStorageWrapperTest#everyAddFileOverloadAddsAFile	n/a	FileStorage is a read-only view in Rust; torrent layouts are authored with CreateTorrent
+FileStorageWrapperTest#filesTooLargeAreRejectedByEveryOverload	n/a	FileStorage is a read-only view in Rust; torrent layouts are authored with CreateTorrent
 
 # --- HexTest (4) ---
 HexTest#*	ported	tests/test_manager::test_sha_hash_types
@@ -172,17 +174,17 @@ JavaFriendlyApiTest#theSessionStateIsAnEntryTheApplicationCanExtend	ported	tests
 LoggerTest#everyLevelIsForwardedToJavaUtilLogging	n/a	Java java.util.logging.Logger bridge; Rust library has no JUL wrapper
 
 # --- MisbehavingPeerAlertsTest (3) ---
-MisbehavingPeerAlertsTest#aPeerThatAsksForWhatDoesNotExistIsReportedAndDropped	todo	Port loopback raw peer sending invalid piece request alert test
-MisbehavingPeerAlertsTest#aPeerThatSendsGarbageIsReportedAndBanned	todo	Port loopback raw peer sending invalid protocol bytes alert test
-MisbehavingPeerAlertsTest#aPeerThatNeverAnswersIsSnubbedAndItsRequestsTimeOut	todo	Port loopback silent peer request timeout / snubbed alert test
+MisbehavingPeerAlertsTest#aPeerThatAsksForWhatDoesNotExistIsReportedAndDropped	ported	tests/test_parity_alerts::test_misbehaving_peer_invalid_request_and_protocol_error
+MisbehavingPeerAlertsTest#aPeerThatSendsGarbageIsReportedAndBanned	ported	tests/test_parity_alerts::test_misbehaving_peer_garbage_unwanted_block_and_ban
+MisbehavingPeerAlertsTest#aPeerThatNeverAnswersIsSnubbedAndItsRequestsTimeOut	ported	tests/test_parity_alerts::test_misbehaving_peer_silent_snubbed_and_block_timeout
 
 # --- MoreAlertsTest (7) ---
-MoreAlertsTest#resumeDataOfMissingFilesIsRejected	todo	Port fastresume_rejected alert when resume data references missing files
-MoreAlertsTest#resumeDataThatIsNotModifiedIsNotSavedAgain	todo	Port save_resume_data only_if_modified flag behavior test
-MoreAlertsTest#filesThatCannotBeDeletedAreReported	todo	Port torrent_delete_failed / file error alert test
-MoreAlertsTest#aFullAlertQueueDropsAlertsAndSaysSo	todo	Port alerts_dropped alert when alert_queue_size is small and flooded
-MoreAlertsTest#anUnreachableProxyIsReported	todo	Port unreachable proxy settings error alert test
-MoreAlertsTest#anUnreachableI2pRouterIsReported	todo	Port unreachable I2P SAM bridge settings error alert test
+MoreAlertsTest#resumeDataOfMissingFilesIsRejected	ported	tests/test_parity_alerts::test_fastresume_rejected_and_only_if_modified
+MoreAlertsTest#resumeDataThatIsNotModifiedIsNotSavedAgain	ported	tests/test_parity_alerts::test_fastresume_rejected_and_only_if_modified
+MoreAlertsTest#filesThatCannotBeDeletedAreReported	ported	tests/test_parity_alerts::test_file_delete_error_and_unwritable_path_reported
+MoreAlertsTest#aFullAlertQueueDropsAlertsAndSaysSo	ported	tests/test_parity_alerts::test_alerts_dropped_when_queue_is_tiny
+MoreAlertsTest#anUnreachableProxyIsReported	ported	tests/test_parity_alerts::test_unreachable_proxy_and_i2p_router_error_alerts
+MoreAlertsTest#anUnreachableI2pRouterIsReported	ported	tests/test_parity_alerts::test_unreachable_proxy_and_i2p_router_error_alerts
 MoreAlertsTest#torrentsAnswerADhtLookupWithTheirPeers	ported	tests/test_manager::test_manager_gets_peers_announced_to_the_dht
 
 # --- NativeLibraryLoaderProcessTest (6) & NativeLibraryLoaderTest (9) ---
@@ -407,11 +409,11 @@ TorrentInfoWrapperTest#aV2OnlyTorrentHasNoV1Hash	ported	tests/test_widening::tes
 TorrentStatsTest#aSeedsStatusIsCopiedAndSeriesGrow	ported	tests/test_series_and_enums::test_torrent_stats_follow_state_updates_of_its_own_torrent_only
 
 # --- TrackerAndWebSeedAlertsTest (5) ---
-TrackerAndWebSeedAlertsTest#aTrackerThatAnswersProducesReplyIdWarningAndScrapeAlerts	todo	Port loopback HTTP tracker answering announce/warning/trackerid/scrape alerts
-TrackerAndWebSeedAlertsTest#aTrackerThatRefusesProducesErrorAlerts	todo	Port refusing loopback tracker producing tracker_error alert
-TrackerAndWebSeedAlertsTest#aWebSeedThatFailsProducesAUrlSeedAlert	todo	Port failing loopback HTTP web seed producing url_seed alert
-TrackerAndWebSeedAlertsTest#aFileThatCannotBeWrittenStopsTheTorrentWithAnError	todo	Port unwritable save path producing file_error / torrent_error alert
-TrackerAndWebSeedAlertsTest#anExternalAddressReportedByATrackerIsKnownAndAdvertisedInMagnets	todo	Port loopback HTTP tracker reporting external IP -> ExternalIp alert + magnet_peers
+TrackerAndWebSeedAlertsTest#aTrackerThatAnswersProducesReplyIdWarningAndScrapeAlerts	ported	tests/test_parity_alerts::test_loopback_http_tracker_reply_warning_trackerid_scrape_and_external_ip
+TrackerAndWebSeedAlertsTest#aTrackerThatRefusesProducesErrorAlerts	ported	tests/test_parity_alerts::test_refusing_tracker_and_failing_web_seed_alerts
+TrackerAndWebSeedAlertsTest#aWebSeedThatFailsProducesAUrlSeedAlert	ported	tests/test_parity_alerts::test_refusing_tracker_and_failing_web_seed_alerts
+TrackerAndWebSeedAlertsTest#aFileThatCannotBeWrittenStopsTheTorrentWithAnError	ported	tests/test_parity_alerts::test_file_delete_error_and_unwritable_path_reported
+TrackerAndWebSeedAlertsTest#anExternalAddressReportedByATrackerIsKnownAndAdvertisedInMagnets	ported	tests/test_parity_alerts::test_loopback_http_tracker_reply_warning_trackerid_scrape_and_external_ip
 
 # --- UseAfterDeleteTest (3) ---
 UseAfterDeleteTest#*	n/a	SWIG Java proxy use-after-delete() guard; Rust borrow checker prevents use-after-move/drop at compile time
