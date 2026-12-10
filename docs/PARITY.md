@@ -15,8 +15,8 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | scope | ported | n/a | todo | total | parity |
 |---|---:|---:|---:|---:|---:|
 | API | 1677 | 302 | 0 | 1979 | 100% |
-| Tests | 236 | 91 | 42 | 369 | 84.9% |
-| **Combined** | **1913** | **393** | **42** | **2348** | **97.9%** |
+| Tests | 260 | 91 | 18 | 369 | 93.5% |
+| **Combined** | **1937** | **393** | **18** | **2348** | **99.1%** |
 
 ## API parity
 
@@ -2013,9 +2013,9 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 
 | status | tests |
 |---|---|
-| ported | 236 |
+| ported | 260 |
 | n/a | 91 |
-| todo | 42 |
+| todo | 18 |
 | total | 369 |
 
 | jlibtorrent test | status | rust test or reason |
@@ -2033,11 +2033,11 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `AddTorrentParamsTest#scalarPropertiesRoundTrip` | ported | tests/test_add_torrent_params::test_builders_round_trip |
 | `AddTorrentParamsTest#torrentInfoIsNullUntilOneIsSet` | ported | tests/test_add_torrent_params::test_magnet_and_info_hash_sources_have_no_metadata |
 | `AlertConstantsTest#everyCategoryIsAFlagContainedInAllCategories` | ported | tests/test_parity_core::test_every_alert_category_is_in_all |
-| `AlertMulticasterTest#deliversInRegistrationOrder` | todo | Port listener registration ordering test on SessionManager |
+| `AlertMulticasterTest#deliversInRegistrationOrder` | ported | tests/test_parity_session::test_session_manager_listener_order_and_removal |
 | `AlertMulticasterTest#handlesHundredsOfThousandsOfListeners` | n/a | Java AlertMulticaster recursive-tree StackOverflow regression; Rust SessionManager stores listeners in a flat Vec |
-| `AlertMulticasterTest#removeDownToNothing` | todo | Port removing all listeners down to empty Vec on SessionManager |
-| `AlertMulticasterTest#removeDropsOnlyTheMostRecentRegistration` | todo | Port duplicate-listener removal and order semantics test on SessionManager |
-| `AlertMulticasterTest#removingAnUnknownListenerKeepsTheSameMulticaster` | todo | Port removing an unregistered listener is a safe no-op on SessionManager |
+| `AlertMulticasterTest#removeDownToNothing` | ported | tests/test_parity_session::test_session_manager_listener_order_and_removal |
+| `AlertMulticasterTest#removeDropsOnlyTheMostRecentRegistration` | ported | tests/test_parity_session::test_session_manager_listener_order_and_removal |
+| `AlertMulticasterTest#removingAnUnknownListenerKeepsTheSameMulticaster` | ported | tests/test_parity_session::test_session_manager_listener_order_and_removal |
 | `AlertsLoopSurvivesFailuresTest#aDeadLoopCanBeRestartedWhileTheSessionRuns` | ported | tests/test_manager::test_alerts_loop_survives_iteration_failure_and_reports_health |
 | `AlertsLoopSurvivesFailuresTest#aNotStartedManagerHasNoAlertsLoop` | n/a | Rust SessionManager::start always starts the dispatcher thread; there is no unstarted shell object |
 | `AlertsLoopSurvivesFailuresTest#theLoopSurvivesAThrowableInsideItsBody` | ported | tests/test_manager::test_alerts_loop_survives_iteration_failure_and_reports_health |
@@ -2100,7 +2100,7 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `ErrorAndPostedAlertsTest#anAddressThatIsNotOurFailsToListen` | todo | Port ListenFailed alert when binding to an unassignable interface address |
 | `ErrorAndPostedAlertsTest#failedRenamesAndMovesAreReported` | todo | Port failed storage move / rename error alert test |
 | `ErrorAndPostedAlertsTest#torrentsPostTheirStateOnRequest` | ported | tests/test_torrent_handle::test_actions_post_alerts_and_progress_is_complete |
-| `FetchMagnetUnknownTorrentTest#fetchingAMagnetTheSessionDoesNotHaveTimesOutWithoutCrashing` | todo | Port fetch_magnet timeout on unknown info-hash without crashing |
+| `FetchMagnetUnknownTorrentTest#fetchingAMagnetTheSessionDoesNotHaveTimesOutWithoutCrashing` | ported | tests/test_parity_session::test_fetch_magnet_unknown_timeout_and_already_added_returns_torrent_file |
 | `FileStorageTest#testFileName` | ported | tests/test_more::test_file_storage_view_agrees_with_the_torrent |
 | `FileStorageTest#testPaths` | ported | tests/test_more::test_file_storage_view_agrees_with_the_torrent |
 | `FileStorageWrapperTest#accessorsOfAHandBuiltStorage` | ported | tests/test_more::test_file_storage_view_agrees_with_the_torrent |
@@ -2120,10 +2120,10 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `IntSeriesTest#addAndGetTest` | ported | tests/test_series_and_enums::test_int_series_keeps_the_newest_samples_in_order |
 | `InvalidHandlesAndEdgesTest#aHandleOfARemovedTorrentAnswersWithNeutralValues` | ported | tests/test_torrent_handle::test_removed_torrent_handles_fail_cleanly_and_threads_can_share_handles |
 | `InvalidHandlesAndEdgesTest#aMappedBufferThatIsNotATorrentIsRejected` | n/a | Java MappedByteBuffer constructor is n/a in Rust; byte slice rejection is covered by test_garbage_is_a_libtorrent_error |
-| `InvalidHandlesAndEdgesTest#aTorrentWithoutMetadataHasNoTorrentFile` | todo | Port TorrentHandle::torrent_file() returning None for a magnet with no metadata yet |
+| `InvalidHandlesAndEdgesTest#aTorrentWithoutMetadataHasNoTorrentFile` | ported | tests/test_parity_session::test_magnet_without_metadata_has_no_torrent_file_and_ssl_cert_accepted |
 | `InvalidHandlesAndEdgesTest#bdecodeNodesThatAreNotDictionariesHaveNoKeys` | ported | tests/test_entry::test_with_on_a_non_dictionary_is_a_no_op |
 | `InvalidHandlesAndEdgesTest#pairsOfTheWrongTypesDoNotConvert` | n/a | Java SWIG Pair<A,B> to_string_int_pair runtime type check; Rust uses typed tuples (String, i32) at compile time |
-| `InvalidHandlesAndEdgesTest#sslCertificatesCanBeSetOnATorrent` | todo | Port TorrentHandle::set_ssl_certificate_buffer acceptance test |
+| `InvalidHandlesAndEdgesTest#sslCertificatesCanBeSetOnATorrent` | ported | tests/test_parity_session::test_magnet_without_metadata_has_no_torrent_file_and_ssl_cert_accepted |
 | `InvalidHandlesAndEdgesTest#unknownNativeValuesAreHandled` | ported | tests/test_series_and_enums::test_small_enums_map_libtorrent_numbers / tests/test_series_and_enums::test_close_reason_maps_numbers_and_names |
 | `JavaFriendlyApiTest#addressValidation` | n/a | jlibtorrent Address.isValid is n/a in Rust; std::net::IpAddr::from_str validates IP addresses |
 | `JavaFriendlyApiTest#alertTypeCodes` | n/a | AlertType.codes() is n/a in Rust; alert type ids are plain i32 arrays |
@@ -2184,21 +2184,21 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `PeerFingerprintTest#testSessionStartedFromASparsePackIdentifiesAsFrostWire` | ported | tests/test_parity_core::test_peer_fingerprint_helper_and_session_settings |
 | `PeerNetworksTest#addTorrentParamsRoundTripsTheChoice` | ported | tests/test_torrent_handle::test_peer_networks_and_i2p_flag_follow_the_params |
 | `PeerNetworksTest#allowI2pMixedIsReadBackFromTheSession` | ported | tests/test_settings::test_set_and_get_round_trip_for_each_kind |
-| `PeerNetworksTest#anI2pTorrentInAutomaticModeIsI2pOnlyUnlessTheSettingAllowsMixing` | todo | Port i2p_torrent in Auto mode obeying allow_i2p_mixed setting |
+| `PeerNetworksTest#anI2pTorrentInAutomaticModeIsI2pOnlyUnlessTheSettingAllowsMixing` | ported | tests/test_parity_session::test_peer_networks_i2p_torrent_auto_and_explicit_override |
 | `PeerNetworksTest#applyToKeepsTheOtherBitsAndReplacesTheNetworks` | ported | src/peer_networks::test_apply_to_replaces_only_the_network_bits |
 | `PeerNetworksTest#aTorrentThatIsNotAnI2pTorrentTakesClearnetPeersByDefault` | ported | tests/test_vertical_slice::test_download_from_a_torrent_file_over_loopback |
-| `PeerNetworksTest#clearnetAloneAndMixedTakeClearnetPeers` | todo | Port ClearnetOnly and Mixed torrents completing loopback clearnet transfer |
-| `PeerNetworksTest#connectPeerHonoursThePolicy` | todo | Port connect_peer honouring I2pOnly / ClearnetOnly policy |
+| `PeerNetworksTest#clearnetAloneAndMixedTakeClearnetPeers` | ported | tests/test_parity_session::test_peer_networks_clearnet_mixed_i2p_only_and_connect_peer_policy |
+| `PeerNetworksTest#connectPeerHonoursThePolicy` | ported | tests/test_parity_session::test_peer_networks_clearnet_mixed_i2p_only_and_connect_peer_policy |
 | `PeerNetworksTest#connectPeerToAnI2pDestinationDoesNotFailWithoutABridge` | ported | tests/test_dht_and_filters::test_i2p_settings_flag_and_peer_calls_do_not_need_a_router_to_be_accepted |
 | `PeerNetworksTest#enumMapsToFlagsAndBack` | ported | src/peer_networks::test_choice_round_trips_through_flags |
 | `PeerNetworksTest#flagBitsMatchLibtorrent` | ported | src/peer_networks::test_choice_round_trips_through_flags |
 | `PeerNetworksTest#hasNeedsEveryBit` | ported | src/peer_networks::test_choice_round_trips_through_flags |
-| `PeerNetworksTest#i2pOnlyTurnsClearnetPeersAway` | todo | Port I2pOnly torrent rejecting loopback clearnet peer connections |
+| `PeerNetworksTest#i2pOnlyTurnsClearnetPeersAway` | ported | tests/test_parity_session::test_peer_networks_clearnet_mixed_i2p_only_and_connect_peer_policy |
 | `PeerNetworksTest#readResumeDataRejectsGarbage` | ported | tests/test_add_torrent_params::test_invalid_inputs_are_errors |
-| `PeerNetworksTest#resumeDataOfALiveTorrentCarriesTheChoice` | todo | Port live torrent save_resume_data preserving PeerNetworks choice |
+| `PeerNetworksTest#resumeDataOfALiveTorrentCarriesTheChoice` | ported | tests/test_parity_session::test_peer_networks_live_resume_data_and_immutability |
 | `PeerNetworksTest#theChoiceSurvivesWriteAndReadResumeData` | ported | tests/test_add_torrent_params::test_resume_data_round_trips_through_bytes |
-| `PeerNetworksTest#theExplicitFlagsWinOverI2pTorrentAndTheSetting` | todo | Port explicit PeerNetworks flags overriding i2p_torrent and allow_i2p_mixed |
-| `PeerNetworksTest#theHandleReportsTheChoiceAndItCannotBeChangedLater` | todo | Port TorrentHandle::peer_networks immutable against set_flags/unset_flags |
+| `PeerNetworksTest#theExplicitFlagsWinOverI2pTorrentAndTheSetting` | ported | tests/test_parity_session::test_peer_networks_i2p_torrent_auto_and_explicit_override |
+| `PeerNetworksTest#theHandleReportsTheChoiceAndItCannotBeChangedLater` | ported | tests/test_parity_session::test_peer_networks_live_resume_data_and_immutability |
 | `PieceIndexBitfieldTest#bitsAreSetCountedAndFound` | ported | tests/test_more::test_piece_bitfield_operations |
 | `PiecesTrackerTest#countsMatchTheTorrent` | ported | tests/test_more::test_pieces_tracker_follows_completion_per_file |
 | `PiecesTrackerTest#sequentialBytesStopAtTheFirstMissingPiece` | ported | tests/test_more::test_pieces_tracker_follows_completion_per_file |
@@ -2213,26 +2213,26 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `SessionHandleTest#torrentsAreAddedFoundListedAndRemoved` | ported | tests/test_torrent_handle::test_session_lookup_state_and_settings |
 | `SessionLeechTest#aDownloadInProgressShowsPeersPiecesAndBlocks` | ported | tests/test_more::test_download_queue_alert_lists_pieces_and_blocks |
 | `SessionLeechTest#aMagnetFetchesItsMetadataFromAPeerAndDownloads` | ported | tests/test_vertical_slice::test_download_from_a_magnet_link_fetches_metadata_then_downloads |
-| `SessionLeechTest#aPieceCanBeAddedFromOutside` | todo | Port TorrentHandle::add_piece injecting a valid piece from outside and verifying completion |
+| `SessionLeechTest#aPieceCanBeAddedFromOutside` | ported | tests/test_parity_session::test_add_piece_from_outside_completes_torrent |
 | `SessionLeechTest#downloadingAKnownTorrentJustAppliesPriorities` | ported | tests/test_torrent_handle::test_limits_flags_priorities_and_queue |
 | `SessionLeechTest#fetchMagnetReturnsTheTorrentFileOfAPeer` | ported | tests/test_manager::test_fetch_magnet_returns_a_torrent_file_with_the_same_info_hash |
-| `SessionLeechTest#removeKeepsOrDeletesTheFiles` | todo | Port Session::remove_torrent with and without RemoveFlags::DELETE_FILES verifying disk files |
+| `SessionLeechTest#removeKeepsOrDeletesTheFiles` | ported | tests/test_parity_session::test_remove_keeps_or_deletes_files |
 | `SessionLeechTest#resumeDataMakesTheNextSessionSkipTheDownload` | ported | tests/test_vertical_slice::test_pause_resume_remove_and_resume_data_round_trip |
-| `SessionLeechTest#storageOfIncompleteTorrentsIsMoved` | todo | Port TorrentHandle::move_storage relocating files to a new directory |
+| `SessionLeechTest#storageOfIncompleteTorrentsIsMoved` | ported | tests/test_parity_session::test_move_storage_relocates_files |
 | `SessionManagerLifecycleTest#aFailingListenerIsRecordedAndDoesNotStopTheLoop` | ported | tests/test_manager::test_network_facts_listener_panics_and_settings_helpers |
 | `SessionManagerLifecycleTest#aStoppedManagerAnswersWithNeutralValues` | n/a | Rust SessionManager::stop(self) consumes self by value so stopped-manager neutral calls cannot happen |
-| `SessionManagerLifecycleTest#dhtCanBeSwitchedOnAndOff` | todo | Port toggling enable_dht on a live session via apply_settings |
+| `SessionManagerLifecycleTest#dhtCanBeSwitchedOnAndOff` | ported | tests/test_parity_session::test_session_state_round_trip_keeps_settings_and_dht_toggles |
 | `SessionManagerLifecycleTest#limitsAreAppliedToTheNativeSession` | ported | tests/test_manager::test_network_facts_listener_panics_and_settings_helpers |
 | `SessionManagerLifecycleTest#listenStateOfALoopbackSession` | ported | tests/test_manager::test_network_facts_listener_panics_and_settings_helpers |
 | `SessionManagerLifecycleTest#pauseAndResume` | ported | tests/test_vertical_slice::test_pause_resume_remove_and_resume_data_round_trip |
-| `SessionManagerLifecycleTest#restartKeepsTheSettings` | todo | Port stopping a SessionManager, restoring from saved state, and keeping settings |
+| `SessionManagerLifecycleTest#restartKeepsTheSettings` | ported | tests/test_parity_session::test_session_state_round_trip_keeps_settings_and_dht_toggles |
 | `SessionManagerLifecycleTest#savedStateRestoresTheSettings` | ported | tests/test_widening::test_save_state_entry_matches_the_saved_bytes |
 | `SessionManagerLifecycleTest#startStopAreIdempotentAndCallTheHooksInOrder` | n/a | Java SessionManager subclass hooks (onBeforeStart/onAfterStart) are n/a in Rust; lifecycle is start()/stop(self)/Drop |
 | `SessionManagerLifecycleTest#statsAreUpdatedFromSessionStatsAlerts` | ported | tests/test_manager::test_stats_are_refreshed_by_the_dispatcher |
 | `SessionManagerTest#testGetTorrentHandlesWithoutSession` | n/a | Rust SessionManager always owns a started Session; there is no unstarted manager state |
 | `SessionManagerTorrentsTest#aBadMagnetIsRejected` | ported | tests/test_add_torrent_params::test_invalid_inputs_are_errors |
-| `SessionManagerTorrentsTest#aMagnetWithNoPeersTimesOutWithNothing` | todo | Port SessionManager::fetch_magnet timing out cleanly when no peer answers |
-| `SessionManagerTorrentsTest#fetchingAMagnetOfATorrentThatIsAlreadyAddedReturnsItsTorrentFile` | todo | Port SessionManager::fetch_magnet for a torrent already present in the session |
+| `SessionManagerTorrentsTest#aMagnetWithNoPeersTimesOutWithNothing` | ported | tests/test_parity_session::test_fetch_magnet_unknown_timeout_and_already_added_returns_torrent_file |
+| `SessionManagerTorrentsTest#fetchingAMagnetOfATorrentThatIsAlreadyAddedReturnsItsTorrentFile` | ported | tests/test_parity_session::test_fetch_magnet_unknown_timeout_and_already_added_returns_torrent_file |
 | `SessionManagerTorrentsTest#routableListenAddressesAreAdvertisedInMagnets` | ported | tests/test_manager::test_network_facts_listener_panics_and_settings_helpers |
 | `SessionManagerTorrentsTest#torrentsAreFoundByEveryHash` | ported | tests/test_torrent_handle::test_handle_identity_id_and_hash_agree |
 | `SessionParamsTest#aMissingFileIsRejected` | n/a | Rust Session::from_state takes &[u8]; file I/O errors are standard std::fs::read errors |
@@ -2311,10 +2311,10 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `TorrentFileMetadataTest#bencodeWritesTheWholeTorrentBack` | ported | tests/test_torrent_info::test_multi_file_torrent_exposes_its_metadata |
 | `TorrentFileMetadataTest#loadingATorrentKeepsTheMetadataOutsideTheInfoDictionary` | ported | tests/test_torrent_info::test_multi_file_torrent_exposes_its_metadata |
 | `TorrentFileMetadataTest#theAlertsLibtorrent21AddedAreNumberedAndDispatched` | ported | tests/test_alert_types::test_every_generated_alert_id_has_the_same_name_in_libtorrent |
-| `TorrentFileOutlivesTorrentTest#closingTorrentFileDropsOnlyThisReferenceWhileTorrentStaysLive` | todo | Port dropping one TorrentInfo from torrent_file() while the torrent remains live in session |
+| `TorrentFileOutlivesTorrentTest#closingTorrentFileDropsOnlyThisReferenceWhileTorrentStaysLive` | ported | tests/test_parity_session::test_torrent_file_outlives_removal_session_drop_and_independent_drop |
 | `TorrentFileOutlivesTorrentTest#subclassOverridingTorrentFilePtrStillWorks` | n/a | Java SWIG torrent_handle subclass mock compatibility; Rust has no Java subclassing of native handles |
-| `TorrentFileOutlivesTorrentTest#theMetadataStaysReadableAfterTheSessionStops` | todo | Port TorrentHandle::torrent_file() staying valid and readable after Session drop |
-| `TorrentFileOutlivesTorrentTest#theMetadataStaysReadableAfterTheTorrentIsRemoved` | todo | Port TorrentHandle::torrent_file() staying valid and readable after remove_torrent |
+| `TorrentFileOutlivesTorrentTest#theMetadataStaysReadableAfterTheSessionStops` | ported | tests/test_parity_session::test_torrent_file_outlives_removal_session_drop_and_independent_drop |
+| `TorrentFileOutlivesTorrentTest#theMetadataStaysReadableAfterTheTorrentIsRemoved` | ported | tests/test_parity_session::test_torrent_file_outlives_removal_session_drop_and_independent_drop |
 | `TorrentFileOutlivesTorrentTest#torrentStatusRefOutlivesTorrentRemoval` | n/a | SWIG torrent_status.torrent_file_ref() helper; Rust TorrentStatus is a plain snapshot struct and TorrentHandle::torrent_file() owns its metadata |
 | `TorrentFileWithHashesTest#aSeedingV2TorrentCanBeWrittenFromTheSession` | ported | tests/test_torrent_handle::test_torrent_file_with_hashes_matches_the_torrent |
 | `TorrentHandleOperationsTest#announcesAreRequested` | ported | tests/test_torrent_handle::test_actions_post_alerts_and_progress_is_complete |
