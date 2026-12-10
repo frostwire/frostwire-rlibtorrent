@@ -887,7 +887,7 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `wrapper.TorrentHandle.FLUSH_DISK_CACHE` | class | ported | rlibtorrent::ResumeDataFlags::FLUSH_DISK_CACHE |
 | `wrapper.TorrentHandle.HIGH_PRIORITY` | class | ported | rlibtorrent::REANNOUNCE_HIGH_PRIORITY |
 | `wrapper.TorrentHandle.IGNORE_MIN_INTERVAL` | class | ported | rlibtorrent::REANNOUNCE_IGNORE_MIN_INTERVAL |
-| `wrapper.TorrentHandle.ONLY_IF_MODIFIED` | class | ported | rlibtorrent::ResumeDataFlags::IF_COUNTERS_CHANGED |
+| `wrapper.TorrentHandle.ONLY_IF_MODIFIED` | class | ported | rlibtorrent::ResumeDataFlags::ONLY_IF_MODIFIED |
 | `wrapper.TorrentHandle.OVERWRITE_EXISTING` | class | ported | TorrentHandle::add_piece(.., overwrite: bool) |
 | `wrapper.TorrentHandle.PIECE_GRANULARITY` | class | ported | TorrentHandle::file_progress(piece_granularity: bool) |
 | `wrapper.TorrentHandle.QUERY_ACCURATE_DOWNLOAD_COUNTERS` | class | ported | rlibtorrent::StatusFlags::QUERY_ACCURATE_DOWNLOAD_COUNTERS |

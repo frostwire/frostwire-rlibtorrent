@@ -41,7 +41,7 @@ TorrentHandle#name	ported	rlibtorrent::TorrentHandle::status().name
 TorrentHandle#savePath	ported	TorrentHandle::status().save_path
 TorrentHandle#FLUSH_DISK_CACHE	ported	rlibtorrent::ResumeDataFlags::FLUSH_DISK_CACHE
 TorrentHandle#SAVE_INFO_DICT	ported	rlibtorrent::ResumeDataFlags::SAVE_INFO_DICT
-TorrentHandle#ONLY_IF_MODIFIED	ported	rlibtorrent::ResumeDataFlags::IF_COUNTERS_CHANGED
+TorrentHandle#ONLY_IF_MODIFIED	ported	rlibtorrent::ResumeDataFlags::ONLY_IF_MODIFIED
 TorrentHandle#QUERY_ACCURATE_DOWNLOAD_COUNTERS	ported	rlibtorrent::StatusFlags::QUERY_ACCURATE_DOWNLOAD_COUNTERS
 TorrentHandle#QUERY_DISTRIBUTED_COPIES	ported	rlibtorrent::StatusFlags::QUERY_DISTRIBUTED_COPIES
 TorrentHandle#QUERY_LAST_SEEN_COMPLETE	ported	rlibtorrent::StatusFlags::QUERY_LAST_SEEN_COMPLETE

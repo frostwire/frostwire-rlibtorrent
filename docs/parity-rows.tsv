@@ -856,7 +856,7 @@ wrapper.TorrentHandle.ALERT_WHEN_AVAILABLE	class	member	ported	rlibtorrent::Torr
 wrapper.TorrentHandle.FLUSH_DISK_CACHE	class	member	ported	rlibtorrent::ResumeDataFlags::FLUSH_DISK_CACHE
 wrapper.TorrentHandle.HIGH_PRIORITY	class	member	ported	rlibtorrent::REANNOUNCE_HIGH_PRIORITY
 wrapper.TorrentHandle.IGNORE_MIN_INTERVAL	class	member	ported	rlibtorrent::REANNOUNCE_IGNORE_MIN_INTERVAL
-wrapper.TorrentHandle.ONLY_IF_MODIFIED	class	member	ported	rlibtorrent::ResumeDataFlags::IF_COUNTERS_CHANGED
+wrapper.TorrentHandle.ONLY_IF_MODIFIED	class	member	ported	rlibtorrent::ResumeDataFlags::ONLY_IF_MODIFIED
 wrapper.TorrentHandle.OVERWRITE_EXISTING	class	member	ported	TorrentHandle::add_piece(.., overwrite: bool)
 wrapper.TorrentHandle.PIECE_GRANULARITY	class	member	ported	TorrentHandle::file_progress(piece_granularity: bool)
 wrapper.TorrentHandle.QUERY_ACCURATE_DOWNLOAD_COUNTERS	class	member	ported	rlibtorrent::StatusFlags::QUERY_ACCURATE_DOWNLOAD_COUNTERS

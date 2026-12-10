@@ -402,9 +402,30 @@ flag_type! {
         FLUSH_DISK_CACHE = 0,
         /// Include the info dictionary (metadata) in the resume data.
         SAVE_INFO_DICT = 1,
-        /// Only save when something changed since the last save.
+        /// Only save when any counters (upload/download, active time, scrape) changed since the last save.
         IF_COUNTERS_CHANGED = 3,
+        /// Only save when blocks were downloaded or verified since the last save.
+        IF_DOWNLOAD_PROGRESS = 4,
+        /// Only save when configuration options (priorities, rate limits, flags, rename, move) changed.
+        IF_CONFIG_CHANGED = 5,
+        /// Only save when torrent state (paused, upload mode, super-seeding, seed mode) changed.
+        IF_STATE_CHANGED = 6,
+        /// Only save when metadata (trackers, web seeds, magnet metadata) changed.
+        IF_METADATA_CHANGED = 7,
     }
+}
+
+impl ResumeDataFlags {
+    /// Save resume data only if anything meaningful has changed since the last save
+    /// (`IF_COUNTERS_CHANGED | IF_DOWNLOAD_PROGRESS | IF_CONFIG_CHANGED | IF_STATE_CHANGED | IF_METADATA_CHANGED`,
+    /// jlibtorrent `TorrentHandle.ONLY_IF_MODIFIED`).
+    pub const ONLY_IF_MODIFIED: ResumeDataFlags = ResumeDataFlags(
+        Self::IF_COUNTERS_CHANGED.0
+            | Self::IF_DOWNLOAD_PROGRESS.0
+            | Self::IF_CONFIG_CHANGED.0
+            | Self::IF_STATE_CHANGED.0
+            | Self::IF_METADATA_CHANGED.0,
+    );
 }
 
 flag_type! {
