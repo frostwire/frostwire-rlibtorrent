@@ -373,7 +373,9 @@ impl SessionManager {
     }
 
     /// Resolves a magnet link to the bytes of its `.torrent` file by joining the swarm in upload-only,
-    /// paused-for-data mode, then removes the torrent again. Fails with [`Error::Libtorrent`] on timeout.
+    /// paused-for-data mode, then removes the temporary torrent again. If the torrent is already present
+    /// in the session, its metadata is returned directly (or awaited without removing the existing
+    /// torrent). Fails with [`Error::Libtorrent`] on timeout.
     /// Peers can be supplied with `peers` (host, port), useful on a private network or in tests.
     pub fn fetch_magnet(
         &self,
@@ -382,18 +384,27 @@ impl SessionManager {
         peers: &[(String, u16)],
     ) -> Result<Vec<u8>> {
         let mut params = AddTorrentParams::from_magnet(uri)?;
+        let hash = params.info_hash();
+        if let Some(existing) = self.session.find_torrent(hash) {
+            if let Some(info) = existing.torrent_info()? {
+                return Ok(info.to_torrent_bytes());
+            }
+        }
         let tmp = std::env::temp_dir().join(format!("rlibtorrent-magnet-{}", std::process::id()));
         std::fs::create_dir_all(&tmp)?;
         params.set_save_path(&tmp.to_string_lossy())?;
         params.set_flags(TorrentFlags::UPLOAD_MODE | TorrentFlags::DUPLICATE_IS_ERROR);
-        let hash = params.info_hash();
         let (tx, rx) = mpsc::channel();
         let waiter: Arc<dyn AlertListener> = Arc::new(MetadataWaiter {
             hash,
             tx: Mutex::new(tx),
         });
         self.add_listener(Arc::clone(&waiter));
-        let handle = self.session.add_torrent(&params);
+        let (handle, added) = if let Some(existing) = self.session.find_torrent(hash) {
+            (Ok(existing), false)
+        } else {
+            (self.session.add_torrent(&params), true)
+        };
         let result = handle.and_then(|h| {
             for (host, port) in peers {
                 h.connect_peer(host, *port, 0, 0)?;
@@ -423,7 +434,9 @@ impl SessionManager {
                         }
                     }
                 };
-            let _ = self.session.remove_torrent(&h, RemoveFlags::NONE);
+            if added {
+                let _ = self.session.remove_torrent(&h, RemoveFlags::NONE);
+            }
             out
         });
         self.remove_listener(&waiter);
