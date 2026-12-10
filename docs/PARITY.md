@@ -14,16 +14,16 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 
 | scope | ported | n/a | todo | total | parity |
 |---|---:|---:|---:|---:|---:|
-| API | 1677 | 302 | 0 | 1979 | 100% |
+| API | 1678 | 301 | 0 | 1979 | 100% |
 | Tests | 276 | 93 | 0 | 369 | 100% |
-| **Combined** | **1953** | **395** | **0** | **2348** | **100%** |
+| **Combined** | **1954** | **394** | **0** | **2348** | **100%** |
 
 ## API parity
 
 | status | rows |
 |---|---|
-| ported | 1677 |
-| n/a | 302 |
+| ported | 1678 |
+| n/a | 301 |
 | todo | 0 |
 | total | 1979 |
 
@@ -91,7 +91,7 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `wrapper.Address.isValid(String)` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
 | `wrapper.Address.swig()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
 | `wrapper.Address.toString()` | class | n/a | Rust uses std::net::IpAddr and std::net::SocketAddr |
-| `wrapper.AlertListener` | interface | n/a | Java callback interface; Rust polls Session::pop_alerts (a listener layer is a later todo) |
+| `wrapper.AlertListener` | interface | ported | rlibtorrent::AlertListener |
 | `wrapper.AnnounceEndpoint` | class | ported | rlibtorrent::AnnounceEndpoint |
 | `wrapper.AnnounceEndpoint.AnnounceEndpoint(announce_endpoint)` | class | n/a | SWIG wrapper plumbing: Rust owns the native object directly |
 | `wrapper.AnnounceEndpoint.enabled()` | class | ported | rlibtorrent::AnnounceEndpoint::enabled |
@@ -888,8 +888,8 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `wrapper.TorrentHandle.HIGH_PRIORITY` | class | ported | rlibtorrent::REANNOUNCE_HIGH_PRIORITY |
 | `wrapper.TorrentHandle.IGNORE_MIN_INTERVAL` | class | ported | rlibtorrent::REANNOUNCE_IGNORE_MIN_INTERVAL |
 | `wrapper.TorrentHandle.ONLY_IF_MODIFIED` | class | ported | rlibtorrent::ResumeDataFlags::ONLY_IF_MODIFIED |
-| `wrapper.TorrentHandle.OVERWRITE_EXISTING` | class | ported | TorrentHandle::add_piece(.., overwrite: bool) |
-| `wrapper.TorrentHandle.PIECE_GRANULARITY` | class | ported | TorrentHandle::file_progress(piece_granularity: bool) |
+| `wrapper.TorrentHandle.OVERWRITE_EXISTING` | class | ported | rlibtorrent::TorrentHandle::add_piece (overwrite: bool) |
+| `wrapper.TorrentHandle.PIECE_GRANULARITY` | class | ported | rlibtorrent::TorrentHandle::file_progress (piece_granularity: bool) |
 | `wrapper.TorrentHandle.QUERY_ACCURATE_DOWNLOAD_COUNTERS` | class | ported | rlibtorrent::StatusFlags::QUERY_ACCURATE_DOWNLOAD_COUNTERS |
 | `wrapper.TorrentHandle.QUERY_DISTRIBUTED_COPIES` | class | ported | rlibtorrent::StatusFlags::QUERY_DISTRIBUTED_COPIES |
 | `wrapper.TorrentHandle.QUERY_LAST_SEEN_COMPLETE` | class | ported | rlibtorrent::StatusFlags::QUERY_LAST_SEEN_COMPLETE |
@@ -961,7 +961,7 @@ every named Rust item and Rust `#[test]` function exists and every `n/a` carries
 | `wrapper.TorrentHandle.replaceTrackers(List<AnnounceEntry>)` | class | ported | rlibtorrent::TorrentHandle::replace_trackers |
 | `wrapper.TorrentHandle.resetPieceDeadline(int)` | class | ported | rlibtorrent::TorrentHandle::reset_piece_deadline |
 | `wrapper.TorrentHandle.resume()` | class | ported | rlibtorrent::TorrentHandle::resume |
-| `wrapper.TorrentHandle.savePath()` | class | ported | TorrentHandle::status().save_path |
+| `wrapper.TorrentHandle.savePath()` | class | ported | rlibtorrent::TorrentHandle::status (TorrentStatus::save_path) |
 | `wrapper.TorrentHandle.saveResumeData()` | class | ported | rlibtorrent::TorrentHandle::save_resume_data |
 | `wrapper.TorrentHandle.saveResumeData(resume_data_flags_t)` | class | ported | rlibtorrent::TorrentHandle::save_resume_data |
 | `wrapper.TorrentHandle.scrapeTracker()` | class | ported | rlibtorrent::TorrentHandle::scrape_tracker |

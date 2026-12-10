@@ -26,29 +26,33 @@ struct RustIndex {
     alert_types: BTreeSet<String>,
     /// Alert field names from `docs/alert-fields.tsv`.
     alert_fields: BTreeSet<String>,
-    /// Full concatenated source (fallback for macro-generated items like `bitflags!`).
-    all_src: String,
 }
 
-fn read_rs_files(dir: &Path, out: &mut Vec<(String, String)>) {
+fn read_rs_files(base: &Path, dir: &Path, out: &mut Vec<(Vec<String>, String)>) {
     for entry in std::fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
         if path.is_dir() {
-            read_rs_files(&path, out);
+            read_rs_files(base, &path, out);
         } else if path.extension().is_some_and(|x| x == "rs") {
-            let mod_name = if path.file_stem().and_then(|s| s.to_str()) == Some("mod") {
-                path.parent()
-                    .and_then(|p| p.file_name())
-                    .and_then(|s| s.to_str())
-                    .unwrap_or("")
-                    .to_string()
-            } else {
-                path.file_stem()
-                    .and_then(|s| s.to_str())
-                    .unwrap_or("")
-                    .to_string()
-            };
-            out.push((mod_name, std::fs::read_to_string(&path).unwrap()));
+            let rel = path.strip_prefix(base).unwrap();
+            let mut mods = Vec::new();
+            let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("");
+            if stem != "mod" && stem != "lib" && !stem.is_empty() {
+                mods.push(stem.to_string());
+            }
+            if let Some(parent) = rel.parent() {
+                for comp in parent.components() {
+                    if let Some(name) = comp.as_os_str().to_str() {
+                        if !name.is_empty() && !mods.iter().any(|m| m == name) {
+                            mods.push(name.to_string());
+                        }
+                    }
+                }
+            }
+            if mods.is_empty() {
+                mods.push("lib".to_string());
+            }
+            out.push((mods, std::fs::read_to_string(&path).unwrap()));
         }
     }
 }
@@ -61,21 +65,18 @@ fn extract_ident(s: &str) -> String {
 
 fn build_rust_index() -> RustIndex {
     let mut files = Vec::new();
-    read_rs_files(
-        &Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
-        &mut files,
-    );
+    let src_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    read_rs_files(&src_root, &src_root, &mut files);
 
     let mut items = BTreeSet::new();
     let mut members: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut modules: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    let mut all_src = String::new();
 
-    for (mod_name, src) in &files {
-        all_src.push_str(src);
-        all_src.push('\n');
-        let mod_set = modules.entry(mod_name.clone()).or_default();
-        items.insert(mod_name.clone());
+    for (mod_names, src) in &files {
+        let mut local_items = BTreeSet::new();
+        for m in mod_names {
+            items.insert(m.clone());
+        }
 
         let lines: Vec<&str> = src.lines().collect();
         let mut i = 0;
@@ -87,7 +88,7 @@ fn build_rust_index() -> RustIndex {
                 let name = extract_ident(rest);
                 if !name.is_empty() {
                     items.insert(name.clone());
-                    mod_set.insert(name.clone());
+                    local_items.insert(name.clone());
                     if let Some(rhs) = rest.split('=').nth(1) {
                         let target = extract_ident(rhs.trim());
                         if !target.is_empty() && target != name {
@@ -109,7 +110,7 @@ fn build_rust_index() -> RustIndex {
                         let name = extract_ident(mt);
                         if name.chars().next().is_some_and(|c| c.is_ascii_uppercase()) {
                             items.insert(name.clone());
-                            mod_set.insert(name.clone());
+                            local_items.insert(name.clone());
                             if let Some(template_members) = members.get("$name").cloned() {
                                 members.entry(name).or_default().extend(template_members);
                             }
@@ -123,6 +124,7 @@ fn build_rust_index() -> RustIndex {
                 let block = collect_brace_block(&lines, &mut i);
                 index_impl_or_trait_members(
                     &block,
+                    false,
                     members.entry("$name".to_string()).or_default(),
                 );
             }
@@ -139,10 +141,14 @@ fn build_rust_index() -> RustIndex {
                     let name = extract_ident(rest);
                     if !name.is_empty() {
                         items.insert(name.clone());
-                        mod_set.insert(name.clone());
+                        local_items.insert(name.clone());
                         if kw == "pub trait " {
                             let block = collect_brace_block(&lines, &mut i);
-                            index_impl_or_trait_members(&block, members.entry(name).or_default());
+                            index_impl_or_trait_members(
+                                &block,
+                                true,
+                                members.entry(name).or_default(),
+                            );
                         }
                     }
                 }
@@ -153,7 +159,7 @@ fn build_rust_index() -> RustIndex {
                 let name = extract_ident(rest);
                 if !name.is_empty() {
                     items.insert(name.clone());
-                    mod_set.insert(name.clone());
+                    local_items.insert(name.clone());
                     if lines[i].contains('{') {
                         let block = collect_brace_block(&lines, &mut i);
                         let entry = members.entry(name).or_default();
@@ -175,7 +181,7 @@ fn build_rust_index() -> RustIndex {
                 let name = extract_ident(rest);
                 if !name.is_empty() {
                     items.insert(name.clone());
-                    mod_set.insert(name.clone());
+                    local_items.insert(name.clone());
                     let block = collect_brace_block(&lines, &mut i);
                     let entry = members.entry(name).or_default();
                     for b in block.lines() {
@@ -194,20 +200,55 @@ fn build_rust_index() -> RustIndex {
             }
 
             // `impl Foo { ... }` or `impl<...> Foo<...> { ... }`
-            if trimmed.starts_with("impl") && !trimmed.contains(" for ") && trimmed.contains('{') {
-                if let Some(owner) = parse_impl_owner(trimmed) {
+            if trimmed.starts_with("impl") && trimmed.contains('{') {
+                if let Some((_trait_part, after_for)) = trimmed.split_once(" for ") {
+                    let owner = extract_ident(after_for.trim());
+                    if !owner.is_empty() {
+                        let block = collect_brace_block(&lines, &mut i);
+                        index_impl_or_trait_members(
+                            &block,
+                            true,
+                            members.entry(owner).or_default(),
+                        );
+                    }
+                } else if let Some(owner) = parse_impl_owner(trimmed) {
                     let block = collect_brace_block(&lines, &mut i);
-                    index_impl_or_trait_members(&block, members.entry(owner).or_default());
+                    index_impl_or_trait_members(&block, false, members.entry(owner).or_default());
                 }
             }
 
-            // `bitflags! { ... pub struct Foo ... const BAR = ... }`
-            if trimmed.starts_with("define_flags!(") || trimmed.starts_with("bitflags!") {
+            // `flag_type! { ... Name(u64) { CONST = 0, ... } }`
+            if trimmed.starts_with("flag_type!") && trimmed.contains('{') {
                 let block = collect_brace_block(&lines, &mut i);
-                index_flag_macro(&block, &mut items, mod_set, &mut members);
+                index_flag_macro(&block, &mut items, &mut local_items, &mut members);
+            }
+
+            // `metric_names! { CONST = "name", ... }`
+            if trimmed.starts_with("metric_names!") && trimmed.contains('{') {
+                let block = collect_brace_block(&lines, &mut i);
+                for ml in block.lines() {
+                    let mt = ml.trim();
+                    if !mt.starts_with("//")
+                        && mt.contains(" = ")
+                        && mt.chars().next().is_some_and(|c| c.is_ascii_uppercase())
+                    {
+                        let cname = extract_ident(mt);
+                        if !cname.is_empty() {
+                            items.insert(cname.clone());
+                            local_items.insert(cname);
+                        }
+                    }
+                }
             }
 
             i += 1;
+        }
+
+        for m in mod_names {
+            modules
+                .entry(m.clone())
+                .or_default()
+                .extend(local_items.iter().cloned());
         }
     }
 
@@ -275,7 +316,6 @@ fn build_rust_index() -> RustIndex {
         settings,
         alert_types,
         alert_fields,
-        all_src,
     }
 }
 
@@ -333,16 +373,22 @@ fn parse_impl_owner(header: &str) -> Option<String> {
     }
 }
 
-fn index_impl_or_trait_members(block: &str, out: &mut BTreeSet<String>) {
-    for line in block.lines() {
-        let t = line.trim();
-        for kw in [
+fn index_impl_or_trait_members(block: &str, is_trait: bool, out: &mut BTreeSet<String>) {
+    let kws: &[&str] = if is_trait {
+        &[
+            "fn ",
+            "const ",
             "pub const fn ",
             "pub unsafe fn ",
             "pub fn ",
             "pub const ",
-            "fn ",
-        ] {
+        ]
+    } else {
+        &["pub const fn ", "pub unsafe fn ", "pub fn ", "pub const "]
+    };
+    for line in block.lines() {
+        let t = line.trim();
+        for kw in kws {
             if let Some(rest) = t.strip_prefix(kw) {
                 let name = extract_ident(rest);
                 if !name.is_empty() {
@@ -363,21 +409,27 @@ fn index_flag_macro(
     let mut current: Option<String> = None;
     for line in block.lines() {
         let t = line.trim();
-        if let Some(rest) = t.strip_prefix("pub struct ") {
-            let name = extract_ident(rest);
+        if t.starts_with("//") || t.starts_with('#') || t.is_empty() || t.starts_with("flag_type!")
+        {
+            continue;
+        }
+        if current.is_none()
+            && t.chars().next().is_some_and(|c| c.is_ascii_uppercase())
+            && t.contains('(')
+            && t.contains('{')
+        {
+            let name = extract_ident(t);
             if !name.is_empty() {
                 items.insert(name.clone());
                 mod_set.insert(name.clone());
+                let set = members.entry(name.clone()).or_default();
+                set.insert("NONE".to_string());
+                set.insert("bits".to_string());
+                set.insert("contains".to_string());
                 current = Some(name);
             }
         } else if let Some(owner) = &current {
-            if let Some(rest) = t.strip_prefix("const ") {
-                let cname = extract_ident(rest);
-                if !cname.is_empty() {
-                    members.entry(owner.clone()).or_default().insert(cname);
-                }
-            } else if t.contains(" = ") && t.chars().next().is_some_and(|c| c.is_ascii_uppercase())
-            {
+            if t.contains(" = ") && t.chars().next().is_some_and(|c| c.is_ascii_uppercase()) {
                 let cname = extract_ident(t);
                 if !cname.is_empty() {
                     members.entry(owner.clone()).or_default().insert(cname);
@@ -481,9 +533,14 @@ fn test_ported_rows_name_rust_items_that_exist() {
 
         let tokens: Vec<&str> = r.detail.split(" / ").map(str::trim).collect();
         let mut owner: Option<String> = None;
+        let mut verified_refs = 0usize;
         for t in tokens {
             if let Some(rest) = t.strip_prefix("rlibtorrent::") {
-                let parts: Vec<String> = rest
+                let path_head = rest
+                    .split(|c: char| c.is_whitespace() || c == '(' || c == ',')
+                    .next()
+                    .unwrap_or("");
+                let parts: Vec<String> = path_head
                     .split("::")
                     .map(extract_ident)
                     .filter(|p| !p.is_empty())
@@ -492,12 +549,12 @@ fn test_ported_rows_name_rust_items_that_exist() {
                     1 => {
                         let name = &parts[0];
                         assert!(
-                            idx.items.contains(name)
-                                || idx.all_src.contains(&format!("    {name}(")),
+                            idx.items.contains(name),
                             "{}: no Rust item `{name}`",
                             r.java
                         );
                         owner = Some(name.clone());
+                        verified_refs += 1;
                     }
                     2 => {
                         let (a, b) = (&parts[0], &parts[1]);
@@ -507,27 +564,40 @@ fn test_ported_rows_name_rust_items_that_exist() {
                         } else {
                             a.clone()
                         });
+                        verified_refs += 1;
                     }
                     _ => {
                         let (ty, mem) = (&parts[parts.len() - 2], &parts[parts.len() - 1]);
                         check_owner_member(&idx, &r.java, ty, mem);
                         owner = Some(ty.clone());
+                        verified_refs += 1;
                     }
                 }
             } else if let Some(ref own) = owner {
                 if !t.is_empty() && t.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
                     check_owner_member(&idx, &r.java, own, t);
+                    verified_refs += 1;
                 }
             }
         }
+        assert!(
+            verified_refs > 0,
+            "{}: ported row must reference at least one `rlibtorrent::...` item (got `{}`)",
+            r.java,
+            r.detail
+        );
     }
 }
 
 fn check_owner_member(idx: &RustIndex, java: &str, owner: &str, member: &str) {
     let upper = member.to_uppercase();
+    // Settings group constant (e.g. settings::ints::DOWNLOAD_RATE_LIMIT)
+    if idx.settings.contains(&format!("{owner}::{upper}")) {
+        return;
+    }
     // Module::Item (e.g. enums::Operation, alert::ALERT_TYPES, ed25519::sign)
     if let Some(mod_items) = idx.modules.get(owner) {
-        if mod_items.contains(member) || mod_items.contains(&upper) || idx.items.contains(member) {
+        if mod_items.contains(member) || mod_items.contains(&upper) {
             return;
         }
     }
@@ -537,13 +607,7 @@ fn check_owner_member(idx: &RustIndex, java: &str, owner: &str, member: &str) {
             return;
         }
     }
-    // Fallback for re-exported bitflags/const macros in the same crate
-    assert!(
-        idx.all_src.contains(&format!("const {upper}"))
-            || idx.all_src.contains(&format!("{upper} = "))
-            || idx.all_src.contains(&format!("fn {member}")),
-        "{java}: no Rust member `{owner}::{member}`"
-    );
+    panic!("{java}: no public Rust member `{owner}::{member}`");
 }
 
 #[test]
@@ -622,26 +686,35 @@ fn collect_rust_test_fns() -> BTreeMap<String, BTreeSet<String>> {
                     let src = std::fs::read_to_string(&p).unwrap();
                     let lines: Vec<&str> = src.lines().collect();
                     let mut saw_test_attr = false;
+                    let mut saw_ignore_attr = false;
                     let set = map.entry(key).or_default();
                     for line in &lines {
                         let t = line.trim();
                         if t == "#[test]" || t.starts_with("#[test]") {
                             saw_test_attr = true;
+                            saw_ignore_attr = false;
                             continue;
                         }
                         if saw_test_attr {
+                            if t.starts_with("#[ignore") {
+                                saw_ignore_attr = true;
+                                continue;
+                            }
                             if t.starts_with("#[") || t.is_empty() || t.starts_with("//") {
                                 continue;
                             }
-                            if let Some(rest) =
-                                t.strip_prefix("fn ").or_else(|| t.strip_prefix("pub fn "))
-                            {
-                                let name = extract_ident(rest);
-                                if !name.is_empty() {
-                                    set.insert(name);
+                            if !saw_ignore_attr {
+                                if let Some(rest) =
+                                    t.strip_prefix("fn ").or_else(|| t.strip_prefix("pub fn "))
+                                {
+                                    let name = extract_ident(rest);
+                                    if !name.is_empty() {
+                                        set.insert(name);
+                                    }
                                 }
                             }
                             saw_test_attr = false;
+                            saw_ignore_attr = false;
                         }
                     }
                 }
@@ -739,12 +812,22 @@ fn test_readme_parity_badge_and_report_match_ledger() {
 
 #[test]
 fn test_parity_is_100_percent() {
-    let api_todos: Vec<String> = rows()
+    let api_rows = rows();
+    let test_rows = test_rows();
+    assert!(
+        !api_rows.is_empty(),
+        "docs/parity-rows.tsv must not be empty"
+    );
+    assert!(
+        !test_rows.is_empty(),
+        "docs/parity-tests.tsv must not be empty"
+    );
+    let api_todos: Vec<String> = api_rows
         .into_iter()
         .filter(|r| r.status == "todo")
         .map(|r| r.java)
         .collect();
-    let test_todos: Vec<String> = test_rows()
+    let test_todos: Vec<String> = test_rows
         .into_iter()
         .filter(|r| r.status == "todo")
         .map(|r| r.java)

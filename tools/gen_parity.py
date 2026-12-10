@@ -203,11 +203,10 @@ def reapply_test_status(rows):
     """Re-apply tools/parity_tests_status.tsv onto committed docs/parity-tests.tsv."""
     exact, wild = load_status(TEST_STATUS_FILE)
     fixed = []
-    for key, rel, status, detail in rows:
+    for key, rel, _status, _detail in rows:
         cls = key.split("#", 1)[0]
         st = lookup(key, cls, exact, wild)
-        if st is not None:
-            status, detail = st
+        status, detail = st if st is not None else ("todo", "")
         fixed.append((key, rel, status, detail))
     return fixed
 
@@ -536,8 +535,9 @@ def alert_status(tname, member, fields):
     if base in ALERT_COMMON:
         return ("ported", ALERT_COMMON[base])
     cand = snake(base[3:] if base.startswith("get") and len(base) > 3 else base)
+    cls_fields = fields.get(cls, {})
     for c in (cand, cand + "_message"):
-        kind = fields[cls].get(c)
+        kind = cls_fields.get(c)
         if kind and kind != "unsupported":
             return ("ported", 'rlibtorrent::Alert::field_int / field_str (member "%s")' % c)
     return None
@@ -822,6 +822,12 @@ def main():
             )
             return 1
         if a.require_100:
+            if not rows or not test_rows:
+                print(
+                    "parity ledger is empty: %d API rows, %d test rows" % (len(rows), len(test_rows)),
+                    file=sys.stderr,
+                )
+                return 1
             api_todos = [r[0] for r in rows if r[3] == "todo"]
             test_todos = [r[0] for r in test_rows if r[2] == "todo"]
             if api_todos or test_todos:

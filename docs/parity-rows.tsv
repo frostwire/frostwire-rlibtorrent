@@ -60,7 +60,7 @@ wrapper.Address.isV6()	class	member	n/a	Rust uses std::net::IpAddr and std::net:
 wrapper.Address.isValid(String)	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.Address.swig()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
 wrapper.Address.toString()	class	member	n/a	Rust uses std::net::IpAddr and std::net::SocketAddr
-wrapper.AlertListener	interface	type	n/a	Java callback interface; Rust polls Session::pop_alerts (a listener layer is a later todo)
+wrapper.AlertListener	interface	type	ported	rlibtorrent::AlertListener
 wrapper.AnnounceEndpoint	class	type	ported	rlibtorrent::AnnounceEndpoint
 wrapper.AnnounceEndpoint.AnnounceEndpoint(announce_endpoint)	class	member	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 wrapper.AnnounceEndpoint.enabled()	class	member	ported	rlibtorrent::AnnounceEndpoint::enabled
@@ -857,8 +857,8 @@ wrapper.TorrentHandle.FLUSH_DISK_CACHE	class	member	ported	rlibtorrent::ResumeDa
 wrapper.TorrentHandle.HIGH_PRIORITY	class	member	ported	rlibtorrent::REANNOUNCE_HIGH_PRIORITY
 wrapper.TorrentHandle.IGNORE_MIN_INTERVAL	class	member	ported	rlibtorrent::REANNOUNCE_IGNORE_MIN_INTERVAL
 wrapper.TorrentHandle.ONLY_IF_MODIFIED	class	member	ported	rlibtorrent::ResumeDataFlags::ONLY_IF_MODIFIED
-wrapper.TorrentHandle.OVERWRITE_EXISTING	class	member	ported	TorrentHandle::add_piece(.., overwrite: bool)
-wrapper.TorrentHandle.PIECE_GRANULARITY	class	member	ported	TorrentHandle::file_progress(piece_granularity: bool)
+wrapper.TorrentHandle.OVERWRITE_EXISTING	class	member	ported	rlibtorrent::TorrentHandle::add_piece (overwrite: bool)
+wrapper.TorrentHandle.PIECE_GRANULARITY	class	member	ported	rlibtorrent::TorrentHandle::file_progress (piece_granularity: bool)
 wrapper.TorrentHandle.QUERY_ACCURATE_DOWNLOAD_COUNTERS	class	member	ported	rlibtorrent::StatusFlags::QUERY_ACCURATE_DOWNLOAD_COUNTERS
 wrapper.TorrentHandle.QUERY_DISTRIBUTED_COPIES	class	member	ported	rlibtorrent::StatusFlags::QUERY_DISTRIBUTED_COPIES
 wrapper.TorrentHandle.QUERY_LAST_SEEN_COMPLETE	class	member	ported	rlibtorrent::StatusFlags::QUERY_LAST_SEEN_COMPLETE
@@ -930,7 +930,7 @@ wrapper.TorrentHandle.renameFile(int,String)	class	member	ported	rlibtorrent::To
 wrapper.TorrentHandle.replaceTrackers(List<AnnounceEntry>)	class	member	ported	rlibtorrent::TorrentHandle::replace_trackers
 wrapper.TorrentHandle.resetPieceDeadline(int)	class	member	ported	rlibtorrent::TorrentHandle::reset_piece_deadline
 wrapper.TorrentHandle.resume()	class	member	ported	rlibtorrent::TorrentHandle::resume
-wrapper.TorrentHandle.savePath()	class	member	ported	TorrentHandle::status().save_path
+wrapper.TorrentHandle.savePath()	class	member	ported	rlibtorrent::TorrentHandle::status (TorrentStatus::save_path)
 wrapper.TorrentHandle.saveResumeData()	class	member	ported	rlibtorrent::TorrentHandle::save_resume_data
 wrapper.TorrentHandle.saveResumeData(resume_data_flags_t)	class	member	ported	rlibtorrent::TorrentHandle::save_resume_data
 wrapper.TorrentHandle.scrapeTracker()	class	member	ported	rlibtorrent::TorrentHandle::scrape_tracker

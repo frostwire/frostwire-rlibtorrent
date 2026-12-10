@@ -38,7 +38,7 @@ TorrentHandle#status	ported	rlibtorrent::TorrentHandle::status
 TorrentHandle#torrentFile	ported	rlibtorrent::TorrentHandle::torrent_info
 TorrentHandle#trackers	ported	rlibtorrent::TorrentHandle::trackers
 TorrentHandle#name	ported	rlibtorrent::TorrentHandle::status().name
-TorrentHandle#savePath	ported	TorrentHandle::status().save_path
+TorrentHandle#savePath	ported	rlibtorrent::TorrentHandle::status (TorrentStatus::save_path)
 TorrentHandle#FLUSH_DISK_CACHE	ported	rlibtorrent::ResumeDataFlags::FLUSH_DISK_CACHE
 TorrentHandle#SAVE_INFO_DICT	ported	rlibtorrent::ResumeDataFlags::SAVE_INFO_DICT
 TorrentHandle#ONLY_IF_MODIFIED	ported	rlibtorrent::ResumeDataFlags::ONLY_IF_MODIFIED
@@ -50,8 +50,8 @@ TorrentHandle#QUERY_PIECES	ported	rlibtorrent::StatusFlags::QUERY_PIECES
 TorrentHandle#QUERY_SAVE_PATH	ported	rlibtorrent::StatusFlags::QUERY_SAVE_PATH
 TorrentHandle#QUERY_TORRENT_FILE	ported	rlibtorrent::StatusFlags::QUERY_TORRENT_FILE
 TorrentHandle#QUERY_VERIFIED_PIECES	ported	rlibtorrent::StatusFlags::QUERY_VERIFIED_PIECES
-TorrentHandle#OVERWRITE_EXISTING	ported	TorrentHandle::add_piece(.., overwrite: bool)
-TorrentHandle#PIECE_GRANULARITY	ported	TorrentHandle::file_progress(piece_granularity: bool)
+TorrentHandle#OVERWRITE_EXISTING	ported	rlibtorrent::TorrentHandle::add_piece (overwrite: bool)
+TorrentHandle#PIECE_GRANULARITY	ported	rlibtorrent::TorrentHandle::file_progress (piece_granularity: bool)
 TorrentHandle#swig	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 TorrentHandle#TorrentHandle	n/a	SWIG wrapper plumbing: Rust owns the native object directly
 TorrentStatus#activeDuration	ported	rlibtorrent::TorrentStatus::active_duration
@@ -263,7 +263,7 @@ LibTorrent#version	ported	rlibtorrent::libtorrent_version
 NativeLibraryLoader	n/a	libtorrent is statically linked; there is no JNI library to load
 Pair	n/a	Rust uses tuples
 Vectors	n/a	Rust uses Vec and slices
-AlertListener	n/a	Java callback interface; Rust polls Session::pop_alerts (a listener layer is a later todo)
+AlertListener	ported	rlibtorrent::AlertListener
 Ed25519#createSeed	ported	rlibtorrent::ed25519::create_seed
 Ed25519#createKeypair	ported	rlibtorrent::ed25519::create_keypair
 Ed25519#sign	ported	rlibtorrent::ed25519::sign
