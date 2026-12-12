@@ -32,6 +32,12 @@ prefix, the state machine that loses a message after
 exposes an API that outside callers drive in arbitrary order, gets fuzz
 targets. Every finding becomes an ordinary regression test.
 
+## rlibtorrent review checklist
+
+Start from the entry_decode harness. Exercise nested bencoded values, empty strings, embedded NUL bytes and integer boundaries. Compare accepted values after a round trip, retain the original bytes on disagreement and add a safe public API regression. Keep native library version and features with the reproducer.
+
+Record the smallest failing fixture, the command run, the observed result and any platform or feature left untested.
+
 ## Non-negotiables
 
 1. **Fuzz every trust boundary.** A function that takes bytes, strings, or
