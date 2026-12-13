@@ -76,12 +76,17 @@ fn test_file_storage_view_agrees_with_the_torrent() {
     );
     assert_eq!(fs.file_index_at_offset(-1), None);
     assert_eq!(fs.file_index_at_offset(fs.total_size()), None);
-    assert!(fs.file_path(first).unwrap().starts_with("data/"));
+    // libtorrent joins path elements with the native separator ('\\' on Windows).
+    let sep = std::path::MAIN_SEPARATOR;
+    assert!(fs
+        .file_path(first)
+        .unwrap()
+        .starts_with(&format!("data{sep}")));
     assert!(fs.file_name(first).unwrap().ends_with(".bin"));
     assert!(fs
         .file_absolute_path(first, "/save/")
         .unwrap()
-        .starts_with("/save/data/"));
+        .starts_with(&format!("/save/data{sep}")));
     assert!(fs.file_flags(fs.num_files() - 1).is_ok());
     assert!(fs.file_path(99).is_err());
     let pads = (0..fs.num_files())
