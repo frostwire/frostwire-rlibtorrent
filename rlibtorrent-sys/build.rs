@@ -8,6 +8,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "build_support.rs"]
+mod build_support;
+use build_support::{canonicalize, first_cache_value, link_dir_and_name};
+
 fn run(cmd: &mut Command) {
     let status = cmd.status().unwrap_or_else(|e| {
         panic!(
@@ -73,22 +77,6 @@ fn libtorrent_revision(dir: &Path) -> String {
         .unwrap_or_else(|| "unknown".to_string())
 }
 
-/// Reads `KEY:TYPE=value` out of CMakeCache.txt.
-fn cache_value(cache: &str, key: &str) -> Option<String> {
-    cache.lines().find_map(|l| {
-        l.strip_prefix(&format!("{key}:"))?
-            .split_once('=')
-            .map(|(_, v)| v.to_string())
-    })
-}
-
-fn link_dir_and_name(lib_path: &str) -> Option<(PathBuf, String)> {
-    let p = Path::new(lib_path);
-    let stem = p.file_stem()?.to_str()?;
-    let name = stem.strip_prefix("lib").unwrap_or(stem);
-    Some((p.parent()?.to_path_buf(), name.to_string()))
-}
-
 fn main() {
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let out = PathBuf::from(env::var("OUT_DIR").unwrap());
@@ -99,10 +87,12 @@ fn main() {
     let lt_dir = env::var("RLT_LIBTORRENT_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|_| manifest.join("libtorrent"));
-    let lt_dir = fs::canonicalize(&lt_dir).unwrap_or_else(|_| {
+    // Not fs::canonicalize: on Windows it returns a verbatim \\?\C:\ path that MSBuild cannot open (C1083).
+    let lt_dir = canonicalize(&lt_dir).unwrap_or_else(|_| {
         panic!("libtorrent sources not found at {lt_dir:?}: set RLT_LIBTORRENT_DIR to a libtorrent 2.1 checkout")
     });
     println!("cargo:rerun-if-changed=libtorrent/REVISION");
+    println!("cargo:rerun-if-changed=build_support.rs");
     if env::var("CARGO_FEATURE_WEBTORRENT").is_ok()
         && !lt_dir.join("deps/libdatachannel/CMakeLists.txt").exists()
     {
@@ -164,9 +154,13 @@ fn main() {
             }
             run(&mut conf);
             let jobs = env::var("NUM_JOBS").unwrap_or_else(|_| "4".into());
+            // --config matters to multi-config generators (Visual Studio, the default on Windows), which ignore
+            // CMAKE_BUILD_TYPE and would build Debug against the debug CRT; single-config generators ignore it.
             run(Command::new("cmake")
                 .arg("--build")
                 .arg(&build)
+                .arg("--config")
+                .arg("Release")
                 .arg("--target")
                 .arg("rlt")
                 .arg("-j")
@@ -176,15 +170,18 @@ fn main() {
     };
 
     let cache = fs::read_to_string(build.join("CMakeCache.txt")).unwrap_or_default();
-    println!("cargo:rustc-link-search=native={}", build.display());
-    println!(
-        "cargo:rustc-link-search=native={}",
-        build.join("libtorrent").display()
-    );
-    println!(
-        "cargo:rustc-link-search=native={}",
-        build.join("libtorrent/deps/try_signal").display()
-    );
+    // Single-config generators put the libraries in these directories; multi-config ones (Visual Studio) in a
+    // Release/ subdirectory of each.
+    for dir in ["", "libtorrent", "libtorrent/deps/try_signal"] {
+        let dir = build.join(dir);
+        println!("cargo:rustc-link-search=native={}", dir.display());
+        if dir.join("Release").is_dir() {
+            println!(
+                "cargo:rustc-link-search=native={}",
+                dir.join("Release").display()
+            );
+        }
+    }
     println!("cargo:rustc-link-lib=static=rlt");
     println!("cargo:rustc-link-lib=static=torrent-rasterbar");
     if build
@@ -194,8 +191,11 @@ fn main() {
         println!("cargo:rustc-link-lib=static=try_signal");
     }
 
-    for key in ["OPENSSL_SSL_LIBRARY", "OPENSSL_CRYPTO_LIBRARY"] {
-        if let Some((dir, name)) = cache_value(&cache, key)
+    for keys in [
+        ["OPENSSL_SSL_LIBRARY", "SSL_EAY_RELEASE"],
+        ["OPENSSL_CRYPTO_LIBRARY", "LIB_EAY_RELEASE"],
+    ] {
+        if let Some((dir, name)) = first_cache_value(&cache, &keys)
             .as_deref()
             .and_then(link_dir_and_name)
         {
@@ -210,7 +210,10 @@ fn main() {
             println!("cargo:rustc-link-lib=framework=CoreFoundation");
         }
         "windows" => {
-            for l in ["ws2_32", "iphlpapi", "crypt32", "bcrypt", "mswsock"] {
+            // advapi32 and user32: a static OpenSSL calls into them (event log, CryptoAPI, message boxes).
+            for l in [
+                "ws2_32", "iphlpapi", "crypt32", "bcrypt", "mswsock", "advapi32", "user32",
+            ] {
                 println!("cargo:rustc-link-lib={l}");
             }
         }

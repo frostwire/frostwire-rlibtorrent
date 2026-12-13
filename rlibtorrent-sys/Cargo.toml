@@ -15,7 +15,7 @@ documentation.workspace = true
 links = "rlt"
 build = "build.rs"
 # The package ships the bundled libtorrent subset (see tools/vendor_subset.sh) and the repo's license files.
-include = ["/src", "/native", "/libtorrent", "/build.rs", "/README.md", "/LICENSE.md", "/THIRD_PARTY.md"]
+include = ["/src", "/native", "/libtorrent", "/build.rs", "/build_support.rs", "/README.md", "/LICENSE.md", "/THIRD_PARTY.md"]
 
 [lib]
 # Rust code keeps writing rlibtorrent_sys::..., whatever the package is called on crates.io.
