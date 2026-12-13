@@ -65,8 +65,8 @@ Environment overrides: `RLT_LIBTORRENT_DIR` (use another checkout), `RLT_PREBUIL
 built tree, so developers and CI can cache the slow part), `BOOST_ROOT`, `OPENSSL_ROOT_DIR`.
 
 Platform plan: Linux x86_64 and arm64 and macOS arm64 are built in CI from the first commit. macOS x86_64 is
-the same job on an Intel runner. Windows (MSVC, static CRT) is planned: the CMake and link lines are
-written for it but it is not verified until a runner or machine has run it. Android/iOS are out of scope
+the same job on an Intel runner. Windows x86_64 (MSVC, dynamic CRT, Boost and OpenSSL from vcpkg's
+`x64-windows-static-md` triplet) is built and tested in CI. Android/iOS are out of scope
 for now. libtorrent builds take several minutes, so CI caches the CMake build directory keyed on the
 submodule revision and the shim sources.
 
@@ -136,6 +136,6 @@ the submodule and is reproduced in `THIRD_PARTY.md` when binaries or headers are
 - **Generated tables.** `ffi.rs` (from `rlt.h`), alert names and ids, alert fields and setting names are
   generated and checked by `make generate-check`; the parity ledger is generated from the Java sources.
 - **Not done yet.** WebTorrent (the `webtorrent` cargo feature builds only with the nested libdatachannel
-  submodule initialised and has not been exercised), custom plugins/extensions written in Rust, Windows and
+  submodule initialised and has not been exercised), custom plugins/extensions written in Rust,
   macOS x86_64 builds, an end-to-end I2P test (it needs an I2P router).
 
