@@ -27,7 +27,7 @@ rlibtorrent-sys = { package = "frostwire-rlibtorrent-sys", path = "../rlibtorren
 webtorrent = ["rlibtorrent-sys/webtorrent"]
 
 [dev-dependencies]
-criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
+criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
 
 [[bench]]
 name = "hot_paths"
