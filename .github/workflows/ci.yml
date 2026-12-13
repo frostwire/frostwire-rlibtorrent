@@ -33,7 +33,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: target
-          key: target-v2-linux-x86_64-${{ steps.lt.outputs.rev }}-${{ hashFiles('Cargo.lock', 'rlibtorrent-sys/build.rs', 'rlibtorrent-sys/native/**') }}
+          key: target-v2-linux-x86_64-${{ steps.lt.outputs.rev }}-${{ hashFiles('Cargo.lock', 'rlibtorrent-sys/build.rs', 'rlibtorrent-sys/build_support.rs', 'rlibtorrent-sys/native/**') }}
           restore-keys: |
             target-v2-linux-x86_64-${{ steps.lt.outputs.rev }}-
       - name: Gates
@@ -43,8 +43,8 @@ jobs:
       - name: Documentation coverage (rustdoc --show-coverage is unstable; the Makefile sets RUSTC_BOOTSTRAP=1 so stable runs it)
         run: make doc-coverage CARGO_FLAGS="$CARGO_FLAGS"
 
-  # The same build and tests on the other platforms we ship (macOS arm64, Linux arm64). macOS x86_64 and
-  # Windows are planned; see docs/BUILD.md.
+  # The same build and tests on the other platforms we ship (macOS arm64, Linux arm64). macOS x86_64 is
+  # planned; Windows has its own job below.
   test:
     strategy:
       fail-fast: false
@@ -74,8 +74,55 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: target
-          key: target-v2-${{ matrix.name }}-${{ steps.lt.outputs.rev }}-${{ hashFiles('Cargo.lock', 'rlibtorrent-sys/build.rs', 'rlibtorrent-sys/native/**') }}
+          key: target-v2-${{ matrix.name }}-${{ steps.lt.outputs.rev }}-${{ hashFiles('Cargo.lock', 'rlibtorrent-sys/build.rs', 'rlibtorrent-sys/build_support.rs', 'rlibtorrent-sys/native/**') }}
           restore-keys: |
             target-v2-${{ matrix.name }}-${{ steps.lt.outputs.rev }}-
       - name: Test
         run: make test CARGO_FLAGS="$CARGO_FLAGS"
+
+  # Windows x86_64 (MSVC, Visual Studio generator). No make on the Windows image: the commands of `make test` and
+  # `make examples`, spelled out. Boost headers and OpenSSL come from vcpkg as static libraries built against the
+  # dynamic CRT (triplet x64-windows-static-md), which is how Rust's MSVC target links. Slow the first time (vcpkg
+  # builds OpenSSL, CMake builds libtorrent); both are cached.
+  test-windows:
+    runs-on: windows-2025
+    env:
+      VCPKG_TRIPLET: x64-windows-static-md
+      VCPKG_PACKAGES: boost-asio boost-crc boost-multi-index boost-optional boost-system boost-variant boost-pool boost-logic boost-multiprecision boost-ptr-container boost-json openssl
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch libtorrent (and its try_signal dependency)
+        run: |
+          git submodule update --init vendor/libtorrent
+          git -C vendor/libtorrent submodule update --init deps/try_signal
+      - name: vcpkg cache key
+        id: vcpkg
+        run: echo "key=vcpkg-v1-${{ runner.os }}-${ImageVersion}-${VCPKG_TRIPLET}-$(echo "$VCPKG_PACKAGES" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: C:/vcpkg/installed
+          key: ${{ steps.vcpkg.outputs.key }}
+      - name: Boost and OpenSSL (vcpkg)
+        run: |
+          "$VCPKG_INSTALLATION_ROOT/vcpkg" install --triplet "$VCPKG_TRIPLET" $VCPKG_PACKAGES
+          root="$VCPKG_INSTALLATION_ROOT/installed/$VCPKG_TRIPLET"
+          echo "CMAKE_PREFIX_PATH=$root" >> "$GITHUB_ENV"
+          echo "BOOST_ROOT=$root" >> "$GITHUB_ENV"
+          echo "OPENSSL_ROOT_DIR=$root" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cache key (libtorrent revision)
+        id: lt
+        run: echo "rev=$(git rev-parse HEAD:vendor/libtorrent)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: target
+          key: target-v2-windows-x86_64-${{ steps.lt.outputs.rev }}-${{ hashFiles('Cargo.lock', 'rlibtorrent-sys/build.rs', 'rlibtorrent-sys/build_support.rs', 'rlibtorrent-sys/native/**') }}
+          restore-keys: |
+            target-v2-windows-x86_64-${{ steps.lt.outputs.rev }}-
+      - name: Test
+        run: cargo test --workspace $CARGO_FLAGS
+      - name: Examples
+        run: cargo build --workspace --examples $CARGO_FLAGS
