@@ -26,7 +26,7 @@ revision as jlibtorrent) behind a small C ABI shim; the Rust API is safe, docume
   rlibtorrent type to the jlibtorrent class it mirrors.
 - Proven over loopback in tests (two sessions in one process, no internet).
 
-Version 0.2.0 matches jlibtorrent 2.1.3.2 (libtorrent `5a3b1433d`, per-torrent I2P control with `PeerNetworks`); see the [CHANGELOG](CHANGELOG.md).
+Version 0.2.1 matches jlibtorrent 2.1.3.2 (libtorrent `5a3b1433d`, per-torrent I2P control with `PeerNetworks`) and builds on Windows (MSVC); see the [CHANGELOG](CHANGELOG.md).
 
 ## JLibtorrent Parity
 

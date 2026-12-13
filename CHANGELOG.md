@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2026-12-13), Windows (MSVC) build fixed
 
 * Windows (MSVC) builds: `frostwire-rlibtorrent-sys` no longer hands CMake the verbatim `\\?\C:\...` path that
   `fs::canonicalize` returns on Windows, which made MSBuild fail to open every libtorrent source file (error C1083).

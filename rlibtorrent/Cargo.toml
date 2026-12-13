@@ -20,7 +20,7 @@ include = ["/src", "/benches", "/tests", "/examples", "/LICENSE.md", "/THIRD_PAR
 name = "rlibtorrent"
 
 [dependencies]
-rlibtorrent-sys = { package = "frostwire-rlibtorrent-sys", path = "../rlibtorrent-sys", version = "0.2.0" }
+rlibtorrent-sys = { package = "frostwire-rlibtorrent-sys", path = "../rlibtorrent-sys", version = "0.2.1" }
 
 [features]
 # WebTorrent support (WebRTC data channels); see docs/BUILD.md.
