@@ -123,6 +123,6 @@ jobs:
           restore-keys: |
             target-v2-windows-x86_64-${{ steps.lt.outputs.rev }}-
       - name: Test
-        run: cargo test --workspace $CARGO_FLAGS
+        run: cargo test --workspace --no-fail-fast $CARGO_FLAGS
       - name: Examples
         run: cargo build --workspace --examples $CARGO_FLAGS
