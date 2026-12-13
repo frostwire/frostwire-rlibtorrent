@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+* Windows (MSVC) builds: `frostwire-rlibtorrent-sys` no longer hands CMake the verbatim `\\?\C:\...` path that
+  `fs::canonicalize` returns on Windows, which made MSBuild fail to open every libtorrent source file (error C1083).
+  The build script also builds the Release configuration under multi-config generators (Visual Studio), links
+  OpenSSL by its MSVC file name (`libssl.lib`, `libcrypto.lib`, from FindOpenSSL's `SSL_EAY_RELEASE` and
+  `LIB_EAY_RELEASE`) and links `advapi32` and `user32` for a static OpenSSL.
+* CI: a Windows x86_64 job (MSVC, Boost and OpenSSL from vcpkg, triplet `x64-windows-static-md`) builds and tests
+  the workspace and builds the examples, so the Windows build cannot break unnoticed again.
+
 ## 0.2.0 (2026-12-05), matches jlibtorrent 2.1.3.2
 
 Both packages (`frostwire-rlibtorrent-sys` and `frostwire-rlibtorrent`) move from 0.1.0 to 0.2.0: the new API is a
