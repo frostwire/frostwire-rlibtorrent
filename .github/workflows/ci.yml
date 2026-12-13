@@ -30,7 +30,7 @@ jobs:
       - name: Cache key (libtorrent revision)
         id: lt
         run: echo "rev=$(git rev-parse HEAD:vendor/libtorrent)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: target
           key: target-v2-linux-x86_64-${{ steps.lt.outputs.rev }}-${{ hashFiles('Cargo.lock', 'rlibtorrent-sys/build.rs', 'rlibtorrent-sys/build_support.rs', 'rlibtorrent-sys/native/**') }}
@@ -71,7 +71,7 @@ jobs:
       - name: Cache key (libtorrent revision)
         id: lt
         run: echo "rev=$(git rev-parse HEAD:vendor/libtorrent)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: target
           key: target-v2-${{ matrix.name }}-${{ steps.lt.outputs.rev }}-${{ hashFiles('Cargo.lock', 'rlibtorrent-sys/build.rs', 'rlibtorrent-sys/build_support.rs', 'rlibtorrent-sys/native/**') }}
@@ -101,7 +101,7 @@ jobs:
       - name: vcpkg cache key
         id: vcpkg
         run: echo "key=vcpkg-v1-${{ runner.os }}-${ImageVersion}-${VCPKG_TRIPLET}-$(echo "$VCPKG_PACKAGES" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: C:/vcpkg/installed
           key: ${{ steps.vcpkg.outputs.key }}
@@ -116,7 +116,7 @@ jobs:
       - name: Cache key (libtorrent revision)
         id: lt
         run: echo "rev=$(git rev-parse HEAD:vendor/libtorrent)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: target
           key: target-v2-windows-x86_64-${{ steps.lt.outputs.rev }}-${{ hashFiles('Cargo.lock', 'rlibtorrent-sys/build.rs', 'rlibtorrent-sys/build_support.rs', 'rlibtorrent-sys/native/**') }}
