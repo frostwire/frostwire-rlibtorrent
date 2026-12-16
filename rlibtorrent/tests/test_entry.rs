@@ -105,3 +105,39 @@ fn test_display_renders_nested_entries_readably() {
     );
     assert_eq!(nested.to_string(), "{\"a\": [{\"b\": 1}]}");
 }
+
+#[test]
+fn test_string_round_trip_preserves_embedded_nul() {
+    let encoded = Entry::string("a\0b").encode();
+    assert_eq!(encoded, b"3:a\0b");
+    assert_eq!(Entry::decode(&encoded).unwrap().as_str(), Some("a\0b"));
+}
+
+#[test]
+fn test_live_dictionary_and_list_edits_are_encoded() {
+    let mut e = Entry::decode(b"d1:ai1e1:b3:xyz1:cli2eee").unwrap();
+    let Entry::Dict(d) = &mut e else {
+        panic!("expected dictionary")
+    };
+    assert_eq!(
+        d.keys().map(Vec::as_slice).collect::<Vec<_>>(),
+        [b"a", b"b", b"c"]
+    );
+    assert_eq!(d.values().count(), 3);
+    assert!(d.values().any(|v| v == &Entry::Int(1)));
+    assert_eq!(d.remove(b"b".as_slice()), Some(Entry::string("xyz")));
+    for (key, value) in d {
+        if key == b"a" {
+            *value = Entry::Int(42);
+        } else if let Entry::List(items) = value {
+            items.push(Entry::string("abc"));
+            assert_eq!(items.remove(0), Entry::Int(2));
+        }
+    }
+    assert_eq!(e.encode(), b"d1:ai42e1:cl3:abcee");
+    let same = Entry::decode(&e.encode()).unwrap();
+    assert_eq!(e, same);
+    assert_eq!(e.as_dict(), same.as_dict());
+    assert_ne!(e, Entry::decode(b"d1:ai43e1:cl3:abcee").unwrap());
+    assert_ne!(Entry::Int(1), Entry::string("1"));
+}
