@@ -172,7 +172,7 @@ fn main() {
     let cache = fs::read_to_string(build.join("CMakeCache.txt")).unwrap_or_default();
     // Single-config generators put the libraries in these directories; multi-config ones (Visual Studio) in a
     // Release/ subdirectory of each.
-    for dir in ["", "libtorrent", "libtorrent/deps/try_signal"] {
+    let link_search = |dir: &str| {
         let dir = build.join(dir);
         println!("cargo:rustc-link-search=native={}", dir.display());
         if dir.join("Release").is_dir() {
@@ -181,6 +181,9 @@ fn main() {
                 dir.join("Release").display()
             );
         }
+    };
+    for dir in ["", "libtorrent", "libtorrent/deps/try_signal"] {
+        link_search(dir);
     }
     println!("cargo:rustc-link-lib=static=rlt");
     println!("cargo:rustc-link-lib=static=torrent-rasterbar");
@@ -189,6 +192,19 @@ fn main() {
         .exists()
     {
         println!("cargo:rustc-link-lib=static=try_signal");
+    }
+
+    // Cargo links the CMake archives directly, so it needs the public static
+    // dependencies that CMake would otherwise propagate from torrent-rasterbar.
+    if env::var_os("CARGO_FEATURE_WEBTORRENT").is_some() {
+        for (path, name) in [
+            ("", "datachannel-static"),
+            ("deps/libjuice", "juice-static"),
+            ("deps/usrsctp/usrsctplib", "usrsctp"),
+        ] {
+            link_search(&format!("libtorrent/deps/libdatachannel/{path}"));
+            println!("cargo:rustc-link-lib=static={name}");
+        }
     }
 
     for keys in [
