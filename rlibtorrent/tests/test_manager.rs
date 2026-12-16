@@ -183,6 +183,27 @@ fn test_stats_are_refreshed_by_the_dispatcher() {
 }
 
 #[test]
+fn test_sha256_basics_extremes_and_wrong_length() {
+    let hex = "00112233445566778899aabbccddeeff".repeat(2);
+    let hash = hex.parse::<Sha256Hash>().unwrap();
+    assert_eq!(hash.count_leading_zeroes(), 11);
+    assert_eq!(hash.to_hex(), hex);
+    assert_eq!(hash.to_string(), hex);
+    assert_eq!(Sha256Hash::from_slice(hash.as_bytes()), Some(hash));
+    let mut cleared = hash;
+    cleared.clear();
+    assert_eq!(cleared, Sha256Hash::min());
+    assert!(cleared.is_all_zeros());
+    assert_eq!(cleared.count_leading_zeroes(), 256);
+    assert!(cleared < hash && hash < Sha256Hash::max());
+    assert_eq!(Sha256Hash::max().to_hex(), "ff".repeat(32));
+    for n in [31, 33] {
+        assert_eq!(Sha256Hash::from_slice(&vec![1; n]), None);
+        assert!("11".repeat(n).parse::<Sha256Hash>().is_err());
+    }
+}
+
+#[test]
 fn test_sha_hash_types() {
     let h: Sha1Hash = "00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff".parse().unwrap();
     assert_eq!(h.count_leading_zeroes(), 8);
