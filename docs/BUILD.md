@@ -15,8 +15,12 @@ make test
 The submodule is only needed to refresh the bundled sources and for the generators (`git submodule update
 --init vendor/libtorrent`, then `git -C vendor/libtorrent submodule update --init deps/try_signal`); building
 needs no submodule. The WebTorrent nested submodule `vendor/libtorrent/deps/libdatachannel` is only needed for
-the `webtorrent` feature (off by default, not bundled in the crates.io package): build it with
-`RLT_LIBTORRENT_DIR=$PWD/vendor/libtorrent`.
+the `webtorrent` feature (off by default, not bundled in the crates.io package): exercise the loopback tracker tests with
+
+```sh
+git -C vendor/libtorrent submodule update --init --recursive deps/libdatachannel
+RLT_LIBTORRENT_DIR="$PWD/vendor/libtorrent" cargo test --locked --features webtorrent --test test_webtorrent
+```
 
 ## What the host must provide
 

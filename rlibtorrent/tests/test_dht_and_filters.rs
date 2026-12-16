@@ -224,7 +224,6 @@ fn test_i2p_settings_flag_and_peer_calls_do_not_need_a_router_to_be_accepted() {
     h.set_piece_deadline(0, 1000, false).ok();
     h.reset_piece_deadline(0).ok();
     h.clear_piece_deadlines().unwrap();
-    assert!(!rlibtorrent::has_webtorrent_support());
 }
 
 #[test]
