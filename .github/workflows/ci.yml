@@ -14,7 +14,7 @@ jobs:
   gates-linux:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Fetch libtorrent (and its try_signal dependency)
         run: |
           git submodule update --init vendor/libtorrent
@@ -37,7 +37,7 @@ jobs:
           restore-keys: |
             target-v2-linux-x86_64-${{ steps.lt.outputs.rev }}-
       - name: Check the complete jlibtorrent 2.1.3.3 inventory
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: frostwire/frostwire-jlibtorrent
           ref: ba956cbe5ce99b9c0e395554db03decf8dcfeca3
@@ -72,7 +72,7 @@ jobs:
             name: linux-arm64
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Fetch libtorrent (and its try_signal dependency)
         run: |
           git submodule update --init vendor/libtorrent
@@ -109,7 +109,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Fetch libtorrent (and its try_signal dependency)
         run: |
           git submodule update --init vendor/libtorrent
