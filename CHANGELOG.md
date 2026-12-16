@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* Fix the optional WebTorrent build by linking libdatachannel and its static dependencies.
+* Verify the test inventory against jlibtorrent 2.1.3.3 in CI and exercise WSS tracker announces on loopback,
+  settings defaults and chaining, session overrides, SHA-256 boundaries, and bencoded dictionary edits.
+
 ## 0.2.1 (2026-12-13), Windows (MSVC) build fixed
 
 * Windows (MSVC) builds: `frostwire-rlibtorrent-sys` no longer hands CMake the verbatim `\\?\C:\...` path that
