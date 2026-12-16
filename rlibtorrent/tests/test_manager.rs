@@ -31,6 +31,53 @@ impl AlertListener for Counter {
     }
 }
 
+/// One add-torrent alert must reach all remaining registrations without recursion.
+#[test]
+fn test_two_hundred_thousand_listeners() {
+    const N: usize = 200_000;
+    struct Recording {
+        index: usize,
+        count: Arc<AtomicUsize>,
+        delivered: std::sync::mpsc::Sender<usize>,
+    }
+    impl AlertListener for Recording {
+        fn alert(&self, alert: &Alert) {
+            if !matches!(alert.kind, AlertKind::AddTorrent { .. }) {
+                return;
+            }
+            let n = self.count.fetch_add(1, Ordering::Relaxed) + 1;
+            if self.index == N - 1 {
+                let _ = self.delivered.send(n);
+            }
+        }
+    }
+
+    let manager = SessionManager::start(&loopback_settings()).unwrap();
+    let (delivered, received) = std::sync::mpsc::channel();
+    let count = Arc::new(AtomicUsize::new(0));
+    let listener = |index| -> Arc<dyn AlertListener> {
+        Arc::new(Recording {
+            index,
+            count: Arc::clone(&count),
+            delivered: delivered.clone(),
+        })
+    };
+    let first = listener(0);
+    manager.add_listener(Arc::clone(&first));
+    for index in 1..N {
+        manager.add_listener(listener(index));
+    }
+    manager.remove_listener(&first);
+    let dir = TempDir::new("many-listeners");
+    let (seed_dir, torrent) = payload(&dir);
+    let params = AddTorrentParams::from_bytes(&torrent).unwrap();
+    manager.download(&params, &seed_dir).unwrap();
+    assert_eq!(
+        received.recv_timeout(Duration::from_secs(10)).unwrap(),
+        N - 1
+    );
+}
+
 fn payload(dir: &TempDir) -> (std::path::PathBuf, Vec<u8>) {
     let root = dir.path().join("seed").join("payload");
     std::fs::create_dir_all(&root).unwrap();
