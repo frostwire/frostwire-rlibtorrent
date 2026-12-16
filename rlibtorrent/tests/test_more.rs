@@ -268,6 +268,8 @@ fn test_dht_list_alerts_over_a_two_node_network() {
     let mk = || {
         let mut p = loopback_settings();
         p.set_bool(settings::bools::ENABLE_DHT, true).unwrap();
+        p.set_str(settings::strings::DHT_BOOTSTRAP_NODES, "")
+            .unwrap();
         p.set_bool(settings::bools::DHT_RESTRICT_ROUTING_IPS, false)
             .unwrap();
         p.set_bool(settings::bools::DHT_RESTRICT_SEARCH_IPS, false)
@@ -276,15 +278,49 @@ fn test_dht_list_alerts_over_a_two_node_network() {
             .unwrap();
         let s = Session::new(&p).unwrap();
         let deadline = std::time::Instant::now() + Duration::from_secs(10);
-        while s.listen_port() == 0 && std::time::Instant::now() < deadline {
+        while (s.listen_port() == 0 || !s.is_dht_running()) && std::time::Instant::now() < deadline
+        {
             std::thread::sleep(Duration::from_millis(20));
         }
+        assert_ne!(s.listen_port(), 0, "session did not bind");
+        assert!(s.is_dht_running(), "DHT did not start");
         s
     };
     let (a, b) = (mk(), mk());
     a.add_dht_node("127.0.0.1", b.listen_port()).unwrap();
     b.add_dht_node("127.0.0.1", a.listen_port()).unwrap();
-    std::thread::sleep(Duration::from_secs(2));
+    // A one-shot announce before the routing table is populated may reach nobody.
+    for (session, port) in [(&a, b.listen_port()), (&b, a.listen_port())] {
+        // libtorrent selects a local routing table by its exact node ID. Each
+        // saved node-id starts with the 20-byte ID followed by the bind address.
+        let state = session.save_state_entry().unwrap();
+        let record = state
+            .get("dht state")
+            .unwrap()
+            .get("node-id")
+            .unwrap()
+            .as_list()
+            .unwrap()[0]
+            .as_bytes()
+            .unwrap();
+        let id = record[..20].try_into().unwrap();
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        loop {
+            session.dht_live_nodes(id).unwrap();
+            let (ready, _) = wait_for_alert(session, Duration::from_millis(250), |alert| {
+                matches!(&alert.kind, AlertKind::DhtLiveNodes { nodes }
+                    if !nodes.is_empty() && nodes.iter().all(|node|
+                        node.ip == "127.0.0.1" && node.port == port && node.id.len() == 40))
+            });
+            if ready {
+                break;
+            }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "no live DHT node on port {port}"
+            );
+        }
+    }
     // b announces a hash (a lookup, then announce_peer with the token the node handed out); the
     // announce is stored on the other node, so the announcer asks the network for peers. On a slow
     // runner the announce can take a while to land, so ask again until peers show up.
@@ -304,15 +340,8 @@ fn test_dht_list_alerts_over_a_two_node_network() {
         }
     }
     let peers = peers_seen.expect("no get_peers reply");
+    assert!(peers.iter().any(|(_, port)| *port == 4242));
     assert!(peers.iter().all(|(ip, port)| !ip.is_empty() && *port > 0));
-    a.dht_live_nodes(&[1; 20]).unwrap();
-    let (got, alerts) = wait_for_alert(&a, Duration::from_secs(20), |al| {
-        matches!(al.kind, AlertKind::DhtLiveNodes { .. })
-    });
-    assert!(got);
-    if let AlertKind::DhtLiveNodes { nodes } = &alerts.last().unwrap().kind {
-        assert!(nodes.iter().all(|n| n.id.len() == 40 && n.port > 0));
-    }
 }
 
 #[test]
