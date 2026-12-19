@@ -3,8 +3,8 @@
 # rlibtorrent
 
 [![docs](https://docs.frostwire.com/badges/rlibtorrent.svg)](https://docs.frostwire.com/rlibtorrent/coverage/)
-[![ci](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/ci.yml)
-[![audit](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/audit.yml/badge.svg?branch=main)](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/audit.yml) <!-- PARITY-BADGE:START -->[![JLibtorrent parity 100%](https://img.shields.io/badge/JLibtorrent_parity-100%25-brightgreen)](docs/PARITY.md)<!-- PARITY-BADGE:END -->
+[![ci](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/ci.yml)
+[![audit](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/audit.yml/badge.svg?branch=master)](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/audit.yml) <!-- PARITY-BADGE:START -->[![JLibtorrent parity 100%](https://img.shields.io/badge/JLibtorrent_parity-100%25-brightgreen)](docs/PARITY.md)<!-- PARITY-BADGE:END -->
 
 A Rust port of [jlibtorrent](https://github.com/frostwire/frostwire-jlibtorrent): the same
 BitTorrent engine API that FrostWire is built on, for Rust programs. The port aims at full

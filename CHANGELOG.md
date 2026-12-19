@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* Keep CI, dependency audits and fuzz checks running on the renamed master branch.
 * Fix the optional WebTorrent build by linking libdatachannel and its static dependencies.
 * Verify the test inventory against jlibtorrent 2.1.3.3 in CI and exercise WSS tracker announces on loopback,
   settings defaults and chaining, session overrides, SHA-256 boundaries, and bencoded dictionary edits.
