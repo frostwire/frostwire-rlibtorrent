@@ -200,6 +200,38 @@ impl TorrentHandle {
 
     /// Asks for resume data; the answer arrives as a `SaveResumeData` alert (or `SaveResumeDataFailed`).
     ///
+    /// # Autosaving
+    ///
+    /// Call this on a timer with [`ResumeDataFlags::ONLY_IF_MODIFIED`]. It returns right away: libtorrent checks
+    /// for changes on its own network thread and saves in the same step, so there is no need to ask
+    /// [`need_save_resume_data`](Self::need_save_resume_data) first. A torrent with nothing new to save answers
+    /// with `SaveResumeDataFailed`, which is not an error here.
+    ///
+    /// ```no_run
+    /// use rlibtorrent::{AlertKind, ResumeDataFlags, Session};
+    ///
+    /// # fn autosave(session: &Session) -> Result<(), Box<dyn std::error::Error>> {
+    /// // Every few minutes. SAVE_INFO_DICT keeps the metadata of torrents added from a magnet link.
+    /// for torrent in session.torrents() {
+    ///     torrent.save_resume_data(ResumeDataFlags::ONLY_IF_MODIFIED | ResumeDataFlags::SAVE_INFO_DICT)?;
+    /// }
+    ///
+    /// // In the application's alert loop:
+    /// for alert in session.pop_alerts() {
+    ///     match (&alert.kind, &alert.torrent) {
+    ///         (AlertKind::SaveResumeData { params }, Some(torrent)) => {
+    ///             let name = format!("{}.resume", torrent.info_hash()?.to_hex());
+    ///             std::fs::write(name, params.write_resume_data()?)?;
+    ///         }
+    ///         // Nothing changed since the last save, or the torrent is being removed.
+    ///         (AlertKind::SaveResumeDataFailed { .. }, _) => {}
+    ///         _ => {}
+    ///     }
+    /// }
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
     /// <!-- libtorrent:torrent_handle::save_resume_data -->
     /// `save_resume_data()` and `get_resume_data()` asks libtorrent to generate fast-resume data for this torrent. The fast resume data (stored in an add_torrent_params object) can be used to resume a torrent in the next session without having to check all files for which pieces have been downloaded. It can also be used to save a .torrent file for a torrent_handle.
     ///
@@ -275,6 +307,11 @@ impl TorrentHandle {
     }
 
     /// True when the torrent's state changed since the last resume data save.
+    ///
+    /// To autosave, don't call this first: [`save_resume_data`](Self::save_resume_data) with
+    /// [`ResumeDataFlags::ONLY_IF_MODIFIED`] makes the same check without blocking. This call blocks because the
+    /// answer belongs to libtorrent's network thread: the question waits in that thread's queue, behind whatever it
+    /// is doing. It reads no disk and no network. The torrent can change right after it answers.
     ///
     /// <!-- libtorrent:torrent_handle::need_save_resume_data -->
     /// This function returns true if anything that is stored in the resume data has changed since the last time resume data was saved. The overload that takes `flags` let you ask if specific categories of properties have changed. These flags have the same behavior as in the save_resume_data() call.

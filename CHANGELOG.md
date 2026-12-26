@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Docs: autosave resume data with `save_resume_data(ResumeDataFlags::ONLY_IF_MODIFIED)`, which does not block, with
+  an example; `need_save_resume_data` says why it blocks.
 * Keep CI, dependency audits and fuzz checks running on the renamed master branch.
 * Fix the optional WebTorrent build by linking libdatachannel and its static dependencies.
 * Verify the test inventory against jlibtorrent 2.1.3.3 in CI and exercise WSS tracker announces on loopback,
