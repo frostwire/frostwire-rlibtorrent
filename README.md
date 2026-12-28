@@ -3,8 +3,8 @@
 # rlibtorrent
 
 [![docs](https://docs.frostwire.com/badges/rlibtorrent.svg)](https://docs.frostwire.com/rlibtorrent/coverage/)
-[![ci](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/ci.yml)
-[![audit](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/audit.yml/badge.svg?branch=main)](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/audit.yml) <!-- PARITY-BADGE:START -->[![JLibtorrent parity 100%](https://img.shields.io/badge/JLibtorrent_parity-100%25-brightgreen)](docs/PARITY.md)<!-- PARITY-BADGE:END -->
+[![ci](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/ci.yml)
+[![audit](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/audit.yml/badge.svg?branch=master)](https://github.com/frostwire/frostwire-rlibtorrent/actions/workflows/audit.yml) <!-- PARITY-BADGE:START -->[![JLibtorrent parity 100%](https://img.shields.io/badge/JLibtorrent_parity-100%25-brightgreen)](docs/PARITY.md)<!-- PARITY-BADGE:END -->
 
 A Rust port of [jlibtorrent](https://github.com/frostwire/frostwire-jlibtorrent): the same
 BitTorrent engine API that FrostWire is built on, for Rust programs. The port aims at full
@@ -13,7 +13,7 @@ DHT, I2P, torrent creation and more), under the same MIT license.
 
 ## Status
 
-Early but working. The engine is the real libtorrent (pinned submodule, RC_2_1 at `5a3b1433d`, the same
+In production for [FrostWire CLI](https://github.com/frostwire/frostwire/blob/master/cli/README.md). The engine is the real libtorrent (pinned submodule, RC_2_1 at `5a3b1433d`, the same
 revision as jlibtorrent) behind a small C ABI shim; the Rust API is safe, documented and tested.
 
 - Sessions, settings (generated typed names), torrents from files, magnet links and resume data, alerts
