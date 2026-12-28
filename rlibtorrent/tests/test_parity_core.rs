@@ -285,12 +285,12 @@ fn test_settings_pack_cow_natpmp_and_multi_pid_round_trip() {
         .get_bool(settings::bools::ALLOW_MULTIPLE_CONNECTIONS_PER_PID)
         .unwrap());
 
-    for gw in ["", "192.168.1.1", "10.0.0.1"] {
+    for gw in ["", "192.168.1.1", "10.0.0.1", &"A".repeat(300)] {
         pack.set_str(settings::strings::NATPMP_GATEWAY, gw).unwrap();
         assert_eq!(pack.get_str(settings::strings::NATPMP_GATEWAY).unwrap(), gw);
     }
 
-    for lease in [0, 3600, 7200] {
+    for lease in [0, -1, 3600, 7200, i64::from(i32::MAX)] {
         pack.set_int(settings::ints::NATPMP_LEASE_DURATION, lease)
             .unwrap();
         assert_eq!(

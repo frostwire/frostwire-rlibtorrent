@@ -26,6 +26,32 @@ fn make_torrent(root: &TempDir) -> (std::path::PathBuf, Vec<u8>, Vec<u8>) {
     (root.path().join("seed"), torrent, data)
 }
 
+/// Waits until `path` holds `data`. libtorrent can post torrent_finished before its disk thread has written the
+/// last blocks (piece hashes are checked from the write buffer), so the file may lag a moment; on Windows CI it
+/// still read as zeros. `flush_cache` asks for the write; this waits for it to land.
+fn assert_file_eventually(
+    handle: &rlibtorrent::TorrentHandle,
+    path: &std::path::Path,
+    data: &[u8],
+) {
+    handle.flush_cache().unwrap();
+    let deadline = std::time::Instant::now() + TIMEOUT;
+    loop {
+        let now = std::fs::read(path).unwrap_or_default();
+        if now == data {
+            return;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "{path:?} never matched the payload ({} of {} bytes, first difference at {:?})",
+            now.len(),
+            data.len(),
+            now.iter().zip(data).position(|(a, b)| a != b)
+        );
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
 fn seeder(
     seed_dir: &std::path::Path,
     torrent: &[u8],
@@ -75,10 +101,7 @@ fn test_download_from_a_torrent_file_over_loopback() {
     assert!(alerts
         .iter()
         .any(|a| matches!(a.kind, AlertKind::PieceFinished { .. })));
-    assert_eq!(
-        std::fs::read(dl_dir.join("payload").join("data.bin")).unwrap(),
-        data
-    );
+    assert_file_eventually(&handle, &dl_dir.join("payload").join("data.bin"), &data);
 
     let st = handle.status().unwrap();
     assert!(st.is_finished);
@@ -122,10 +145,7 @@ fn test_download_from_a_magnet_link_fetches_metadata_then_downloads() {
         matches!(a.kind, AlertKind::TorrentFinished)
     });
     assert!(done, "magnet download did not finish");
-    assert_eq!(
-        std::fs::read(dl_dir.join("payload").join("data.bin")).unwrap(),
-        data
-    );
+    assert_file_eventually(&handle, &dl_dir.join("payload").join("data.bin"), &data);
 }
 
 #[test]

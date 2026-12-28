@@ -15,14 +15,18 @@ make test
 The submodule is only needed to refresh the bundled sources and for the generators (`git submodule update
 --init vendor/libtorrent`, then `git -C vendor/libtorrent submodule update --init deps/try_signal`); building
 needs no submodule. The WebTorrent nested submodule `vendor/libtorrent/deps/libdatachannel` is only needed for
-the `webtorrent` feature (off by default, not bundled in the crates.io package): build it with
-`RLT_LIBTORRENT_DIR=$PWD/vendor/libtorrent`.
+the `webtorrent` feature (off by default, not bundled in the crates.io package): exercise the loopback tracker tests with
+
+```sh
+git -C vendor/libtorrent submodule update --init --recursive deps/libdatachannel
+RLT_LIBTORRENT_DIR="$PWD/vendor/libtorrent" cargo test --locked --features webtorrent --test test_webtorrent
+```
 
 ## What the host must provide
 
 | Need | Why | Notes |
 |---|---|---|
-| C++17 compiler | libtorrent and the shim | clang (macOS), gcc 9+ or clang (Linux), MSVC 2019+ (Windows, untested) |
+| C++17 compiler | libtorrent and the shim | clang (macOS), gcc 9+ or clang (Linux), MSVC 2019+ (Windows; CI uses the latest Visual Studio) |
 | CMake >= 3.16 | drives the libtorrent build | `cmake` must be on `PATH` |
 | Boost headers (>= 1.7x) | libtorrent 2.1 is header-only against Boost (Asio, Beast, etc.) | system package or `BOOST_ROOT` |
 | OpenSSL development files (1.1.1 or 3.x) | TLS for HTTPS trackers, SSL torrents, hashing | system package or `OPENSSL_ROOT_DIR` |
@@ -34,7 +38,12 @@ Per platform:
   `/usr/local`) Boost and `openssl@3` automatically.
 - **Debian/Ubuntu**: `sudo apt-get install build-essential cmake libboost-dev libssl-dev`.
 - **Fedora**: `sudo dnf install gcc-c++ cmake boost-devel openssl-devel`.
-- **Windows**: written for MSVC with static CRT; not verified yet (see the platform plan in `DESIGN.md`).
+- **Windows** (MSVC, x86_64; built and tested in CI): Boost headers and OpenSSL from vcpkg as static libraries
+  against the dynamic CRT, which is how Rust's MSVC target links:
+  `vcpkg install --triplet x64-windows-static-md boost-asio boost-crc boost-multi-index boost-optional
+  boost-system boost-variant boost-pool boost-logic boost-multiprecision boost-ptr-container boost-json openssl`,
+  then set `CMAKE_PREFIX_PATH`, `BOOST_ROOT` and `OPENSSL_ROOT_DIR` to `<vcpkg>/installed/x64-windows-static-md`.
+  CMake's default Visual Studio generator works; `build.rs` builds its Release configuration.
 
 ## Environment overrides
 
@@ -48,7 +57,7 @@ Per platform:
 | `NUM_JOBS` | parallel jobs (Cargo sets it) |
 
 Linking: the libraries are static (`rlt`, `torrent-rasterbar`, optionally `try_signal`); OpenSSL is linked as
-CMake found it (shared on macOS and Linux by default); the C++ standard library is `c++` on macOS and
+CMake found it (shared on macOS and Linux by default, static `libssl.lib`/`libcrypto.lib` with the vcpkg triplet above); the C++ standard library is `c++` on macOS and
 `stdc++` elsewhere; macOS also links the `SystemConfiguration` and `CoreFoundation` frameworks.
 
 ## Pinned libtorrent

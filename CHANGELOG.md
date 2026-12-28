@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+* Docs: autosave resume data with `save_resume_data(ResumeDataFlags::ONLY_IF_MODIFIED)`, which does not block, with
+  an example; `need_save_resume_data` says why it blocks.
+* Keep CI, dependency audits and fuzz checks running on the renamed master branch.
+* Fix the optional WebTorrent build by linking libdatachannel and its static dependencies.
+* Verify the test inventory against jlibtorrent 2.1.3.3 in CI and exercise WSS tracker announces on loopback,
+  settings defaults and chaining, session overrides, SHA-256 boundaries, and bencoded dictionary edits.
+
+## 0.2.1 (2026-12-13), Windows (MSVC) build fixed
+
 * Windows (MSVC) builds: `frostwire-rlibtorrent-sys` no longer hands CMake the verbatim `\\?\C:\...` path that
   `fs::canonicalize` returns on Windows, which made MSBuild fail to open every libtorrent source file (error C1083).
   The build script also builds the Release configuration under multi-config generators (Visual Studio), links

@@ -20,7 +20,7 @@ starting.
 
 ## Phase 0 — Re-anchor and scope
 
-1. Work from `~/workspace/rlibtorrent` on `main`. Bootstrap MentisDB
+1. Work from `~/workspace/frostwire-rlibtorrent` on `master`. Bootstrap MentisDB
    (`frostwire` chain) and check recent context.
 2. Run `git status --short --branch` and `git pull --rebase`. Never stage
    unrelated files (`git add -A` is forbidden).
@@ -79,14 +79,14 @@ Phase 1 before tagging.
 
 ## Phase 4 — Version bump, tag, and publish
 
-1. Push `main` and watch all GitHub Actions runs (`CI`, `audit`) to green on
+1. Push `master` and watch all GitHub Actions runs (`CI`, `audit`) to green on
    Linux x86_64, Linux arm64, and macOS arm64:
    ```bash
-   gh run list --branch main --limit 5
+   gh run list --branch master --limit 5
    gh run watch <id> --exit-status
    ```
 2. Commit the version bump across workspace `Cargo.toml` / member manifests,
-   `Cargo.lock`, and `CHANGELOG.md` as `release: vX.Y.Z`, push `main`, and
+   `Cargo.lock`, and `CHANGELOG.md` as `release: vX.Y.Z`, push `master`, and
    wait for CI to go green on the exact release commit.
 3. Tag and push the annotated tag:
    ```bash
