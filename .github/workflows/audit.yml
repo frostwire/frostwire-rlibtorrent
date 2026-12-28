@@ -5,7 +5,7 @@ name: audit
 # Reproduce locally with `make deny`.
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
   schedule:
     - cron: "23 5 * * *"

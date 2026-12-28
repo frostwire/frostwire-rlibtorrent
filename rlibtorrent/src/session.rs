@@ -422,7 +422,7 @@ impl Session {
         })
     }
 
-    /// Asks for the live DHT nodes near a node id (`DhtLiveNodes` alert).
+    /// Requests the routing table for an exact local DHT node ID (`DhtLiveNodes` alert).
     ///
     /// <!-- libtorrent:session_handle::dht_live_nodes -->
     /// Retrieve all the live DHT (identified by `nid`) nodes. All the nodes id and endpoint will be returned in the list of nodes in the alert `dht_live_nodes_alert`. Since this alert is a response to an explicit call, it will always be posted, regardless of the alert mask.

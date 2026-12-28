@@ -31,6 +31,53 @@ impl AlertListener for Counter {
     }
 }
 
+/// One add-torrent alert must reach all remaining registrations without recursion.
+#[test]
+fn test_two_hundred_thousand_listeners() {
+    const N: usize = 200_000;
+    struct Recording {
+        index: usize,
+        count: Arc<AtomicUsize>,
+        delivered: std::sync::mpsc::Sender<usize>,
+    }
+    impl AlertListener for Recording {
+        fn alert(&self, alert: &Alert) {
+            if !matches!(alert.kind, AlertKind::AddTorrent { .. }) {
+                return;
+            }
+            let n = self.count.fetch_add(1, Ordering::Relaxed) + 1;
+            if self.index == N - 1 {
+                let _ = self.delivered.send(n);
+            }
+        }
+    }
+
+    let manager = SessionManager::start(&loopback_settings()).unwrap();
+    let (delivered, received) = std::sync::mpsc::channel();
+    let count = Arc::new(AtomicUsize::new(0));
+    let listener = |index| -> Arc<dyn AlertListener> {
+        Arc::new(Recording {
+            index,
+            count: Arc::clone(&count),
+            delivered: delivered.clone(),
+        })
+    };
+    let first = listener(0);
+    manager.add_listener(Arc::clone(&first));
+    for index in 1..N {
+        manager.add_listener(listener(index));
+    }
+    manager.remove_listener(&first);
+    let dir = TempDir::new("many-listeners");
+    let (seed_dir, torrent) = payload(&dir);
+    let params = AddTorrentParams::from_bytes(&torrent).unwrap();
+    manager.download(&params, &seed_dir).unwrap();
+    assert_eq!(
+        received.recv_timeout(Duration::from_secs(10)).unwrap(),
+        N - 1
+    );
+}
+
 fn payload(dir: &TempDir) -> (std::path::PathBuf, Vec<u8>) {
     let root = dir.path().join("seed").join("payload");
     std::fs::create_dir_all(&root).unwrap();
@@ -133,6 +180,27 @@ fn test_stats_are_refreshed_by_the_dispatcher() {
     std::thread::sleep(Duration::from_millis(2500));
     let s = mgr.stats();
     assert!(s.total_download >= 0 && s.total_upload >= 0 && s.download_rate >= 0);
+}
+
+#[test]
+fn test_sha256_basics_extremes_and_wrong_length() {
+    let hex = "00112233445566778899aabbccddeeff".repeat(2);
+    let hash = hex.parse::<Sha256Hash>().unwrap();
+    assert_eq!(hash.count_leading_zeroes(), 11);
+    assert_eq!(hash.to_hex(), hex);
+    assert_eq!(hash.to_string(), hex);
+    assert_eq!(Sha256Hash::from_slice(hash.as_bytes()), Some(hash));
+    let mut cleared = hash;
+    cleared.clear();
+    assert_eq!(cleared, Sha256Hash::min());
+    assert!(cleared.is_all_zeros());
+    assert_eq!(cleared.count_leading_zeroes(), 256);
+    assert!(cleared < hash && hash < Sha256Hash::max());
+    assert_eq!(Sha256Hash::max().to_hex(), "ff".repeat(32));
+    for n in [31, 33] {
+        assert_eq!(Sha256Hash::from_slice(&vec![1; n]), None);
+        assert!("11".repeat(n).parse::<Sha256Hash>().is_err());
+    }
 }
 
 #[test]
