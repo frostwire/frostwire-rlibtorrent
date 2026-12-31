@@ -12,6 +12,7 @@
 #include <deque>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <type_traits>
 #include <vector>
@@ -71,7 +72,8 @@ struct rlt_session {
     lt::session s;
     // libtorrent owns the alerts of a pop until the next one, so a pop and the copy of its alerts are one step
     std::mutex alerts_mtx;
-    std::mutex mtx; // serialises filter updates
+    std::mutex mtx; // serialises filter updates and peer class creation and deletion
+    std::set<int32_t> owned_peer_classes;
     lt::port_filter port_filter; // libtorrent has no public getter
     lt::ip_filter const default_peer_class_filter;
     explicit rlt_session(lt::session&& x)
@@ -2223,9 +2225,25 @@ extern "C" {
 
 int32_t rlt_session_create_peer_class(rlt_session* s, const char* name)
 {
-    RLT_TRY return static_cast<int32_t>(static_cast<std::uint32_t>(s->s.create_peer_class(name))); RLT_CATCH(-1)
+    RLT_TRY
+    std::lock_guard<std::mutex> lock(s->mtx);
+    auto const id = static_cast<int32_t>(static_cast<std::uint32_t>(s->s.create_peer_class(name)));
+    s->owned_peer_classes.insert(id);
+    return id;
+    RLT_CATCH(-1)
 }
-int rlt_session_delete_peer_class(rlt_session* s, int32_t id) { RLT_VOID_CALL(s->s.delete_peer_class(lt::peer_class_t(id))) }
+int rlt_session_delete_peer_class(rlt_session* s, int32_t id)
+{
+    RLT_TRY
+    std::lock_guard<std::mutex> lock(s->mtx);
+    if (!s->owned_peer_classes.erase(id)) {
+        set_error("no caller-owned peer class with id " + std::to_string(id));
+        return -1;
+    }
+    s->s.delete_peer_class(lt::peer_class_t(id));
+    return 0;
+    RLT_CATCH(-1)
+}
 int rlt_session_get_peer_class(const rlt_session* s, int32_t id, rlt_peer_class_info* out)
 {
     RLT_TRY

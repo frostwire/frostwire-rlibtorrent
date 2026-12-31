@@ -691,7 +691,15 @@ impl Session {
         }
     }
 
-    /// Deletes a peer class.
+    /// Releases the caller's reference to a peer class. Peers can keep using it.
+    /// If libtorrent reuses an id, the old number refers to the new class.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if this session's [`create_peer_class`](Self::create_peer_class)
+    /// did not return `id` or the caller already deleted the class.
+    ///
+    /// # Libtorrent reference
     ///
     /// <!-- libtorrent:session_handle::delete_peer_class -->
     /// This call dereferences the reference count of the specified peer class. When creating a peer class it's automatically referenced by 1. If you want to recycle a peer class, you may call this function. You may only call this function **once** per peer class you create. Calling it more than once for the same class will lead to memory corruption.

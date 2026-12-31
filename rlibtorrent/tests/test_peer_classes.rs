@@ -32,6 +32,25 @@ fn test_peer_class_settings_round_trip() {
     s.delete_peer_class(id).unwrap();
 }
 
+/// Only caller-created classes can be deleted, once per creation even if an id is reused.
+#[test]
+fn peer_class_deletion_requires_an_outstanding_creation() {
+    let s = loopback_session();
+    let delete_once = |name| {
+        let id = s.create_peer_class(name).unwrap();
+        s.delete_peer_class(id).unwrap();
+        assert!(s.delete_peer_class(id).is_err());
+        id
+    };
+    let first = delete_once("first");
+    for id in [0, 1, 2, -1, i32::MAX] {
+        assert!(s.delete_peer_class(id).is_err(), "accepted id {id}");
+    }
+    assert_eq!(s.peer_class(0).unwrap().label, "global");
+    // With no peers holding a reference, libtorrent reuses the last freed id.
+    assert_eq!(delete_once("second"), first);
+}
+
 fn start_transfer(d: &TempDir, seeder: &Session, leech: &Session) -> Instant {
     let root = d.path().join("seed").join("payload");
     std::fs::create_dir_all(&root).unwrap();

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* `delete_peer_class` now returns an error if you delete a class twice or delete one you didn't create. This prevents crashes while peers use the class.
 * Adding a filter rule keeps existing IP blocks and peer limits outside its range. Clearing peer class rules restores the defaults.
 
 ## 0.3.1 (2026-12-30), magnet downloads keep going, and paused means paused
