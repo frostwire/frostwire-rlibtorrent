@@ -30,7 +30,7 @@ CloudLLM-ai Rust engineering bar.
   `tests/test_parity_ledger.rs` must stay green.
 - **Generated & vendored files in sync**: `make generate-check` and
   `make vendor-subset-check` must stay green.
-- **Line coverage >= 90%**: `make coverage` must stay at or above
+- **Line coverage never drops**: `make coverage` must stay at or above
   `COVERAGE_FLOOR`.
 - **Dependency hygiene**: `make deny` clean against `deny.toml`.
 - **Granular commits**: one logical concern per commit; verify `make clippy`

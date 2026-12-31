@@ -12,7 +12,7 @@ CARGO ?= /usr/bin/env cargo
 # CI passes CARGO_FLAGS=--locked so a stale Cargo.lock fails instead of being rewritten.
 CARGO_FLAGS ?=
 # A ratchet: raise it when coverage rises, never lower it.
-COVERAGE_FLOOR ?= 90
+COVERAGE_FLOOR ?= 93
 # The oldest Rust that Cargo.toml promises.
 MSRV = $(shell sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
 JLIBTORRENT ?= $(HOME)/workspace/frostwire-jlibtorrent
