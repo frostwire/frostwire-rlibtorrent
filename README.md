@@ -14,7 +14,7 @@ DHT, I2P, torrent creation and more), under the same MIT license.
 ## Status
 
 In production for [FrostWire CLI](https://github.com/frostwire/frostwire/blob/master/cli/README.md). The engine is the real libtorrent (pinned submodule, RC_2_1 at
-`172aa2eec`) behind a small C ABI shim; the Rust API is safe, documented and tested.
+`ec7cdc216`) behind a small C ABI shim; the Rust API is safe, documented and tested.
 
 - Sessions, settings (generated typed names), torrents from files, magnet links and resume data, alerts
   (all 98 types carry their data), status snapshots, trackers, peers, file and piece priorities.

@@ -63,8 +63,8 @@ CMake found it (shared on macOS and Linux by default, static `libssl.lib`/`libcr
 
 ## Pinned libtorrent
 
-`vendor/libtorrent` is pinned to `172aa2eec` (libtorrent 2.1.3 plus fixes, RC_2_1 of 2026-12-29), a few days
-ahead of `LIBTORRENT_REVISION` in jlibtorrent's `swig/build-utils.shinc`. libtorrent is built with
+`vendor/libtorrent` is pinned to `ec7cdc216` (libtorrent 2.1.3 plus fixes, RC_2_1 of 2026-12-31).
+libtorrent is built with
 `deprecated-functions=off`, which selects ABI version 100 (>= 4): the 2.1 API where the `.torrent` fields
 outside the info dictionary (trackers, comment, creator, DHT nodes, web seeds) live on `add_torrent_params`,
 not on `torrent_info`. After bumping the submodule run `make vendor-subset lt-docs generate` and commit the results;

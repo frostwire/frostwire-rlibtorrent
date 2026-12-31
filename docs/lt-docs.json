@@ -599,7 +599,7 @@
   },
   "bitfield::find_last_clear": {
    "kind": "method",
-   "md": "returns the index to the last cleared bit in the bitfield, i.e. 0 bit."
+   "md": "deprecated. this function is not implemented, calling it terminates the process. it is only kept to preserve the ABI and has been removed in later versions."
   },
   "bitfield::m_buf": {
    "kind": "field",
@@ -3583,7 +3583,7 @@
   },
   "int_types::announce_port": {
    "kind": "enum_value",
-   "md": "`announce_port` is the port passed along as the `port` parameter to remote trackers such as HTTP or DHT. This setting does not affect the effective listening port nor local service discovery announcements. If left as zero (default), the listening port value is used.\n\n.. note:: This setting is only meant for very special cases where a seed's listening port differs from the external port. As an example, if a local proxy is used and that the proxy supports reverse tunnels through NAT-PMP, the tracker must connect to the external NAT-PMP port (configured using `announce_port`) instead of the actual local listening port."
+   "md": "`announce_port` is the port passed along as the `port` parameter to remote trackers such as HTTP or DHT, and as `p` in outgoing extension handshakes. This setting does not affect the effective listening port nor local service discovery announcements. If left as zero (default), the listening port value is used.\n\n.. note:: This setting is only meant for very special cases where a seed's listening port differs from the external port. As an example, if a local proxy is used and that the proxy supports reverse tunnels through NAT-PMP, the tracker must connect to the external NAT-PMP port (configured using `announce_port`) instead of the actual local listening port."
   },
   "int_types::auto_manage_interval": {
    "kind": "enum_value",
@@ -3679,7 +3679,7 @@
   },
   "int_types::dht_search_branching": {
    "kind": "enum_value",
-   "md": "the number of concurrent search request the node will send when announcing and refreshing the routing table. This parameter is called alpha in the kademlia paper"
+   "md": "the number of concurrent search request the node will send when announcing and refreshing the routing table. This parameter is called alpha in the kademlia paper. It's clamped to the range [1, 127]"
   },
   "int_types::dht_upload_rate_limit": {
    "kind": "enum_value",
@@ -4758,6 +4758,11 @@
    "md": "the number of torrents currently tracked by our DHT node",
    "type": "gauge"
   },
+  "metric:disk.back_pressure_time": {
+   "kind": "metric",
+   "md": "the total time, in microseconds, peers were stopped from receiving more data because the disk queue was full. Updated by the pread and mmap disk I/O back-ends.",
+   "type": "counter"
+  },
   "metric:disk.blocked_disk_jobs": {
    "kind": "metric",
    "md": "`queued_disk_jobs` is the number of disk jobs currently queued, waiting to be executed by a disk thread.",
@@ -4918,6 +4923,21 @@
    "md": "A \"thread stall\" is when one thread wants to open file A, but another thread is already working on opening the same file. The first thread must then wait for the second thread to complete, before returning.",
    "type": "counter"
   },
+  "metric:disk.flush_cheap_blocks": {
+   "kind": "metric",
+   "md": "the number of blocks written by each pass of a disk cache flush. The complete pass writes pieces that are complete and hashed. The cheap pass writes hashed blocks of incomplete pieces. The expensive pass runs when the cache is full, and writes any block, including ones that have not been hashed yet. Blocks written when a torrent is stopped, moved or has its files released are not included. Only the pread disk I/O back-end updates these.",
+   "type": "counter"
+  },
+  "metric:disk.flush_complete_blocks": {
+   "kind": "metric",
+   "md": "the number of blocks written by each pass of a disk cache flush. The complete pass writes pieces that are complete and hashed. The cheap pass writes hashed blocks of incomplete pieces. The expensive pass runs when the cache is full, and writes any block, including ones that have not been hashed yet. Blocks written when a torrent is stopped, moved or has its files released are not included. Only the pread disk I/O back-end updates these.",
+   "type": "counter"
+  },
+  "metric:disk.flush_expensive_blocks": {
+   "kind": "metric",
+   "md": "the number of blocks written by each pass of a disk cache flush. The complete pass writes pieces that are complete and hashed. The cheap pass writes hashed blocks of incomplete pieces. The expensive pass runs when the cache is full, and writes any block, including ones that have not been hashed yet. Blocks written when a torrent is stopped, moved or has its files released are not included. Only the pread disk I/O back-end updates these.",
+   "type": "counter"
+  },
   "metric:disk.num_blocks_hashed": {
    "kind": "metric",
    "md": "the total number of blocks run through SHA-1 hashing",
@@ -4931,6 +4951,11 @@
   "metric:disk.num_blocks_written": {
    "kind": "metric",
    "md": "the number of blocks written and read from disk in total. A block is 16 kiB. `num_blocks_written` and `num_blocks_read`",
+   "type": "counter"
+  },
+  "metric:disk.num_damaged_pieces": {
+   "kind": "metric",
+   "md": "the number of v1 pieces that had a block evicted from the disk cache before it was hashed. Each such piece needs to be read back from disk to compute its hash. `num_pieces_read_back` is the number of pieces in the disk cache that had at least one block read back from disk in order to compute its hash. Unlike `num_read_back`, it excludes pieces hashed entirely from disk, such as when checking files. Only the pread disk I/O back-end updates these.",
    "type": "counter"
   },
   "metric:disk.num_fenced_check_fastresume": {
@@ -5022,6 +5047,11 @@
    "kind": "metric",
    "md": "`queued_disk_jobs` is the number of disk jobs currently queued, waiting to be executed by a disk thread.",
    "type": "gauge"
+  },
+  "metric:disk.num_pieces_read_back": {
+   "kind": "metric",
+   "md": "the number of v1 pieces that had a block evicted from the disk cache before it was hashed. Each such piece needs to be read back from disk to compute its hash. `num_pieces_read_back` is the number of pieces in the disk cache that had at least one block read back from disk in order to compute its hash. Unlike `num_read_back`, it excludes pieces hashed entirely from disk, such as when checking files. Only the pread disk I/O back-end updates these.",
+   "type": "counter"
   },
   "metric:disk.num_read_back": {
    "kind": "metric",
@@ -8522,7 +8552,7 @@
   },
   "torrent_flags::super_seeding": {
    "kind": "constant",
-   "md": "sets the torrent into super seeding/initial seeding mode. If the torrent is not a seed, this flag has no effect."
+   "md": "sets the torrent into super seeding/initial seeding mode. Only seeds can be in super seeding mode. Setting this flag on a torrent that has finished checking and is not a seed has no effect. If it's set before the torrent has finished checking its files (including when adding it), it is cleared once checking completes, unless the torrent is a seed."
   },
   "torrent_flags::update_subscribe": {
    "kind": "constant",

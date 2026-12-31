@@ -1189,7 +1189,7 @@ pub mod ints {
     /// libtorrent setting `dht_search_branching`.
     ///
     /// <!-- libtorrent:int_types::dht_search_branching -->
-    /// the number of concurrent search request the node will send when announcing and refreshing the routing table. This parameter is called alpha in the kademlia paper
+    /// the number of concurrent search request the node will send when announcing and refreshing the routing table. This parameter is called alpha in the kademlia paper. It's clamped to the range \[1, 127\]
     pub const DHT_SEARCH_BRANCHING: &str = "dht_search_branching";
     /// libtorrent setting `dht_max_fail_count`.
     ///
@@ -1274,7 +1274,7 @@ pub mod ints {
     /// libtorrent setting `announce_port`.
     ///
     /// <!-- libtorrent:int_types::announce_port -->
-    /// `announce_port` is the port passed along as the `port` parameter to remote trackers such as HTTP or DHT. This setting does not affect the effective listening port nor local service discovery announcements. If left as zero (default), the listening port value is used.
+    /// `announce_port` is the port passed along as the `port` parameter to remote trackers such as HTTP or DHT, and as `p` in outgoing extension handshakes. This setting does not affect the effective listening port nor local service discovery announcements. If left as zero (default), the listening port value is used.
     ///
     /// .. note:: This setting is only meant for very special cases where a seed's listening port differs from the external port. As an example, if a local proxy is used and that the proxy supports reverse tunnels through NAT-PMP, the tracker must connect to the external NAT-PMP port (configured using `announce_port`) instead of the actual local listening port.
     pub const ANNOUNCE_PORT: &str = "announce_port";

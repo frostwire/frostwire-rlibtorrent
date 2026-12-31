@@ -123,7 +123,7 @@ flag_type! {
         /// Super seeding (initial seeding) mode.
         ///
         /// <!-- libtorrent:torrent_flags::super_seeding -->
-        /// sets the torrent into super seeding/initial seeding mode. If the torrent is not a seed, this flag has no effect.
+        /// sets the torrent into super seeding/initial seeding mode. Only seeds can be in super seeding mode. Setting this flag on a torrent that has finished checking and is not a seed has no effect. If it's set before the torrent has finished checking its files (including when adding it), it is cleared once checking completes, unless the torrent is a seed.
         SUPER_SEEDING = 8,
         /// Download pieces in order.
         ///

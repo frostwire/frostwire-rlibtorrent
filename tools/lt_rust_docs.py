@@ -172,6 +172,9 @@ def process(path, symbols):
                 s0 -= 1
             del lines[s0:end + 1]
             end = s0 - 1
+        # Rust searches its own bits. The C++ method is an ABI stub that terminates.
+        if sym == "bitfield::find_last_clear":
+            continue
         new = doc_lines(indent, sym, symbols[sym]["md"])
         lines[end + 1:end + 1] = new
         changed = True

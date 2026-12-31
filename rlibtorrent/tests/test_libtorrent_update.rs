@@ -268,3 +268,64 @@ fn test_threads_may_pop_alerts_of_one_session_at_once() {
         stop.store(true, Ordering::Relaxed);
     });
 }
+
+fn with_download(check: impl FnOnce(&rlibtorrent::TorrentHandle)) {
+    use rlibtorrent::{AddTorrentParams, AlertKind, TorrentFlags, TorrentState};
+    let dir = TempDir::new("download");
+    let session = common::loopback_session();
+    let mut params = AddTorrentParams::new();
+    params.set_torrent_info(&metadata());
+    params.set_save_path(dir.path().to_str().unwrap()).unwrap();
+    params.set_flags(params.flags() & !(TorrentFlags::PAUSED | TorrentFlags::AUTO_MANAGED));
+    let handle = session.add_torrent(&params).unwrap();
+    let (checked, _) = common::wait_for_alert(&session, std::time::Duration::from_secs(30), |a| {
+        matches!(a.kind, AlertKind::TorrentChecked)
+    });
+    assert!(checked, "torrent check timed out");
+    assert_eq!(handle.status().unwrap().state, TorrentState::Downloading);
+    check(&handle);
+}
+
+/// A checked torrent cannot super seed while it is downloading.
+#[test]
+fn downloading_rejects_super_seeding() {
+    use rlibtorrent::TorrentFlags;
+    with_download(|handle| {
+        handle.set_flags(TorrentFlags::SUPER_SEEDING).unwrap();
+        assert!(!handle
+            .flags()
+            .unwrap()
+            .contains(TorrentFlags::SUPER_SEEDING));
+    });
+}
+
+/// Removing a deadline must preserve the request to skip the piece.
+#[test]
+fn skipping_a_piece_with_a_deadline_keeps_priority_zero() {
+    with_download(|handle| {
+        handle.set_piece_deadline(0, 10_000, false).unwrap();
+        handle.set_piece_priority(0, 0).unwrap();
+        assert_eq!(handle.piece_priority(0).unwrap(), 0);
+    });
+}
+
+/// Only crossing priority zero changes whether a piece is skipped.
+#[test]
+fn skipping_and_unskipping_a_piece_mark_resume_data() {
+    with_download(|handle| {
+        assert_eq!(handle.piece_priority(0).unwrap(), 4);
+        for (priority, needs_save) in [(7, false), (0, true), (4, true)] {
+            handle
+                .save_resume_data(rlibtorrent::ResumeDataFlags::NONE)
+                .unwrap();
+            assert!(!handle.need_save_resume_data().unwrap());
+            handle.set_piece_priority(0, priority).unwrap();
+            assert_eq!(handle.piece_priority(0).unwrap(), priority);
+            assert_eq!(
+                handle.need_save_resume_data().unwrap(),
+                needs_save,
+                "priority {priority}"
+            );
+        }
+    });
+}

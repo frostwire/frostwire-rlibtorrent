@@ -366,9 +366,6 @@ impl PieceBitfield {
     }
 
     /// Index of the last clear bit.
-    ///
-    /// <!-- libtorrent:bitfield::find_last_clear -->
-    /// returns the index to the last cleared bit in the bitfield, i.e. 0 bit.
     pub fn find_last_clear(&self) -> Option<usize> {
         self.bits.iter().rposition(|b| !*b)
     }

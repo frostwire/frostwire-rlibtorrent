@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+* libtorrent `ec7cdc216` fixes an out-of-bounds read when magnet metadata arrives with `SUPER_SEEDING` enabled (ANT-2026-3L5WORBA). Once checking finishes, only seeds can super seed.
+* Hybrid torrents with inconsistent hashes no longer crash during verification. Single-file hybrid torrents created with a modification time now load correctly.
+* Setting a piece's priority to zero keeps it skipped even if it had a deadline. Skipping or unskipping a single piece now marks resume data for saving.
+* Removing a UPnP port mapping no longer causes a busy loop. An incoming I2P stream error no longer disconnects the whole session when the session is still valid.
+* The default disk queue limit rose from 100 to 200 MiB. Lower `max_queued_disk_bytes` if your app needs to use less memory.
 * `delete_peer_class` now returns an error if you delete a class twice or delete one you didn't create. This prevents crashes while peers use the class.
 * Adding a filter rule keeps existing IP blocks and peer limits outside its range. Clearing peer class rules restores the defaults.
 
