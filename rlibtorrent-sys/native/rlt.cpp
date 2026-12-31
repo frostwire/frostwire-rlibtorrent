@@ -71,12 +71,11 @@ struct rlt_session {
     lt::session s;
     // libtorrent owns the alerts of a pop until the next one, so a pop and the copy of its alerts are one step
     std::mutex alerts_mtx;
-    std::mutex mtx; // serialises read-modify-write of the filters below
-    lt::ip_filter ip_filter;
-    lt::port_filter port_filter;
-    lt::ip_filter peer_class_filter;
-    lt::peer_class_type_filter peer_class_type_filter;
-    explicit rlt_session(lt::session&& x) : s(std::move(x)) {}
+    std::mutex mtx; // serialises filter updates
+    lt::port_filter port_filter; // libtorrent has no public getter
+    lt::ip_filter const default_peer_class_filter;
+    explicit rlt_session(lt::session&& x)
+        : s(std::move(x)), default_peer_class_filter(s.get_peer_class_filter()) {}
 };
 
 namespace {
@@ -1685,8 +1684,7 @@ int rlt_session_set_ip_filter(rlt_session* s, const rlt_ip_filter* f)
 {
     RLT_TRY
     std::lock_guard<std::mutex> lock(s->mtx);
-    s->ip_filter = f->f;
-    s->s.set_ip_filter(s->ip_filter);
+    s->s.set_ip_filter(f->f);
     return 0;
     RLT_CATCH(-1)
 }
@@ -1700,8 +1698,9 @@ int rlt_session_ip_filter_add(rlt_session* s, const char* first, const char* las
     lt::address a, b;
     if (!parse_range(first, last, a, b)) return -1;
     std::lock_guard<std::mutex> lock(s->mtx);
-    s->ip_filter.add_rule(a, b, flags);
-    s->s.set_ip_filter(s->ip_filter);
+    auto filter = s->s.get_ip_filter();
+    filter.add_rule(a, b, flags);
+    s->s.set_ip_filter(std::move(filter));
     return 0;
     RLT_CATCH(-1)
 }
@@ -1709,8 +1708,7 @@ int rlt_session_ip_filter_clear(rlt_session* s)
 {
     RLT_TRY
     std::lock_guard<std::mutex> lock(s->mtx);
-    s->ip_filter = lt::ip_filter();
-    s->s.set_ip_filter(s->ip_filter);
+    s->s.set_ip_filter(lt::ip_filter());
     return 0;
     RLT_CATCH(-1)
 }
@@ -2268,8 +2266,9 @@ int rlt_session_peer_class_filter_add(rlt_session* s, const char* first, const c
     lt::address a, b;
     if (!parse_range(first, last, a, b)) return -1;
     std::lock_guard<std::mutex> lock(s->mtx);
-    s->peer_class_filter.add_rule(a, b, class_mask);
-    s->s.set_peer_class_filter(s->peer_class_filter);
+    auto filter = s->s.get_peer_class_filter();
+    filter.add_rule(a, b, class_mask);
+    s->s.set_peer_class_filter(filter);
     return 0;
     RLT_CATCH(-1)
 }
@@ -2277,8 +2276,7 @@ int rlt_session_peer_class_filter_clear(rlt_session* s)
 {
     RLT_TRY
     std::lock_guard<std::mutex> lock(s->mtx);
-    s->peer_class_filter = lt::ip_filter();
-    s->s.set_peer_class_filter(s->peer_class_filter);
+    s->s.set_peer_class_filter(s->default_peer_class_filter);
     return 0;
     RLT_CATCH(-1)
 }
@@ -2307,8 +2305,9 @@ int rlt_session_peer_class_type_add(rlt_session* s, int32_t kind, int32_t class_
 {
     RLT_TRY
     std::lock_guard<std::mutex> lock(s->mtx);
-    s->peer_class_type_filter.add(kind_to_socket(kind), lt::peer_class_t(class_id));
-    s->s.set_peer_class_type_filter(s->peer_class_type_filter);
+    auto filter = s->s.get_peer_class_type_filter();
+    filter.add(kind_to_socket(kind), lt::peer_class_t(class_id));
+    s->s.set_peer_class_type_filter(filter);
     return 0;
     RLT_CATCH(-1)
 }
@@ -2316,8 +2315,9 @@ int rlt_session_peer_class_type_remove(rlt_session* s, int32_t kind, int32_t cla
 {
     RLT_TRY
     std::lock_guard<std::mutex> lock(s->mtx);
-    s->peer_class_type_filter.remove(kind_to_socket(kind), lt::peer_class_t(class_id));
-    s->s.set_peer_class_type_filter(s->peer_class_type_filter);
+    auto filter = s->s.get_peer_class_type_filter();
+    filter.remove(kind_to_socket(kind), lt::peer_class_t(class_id));
+    s->s.set_peer_class_type_filter(filter);
     return 0;
     RLT_CATCH(-1)
 }

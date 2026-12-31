@@ -559,8 +559,8 @@ impl Session {
         })
     }
 
-    /// Blocks the address range `first..=last` (flags: 1 blocks, 0 allows) for every torrent that applies
-    /// the IP filter.
+    /// Waits for the session's current IP filter and updates `first..=last` for every torrent
+    /// that applies it. A flag of 1 blocks the range and 0 allows it.
     ///
     /// # Errors
     ///
@@ -744,8 +744,9 @@ impl Session {
         check(unsafe { sys::rlt_session_set_peer_class(self.raw, id, &raw) })
     }
 
-    /// Puts peers whose address is in `first..=last` into the peer classes of `class_mask` (bit n is
-    /// class n).
+    /// Waits for the session's current peer class filter and replaces the address-based classes
+    /// for `first..=last` with `class_mask`. The rule applies only to new connections.
+    /// Bit n selects class n. Include bit 0 to keep the session's global rate limits.
     ///
     /// # Errors
     ///
@@ -758,7 +759,7 @@ impl Session {
         })
     }
 
-    /// Removes every peer class filter rule.
+    /// Restores the session's default address-based peer classes for new connections.
     pub fn peer_class_filter_clear(&self) -> Result<()> {
         // SAFETY: raw is live.
         check(unsafe { sys::rlt_session_peer_class_filter_clear(self.raw) })

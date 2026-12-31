@@ -402,3 +402,22 @@ fn test_binary_salts_come_back_unchanged() {
     assert!(matches!(&alert.kind, AlertKind::DhtMutableItem { salt: s, .. } if *s == salt));
     assert_eq!(alert.field_str("salt"), Some("007300ffc3"));
 }
+
+/// Adding a block after restoring session state preserves the saved blocks.
+#[test]
+fn adding_a_rule_keeps_restored_ip_blocks() {
+    let s = Session::new(&loopback_settings()).unwrap();
+    s.ip_filter_add_rule("10.0.0.0", "10.255.255.255", 1)
+        .unwrap();
+    let restored = Session::from_state(&s.save_state().unwrap(), None).unwrap();
+    assert_eq!(restored.ip_filter_access("10.1.2.3").unwrap(), 1);
+    restored
+        .ip_filter_add_rule("192.0.2.0", "192.0.2.255", 1)
+        .unwrap();
+    assert_eq!(restored.ip_filter_access("192.0.2.1").unwrap(), 1);
+    assert_eq!(
+        restored.ip_filter_access("10.1.2.3").unwrap(),
+        1,
+        "lost restored IP block"
+    );
+}

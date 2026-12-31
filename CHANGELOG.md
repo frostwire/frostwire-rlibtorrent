@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+* Adding a filter rule keeps existing IP blocks and peer limits outside its range. Clearing peer class rules restores the defaults.
+
 ## 0.3.1 (2026-12-30), magnet downloads keep going, and paused means paused
 
 * Paused torrents now refuse WebRTC peers. This security fix (ANT-2026-IWOSN175) applies only to the `webtorrent` feature.
