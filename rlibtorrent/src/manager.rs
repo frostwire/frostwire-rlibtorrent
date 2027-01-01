@@ -615,7 +615,12 @@ impl SessionManager {
     }
 
     /// Looks a mutable item (BEP 44) up in the DHT and waits for the answer (jlibtorrent
-    /// `dhtGetItem(byte[], byte[], int)`). `Ok(None)` means nobody has it.
+    /// `dhtGetItem(byte[], byte[], int)`). `Ok(None)` means the lookup found none.
+    ///
+    /// Nodes can hold different versions, so this waits until the lookup ends, which takes longer
+    /// when nodes are silent, and returns the version with the highest sequence number. When time
+    /// runs out first, it returns the newest one seen. libtorrent does not say which lookup an
+    /// answer belongs to: the end of an earlier one for the same key and salt ends this one too.
     ///
     /// # Errors
     ///
@@ -628,9 +633,8 @@ impl SessionManager {
     ) -> Result<Option<MutableItem>> {
         let key_hex: String = public.iter().map(|b| format!("{b:02x}")).collect();
         let wanted_salt = salt.to_vec();
-        let found = self.wait_for_alert(
+        self.listen(
             &["dht_mutable_item_alert"],
-            timeout,
             || self.session.dht_get_mutable(public, salt),
             move |alert| match &alert.kind {
                 AlertKind::DhtMutableItem {
@@ -639,18 +643,19 @@ impl SessionManager {
                     seq,
                     salt: s,
                     item,
-                    ..
+                    authoritative,
                 } if *key == key_hex && *s == wanted_salt => {
-                    Some(item.clone().map(|item| MutableItem {
+                    let item = item.clone().map(|item| MutableItem {
                         item,
                         signature: signature.clone(),
                         seq: *seq,
-                    }))
+                    });
+                    Some((item, *authoritative))
                 }
                 _ => None,
             },
-        )?;
-        Ok(found)
+            |answers| newest_item(answers, timeout),
+        )
     }
 
     /// Asks the DHT for the peers of an info hash and waits for the first reply (jlibtorrent
@@ -675,8 +680,7 @@ impl SessionManager {
         )
     }
 
-    /// Runs `start` after registering a listener for the alert classes `names`, then waits until `pick` accepts
-    /// an alert. The listener is always removed again.
+    /// Runs `start`, then waits until `pick` accepts an alert of the classes `names`.
     fn wait_for_alert<T: Send + 'static>(
         &self,
         names: &[&str],
@@ -684,6 +688,20 @@ impl SessionManager {
         start: impl FnOnce() -> Result<()>,
         pick: impl Fn(&Alert) -> Option<T> + Send + Sync + 'static,
     ) -> Result<T> {
+        self.listen(names, start, pick, |found| {
+            found.recv_timeout(timeout).map_err(|_| dht_timeout())
+        })
+    }
+
+    /// Runs `start` after registering a listener for the alert classes `names`, then gives `wait` all that
+    /// `pick` accepts. The listener is always removed again.
+    fn listen<T: Send + 'static, R>(
+        &self,
+        names: &[&str],
+        start: impl FnOnce() -> Result<()>,
+        pick: impl Fn(&Alert) -> Option<T> + Send + Sync + 'static,
+        wait: impl FnOnce(&mpsc::Receiver<T>) -> Result<R>,
+    ) -> Result<R> {
         let (tx, rx) = mpsc::channel();
         let ids = crate::alert::ALERT_TYPES
             .iter()
@@ -696,10 +714,7 @@ impl SessionManager {
             tx: Mutex::new(tx),
         });
         self.add_listener(Arc::clone(&waiter));
-        let outcome = start().and_then(|()| {
-            rx.recv_timeout(timeout)
-                .map_err(|_| Error::Libtorrent("timed out waiting for the DHT answer".into()))
-        });
+        let outcome = start().and_then(|()| wait(&rx));
         self.remove_listener(&waiter);
         outcome
     }
@@ -740,7 +755,7 @@ fn lock(l: &Listeners) -> std::sync::MutexGuard<'_, Vec<Arc<dyn AlertListener>>>
     l.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-/// A listener that forwards the first value `pick` extracts from the alerts of the wanted types.
+/// A listener that forwards what `pick` extracts from the alerts of the wanted types.
 struct PickListener<T, F> {
     ids: Vec<i32>,
     pick: F,
@@ -768,6 +783,26 @@ pub struct MutableItem {
     pub signature: String,
     /// The sequence number; a newer value must use a higher one.
     pub seq: i64,
+}
+
+fn dht_timeout() -> Error {
+    Error::Libtorrent("timed out waiting for the DHT answer".into())
+}
+
+/// The newest version among the answers of a lookup, each with whether it is the last one.
+fn newest_item(
+    answers: &mpsc::Receiver<(Option<MutableItem>, bool)>,
+    timeout: Duration,
+) -> Result<Option<MutableItem>> {
+    let start = Instant::now();
+    let mut newest: Option<MutableItem> = None;
+    while let Ok((item, last)) = answers.recv_timeout(timeout.saturating_sub(start.elapsed())) {
+        newest = newest.into_iter().chain(item).max_by_key(|i| i.seq);
+        if last {
+            return Ok(newest);
+        }
+    }
+    newest.map(Some).ok_or_else(dht_timeout)
 }
 
 struct MetadataWaiter {
@@ -973,5 +1008,33 @@ mod tests {
             saw_alert.load(Ordering::Acquire),
             "restarted alerts loop must deliver alerts"
         );
+    }
+
+    /// What a lookup returns when the DHT answers with these versions, the last one final or not.
+    fn lookup(versions: &[Option<i64>], ends: bool) -> Result<Option<i64>> {
+        let (tx, rx) = mpsc::channel();
+        for (i, seq) in versions.iter().enumerate() {
+            let item = seq.map(|seq| MutableItem {
+                item: Entry::Int(seq),
+                signature: String::new(),
+                seq,
+            });
+            tx.send((item, ends && i + 1 == versions.len())).unwrap();
+        }
+        let found = newest_item(&rx, Duration::from_millis(1))?;
+        Ok(found.map(|i| i.seq))
+    }
+
+    #[test]
+    fn a_lookup_returns_the_newest_version_not_the_first() {
+        assert_eq!(lookup(&[Some(1), Some(2), Some(2)], true).unwrap(), Some(2));
+        assert_eq!(lookup(&[Some(3), Some(1)], true).unwrap(), Some(3));
+        assert_eq!(lookup(&[None], true).unwrap(), None);
+    }
+
+    #[test]
+    fn a_lookup_that_runs_out_of_time_returns_the_newest_version_seen() {
+        assert_eq!(lookup(&[Some(1), Some(2)], false).unwrap(), Some(2));
+        assert!(lookup(&[], false).is_err());
     }
 }

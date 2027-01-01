@@ -4,6 +4,7 @@
 
 * libtorrent `ec7cdc216` fixes an out-of-bounds read when magnet metadata arrives with `SUPER_SEEDING` enabled (ANT-2026-3L5WORBA). Once checking finishes, only seeds can super seed.
 * Hybrid torrents with inconsistent hashes no longer crash during verification. Single-file hybrid torrents created with a modification time now load correctly.
+* `dht_get_mutable_item` returns the newest version of a signed DHT record. It took the first answer, which could be an old one. A call now lasts until the lookup ends or its timeout.
 * Setting a piece's priority to zero keeps it skipped even if it had a deadline. Skipping or unskipping a single piece now marks resume data for saving.
 * Removing a UPnP port mapping no longer causes a busy loop. An incoming I2P stream error no longer disconnects the whole session when the session is still valid.
 * A small `.torrent` with a very long list of collections or similar torrents can no longer stall your app when it reads them. 200,000 entries took over 40 seconds and now take a fraction of one.
