@@ -86,6 +86,13 @@ thread_local std::string g_last_error;
 
 void set_error(std::string msg) { g_last_error = std::move(msg); }
 
+// Reporting an exception must not throw even when memory is exhausted.
+void set_error(char const* msg) noexcept
+{
+    try { g_last_error = msg; }
+    catch (...) { g_last_error.clear(); }
+}
+
 #define RLT_TRY try {
 #define RLT_CATCH(fail_value)                                                    \
     }                                                                            \
@@ -470,19 +477,39 @@ int32_t rlt_tinfo_tracker_tier(const rlt_tinfo* t, int32_t i)
     size_t const k = static_cast<size_t>(i);
     return k < t->meta.tracker_tiers.size() ? t->meta.tracker_tiers[k] : 0;
 }
-int32_t rlt_tinfo_num_collections(const rlt_tinfo* t) { return static_cast<int32_t>(t->ti->collections().size()); }
+int rlt_tinfo_similar_torrents(const rlt_tinfo* t, rlt_bytes* out)
+{
+    RLT_TRY
+    auto const hashes = t->ti->similar_torrents();
+    static_assert(sizeof(lt::sha1_hash) == 20, "similar hashes must be packed");
+    *out = make_bytes(hashes.data(), hashes.size() * sizeof(lt::sha1_hash));
+    if (!hashes.empty() && !out->data) throw std::bad_alloc();
+    return 0;
+    RLT_CATCH(-1)
+}
+int32_t rlt_tinfo_num_collections(const rlt_tinfo* t)
+{
+    RLT_TRY return static_cast<int32_t>(t->ti->collections().size()); RLT_CATCH(-1)
+}
 char* rlt_tinfo_collection(const rlt_tinfo* t, int32_t i)
 {
+    RLT_TRY
     auto const v = t->ti->collections();
     return dup_str(v.at(static_cast<size_t>(i)));
+    RLT_CATCH(nullptr)
 }
-int32_t rlt_tinfo_num_similar_torrents(const rlt_tinfo* t) { return static_cast<int32_t>(t->ti->similar_torrents().size()); }
+int32_t rlt_tinfo_num_similar_torrents(const rlt_tinfo* t)
+{
+    RLT_TRY return static_cast<int32_t>(t->ti->similar_torrents().size()); RLT_CATCH(-1)
+}
 int rlt_tinfo_similar_torrent(const rlt_tinfo* t, int32_t i, uint8_t* out20)
 {
+    RLT_TRY
     auto const v = t->ti->similar_torrents();
     if (i < 0 || static_cast<size_t>(i) >= v.size()) return -1;
     std::memcpy(out20, v[static_cast<size_t>(i)].data(), 20);
     return 0;
+    RLT_CATCH(-1)
 }
 int32_t rlt_tinfo_num_web_seeds(const rlt_tinfo* t) { return static_cast<int32_t>(t->meta.url_seeds.size()); }
 char* rlt_tinfo_web_seed_url(const rlt_tinfo* t, int32_t i)
@@ -2035,17 +2062,25 @@ void copy_list(List const& list, T** out, size_t* n, Copy copy, void (*release)(
     *n = list.size();
 }
 
+template <typename List>
+void copy_strings(List const& list, char*** out, size_t* n)
+{
+    copy_list(list, out, n,
+        [](std::string const& s, char** p) { *p = copy_list_string(s); }, rlt_url_seeds_free);
+}
+
 } // namespace
 
 extern "C" {
 
+int rlt_tinfo_collections(const rlt_tinfo* t, char*** out, size_t* n)
+{
+    RLT_VOID_CALL(copy_strings(t->ti->collections(), out, n))
+}
+
 int rlt_torrent_url_seeds(const rlt_torrent* t, char*** out, size_t* n)
 {
-    RLT_TRY
-    copy_list(t->h.url_seeds(), out, n,
-        [](std::string const& url, char** p) { *p = copy_list_string(url); }, rlt_url_seeds_free);
-    return 0;
-    RLT_CATCH(-1)
+    RLT_VOID_CALL(copy_strings(t->h.url_seeds(), out, n))
 }
 void rlt_url_seeds_free(char** seeds, size_t n)
 {

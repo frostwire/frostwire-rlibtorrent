@@ -82,6 +82,12 @@ extern "C" {
     pub fn rlt_tinfo_tracker_tier(t: *const rlt_tinfo, i: i32) -> i32;
     pub fn rlt_tinfo_num_web_seeds(t: *const rlt_tinfo) -> i32;
     pub fn rlt_tinfo_web_seed_url(t: *const rlt_tinfo, i: i32) -> *mut c_char;
+    pub fn rlt_tinfo_collections(
+        t: *const rlt_tinfo,
+        out: *mut *mut *mut c_char,
+        n: *mut usize,
+    ) -> c_int;
+    pub fn rlt_tinfo_similar_torrents(t: *const rlt_tinfo, out: *mut rlt_bytes) -> c_int;
     pub fn rlt_tinfo_num_collections(t: *const rlt_tinfo) -> i32;
     pub fn rlt_tinfo_collection(t: *const rlt_tinfo, i: i32) -> *mut c_char;
     pub fn rlt_tinfo_num_similar_torrents(t: *const rlt_tinfo) -> i32;

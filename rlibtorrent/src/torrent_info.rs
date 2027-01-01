@@ -2,7 +2,7 @@
 //! [`Tracker`] for its files and announce URLs; the file layout is a [`crate::files::FileStorage`]).
 
 use crate::error::{Error, Result};
-use crate::ffi_util::{check_ptr, cstring, take_bytes, take_string};
+use crate::ffi_util::{borrow_string, check_ptr, cstring, take_bytes, take_string};
 use crate::hash::Sha1Hash;
 use crate::info_hash::InfoHash;
 use rlibtorrent_sys as sys;
@@ -454,31 +454,40 @@ impl TorrentInfo {
     /// The collections this torrent belongs to (BEP 38, mutable torrents); jlibtorrent `collections()`.
     ///
     /// Both the `collections` key inside the info dictionary and the one outside of it are included.
+    ///
+    /// # Panics
+    /// Panics if the shim cannot allocate the list.
     pub fn collections(&self) -> Vec<String> {
-        // SAFETY: raw is live for &self and the index stays below the count.
+        let mut names = std::ptr::null_mut();
+        let mut n = 0;
+        // SAFETY: raw is live. On success the array owns n NUL-terminated
+        // strings until we free it after copying, including the empty case.
         unsafe {
-            (0..sys::rlt_tinfo_num_collections(self.raw))
-                .map(|i| take_string(sys::rlt_tinfo_collection(self.raw, i)))
-                .collect()
+            let rc = sys::rlt_tinfo_collections(self.raw, &mut names, &mut n);
+            assert_eq!(rc, 0, "out of memory reading collections");
+            let result = (0..n).map(|i| borrow_string(*names.add(i))).collect();
+            sys::rlt_url_seeds_free(names, n);
+            result
         }
     }
 
     /// The info hashes of torrents with identical content (BEP 38, mutable torrents); jlibtorrent
-    /// `similarTorrents()`.
+    /// `similarTorrents()`. Panics if the shim cannot allocate the list.
     ///
     /// <!-- libtorrent:torrent_info::similar_torrents -->
     /// These two functions are related to BEP 38 (mutable torrents). The vectors returned from these correspond to the "similar" and "collections" keys in the .torrent file. Both info-hashes and collections from within the info-dict and from outside of it are included.
     pub fn similar_torrents(&self) -> Vec<Sha1Hash> {
-        // SAFETY: raw is live for &self, the index stays below the count and out has the 20 bytes the call fills.
-        unsafe {
-            (0..sys::rlt_tinfo_num_similar_torrents(self.raw))
-                .filter_map(|i| {
-                    let mut out = [0u8; 20];
-                    (sys::rlt_tinfo_similar_torrent(self.raw, i, out.as_mut_ptr()) == 0)
-                        .then_some(Sha1Hash(out))
-                })
-                .collect()
-        }
+        let mut hashes = sys::rlt_bytes {
+            data: std::ptr::null_mut(),
+            len: 0,
+        };
+        // SAFETY: raw is live and take_bytes frees the returned buffer.
+        let rc = unsafe { sys::rlt_tinfo_similar_torrents(self.raw, &mut hashes) };
+        assert_eq!(rc, 0, "out of memory reading similar torrents");
+        take_bytes(hashes)
+            .chunks(20)
+            .map(|h| Sha1Hash(h.try_into().expect("shim returns complete SHA-1 hashes")))
+            .collect()
     }
 
     /// The DHT bootstrap nodes (host, port) stored in the `.torrent`.

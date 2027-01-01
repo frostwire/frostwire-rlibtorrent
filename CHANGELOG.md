@@ -6,6 +6,7 @@
 * Hybrid torrents with inconsistent hashes no longer crash during verification. Single-file hybrid torrents created with a modification time now load correctly.
 * Setting a piece's priority to zero keeps it skipped even if it had a deadline. Skipping or unskipping a single piece now marks resume data for saving.
 * Removing a UPnP port mapping no longer causes a busy loop. An incoming I2P stream error no longer disconnects the whole session when the session is still valid.
+* A small `.torrent` with a very long list of collections or similar torrents can no longer stall your app when it reads them. 200,000 entries took over 40 seconds and now take a fraction of one.
 * The default disk queue limit rose from 100 to 200 MiB. Lower `max_queued_disk_bytes` if your app needs to use less memory.
 * `delete_peer_class` now returns an error if you delete a class twice or delete one you didn't create. This prevents crashes while peers use the class.
 * Adding a filter rule keeps existing IP blocks and peer limits outside its range. Clearing peer class rules restores the defaults.

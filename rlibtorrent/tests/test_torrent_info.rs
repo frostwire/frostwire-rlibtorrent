@@ -202,3 +202,45 @@ fn test_max_duplicate_filenames_limits_colliding_names() {
     assert!(TorrentInfo::from_bytes_with_limits(&duplicates, &none).is_err());
     assert!(TorrentInfo::from_bytes_with_limits(&torrent("one", "two"), &none).is_ok());
 }
+
+/// Large BEP 38 lists retain every entry in order, inside or outside the info dictionary.
+#[test]
+fn large_bep38_lists_are_read_in_order() {
+    use std::fmt::Write;
+    use std::time::Duration;
+
+    const COUNT: usize = 200_000;
+    let mut list = String::from("l");
+    for i in 0..COUNT {
+        write!(list, "20:{i:020}").unwrap();
+    }
+    list.push('e');
+    let fields = "6:lengthi1e4:name1:f12:piece lengthi16384e6:pieces20:01234567890123456789";
+    for torrent in [
+        format!("d4:infod11:collections{list}{fields}7:similar{list}ee"),
+        format!("d11:collections{list}4:infod{fields}e7:similar{list}e"),
+    ] {
+        let info = TorrentInfo::from_bytes(torrent.as_bytes()).unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let worker = std::thread::spawn(move || {
+            let lists = (info.collections(), info.similar_torrents());
+            let _ = tx.send(());
+            lists
+        });
+        if let Err(std::sync::mpsc::RecvTimeoutError::Timeout) =
+            rx.recv_timeout(Duration::from_secs(10))
+        {
+            panic!("reading BEP 38 lists exceeded 10 seconds");
+        }
+        let (names, hashes) = worker
+            .join()
+            .unwrap_or_else(|err| std::panic::resume_unwind(err));
+        assert_eq!(names.len(), COUNT);
+        assert_eq!(hashes.len(), COUNT);
+        for i in 0..COUNT {
+            let expected = format!("{i:020}");
+            assert_eq!(names[i], expected);
+            assert_eq!(hashes[i].0, expected.as_bytes());
+        }
+    }
+}

@@ -118,6 +118,11 @@ char* rlt_tinfo_tracker_url(const rlt_tinfo* t, int32_t i);
 int32_t rlt_tinfo_tracker_tier(const rlt_tinfo* t, int32_t i);
 int32_t rlt_tinfo_num_web_seeds(const rlt_tinfo* t);
 char* rlt_tinfo_web_seed_url(const rlt_tinfo* t, int32_t i);
+/** Returns all collection names. Release the array with rlt_url_seeds_free. */
+int rlt_tinfo_collections(const rlt_tinfo* t, char*** out, size_t* n);
+/** Returns consecutive 20-byte info hashes. Release the buffer with rlt_bytes_free. */
+int rlt_tinfo_similar_torrents(const rlt_tinfo* t, rlt_bytes* out);
+/* Keep the indexed collection and similar torrent getters for 0.3.x callers until 0.4.0. */
 int32_t rlt_tinfo_num_collections(const rlt_tinfo* t);
 char* rlt_tinfo_collection(const rlt_tinfo* t, int32_t i);
 int32_t rlt_tinfo_num_similar_torrents(const rlt_tinfo* t);
