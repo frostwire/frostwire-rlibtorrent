@@ -21,7 +21,7 @@ include = ["/src", "/benches", "/tests", "!/tests/test_parity_ledger.rs", "/exam
 name = "rlibtorrent"
 
 [dependencies]
-rlibtorrent-sys = { package = "frostwire-rlibtorrent-sys", path = "../rlibtorrent-sys", version = "0.3.1" }
+rlibtorrent-sys = { package = "frostwire-rlibtorrent-sys", path = "../rlibtorrent-sys", version = "0.3.2" }
 
 [features]
 # WebTorrent support (WebRTC data channels); see docs/BUILD.md.

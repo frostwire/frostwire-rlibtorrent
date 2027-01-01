@@ -4,7 +4,7 @@ members = ["rlibtorrent-sys", "rlibtorrent"]
 exclude = ["rlibtorrent/fuzz"]
 
 [workspace.package]
-version = "0.3.1"
+version = "0.3.2"
 edition = "2021"
 # For the libraries (make msrv); tests and benchmarks may need a newer Rust.
 rust-version = "1.85"

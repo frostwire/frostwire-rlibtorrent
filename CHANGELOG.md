@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.2 (unreleased)
 
 * libtorrent `ec7cdc216` fixes an out-of-bounds read when magnet metadata arrives with `SUPER_SEEDING` enabled (ANT-2026-3L5WORBA). Once checking finishes, only seeds can super seed.
 * Hybrid torrents with inconsistent hashes no longer crash during verification. Single-file hybrid torrents created with a modification time now load correctly.
