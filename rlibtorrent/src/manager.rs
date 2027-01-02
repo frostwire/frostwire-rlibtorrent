@@ -29,6 +29,8 @@ use crate::add_torrent_params::AddTorrentParams;
 use crate::alert::{Alert, AlertKind};
 use crate::ed25519::{PublicKey, SecretKey};
 use crate::entry::Entry;
+use crate::enum_net::parse_addr;
+use crate::enums::SocketType;
 use crate::error::{Error, Result};
 use crate::flags::{RemoveFlags, TorrentFlags};
 use crate::hash::Sha1Hash;
@@ -38,8 +40,9 @@ use crate::settings::SettingsPack;
 use crate::stats;
 use crate::torrent_handle::TorrentHandle;
 use std::hash::{BuildHasher, RandomState};
+use std::net::{IpAddr, SocketAddr};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU16, AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -103,11 +106,23 @@ type Listeners = Mutex<Vec<Arc<dyn AlertListener>>>;
 struct NetState {
     firewalled: AtomicBool,
     external_address: Mutex<Option<String>>,
-    external_port: AtomicI64,
-    endpoints: Mutex<std::collections::BTreeMap<String, String>>,
+    ipv4_port: AtomicU16,
+    ipv6_port: AtomicU16,
+    endpoints: Mutex<std::collections::BTreeMap<IpAddr, String>>,
     last_listener_panic: Mutex<Option<String>>,
     last_loop_failure: Mutex<Option<String>>,
     loop_failures: AtomicU64,
+}
+
+fn peer_endpoint(ip: IpAddr, port: u16) -> Option<SocketAddr> {
+    let link_local = match ip {
+        IpAddr::V4(v4) => v4.is_link_local(),
+        IpAddr::V6(v6) => v6.is_unicast_link_local(),
+    };
+    if port == 0 || ip.is_loopback() || ip.is_unspecified() || ip.is_multicast() || link_local {
+        return None;
+    }
+    Some(SocketAddr::new(ip, port))
 }
 
 impl NetState {
@@ -115,7 +130,8 @@ impl NetState {
         NetState {
             firewalled: AtomicBool::new(true),
             external_address: Mutex::new(None),
-            external_port: AtomicI64::new(0),
+            ipv4_port: AtomicU16::new(0),
+            ipv6_port: AtomicU16::new(0),
             endpoints: Mutex::new(std::collections::BTreeMap::new()),
             last_listener_panic: Mutex::new(None),
             last_loop_failure: Mutex::new(None),
@@ -123,26 +139,52 @@ impl NetState {
         }
     }
 
+    fn external_port(&self, ip: IpAddr) -> &AtomicU16 {
+        match ip {
+            IpAddr::V4(_) => &self.ipv4_port,
+            IpAddr::V6(_) => &self.ipv6_port,
+        }
+    }
+
+    fn external_endpoint(&self) -> Option<SocketAddr> {
+        let ip = parse_addr(plock(&self.external_address).as_deref()?).ok()?;
+        peer_endpoint(ip, self.external_port(ip).load(Ordering::Relaxed))
+    }
+
+    fn magnet_peers(&self) -> String {
+        let mut out = String::new();
+        if let Some(peer) = self.external_endpoint() {
+            out.push_str(&format!("&x.pe={peer}"));
+        }
+        for endpoint in plock(&self.endpoints).values() {
+            out.push_str("&x.pe=");
+            out.push_str(endpoint);
+        }
+        out
+    }
+
     fn observe(&self, alert: &Alert) {
         match &alert.kind {
             AlertKind::ExternalIp { address } => {
                 *plock(&self.external_address) = Some(address.clone())
             }
-            AlertKind::ListenSucceeded { address, port, .. } => {
-                if !address.contains(':') {
-                    self.external_port
-                        .store(i64::from(*port), Ordering::Relaxed);
+            AlertKind::ListenSucceeded {
+                address,
+                port,
+                socket_type,
+            } => {
+                // Magnet x.pe parameters cannot signal TLS.
+                if matches!(
+                    SocketType::from_raw(*socket_type),
+                    Some(SocketType::TcpSsl | SocketType::UtpSsl)
+                ) {
+                    return;
                 }
-                if !address.is_empty()
-                    && !address.starts_with("127.")
-                    && !address.starts_with("fe80::")
-                {
-                    let shown = if address.contains(':') {
-                        format!("[{address}]:{port}")
-                    } else {
-                        format!("{address}:{port}")
-                    };
-                    plock(&self.endpoints).insert(address.clone(), shown);
+                let Ok(ip) = parse_addr(address) else { return };
+                // Even a loopback listener can supply the external address's port.
+                self.external_port(ip).store(*port, Ordering::Relaxed);
+                if let Some(peer) = peer_endpoint(ip, *port) {
+                    plock(&self.endpoints).insert(ip, peer.to_string());
                 }
             }
             AlertKind::Other { name, .. } if name == "portmap" => {
@@ -299,22 +341,16 @@ impl SessionManager {
         plock(&self.net.external_address).clone()
     }
 
-    /// The non-loopback, non-link-local endpoints the session listens on, as `ip:port` (`[ip]:port` for IPv6).
+    /// Plain listeners as `ip:port` or `[ipv6]:port`, excluding loopback, unspecified,
+    /// multicast and link-local addresses.
     pub fn listen_endpoints(&self) -> Vec<String> {
         plock(&self.net.endpoints).values().cloned().collect()
     }
 
     /// The `&x.pe=` parameters that add this client's addresses to a magnet link as initial peers.
+    /// An external address requires a plain listener of the same IP version.
     pub fn magnet_peers(&self) -> String {
-        let mut out = String::new();
-        let port = self.net.external_port.load(Ordering::Relaxed);
-        if let (Some(a), true) = (self.external_address(), port > 0) {
-            out.push_str(&format!("&x.pe={a}:{port}"));
-        }
-        for e in self.listen_endpoints() {
-            out.push_str(&format!("&x.pe={e}"));
-        }
-        out
+        self.net.magnet_peers()
     }
 
     /// The message of the last panic of an [`AlertListener`], if one panicked.
@@ -975,6 +1011,87 @@ pub fn generate_fingerprint(name: &str, major: u32, minor: u32, revision: u32, t
 mod tests {
     use super::*;
     use crate::settings;
+
+    fn observe(net: &NetState, kind: AlertKind) {
+        net.observe(&Alert {
+            kind,
+            type_id: 0,
+            category: crate::flags::AlertCategory::STATUS,
+            timestamp_ms: 0,
+            message: String::new(),
+            torrent: None,
+            fields: Vec::new(),
+        });
+    }
+
+    fn external_ip(net: &NetState, address: &str) {
+        observe(
+            net,
+            AlertKind::ExternalIp {
+                address: address.into(),
+            },
+        );
+    }
+
+    fn listen(net: &NetState, address: &str, port: u16, socket_type: SocketType) {
+        observe(
+            net,
+            AlertKind::ListenSucceeded {
+                address: address.into(),
+                port,
+                socket_type: socket_type as i32,
+            },
+        );
+    }
+
+    /// An external peer needs a plain listener of the same address family.
+    #[test]
+    fn external_peer_uses_its_own_address_family() {
+        let net = NetState::new();
+        external_ip(&net, "2001:db8::9");
+        listen(&net, "127.0.0.1", 7000, SocketType::Tcp);
+        assert_eq!(net.magnet_peers(), "");
+        listen(&net, "2001:db8::1", 7001, SocketType::Tcp);
+        listen(&net, "127.0.0.1", 7000, SocketType::Tcp);
+        assert_eq!(
+            net.magnet_peers(),
+            "&x.pe=[2001:db8::9]:7001&x.pe=[2001:db8::1]:7001"
+        );
+    }
+
+    /// TLS listeners cannot replace either plain port in a magnet link.
+    #[test]
+    fn tls_listeners_preserve_plain_ports() {
+        let net = NetState::new();
+        external_ip(&net, "203.0.113.9");
+        listen(&net, "192.0.2.1", 7000, SocketType::Tcp);
+        listen(&net, "192.0.2.1", 7002, SocketType::TcpSsl);
+        listen(&net, "192.0.2.1", 7003, SocketType::UtpSsl);
+        assert_eq!(
+            net.magnet_peers(),
+            "&x.pe=203.0.113.9:7000&x.pe=192.0.2.1:7000"
+        );
+    }
+
+    /// Neither listener nor external IP alerts can advertise these addresses.
+    #[test]
+    fn unusable_addresses_are_not_advertised() {
+        let net = NetState::new();
+        for address in [
+            "0.0.0.0",
+            "::",
+            "127.0.0.1",
+            "::1",
+            "224.0.0.1",
+            "ff02::1",
+            "169.254.1.2",
+            "febf::1%2",
+        ] {
+            listen(&net, address, 7000, SocketType::Utp);
+            external_ip(&net, address);
+            assert_eq!(net.magnet_peers(), "", "{address}");
+        }
+    }
 
     /// A collision leaves the existing directory, its contents and any link intact.
     #[test]

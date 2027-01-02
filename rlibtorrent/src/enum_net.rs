@@ -119,7 +119,7 @@ fn clean(s: &str) -> String {
     s.replace(['\t', '\n', '\r'], " ")
 }
 
-fn parse_addr(s: &str) -> Result<IpAddr> {
+pub(crate) fn parse_addr(s: &str) -> Result<IpAddr> {
     // libtorrent prints IPv6 addresses with a scope id (`fe80::1%en0`); std does not parse that suffix.
     let bare = s.split('%').next().unwrap_or(s);
     bare.parse()

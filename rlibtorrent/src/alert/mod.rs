@@ -336,7 +336,7 @@ pub enum AlertKind {
         /// <!-- libtorrent:listen_succeeded_alert::port -->
         /// the port libtorrent ended up listening on.
         port: u16,
-        /// libtorrent's socket type (0 tcp, 1 tcp_ssl, 2 udp, 3 i2p, ...).
+        /// The socket type, decoded with [`SocketType::from_raw`](crate::enums::SocketType::from_raw).
         ///
         /// <!-- libtorrent:listen_succeeded_alert::socket_type -->
         /// the type of listen socket this alert refers to.

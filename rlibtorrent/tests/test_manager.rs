@@ -12,6 +12,47 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
+/// An IPv6 loopback listener must never be advertised to peers.
+#[test]
+fn ipv6_loopback_is_not_advertised() {
+    use std::sync::mpsc;
+
+    struct Listening {
+        ready: mpsc::Sender<()>,
+        listening: mpsc::Sender<()>,
+    }
+    impl AlertListener for Listening {
+        fn alert(&self, alert: &Alert) {
+            let signal = match &alert.kind {
+                AlertKind::SessionStats { .. } => &self.ready,
+                AlertKind::ListenSucceeded { address, .. } if address == "::1" => &self.listening,
+                _ => return,
+            };
+            let _ = signal.send(());
+        }
+    }
+
+    let mut settings = loopback_settings();
+    let mgr = SessionManager::start(&settings).unwrap();
+    let (ready, registered) = mpsc::channel();
+    let (listening, rx) = mpsc::channel();
+    mgr.add_listener(Arc::new(Listening { ready, listening }));
+    // Wait for a batch whose listener snapshot includes us before rebinding.
+    registered
+        .recv_timeout(Duration::from_secs(30))
+        .expect("dispatcher delivered session stats");
+    settings
+        .set_str(rlibtorrent::settings::strings::LISTEN_INTERFACES, "[::1]:0")
+        .unwrap();
+    mgr.session().apply_settings(&settings).unwrap();
+    rx.recv_timeout(Duration::from_secs(30))
+        .expect("listen on ::1");
+
+    let endpoints = mgr.listen_endpoints();
+    assert!(endpoints.is_empty(), "{endpoints:?}");
+    assert!(!mgr.magnet_peers().contains("::1"));
+}
+
 struct Counter {
     all: AtomicUsize,
     finished_only: bool,

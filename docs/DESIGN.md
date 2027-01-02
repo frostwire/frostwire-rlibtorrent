@@ -135,7 +135,8 @@ the submodule and is reproduced in `THIRD_PARTY.md` when binaries or headers are
   thread) and fans alerts out to listeners; `fetch_magnet` and live statistics are built on that.
 - **Generated tables.** `ffi.rs` (from `rlt.h`), alert names and ids, alert fields and setting names are
   generated and checked by `make generate-check`; the parity ledger is generated from the Java sources.
-- **Not done yet.** WebTorrent (the `webtorrent` cargo feature builds only with the nested libdatachannel
-  submodule initialised and has not been exercised), custom plugins/extensions written in Rust,
+- **WebTorrent.** CI initializes the nested libdatachannel submodule and runs `test_webtorrent` with
+  the `webtorrent` feature enabled. See [BUILD.md](BUILD.md) for local setup.
+- **Not done yet.** Custom plugins/extensions written in Rust,
   macOS x86_64 builds, an end-to-end I2P test (it needs an I2P router).
 

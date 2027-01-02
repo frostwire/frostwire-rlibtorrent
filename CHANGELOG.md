@@ -10,6 +10,7 @@
 * Reading a torrent that is being removed, for example its limits, flags or priorities, returns `Error::InvalidHandle`. It could return a value that looked real, such as -1 for "unlimited".
 * `dht_get_mutable_item` returns the newest version of a signed DHT record. It took the first answer, which could be an old one. A call now lasts until the lookup ends or its timeout.
 * Setting a piece's priority to zero keeps it skipped even if it had a deadline. Skipping or unskipping a single piece now marks resume data for saving.
+* Magnet links now use brackets and the correct port for IPv6 peers. `magnet_peers` and `listen_endpoints` skip TLS listeners and loopback, unspecified, multicast and link-local addresses.
 * Binding sockets to a network interface on macOS now works with IPv6 and on macOS 14 and earlier.
 * Closing a session no longer waits for slow uTP peers to time out.
 * `AlertKind::ListenFailed` now reports canceled TCP accepts on open listeners.
