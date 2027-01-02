@@ -3,7 +3,7 @@
 mod common;
 
 use common::{bytes, loopback_session, loopback_settings, wait_for_alert, TempDir};
-use rlibtorrent::files::{FileStorage, PieceBitfield, FLAG_PAD_FILE};
+use rlibtorrent::files::{FileStorage, PieceBitfield, PiecesTracker, FLAG_PAD_FILE};
 use rlibtorrent::{
     stats, AddTorrentParams, AlertKind, CreateFlags, CreateTorrent, DiskIo, Session, TorrentInfo,
 };
@@ -414,9 +414,82 @@ fn test_download_queue_alert_lists_pieces_and_blocks() {
     assert!(found, "never saw a piece in progress");
 }
 
+/// Many tiny files in one piece must not stall tracker construction.
+#[test]
+fn test_pieces_tracker_many_files_in_one_piece() {
+    use rlibtorrent::Entry;
+
+    const COUNT: usize = 200_000;
+    let files = (0..COUNT)
+        .map(|i| {
+            Entry::dict()
+                .with("length", Entry::Int(1))
+                .with("path", Entry::List(vec![Entry::string(&format!("f{i}"))]))
+        })
+        .collect();
+    let info = Entry::dict()
+        .with("name", Entry::string("many"))
+        .with("piece length", Entry::Int(256 * 1024))
+        .with("pieces", Entry::Bytes(vec![0; 20]))
+        .with("files", Entry::List(files));
+    let torrent = Entry::dict().with("info", info).encode();
+    let info = TorrentInfo::from_bytes(&torrent).unwrap();
+
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || tx.send(PiecesTracker::new(&info)).unwrap());
+    let mut tracker = rx
+        .recv_timeout(Duration::from_secs(10))
+        .expect("building PiecesTracker exceeded 10 seconds")
+        .unwrap();
+    assert_eq!((tracker.num_files(), tracker.num_pieces()), (COUNT, 1));
+    tracker.set_complete(0, true);
+    for file in [0, COUNT / 2, COUNT - 1] {
+        assert_eq!(tracker.sequential_downloaded_bytes(file), 1);
+        assert_eq!(tracker.sequential_downloaded_pieces(file), 1);
+    }
+}
+
+/// Each completed prefix agrees with libtorrent, including empty and padding files.
+#[test]
+fn test_pieces_tracker_matches_map_block() {
+    let dir = TempDir::new("tracker-layout");
+    let root = dir.path().join("data");
+    std::fs::create_dir(&root).unwrap();
+    std::fs::write(root.join("a"), bytes(123, 1)).unwrap();
+    std::fs::write(root.join("b"), []).unwrap();
+    std::fs::write(root.join("c"), bytes(40_000, 2)).unwrap();
+
+    for flags in [
+        CreateFlags::V1_ONLY,
+        CreateFlags::V2_ONLY,
+        CreateFlags::NONE,
+    ] {
+        let torrent = CreateTorrent::new()
+            .flags(flags)
+            .piece_size(16 * 1024)
+            .build(&root)
+            .unwrap();
+        let info = TorrentInfo::from_bytes(&torrent).unwrap();
+        assert!(info.files().iter().any(|file| file.size == 0));
+        let mut tracker = PiecesTracker::new(&info).unwrap();
+        let mut expected = vec![(0i64, 0usize); info.num_files() as usize];
+        for piece in 0..info.num_pieces() {
+            for (file, _, size) in info.map_block(piece, 0, info.piece_size(piece)) {
+                let (bytes, pieces) = &mut expected[file as usize];
+                *bytes += i64::from(size);
+                *pieces += 1;
+            }
+            tracker.set_complete(piece as usize, true);
+            for (file, &(bytes, pieces)) in expected.iter().enumerate() {
+                assert_eq!(tracker.sequential_downloaded_bytes(file), bytes);
+                assert_eq!(tracker.sequential_downloaded_pieces(file), pieces);
+            }
+        }
+    }
+}
+
 #[test]
 fn test_pieces_tracker_follows_completion_per_file() {
-    use rlibtorrent::files::PiecesTracker;
     let d = TempDir::new("tracker");
     let root = d.path().join("data");
     std::fs::create_dir_all(&root).unwrap();

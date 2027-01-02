@@ -10,6 +10,7 @@
 * `dht_get_mutable_item` returns the newest version of a signed DHT record. It took the first answer, which could be an old one. A call now lasts until the lookup ends or its timeout.
 * Setting a piece's priority to zero keeps it skipped even if it had a deadline. Skipping or unskipping a single piece now marks resume data for saving.
 * Removing a UPnP port mapping no longer causes a busy loop. An incoming I2P stream error no longer disconnects the whole session when the session is still valid.
+* Building a `PiecesTracker` for many small files no longer stalls the app. With 200,000 one-byte files in one piece, it took over 10 seconds and now takes less than one.
 * A small `.torrent` with a very long list of collections or similar torrents can no longer stall your app when it reads them. 200,000 entries took over 40 seconds and now take a fraction of one.
 * The default disk queue limit rose from 100 to 200 MiB. Lower `max_queued_disk_bytes` if your app needs to use less memory.
 * `delete_peer_class` now returns an error if you delete a class twice or delete one you didn't create. This prevents crashes while peers use the class.

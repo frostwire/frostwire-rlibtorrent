@@ -396,31 +396,33 @@ pub struct PiecesTracker {
     complete: Vec<bool>,
 }
 
+fn file_pieces(offset: i64, size: i64, piece_length: i64) -> Vec<(i32, i64)> {
+    if size == 0 {
+        return Vec::new();
+    }
+    let end = offset + size;
+    let first = offset / piece_length;
+    let last = (end - 1) / piece_length;
+    (first..=last)
+        .map(|piece| {
+            let start = piece * piece_length;
+            let bytes = end.min(start + piece_length) - offset.max(start);
+            (piece as i32, bytes)
+        })
+        .collect()
+}
+
 impl PiecesTracker {
     /// Builds the per-file piece map of a torrent.
     pub fn new(info: &TorrentInfo) -> Result<Self> {
         let num_pieces = usize::try_from(info.num_pieces()).unwrap_or(0);
-        let mut files = Vec::new();
-        for file in 0..info.num_files() {
-            let size = info.file(file)?.size;
-            if size == 0 {
-                files.push(Vec::new());
-                continue;
-            }
-            let first = info.map_file(file, 0, 1)?.0;
-            let last = info.map_file(file, size - 1, 1)?.0;
-            let mut pieces = Vec::new();
-            for piece in first..=last {
-                let bytes = info
-                    .map_block(piece, 0, info.piece_size(piece))
-                    .into_iter()
-                    .filter(|(f, _, _)| *f == file)
-                    .map(|(_, _, n)| i64::from(n))
-                    .sum();
-                pieces.push((piece, bytes));
-            }
-            files.push(pieces);
-        }
+        let piece_length = i64::from(info.piece_length());
+        let files = (0..info.num_files())
+            .map(|index| {
+                let file = info.file(index)?;
+                Ok(file_pieces(file.offset, file.size, piece_length))
+            })
+            .collect::<Result<_>>()?;
         Ok(PiecesTracker {
             files,
             complete: vec![false; num_pieces],

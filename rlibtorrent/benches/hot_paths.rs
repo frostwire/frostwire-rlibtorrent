@@ -3,6 +3,7 @@
 //! Run with `make bench`. The session benches use one loopback session with a seeded torrent.
 
 use criterion::{criterion_group, criterion_main, Criterion};
+use rlibtorrent::files::PiecesTracker;
 use rlibtorrent::{
     settings, AddTorrentParams, AlertCategory, AlertKind, CreateTorrent, Entry, Session,
     SettingsPack, Tracker,
@@ -88,6 +89,10 @@ fn benches(c: &mut Criterion) {
         .with("files", Entry::List(files));
     let mut params =
         AddTorrentParams::from_bytes(&Entry::dict().with("info", info).encode()).unwrap();
+    let info = params.torrent_info().unwrap();
+    c.bench_function("pieces_tracker_4096", |b| {
+        b.iter(|| std::hint::black_box(PiecesTracker::new(&info).unwrap()))
+    });
     params.set_save_path(dir.to_str().unwrap()).unwrap();
     let many = session.add_torrent(&params).unwrap();
     c.bench_function("file_progress_4096", |b| {
