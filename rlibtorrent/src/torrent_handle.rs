@@ -88,16 +88,23 @@ impl TorrentHandle {
         }
     }
 
+    // Shim fallbacks can be valid answers. An expired weak reference cannot revive,
+    // so check after the closure has taken ownership of any native result.
+    fn checked_read<T>(&self, read: impl FnOnce() -> T) -> Result<T> {
+        let value = read();
+        self.ensure_valid()?;
+        Ok(value)
+    }
+
     /// The torrent's info hash.
     ///
     /// <!-- libtorrent:torrent_handle::info_hash -->
     /// returns the info-hash(es) of the torrent. If this handle is to a torrent that hasn't loaded yet (for instance by being added) by a URL, the returned value is undefined. The `info_hash()` returns the SHA-1 info-hash for v1 torrents and a truncated hash for v2 torrents. For the full v2 info-hash, use `info_hashes()` instead.
     pub fn info_hash(&self) -> Result<InfoHash> {
-        self.ensure_valid()?;
-        // SAFETY: raw is live for &self.
-        Ok(InfoHash::from_raw(&unsafe {
-            sys::rlt_torrent_info_hash(self.raw)
-        }))
+        self.checked_read(|| {
+            // SAFETY: raw is live for &self.
+            InfoHash::from_raw(&unsafe { sys::rlt_torrent_info_hash(self.raw) })
+        })
     }
 
     /// A full snapshot of the torrent's state.
@@ -323,9 +330,10 @@ impl TorrentHandle {
     ///
     /// .. note:: A torrent's resume data is considered saved as soon as the save_resume_data_alert is posted. It is important to make sure this alert is received and handled in order for this function to be meaningful.
     pub fn need_save_resume_data(&self) -> Result<bool> {
-        self.ensure_valid()?;
-        // SAFETY: raw is live.
-        Ok(unsafe { sys::rlt_torrent_need_save_resume_data(self.raw) } > 0)
+        self.checked_read(|| {
+            // SAFETY: raw is live.
+            (unsafe { sys::rlt_torrent_need_save_resume_data(self.raw) }) > 0
+        })
     }
 
     /// The torrent flags.
@@ -337,9 +345,10 @@ impl TorrentHandle {
     ///
     /// The `disable_v1_hashes`, `allow_i2p_peers` and `allow_clearnet_peers` flags can only be set in add_torrent_params when adding the torrent. `set_flags()` and `unset_flags()` leave them unchanged.
     pub fn flags(&self) -> Result<TorrentFlags> {
-        self.ensure_valid()?;
-        // SAFETY: raw is live.
-        Ok(TorrentFlags(unsafe { sys::rlt_torrent_flags(self.raw) }))
+        self.checked_read(|| {
+            // SAFETY: raw is live.
+            TorrentFlags(unsafe { sys::rlt_torrent_flags(self.raw) })
+        })
     }
 
     /// Sets the flags in `flags` (all of them) .
@@ -384,16 +393,14 @@ impl TorrentHandle {
 
     /// The upload rate limit.
     pub fn upload_limit(&self) -> Result<i32> {
-        self.ensure_valid()?;
         // SAFETY: raw is live.
-        Ok(unsafe { sys::rlt_torrent_upload_limit(self.raw) })
+        self.checked_read(|| unsafe { sys::rlt_torrent_upload_limit(self.raw) })
     }
 
     /// The download rate limit.
     pub fn download_limit(&self) -> Result<i32> {
-        self.ensure_valid()?;
         // SAFETY: raw is live.
-        Ok(unsafe { sys::rlt_torrent_download_limit(self.raw) })
+        self.checked_read(|| unsafe { sys::rlt_torrent_download_limit(self.raw) })
     }
 
     /// Caps the number of connections for this torrent.
@@ -422,25 +429,24 @@ impl TorrentHandle {
 
     /// The connection cap.
     pub fn max_connections(&self) -> Result<i32> {
-        self.ensure_valid()?;
         // SAFETY: raw is live.
-        Ok(unsafe { sys::rlt_torrent_max_connections(self.raw) })
+        self.checked_read(|| unsafe { sys::rlt_torrent_max_connections(self.raw) })
     }
 
     /// The upload slot cap.
     pub fn max_uploads(&self) -> Result<i32> {
-        self.ensure_valid()?;
         // SAFETY: raw is live.
-        Ok(unsafe { sys::rlt_torrent_max_uploads(self.raw) })
+        self.checked_read(|| unsafe { sys::rlt_torrent_max_uploads(self.raw) })
     }
 
     /// The torrent's metadata; `None` until a magnet link has fetched it. The returned [`TorrentInfo`]
     /// owns its data and outlives the torrent.
     pub fn torrent_info(&self) -> Result<Option<TorrentInfo>> {
-        self.ensure_valid()?;
-        // SAFETY: raw is live.
-        let p = unsafe { sys::rlt_torrent_tinfo(self.raw) };
-        Ok((!p.is_null()).then(|| TorrentInfo::from_raw(p).expect("non-null")))
+        self.checked_read(|| {
+            // SAFETY: raw is live.
+            let p = unsafe { sys::rlt_torrent_tinfo(self.raw) };
+            (!p.is_null()).then(|| TorrentInfo::from_raw(p).expect("non-null"))
+        })
     }
 
     /// A copy of the torrent's metadata that also holds the v2 piece layers; `None` until the metadata is
@@ -449,10 +455,11 @@ impl TorrentHandle {
     /// [`torrent_info`](Self::torrent_info) leaves the layers out; they are needed to write a v2 or hybrid
     /// `.torrent` from a session. Prefer saving resume data when you can, this copies the hashes.
     pub fn torrent_file_with_hashes(&self) -> Result<Option<TorrentInfo>> {
-        self.ensure_valid()?;
-        // SAFETY: raw is live.
-        let p = unsafe { sys::rlt_torrent_tinfo_with_hashes(self.raw) };
-        Ok((!p.is_null()).then(|| TorrentInfo::from_raw(p).expect("non-null")))
+        self.checked_read(|| {
+            // SAFETY: raw is live.
+            let p = unsafe { sys::rlt_torrent_tinfo_with_hashes(self.raw) };
+            (!p.is_null()).then(|| TorrentInfo::from_raw(p).expect("non-null"))
+        })
     }
 
     /// Connects to a peer now. `flags` are libtorrent's pex flags (0 for none), `source` its peer source.
@@ -564,11 +571,10 @@ impl TorrentHandle {
 
     /// The priority of every file.
     pub fn file_priorities(&self) -> Result<Vec<u8>> {
-        self.ensure_valid()?;
-        // SAFETY: raw is live; take_bytes frees the shim buffer.
-        Ok(take_bytes(unsafe {
-            sys::rlt_torrent_file_priorities(self.raw)
-        }))
+        self.checked_read(|| {
+            // SAFETY: raw is live; take_bytes frees the shim buffer.
+            take_bytes(unsafe { sys::rlt_torrent_file_priorities(self.raw) })
+        })
     }
 
     /// The priority of one file.
@@ -618,11 +624,10 @@ impl TorrentHandle {
 
     /// The priority of every piece.
     pub fn piece_priorities(&self) -> Result<Vec<u8>> {
-        self.ensure_valid()?;
-        // SAFETY: raw is live; take_bytes frees the shim buffer.
-        Ok(take_bytes(unsafe {
-            sys::rlt_torrent_piece_priorities(self.raw)
-        }))
+        self.checked_read(|| {
+            // SAFETY: raw is live; take_bytes frees the shim buffer.
+            take_bytes(unsafe { sys::rlt_torrent_piece_priorities(self.raw) })
+        })
     }
 
     /// Sets the position in the download queue.
@@ -840,9 +845,8 @@ impl TorrentHandle {
     ///
     /// The `queue_position_*()` functions adjust the torrents position in the queue. Up means closer to the front and down means closer to the back of the queue. Top and bottom refers to the front and the back of the queue respectively.
     pub fn queue_position(&self) -> Result<i32> {
-        self.ensure_valid()?;
         // SAFETY: raw is live.
-        Ok(unsafe { sys::rlt_torrent_queue_position(self.raw) })
+        self.checked_read(|| unsafe { sys::rlt_torrent_queue_position(self.raw) })
     }
 
     /// Moves the torrent one step up the queue.
@@ -1121,20 +1125,21 @@ impl TorrentHandle {
     ///
     /// The `flags` parameter can be used to specify the granularity of the file progress. If left at the default value of 0, the progress will be as accurate as possible, but also more expensive to calculate. If `torrent_handle::piece_granularity` is specified, the progress will be specified in piece granularity. i.e. only pieces that have been fully downloaded and passed the hash check count. When specifying piece granularity, the operation is a lot cheaper, since libtorrent already keeps track of this internally and no calculation is required.
     pub fn file_progress(&self, piece_granularity: bool) -> Result<Vec<i64>> {
-        self.ensure_valid()?;
-        let mut out: *mut i64 = std::ptr::null_mut();
-        // SAFETY: raw is live; out receives a malloc'd array of n entries (or stays null for n == 0).
-        let n = unsafe {
-            sys::rlt_torrent_file_progress(self.raw, u8::from(piece_granularity), &mut out)
-        };
-        if out.is_null() {
-            return Ok(Vec::new());
-        }
-        // SAFETY: out points to n initialised i64 values owned by us; freed once below.
-        let v = unsafe { std::slice::from_raw_parts(out, n) }.to_vec();
-        // SAFETY: out was malloc'd by the shim, rlt_string_free is its free().
-        unsafe { sys::rlt_string_free(out.cast()) };
-        Ok(v)
+        self.checked_read(|| {
+            let mut out: *mut i64 = std::ptr::null_mut();
+            // SAFETY: raw is live; out receives a malloc'd array of n entries (or stays null for n == 0).
+            let n = unsafe {
+                sys::rlt_torrent_file_progress(self.raw, u8::from(piece_granularity), &mut out)
+            };
+            if out.is_null() {
+                return Vec::new();
+            }
+            // SAFETY: out points to n initialised i64 values owned by us; freed once below.
+            let v = unsafe { std::slice::from_raw_parts(out, n) }.to_vec();
+            // SAFETY: out was malloc'd by the shim, rlt_string_free is its free().
+            unsafe { sys::rlt_string_free(out.cast()) };
+            v
+        })
     }
 }
 
@@ -1175,5 +1180,42 @@ impl std::fmt::Debug for TorrentHandle {
         f.debug_struct("TorrentHandle")
             .field("valid", &self.is_valid())
             .finish()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::settings::bools::{ENABLE_DHT, ENABLE_LSD, ENABLE_NATPMP, ENABLE_UPNP};
+    use crate::{settings, AddTorrentParams, RemoveFlags, Session, SettingsPack};
+    use std::time::{Duration, Instant};
+
+    /// Only a live torrent can report an unlimited upload rate.
+    #[test]
+    fn read_rejects_a_torrent_released_during_the_call() {
+        let mut cfg = SettingsPack::new();
+        cfg.set_str(settings::strings::LISTEN_INTERFACES, "127.0.0.1:0")
+            .unwrap();
+        for setting in [ENABLE_DHT, ENABLE_LSD, ENABLE_NATPMP, ENABLE_UPNP] {
+            cfg.set_bool(setting, false).unwrap();
+        }
+        let session = Session::new(&cfg).unwrap();
+        let mut params = AddTorrentParams::from_info_hash(InfoHash::from_v1([7; 20]));
+        params
+            .set_save_path(std::env::temp_dir().to_str().unwrap())
+            .unwrap();
+        let handle = session.add_torrent(&params).unwrap();
+        assert_eq!(handle.upload_limit(), Ok(-1));
+
+        let result = handle.checked_read(|| {
+            session.remove_torrent(&handle, RemoveFlags::NONE).unwrap();
+            let deadline = Instant::now() + Duration::from_secs(30);
+            while handle.is_valid() {
+                assert!(Instant::now() < deadline, "torrent was never released");
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            -1
+        });
+        assert_eq!(result, Err(Error::InvalidHandle));
     }
 }
