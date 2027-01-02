@@ -168,6 +168,45 @@ fn wait_for_fetch(mgr: &SessionManager, params: &AddTorrentParams) {
     }
 }
 
+/// A timed-out fetch leaves every pre-existing magnet folder untouched.
+#[test]
+fn fetch_magnet_preserves_existing_folders() {
+    use std::hash::{BuildHasher, RandomState};
+
+    // Change the temporary root only for this test, without affecting parallel tests.
+    const ROOT: &str = "RLT_MAGNET_TEST_ROOT";
+    let Some(root) = std::env::var_os(ROOT) else {
+        let nonce = RandomState::new().hash_one(());
+        let root = TempDir::new(&format!("magnet-{nonce:016x}"));
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "fetch_magnet_preserves_existing_folders"])
+            .env(ROOT, root.path())
+            .env("TMPDIR", root.path())
+            .env("TMP", root.path())
+            .status()
+            .unwrap();
+        assert!(status.success());
+        return;
+    };
+    assert_eq!(std::env::temp_dir(), std::path::PathBuf::from(root));
+
+    let mut markers = Vec::new();
+    for seq in 0..64 {
+        let dir =
+            std::env::temp_dir().join(format!("rlibtorrent-magnet-{}-{seq}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let marker = dir.join("marker");
+        std::fs::write(&marker, "keep").unwrap();
+        markers.push(marker);
+    }
+
+    let mgr = SessionManager::start(&loopback_settings()).unwrap();
+    fetch_until_timeout(&mgr, &format!("magnet:?xt=urn:btih:{}", "ee".repeat(20)));
+    for marker in markers {
+        assert!(marker.is_file(), "fetch deleted an existing marker");
+    }
+}
+
 /// A download started during a fetch keeps its folder and can request pieces.
 #[test]
 fn download_survives_magnet_fetch() {
@@ -204,8 +243,17 @@ fn overlapping_magnet_fetches_share_the_temporary_torrent() {
         wait_for_fetch(&mgr, &params);
         let second = scope.spawn(|| mgr.fetch_magnet(&magnet, Duration::from_secs(30), &[]));
         first.join().unwrap();
-        mgr.find(params.info_hash())
-            .expect("first fetch removed the shared torrent")
+        let handle = mgr
+            .find(params.info_hash())
+            .expect("first fetch removed the shared torrent");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let dir = handle.status().unwrap().save_path;
+            let permissions = std::fs::metadata(dir).unwrap().permissions();
+            assert_eq!(permissions.mode() & 0o777, 0o700);
+        }
+        handle
             .connect_peer("127.0.0.1", seeder.listen_port(), 0, 0)
             .unwrap();
         let fetched = second.join().unwrap().unwrap();

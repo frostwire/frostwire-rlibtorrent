@@ -37,6 +37,7 @@ use crate::session::Session;
 use crate::settings::SettingsPack;
 use crate::stats;
 use crate::torrent_handle::TorrentHandle;
+use std::hash::{BuildHasher, RandomState};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::mpsc;
@@ -163,6 +164,22 @@ struct TemporaryTorrent {
     handle: TorrentHandle,
     dir: PathBuf,
     users: usize,
+}
+
+fn create_magnet_dir(dir: &Path) -> Result<()> {
+    if let Some(parent) = dir.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    // Cleanup removes the whole directory, so only accept one we created.
+    let mut builder = std::fs::DirBuilder::new();
+    builder.recursive(false);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    builder.create(dir)?;
+    Ok(())
 }
 
 /// A session with an alert dispatcher thread, listeners, torrent conveniences and statistics.
@@ -417,13 +434,14 @@ impl SessionManager {
             return Ok(handle);
         }
 
-        static MAGNET_TMP_SEQ: AtomicU64 = AtomicU64::new(0);
-        let seq = MAGNET_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
-        let dir =
-            std::env::temp_dir().join(format!("rlibtorrent-magnet-{}-{seq}", std::process::id()));
-        params.set_save_path(&dir.to_string_lossy())?;
+        let nonce = RandomState::new().hash_one(());
+        let dir = std::env::temp_dir().join(format!("rlibtorrent-magnet-{nonce:016x}"));
+        let save_path = dir
+            .to_str()
+            .ok_or_else(|| Error::Io("temporary path is not UTF-8".into()))?;
+        params.set_save_path(save_path)?;
         params.set_flags(TorrentFlags::UPLOAD_MODE | TorrentFlags::DUPLICATE_IS_ERROR);
-        std::fs::create_dir_all(&dir)?;
+        create_magnet_dir(&dir)?;
         match self.session.add_torrent(&params) {
             Ok(handle) => {
                 temporary.push(TemporaryTorrent {
@@ -450,6 +468,7 @@ impl SessionManager {
     /// # Errors
     ///
     /// Returns [`Error::Libtorrent`] on timeout or [`Error::InvalidHandle`] if the torrent disappears.
+    /// Returns [`Error::Io`] if the temporary path is not UTF-8, already exists or cannot be created.
     pub fn fetch_magnet(
         &self,
         uri: &str,
@@ -956,6 +975,27 @@ pub fn generate_fingerprint(name: &str, major: u32, minor: u32, revision: u32, t
 mod tests {
     use super::*;
     use crate::settings;
+
+    /// A collision leaves the existing directory, its contents and any link intact.
+    #[test]
+    fn magnet_dir_refuses_existing_entries() {
+        let nonce = RandomState::new().hash_one(());
+        let dir = std::env::temp_dir().join(format!("rlt-test-{nonce:016x}"));
+        create_magnet_dir(&dir).unwrap();
+        let marker = dir.join("marker");
+        std::fs::write(&marker, "keep").unwrap();
+        assert!(matches!(create_magnet_dir(&dir), Err(Error::Io(_))));
+        assert!(matches!(create_magnet_dir(&marker), Err(Error::Io(_))));
+        #[cfg(unix)]
+        {
+            let link = dir.join("link");
+            std::os::unix::fs::symlink(&dir, &link).unwrap();
+            assert!(matches!(create_magnet_dir(&link), Err(Error::Io(_))));
+            assert_eq!(std::fs::read_link(link).unwrap(), dir);
+        }
+        assert_eq!(std::fs::read_to_string(marker).unwrap(), "keep");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn test_restart_alerts_loop_recovers_after_dead_worker() {

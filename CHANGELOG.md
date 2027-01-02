@@ -2,6 +2,7 @@
 
 ## 0.3.2 (unreleased)
 
+* `fetch_magnet` always works in a new temporary folder, which only the current user can open on Unix. It could reuse a folder that was already there, and delete it with everything in it.
 * libtorrent `ec7cdc216` fixes an out-of-bounds read when magnet metadata arrives with `SUPER_SEEDING` enabled (ANT-2026-3L5WORBA). Once checking finishes, only seeds can super seed.
 * Hybrid torrents with inconsistent hashes no longer crash during verification. Single-file hybrid torrents created with a modification time now load correctly.
 * Creating a torrent now fails if a folder cannot be listed or an entry cannot be inspected, instead of silently leaving files out. Source paths that are not valid UTF-8 are rejected to avoid selecting the wrong files.
