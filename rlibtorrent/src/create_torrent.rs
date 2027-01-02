@@ -6,6 +6,7 @@ use crate::ffi_util::{cstring, lt_error, take_bytes};
 use crate::flags::CreateFlags;
 use crate::hash::Sha1Hash;
 use rlibtorrent_sys as sys;
+use std::fs;
 use std::path::Path;
 
 /// Builder for a `.torrent` of a file or a directory.
@@ -171,6 +172,16 @@ impl CreateTorrent {
     }
 
     /// Hashes the file or directory at `path` and returns the bencoded `.torrent`.
+    ///
+    /// By default, libtorrent skips broken symlinks and links to directories.
+    /// Files removed between the initial check and libtorrent's scan can still be omitted.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::InvalidArgument`] if `path` is not UTF-8 or contains a NUL byte.
+    /// Returns [`Error::Io`] with the path and system error if the initial check cannot
+    /// list a directory or inspect an entry. An entirely empty source tree or a
+    /// hashing failure produces a libtorrent error.
     pub fn build(&self, path: impl AsRef<Path>) -> Result<Vec<u8>> {
         self.build_with_progress(path, |_, _| {})
     }
@@ -181,7 +192,12 @@ impl CreateTorrent {
         path: impl AsRef<Path>,
         mut progress: impl FnMut(i32, i32),
     ) -> Result<Vec<u8>> {
-        let p = cstring(&path.as_ref().to_string_lossy())?;
+        let path = path.as_ref();
+        let source = path
+            .to_str()
+            .ok_or_else(|| Error::InvalidArgument(format!("source path is not UTF-8: {path:?}")))?;
+        let p = cstring(source)?;
+        check_source_tree(path)?;
         // SAFETY: p is a valid C string for the call.
         let ct = unsafe { sys::rlt_ct_new(p.as_ptr(), self.piece_size, self.flags.bits()) };
         if ct.is_null() {
@@ -260,6 +276,20 @@ impl CreateTorrent {
         unsafe { sys::rlt_ct_set_private(c, i32::from(self.private)) };
         Ok(())
     }
+}
+
+// libtorrent's list_files silently skips directory and metadata errors.
+fn check_source_tree(root: &Path) -> Result<()> {
+    let mut pending = vec![root.to_path_buf()];
+    while let Some(path) = pending.pop() {
+        let io_error = |err: std::io::Error| Error::Io(format!("{}: {err}", path.display()));
+        if fs::symlink_metadata(&path).map_err(io_error)?.is_dir() {
+            for entry in fs::read_dir(&path).map_err(io_error)? {
+                pending.push(entry.map_err(io_error)?.path());
+            }
+        }
+    }
+    Ok(())
 }
 
 struct Builder(*mut sys::rlt_ct);

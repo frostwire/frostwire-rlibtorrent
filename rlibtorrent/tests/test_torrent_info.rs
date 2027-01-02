@@ -103,7 +103,96 @@ fn test_from_file_and_clone_agree_and_info_is_thread_safe() {
 
 #[test]
 fn test_create_torrent_of_a_missing_path_fails() {
-    assert!(CreateTorrent::new().build("/definitely/not/here").is_err());
+    let dir = TempDir::new("missing");
+    let result = CreateTorrent::new().build(dir.path().join("missing"));
+    assert!(matches!(result, Err(Error::Io(_))));
+}
+
+/// A lossy conversion could select a different source directory.
+#[cfg(unix)]
+#[test]
+fn build_rejects_non_utf8_source_paths() {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+
+    let dir = TempDir::new("encoding");
+    let source = dir.path().join(OsStr::from_bytes(b"source\xff"));
+    let other = dir.path().join("source\u{fffd}");
+    std::fs::create_dir(&other).unwrap();
+    std::fs::write(other.join("unrelated"), b"a").unwrap();
+    // Some filesystems reject non-UTF-8 names even at creation time.
+    if std::fs::create_dir(&source).is_ok() {
+        std::fs::write(source.join("wanted"), b"b").unwrap();
+    }
+    match CreateTorrent::new().build(source) {
+        Err(Error::InvalidArgument(_)) => {}
+        Err(err) => panic!("expected Error::InvalidArgument, got {err}"),
+        Ok(_) => panic!("built a torrent from the wrong directory"),
+    }
+}
+
+#[cfg(unix)]
+fn check_inaccessible_subfolder(mode: u32) {
+    use std::fs;
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = TempDir::new("permissions");
+    let sub = dir.path().join("sub");
+    let file = sub.join("hidden");
+    fs::create_dir(&sub).unwrap();
+    fs::write(dir.path().join("visible"), b"a").unwrap();
+    fs::write(&file, b"b").unwrap();
+
+    let original = fs::metadata(&sub).unwrap().permissions();
+    fs::set_permissions(&sub, fs::Permissions::from_mode(mode)).unwrap();
+    let listing = fs::read_dir(&sub).and_then(|mut entries| entries.next().transpose());
+    let accessible = listing.is_ok() && fs::symlink_metadata(&file).is_ok();
+    let result = CreateTorrent::new().build(dir.path());
+    fs::set_permissions(&sub, original).unwrap();
+    if accessible {
+        return; // Privileged processes can bypass the mode bits.
+    }
+    let expected = if mode == 0o444 {
+        assert_eq!(listing.unwrap().unwrap().path(), file);
+        file
+    } else {
+        sub
+    };
+    match result {
+        Err(Error::Io(message)) => {
+            assert!(message.contains(&*expected.to_string_lossy()), "{message}")
+        }
+        Err(err) => panic!("expected Error::Io, got {err}"),
+        Ok(_) => panic!("build succeeded despite inaccessible subfolder (mode {mode:03o})"),
+    }
+}
+
+/// A failed directory listing must stop torrent creation.
+#[cfg(unix)]
+#[test]
+fn build_rejects_unreadable_subfolder() {
+    check_inaccessible_subfolder(0o000);
+}
+
+/// Listing a directory is insufficient when its entries cannot be examined.
+#[cfg(unix)]
+#[test]
+fn build_rejects_unsearchable_subfolder() {
+    check_inaccessible_subfolder(0o444);
+}
+
+/// Broken links and directory links are skipped by default.
+#[cfg(unix)]
+#[test]
+fn build_skips_broken_and_directory_links() {
+    use std::os::unix::fs::symlink;
+
+    let dir = TempDir::new("links");
+    std::fs::write(dir.path().join("visible"), b"a").unwrap();
+    symlink("missing", dir.path().join("broken")).unwrap();
+    symlink(".", dir.path().join("loop")).unwrap();
+    let bytes = CreateTorrent::new().build(dir.path()).unwrap();
+    assert_eq!(TorrentInfo::from_bytes(&bytes).unwrap().num_files(), 1);
 }
 
 #[test]
