@@ -3,13 +3,19 @@
 ## 0.3.2 (unreleased)
 
 * `fetch_magnet` always works in a new temporary folder, which only the current user can open on Unix. It could reuse a folder that was already there, and delete it with everything in it.
-* libtorrent `ec7cdc216` fixes an out-of-bounds read when magnet metadata arrives with `SUPER_SEEDING` enabled (ANT-2026-3L5WORBA). Once checking finishes, only seeds can super seed.
+* With libtorrent `ea4ff35e0`, WebTorrent trackers and peers use the addresses you select in `listen_interfaces`. WebRTC peers bind to an IP address, so the operating system still chooses the outgoing interface.
+* libtorrent fixes an out-of-bounds read when magnet metadata arrives with `SUPER_SEEDING` enabled (ANT-2026-3L5WORBA). Once checking finishes, only seeds can super seed.
 * Hybrid torrents with inconsistent hashes no longer crash during verification. Single-file hybrid torrents created with a modification time now load correctly.
 * Creating a torrent now fails if a folder cannot be listed or an entry cannot be inspected, instead of silently leaving files out. Source paths that are not valid UTF-8 are rejected to avoid selecting the wrong files.
 * Reading a torrent that is being removed, for example its limits, flags or priorities, returns `Error::InvalidHandle`. It could return a value that looked real, such as -1 for "unlimited".
 * `dht_get_mutable_item` returns the newest version of a signed DHT record. It took the first answer, which could be an old one. A call now lasts until the lookup ends or its timeout.
 * Setting a piece's priority to zero keeps it skipped even if it had a deadline. Skipping or unskipping a single piece now marks resume data for saving.
-* Removing a UPnP port mapping no longer causes a busy loop. An incoming I2P stream error no longer disconnects the whole session when the session is still valid.
+* Binding sockets to a network interface on macOS now works with IPv6 and on macOS 14 and earlier.
+* Closing a session no longer waits for slow uTP peers to time out.
+* `AlertKind::ListenFailed` now reports canceled TCP accepts on open listeners.
+* Resume data skips redundant file renames and preserves explicit names for duplicate files.
+* Removing a UPnP port mapping no longer causes a busy loop. UPnP stops retrying after repeated failures and honors removals during a retry.
+* An incoming I2P stream error no longer disconnects the whole session when the session is still valid.
 * Building a `PiecesTracker` for many small files no longer stalls the app. With 200,000 one-byte files in one piece, it took over 10 seconds and now takes less than one.
 * A small `.torrent` with a very long list of collections or similar torrents can no longer stall your app when it reads them. 200,000 entries took over 40 seconds and now take a fraction of one.
 * The default disk queue limit rose from 100 to 200 MiB. Lower `max_queued_disk_bytes` if your app needs to use less memory.

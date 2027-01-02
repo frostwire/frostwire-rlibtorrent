@@ -345,7 +345,7 @@ pub enum AlertKind {
     /// `listen_failed_alert`.
     ///
     /// <!-- libtorrent:listen_failed_alert -->
-    /// This alert is generated when none of the ports, given in the port range, to session can be opened for listening. The `listen_interface` member is the interface that failed, `error` is the error code describing the failure.
+    /// This alert reports failures to open a listen socket or accept a connection. The `listen_interface` member identifies the interface that failed and `error` is the error code describing the failure.
     ///
     /// In the case an endpoint was created before generating the alert, it is represented by `address` and `port`. The combinations of socket type and operation in which such address and port are not valid are: accept  - i2p accept  - socks5 enum_if - tcp
     ///

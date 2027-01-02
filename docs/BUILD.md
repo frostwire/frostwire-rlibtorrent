@@ -22,6 +22,8 @@ git -C vendor/libtorrent submodule update --init --recursive deps/libdatachannel
 RLT_LIBTORRENT_DIR="$PWD/vendor/libtorrent" cargo test --locked --features webtorrent --test test_webtorrent
 ```
 
+The WebTorrent build uses header-only Boost.JSON. It requires a Boost release that supports this mode.
+
 ## What the host must provide
 
 | Need | Why | Notes |
@@ -63,7 +65,7 @@ CMake found it (shared on macOS and Linux by default, static `libssl.lib`/`libcr
 
 ## Pinned libtorrent
 
-`vendor/libtorrent` is pinned to `ec7cdc216` (libtorrent 2.1.3 plus fixes, RC_2_1 of 2026-12-31).
+`vendor/libtorrent` is pinned to `ea4ff35e0` (libtorrent 2.1.3 plus fixes, RC_2_1 of 2027-01-02).
 libtorrent is built with
 `deprecated-functions=off`, which selects ABI version 100 (>= 4): the 2.1 API where the `.torrent` fields
 outside the info dictionary (trackers, comment, creator, DHT nodes, web seeds) live on `add_torrent_params`,
